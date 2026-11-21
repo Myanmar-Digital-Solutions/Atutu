@@ -1,0 +1,383 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Modules\MiniApps\Contracts\MiniAppModule;
+use App\Modules\MiniApps\Models\MiniApp;
+use App\Modules\MiniApps\Platform\DeepLinkResolver;
+use App\Modules\MiniApps\Services\MiniAppStatusService;
+use App\Modules\MiniApps\Support\Manifest\ManifestRegistry;
+use App\Modules\MiniApps\Support\MiniAppIconSet;
+use App\Modules\MiniApps\Support\MiniAppPalette;
+use App\Modules\MiniApps\Support\StatusTone;
+use App\Modules\Notifications\Support\NotificationTarget;
+use App\Modules\Users\Models\User;
+use Database\Seeders\MiniAppsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use ReflectionMethod;
+use Tests\TestCase;
+
+/**
+ * Contract tests for the mini app manifests.
+ *
+ * The manifests replace three hardcoded tables (seeder, palette, notification
+ * targets), so every assertion here is made against the thing being replaced.
+ */
+class MiniAppManifestTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_registry_discovers_every_mini_app_without_problems(): void
+    {
+        $registry = app(ManifestRegistry::class);
+
+        $this->assertSame([], $registry->problems());
+        $this->assertSame([], array_keys($registry->duplicates()));
+        $this->assertCount(52, $registry->all());
+    }
+
+    public function test_tiles_are_the_launcher_in_the_seeder_order(): void
+    {
+        $this->seed(MiniAppsSeeder::class);
+
+        $registry = app(ManifestRegistry::class);
+        $tiles = $registry->tiles();
+
+        $this->assertSame(
+            array_column($this->launcherTiles(), 'slug'),
+            array_keys($tiles),
+            'The manifest tiles must match the launcher exactly.',
+        );
+
+        $this->assertSame(
+            array_column($this->launcherTiles(), 'slug'),
+            MiniApp::query()->orderBy('position')->pluck('slug')->all(),
+            'The seeded registry must be the manifest tiles, in manifest order.',
+        );
+
+        foreach ($tiles as $slug => $manifest) {
+            $this->assertTrue($manifest->isLauncherTile());
+            $this->assertSame(MiniAppPalette::color($slug), $manifest->color(), "Colour drifted for [{$slug}].");
+            $this->assertArrayHasKey($manifest->icon(), MiniAppIconSet::all(), "Unknown icon for [{$slug}].");
+        }
+    }
+
+    public function test_manifest_identity_matches_the_launcher(): void
+    {
+        $registry = app(ManifestRegistry::class);
+
+        foreach ($this->launcherTiles() as $tile) {
+            $manifest = $registry->find($tile['slug']);
+
+            $this->assertNotNull($manifest, "Mini app [{$tile['slug']}] has no manifest.");
+            $this->assertSame($tile['name'], $manifest->name());
+            $this->assertSame($tile['description'], $manifest->description());
+            $this->assertSame($tile['icon'], $manifest->icon());
+            $this->assertSame($tile['position'], $manifest->position());
+        }
+    }
+
+    public function test_deep_links_reproduce_the_notification_target_table(): void
+    {
+        $resolver = app(DeepLinkResolver::class);
+
+        foreach ($this->notificationFixtures() as $type => $data) {
+            $expected = $this->notificationTargets()[$type];
+
+            $this->assertSame(
+                $expected,
+                $resolver->notificationTarget($type, $data),
+                "Deep link for [{$type}] changed.",
+            );
+            $this->assertSame(
+                $expected,
+                NotificationTarget::forType($type, $data),
+                "NotificationTarget::forType([{$type}]) and the resolver disagree.",
+            );
+        }
+    }
+
+    public function test_every_mini_app_can_render_its_status_line(): void
+    {
+        $user = User::factory()->create();
+        $declared = 0;
+
+        foreach (app(ManifestRegistry::class)->all() as $manifest) {
+            if (! $this->declaresStatus($manifest)) {
+                continue;
+            }
+
+            $declared++;
+
+            // Called on the manifest, not through the status service, so a broken
+            // reader fails here instead of being swallowed into a blank tile.
+            $status = $manifest->statusFor($user);
+
+            if ($status === null) {
+                continue;
+            }
+
+            $this->assertSame(
+                ['label', 'tone', 'badge'],
+                array_keys($status),
+                "{$manifest->slug()} must return the label/tone/badge the launcher reads.",
+            );
+            $this->assertIsString($status['label']);
+            $this->assertTrue($status['badge'] === null || is_int($status['badge']));
+            $this->assertContains($status['tone'], StatusTone::ALL, "{$manifest->slug()} reported an unknown tone.");
+        }
+
+        $this->assertGreaterThanOrEqual(36, $declared, 'Every tile that showed a status in the old launcher must read it from its own manifest.');
+    }
+
+    public function test_the_launcher_survives_a_mini_app_it_cannot_evaluate(): void
+    {
+        $user = User::factory()->create();
+
+        $this->assertNull(app(MiniAppStatusService::class)->forSlug('no-such-app', $user));
+    }
+
+    private function declaresStatus(MiniAppModule $manifest): bool
+    {
+        return (new ReflectionMethod($manifest, 'statusFor'))
+            ->getDeclaringClass()
+            ->getName() === get_class($manifest);
+    }
+
+    /**
+     * The screens the Flutter and web clients open for each notification type,
+     * frozen from the table NotificationTarget used to hand-maintain. Key order in
+     * params matters: it is the query string the clients build.
+     *
+     * @return array<string, array{screen: string, params: array<string, mixed>}>
+     */
+    private function notificationTargets(): array
+    {
+        return [
+            'message' => ['screen' => 'chat', 'params' => ['conversation_id' => 5, 'message_id' => 9]],
+            'call' => ['screen' => 'call', 'params' => ['call_id' => 3, 'conversation_id' => 5, 'media' => 'audio', 'call_type' => 'voice']],
+            'order.digital_ready' => ['screen' => 'library', 'params' => ['order_id' => 7]],
+            'payment.refunded' => ['screen' => 'wallet', 'params' => ['payment_id' => 11]],
+            'vendor.sale' => ['screen' => 'vendor', 'params' => ['vendor_id' => 4, 'order_id' => 7, 'amount' => 1500]],
+            'order.paid' => ['screen' => 'order', 'params' => ['order_id' => 7, 'status' => 'paid', 'vendor_id' => 4, 'carrier' => 'box', 'tracking_number' => 'T1']],
+            'order.cancelled' => ['screen' => 'order', 'params' => ['order_id' => 7]],
+            'wallet.topup' => ['screen' => 'wallet', 'params' => ['payment_id' => 11, 'payment_method_id' => 5, 'withdrawal_id' => 3, 'wallet_transaction_id' => 4, 'transfer_id' => 2]],
+            'wallet.transfer_received' => ['screen' => 'wallet', 'params' => ['transfer_id' => 2]],
+            'vendor.verified' => ['screen' => 'vendor', 'params' => ['vendor_id' => 4, 'status' => 'approved', 'order_id' => 7, 'amount' => 100]],
+            'seller.application_approved' => ['screen' => 'vendor', 'params' => ['vendor_id' => 4]],
+            'business.subscribed' => ['screen' => 'business', 'params' => ['vendor_id' => 4, 'business_subscription_id' => 2, 'business_addon_purchase_id' => 3]],
+            'membership.renewed' => ['screen' => 'membership', 'params' => ['membership_subscription_id' => 6]],
+            'mingalarpar.redeemed' => ['screen' => 'mingalarpar', 'params' => ['card_id' => 1, 'card_number' => 'MP-1', 'offer_id' => 2, 'merchant_id' => 3, 'redemption_id' => 4, 'reference' => 'REF', 'business_id' => 5]],
+            'job.application_received' => ['screen' => 'job-applicants', 'params' => ['job_posting_id' => 1, 'job_application_id' => 2]],
+            'job.application_withdrawn' => ['screen' => 'job-applicants', 'params' => ['job_posting_id' => 1, 'job_application_id' => 2]],
+            'job.application_message' => ['screen' => 'chat', 'params' => ['conversation_id' => 9]],
+            'job.status_changed' => ['screen' => 'job', 'params' => ['job_posting_id' => 1, 'job_application_id' => 2, 'job_company_id' => 3, 'job_saved_search_id' => 4, 'status' => 'shortlisted']],
+            'marketplace.offer_received' => ['screen' => 'marketplace', 'params' => ['marketplace_listing_id' => 1, 'marketplace_offer_id' => 2]],
+            'pointbid.auction_won' => ['screen' => 'pointbid', 'params' => ['marketplace_listing_id' => 1, 'pointbid_auction_id' => 2, 'pointbid_transaction_id' => 3, 'pointbid_private_transaction_id' => 4, 'pointbid_offer_id' => 5, 'pointbid_private_offer_id' => 6, 'pointbid_prediction_id' => 7]],
+            'trade.inquiry' => ['screen' => 'trade', 'params' => ['trade_listing_id' => 1, 'trade_inquiry_id' => 2, 'status' => 'pending']],
+            'moment.liked' => ['screen' => 'moment', 'params' => ['moment_id' => 1, 'comment_id' => 2]],
+            'report.received' => ['screen' => 'report', 'params' => ['report_id' => 1, 'status' => 'open']],
+            'course.published' => ['screen' => 'course', 'params' => ['course_id' => 1]],
+            'taxi.driver_assigned' => ['screen' => 'taxi', 'params' => ['ride_id' => 1, 'ride_code' => 'R1', 'status' => 'assigned', 'driver_id' => 2]],
+            'trip.approaching' => ['screen' => 'trip-alerts', 'params' => ['trip_alert_id' => 1, 'ride_id' => 2, 'transport' => 'taxi', 'destination_label' => 'Hpa-An']],
+            'alert.geofence' => ['screen' => 'trip-alerts', 'params' => ['trip_alert_id' => 1, 'context' => 'taxi', 'audience' => 'passenger', 'source_type' => 'taxi_ride', 'source_id' => 2, 'counterparty_user_id' => 3, 'transport' => 'taxi', 'destination_label' => 'Hpa-An']],
+            'ad.approved' => ['screen' => 'ad', 'params' => ['ad_id' => 1, 'status' => 'active', 'refunded' => false]],
+            'bill.paid' => ['screen' => 'bills', 'params' => ['payment_id' => 1, 'reference' => 'B1', 'provider_slug' => 'mpt', 'category' => 'topup', 'kind' => 'airtime', 'status' => 'paid']],
+            'delivery.status_changed' => ['screen' => 'delivery-detail', 'params' => ['delivery_id' => 1, 'code' => 'D1', 'status' => 'picked_up', 'driver_user_id' => 2, 'courier_partner_id' => 3]],
+            'donation.received' => ['screen' => 'donation', 'params' => ['campaign_id' => 1, 'donation_id' => 2, 'plan_id' => 3, 'update_id' => 4, 'status' => 'active']],
+            'lost_found.claimed' => ['screen' => 'lost-found-claim', 'params' => ['claim_id' => 1, 'post_id' => 2]],
+            'lost_found.matched' => ['screen' => 'lost-found-post', 'params' => ['post_id' => 2]],
+            'hire.profile_approved' => ['screen' => 'hire_profile', 'params' => ['profile_id' => 1]],
+            'hire.bid_received' => ['screen' => 'hire_offer', 'params' => ['offer_id' => 1, 'bid_id' => 2, 'request_id' => 3, 'service_request_id' => 4, 'conversation_id' => 5]],
+            'hire.offer_accepted' => ['screen' => 'hire_offer', 'params' => ['offer_id' => 1, 'service_request_id' => 4]],
+            'hire.rework_requested' => ['screen' => 'hire_session', 'params' => ['service_request_id' => 4, 'session_id' => 5]],
+            'hire.work_completed' => ['screen' => 'hire_session', 'params' => ['service_request_id' => 4, 'session_id' => 9]],
+            'hire.session_started' => ['screen' => 'hire_session', 'params' => ['session_id' => 9]],
+            'hire.commission_collected' => ['screen' => 'hire_invoice', 'params' => ['service_request_id' => 4, 'invoice_id' => 7]],
+            'hire.invoice_issued' => ['screen' => 'hire_invoice', 'params' => ['service_request_id' => 4, 'invoice_id' => 7]],
+            'hire.payment_received' => ['screen' => 'hire_invoice', 'params' => ['invoice_id' => 7]],
+            'hire.review_received' => ['screen' => 'hire_review', 'params' => ['service_request_id' => 4, 'invoice_id' => 7, 'review_id' => 3]],
+            'hire.requested' => ['screen' => 'hire_request', 'params' => ['service_request_id' => 4, 'status' => 'open']],
+            'return.requested' => ['screen' => 'order', 'params' => ['order_id' => 7, 'return_id' => 8]],
+            'shop.return.approved' => ['screen' => 'order', 'params' => ['order_id' => 7, 'return_id' => 8]],
+            'unknown.event' => ['screen' => 'notifications', 'params' => []],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function notificationFixtures(): array
+    {
+        return [
+            'message' => ['conversation_id' => 5, 'message_id' => 9, 'body' => 'ignored'],
+            'call' => ['call_id' => 3, 'conversation_id' => 5, 'media' => 'audio', 'call_type' => 'voice'],
+            'order.digital_ready' => ['order_id' => 7, 'status' => 'ready'],
+            'payment.refunded' => ['payment_id' => 11, 'transfer_id' => 2],
+            'vendor.sale' => ['vendor_id' => 4, 'order_id' => 7, 'amount' => 1500],
+            'order.paid' => ['order_id' => 7, 'status' => 'paid', 'vendor_id' => 4, 'carrier' => 'box', 'tracking_number' => 'T1'],
+            'order.cancelled' => ['order_id' => 7],
+            'wallet.topup' => [
+                'payment_id' => 11,
+                'payment_method_id' => 5,
+                'withdrawal_id' => 3,
+                'wallet_transaction_id' => 4,
+                'transfer_id' => 2,
+            ],
+            'wallet.transfer_received' => ['transfer_id' => 2],
+            'vendor.verified' => ['vendor_id' => 4, 'status' => 'approved', 'order_id' => 7, 'amount' => 100],
+            'seller.application_approved' => ['vendor_id' => 4],
+            'business.subscribed' => ['vendor_id' => 4, 'business_subscription_id' => 2, 'business_addon_purchase_id' => 3],
+            'membership.renewed' => ['membership_subscription_id' => 6],
+            'mingalarpar.redeemed' => [
+                'card_id' => 1,
+                'card_number' => 'MP-1',
+                'offer_id' => 2,
+                'merchant_id' => 3,
+                'redemption_id' => 4,
+                'reference' => 'REF',
+                'business_id' => 5,
+            ],
+            'job.application_received' => ['job_posting_id' => 1, 'job_application_id' => 2],
+            'job.application_withdrawn' => ['job_posting_id' => 1, 'job_application_id' => 2],
+            'job.application_message' => ['conversation_id' => 9, 'message_id' => 10],
+            'job.status_changed' => [
+                'job_posting_id' => 1,
+                'job_application_id' => 2,
+                'job_company_id' => 3,
+                'job_saved_search_id' => 4,
+                'status' => 'shortlisted',
+            ],
+            'marketplace.offer_received' => ['marketplace_listing_id' => 1, 'marketplace_offer_id' => 2],
+            'pointbid.auction_won' => [
+                'marketplace_listing_id' => 1,
+                'pointbid_auction_id' => 2,
+                'pointbid_transaction_id' => 3,
+                'pointbid_private_transaction_id' => 4,
+                'pointbid_offer_id' => 5,
+                'pointbid_private_offer_id' => 6,
+                'pointbid_prediction_id' => 7,
+            ],
+            'trade.inquiry' => ['trade_listing_id' => 1, 'trade_inquiry_id' => 2, 'status' => 'pending'],
+            'moment.liked' => ['moment_id' => 1, 'comment_id' => 2],
+            'report.received' => ['report_id' => 1, 'status' => 'open'],
+            'course.published' => ['course_id' => 1],
+            'taxi.driver_assigned' => ['ride_id' => 1, 'ride_code' => 'R1', 'status' => 'assigned', 'driver_id' => 2],
+            'trip.approaching' => ['trip_alert_id' => 1, 'ride_id' => 2, 'transport' => 'taxi', 'destination_label' => 'Hpa-An'],
+            'alert.geofence' => [
+                'trip_alert_id' => 1,
+                'context' => 'taxi',
+                'audience' => 'passenger',
+                'source_type' => 'taxi_ride',
+                'source_id' => 2,
+                'counterparty_user_id' => 3,
+                'transport' => 'taxi',
+                'destination_label' => 'Hpa-An',
+            ],
+            'ad.approved' => ['ad_id' => 1, 'status' => 'active', 'refunded' => false],
+            'bill.paid' => [
+                'payment_id' => 1,
+                'reference' => 'B1',
+                'provider_slug' => 'mpt',
+                'category' => 'topup',
+                'kind' => 'airtime',
+                'status' => 'paid',
+            ],
+            'delivery.status_changed' => [
+                'delivery_id' => 1,
+                'code' => 'D1',
+                'status' => 'picked_up',
+                'driver_user_id' => 2,
+                'courier_partner_id' => 3,
+            ],
+            'donation.received' => ['campaign_id' => 1, 'donation_id' => 2, 'plan_id' => 3, 'update_id' => 4, 'status' => 'active'],
+            'lost_found.claimed' => ['claim_id' => 1, 'post_id' => 2],
+            'lost_found.matched' => ['post_id' => 2],
+            'hire.profile_approved' => ['profile_id' => 1],
+            'hire.bid_received' => ['offer_id' => 1, 'bid_id' => 2, 'request_id' => 3, 'service_request_id' => 4, 'conversation_id' => 5],
+            'hire.offer_accepted' => ['offer_id' => 1, 'service_request_id' => 4],
+            'hire.rework_requested' => ['service_request_id' => 4, 'session_id' => 5],
+            'hire.work_completed' => ['service_request_id' => 4, 'session_id' => 9],
+            'hire.session_started' => ['session_id' => 9],
+            'hire.commission_collected' => ['service_request_id' => 4, 'invoice_id' => 7],
+            'hire.invoice_issued' => ['invoice_id' => 7, 'service_request_id' => 4],
+            'hire.payment_received' => ['invoice_id' => 7],
+            'hire.review_received' => ['review_id' => 3, 'invoice_id' => 7, 'service_request_id' => 4],
+            'hire.requested' => ['service_request_id' => 4, 'status' => 'open'],
+            'return.requested' => ['order_id' => 7, 'return_id' => 8],
+            'shop.return.approved' => ['order_id' => 7, 'return_id' => 8],
+            'unknown.event' => ['anything' => 'at all'],
+        ];
+    }
+
+    /**
+     * The launcher exactly as it shipped before the manifests took over: the same
+     * tiles, words, icons and order MiniAppsSeeder used to list by hand.
+     *
+     * @return list<array{slug: string, name: string, description: string, icon: string, position: int}>
+     */
+    private function launcherTiles(): array
+    {
+        $tiles = [
+            ['wallet', 'Wallet', 'Balance, top-ups and transfers.', 'wallet'],
+            ['shop', 'Shop', 'Everyday products delivered to your door.', 'storefront'],
+            ['music', 'Music', 'Buy and stream Myanmar music.', 'music_note'],
+            ['books', 'Books', 'Ebooks to download and read anywhere.', 'menu_book'],
+            ['restaurants', 'Restaurants', 'Find great food around you.', 'restaurant'],
+            ['promotions', 'Promotions', 'Deals and offers near you.', 'offer'],
+            ['nearby', 'Nearby', 'Discover places close to you.', 'near_me'],
+            ['businesses', 'Businesses', 'Shops and services across the city.', 'business'],
+            ['locations', 'Locations', 'Browse by township and area.', 'place'],
+            ['bus-guide', 'Bus Guide', 'How to ride YBS buses around Yangon.', 'bus'],
+            ['coupons', 'Coupons', 'Redeem promo codes at checkout.', 'local_offer'],
+            ['membership', 'Membership', 'Save more with a paid membership.', 'workspace_premium'],
+            ['mingalarpar', 'Mingalarpar', 'Discount cards for dining, shopping and travel.', 'card_membership'],
+            ['rewards', 'Rewards', 'Earn points on every purchase and climb reward tiers.', 'stars'],
+            ['red-packet', 'Red Pocket', 'Send and open lucky money with friends.', 'redeem'],
+            ['donation', 'Donations', 'Support causes and communities.', 'volunteer_activism'],
+            ['jobs', 'Jobs', 'Find work and hire talent nearby.', 'work'],
+            ['income', 'Income', 'See everything you earn and grow every income stream.', 'trending_up'],
+            ['trade', 'Trade', 'Buy and sell wholesale, retail and marketplace offers.', 'handshake'],
+            ['marketplace', 'Marketplace', 'Buy and sell new or used things near you.', 'sell'],
+            ['advertise', 'Advertise', 'Buy a 300x30 banner on Mini Apps.', 'campaign'],
+            ['learning', 'Learning', 'Learn anything with expert-led online video courses.', 'school'],
+            ['mindfulness', 'Mindfulness', 'Padee counting, guided meditation, Dhamma AI assistant, monk Q&A, books, talks and videos.', 'self_improvement'],
+            ['taxi', 'Taxi', 'Book a car, bike or premium ride on demand.', 'local_taxi'],
+            ['stays', 'Stays', 'Book hotels, resorts and homestays across Myanmar.', 'hotel'],
+            ['events', 'Events', 'Find concerts, comedy, festivals and buy tickets.', 'ticket'],
+            ['dining', 'Dining', 'Reserve tables at restaurants across Myanmar.', 'restaurant'],
+            ['cinema', 'Cinema', 'Showtimes and movie tickets at cinemas near you.', 'movie'],
+            ['tours', 'Tours', 'Day trips, treks and cultural tours with local guides.', 'tour'],
+            ['wellness', 'Wellness', 'Book gym sessions, yoga classes, spa and massage.', 'spa'],
+            ['hireme', 'HireMe!', 'Hire verified professionals on demand or find work with live bids.', 'handyman'],
+            ['bills', 'Mobile & Bills', 'Top up phones, buy data packages and pay electricity or water bills.', 'receipt_long'],
+            ['weather', 'Natural Disasters & Alerts', 'ငလျင်၊ ဆူနာမီ၊ မုန်တိုင်း၊ ရေကြီး၊ မြေပြစ်ကျနှင့် လေထုအရည်အသွေး သတိပေးချက်များ။', 'warning'],
+            ['delivery', 'Delivery & Logistics', 'Parcel Tracking၊ Delivery Booking၊ Courier Services နှင့် Order Tracking။', 'local_shipping'],
+            ['dictionary', 'Myanmar Dictionary', 'Myanmar-English Dictionary၊ Translation၊ Voice Search နှင့် Learning။', 'translate'],
+            ['public-services', 'Public Services', 'Government services, required documents and office contacts.', 'account_balance'],
+            ['market-prices', 'Market Prices', 'ငှက်ပျောသီး၊ ဆေးလိပ်၊ မုန့်၊ လောင်စာဆီ၊ ရွှေ အစရှိသည့် နေ့စဉ်ဈေးနှုန်းများ။', 'price_check'],
+            ['moments', 'Moments', 'Share photos and updates with your friends.', 'image'],
+            ['trip-alerts', 'Trip Alerts', 'Get a reminder as you approach or reach your destination by taxi, bus or any other ride.', 'notifications_active'],
+            ['lost-found', 'Lost & Found', 'Report a lost item or return something you found, with a reward held until handover.', 'search'],
+            ['flight-radar', 'Flight Radar', 'ပျံသန်းနေသော လေယာဉ်များ၏ တည်နေရာ၊ အမြင့်နှင့် အလျင်။', 'near_me'],
+            ['suite', 'Business Suite', 'Run your business end to end: books, the counter, customers, tickets and answers.', 'workspace_premium'],
+            ['awards', 'Awards', 'Vote for your favourites and follow the results live.', 'trophy'],
+            ['live', 'Live', 'Watch football, boxing, UFC and MMA as they air, and follow the scores.', 'sports'],
+            ['shorts', 'Shorts', 'Watch and publish vertical clips from Atutu creators.', 'shorts'],
+            ['go', 'On the Go', 'Run your day of work and sales from anywhere, with every earning app in reach.', 'bolt'],
+        ];
+
+        return array_map(
+            static fn (array $row, int $position): array => [
+                'slug' => $row[0],
+                'name' => $row[1],
+                'description' => $row[2],
+                'icon' => $row[3],
+                'position' => $position,
+            ],
+            $tiles,
+            array_keys($tiles),
+        );
+    }
+
+}

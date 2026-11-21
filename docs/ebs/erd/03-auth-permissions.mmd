@@ -1,0 +1,68 @@
+erDiagram
+    %% Authentication and permissions: seat tiers + granular layer on top
+
+    suite_workspaces ||--o{ suite_role_permissions : "grant matrix"
+    suite_workspaces ||--o{ suite_user_permissions : "member overrides"
+    suite_workspaces ||--o{ suite_module_permissions : "capability floors"
+    suite_workspaces ||--o{ suite_field_permissions : "field visibility"
+    suite_workspaces ||--o{ suite_access_policies : "ordered rules"
+    suite_permissions ||--o{ suite_role_permissions : ""
+    suite_permissions ||--o{ suite_user_permissions : ""
+    suite_members ||--o{ suite_user_permissions : "member_id"
+    suite_members ||--o{ suite_role_permissions : "granted_by_member_id"
+    users ||--o{ personal_access_tokens : "Sanctum tokens"
+
+    suite_members {
+        bigint id PK
+        string role "tier baseline"
+        json app_roles "per-app role overrides"
+    }
+    suite_permissions {
+        bigint id PK
+        string app "crm|accounting|desk|help-center|gold-pos"
+        string key "leads.convert|documents.approve|..."
+        string label
+        boolean is_system
+    }
+    suite_role_permissions {
+        bigint id PK
+        bigint workspace_id FK
+        string app
+        string role "seat role receiving the grant"
+        bigint permission_id FK
+        bigint granted_by_member_id FK "nullable"
+    }
+    suite_user_permissions {
+        bigint id PK
+        bigint workspace_id FK
+        bigint member_id FK
+        bigint permission_id FK
+        string effect "allow|deny"
+        timestamp expires_at "nullable"
+    }
+    suite_module_permissions {
+        bigint id PK
+        bigint workspace_id FK
+        string app
+        string subject_type
+        string action "create|update|delete|export"
+        string min_role
+    }
+    suite_field_permissions {
+        bigint id PK
+        bigint workspace_id FK
+        string app
+        string subject_type
+        string field
+        string role
+        string mode "hidden|readonly"
+    }
+    suite_access_policies {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        string effect "allow|deny"
+        json conditions "FilterGrammar shape"
+        int priority
+        boolean is_active
+    }

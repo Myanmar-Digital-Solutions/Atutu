@@ -1,0 +1,167 @@
+/* ------------------------------------------------------------------ *
+ * HireMe! v2
+ * ------------------------------------------------------------------ */
+
+.hire-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.hire-action { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); text-align: left; cursor: pointer; }
+.hire-action:hover { border-color: var(--accent); }
+.hire-action-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); flex: 0 0 auto; }
+.hire-action-icon svg { width: 18px; height: 18px; }
+.hire-action-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hire-action-text strong { font-size: 13px; }
+.hire-action-text span { font-size: 11.5px; color: var(--muted); }
+
+.hire-note { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--text); font-size: 13px; }
+.hire-note svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--accent); }
+.hire-note.hire-negative { background: var(--danger-soft); }
+.hire-note.hire-negative svg { color: var(--danger); }
+.hire-negative { color: var(--danger); }
+
+.hire-segment { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hire-segment-btn { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--input-bg); color: var(--text); text-align: left; cursor: pointer; }
+.hire-segment-btn strong { font-size: 12.5px; }
+.hire-segment-btn span { font-size: 10.5px; color: var(--muted); }
+.hire-segment-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+.hire-segment-btn.active strong { color: var(--accent); }
+.hire-segment-btn.locked, .hire-segment-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.hire-segment-btn.locked:hover, .hire-segment-btn:disabled:hover { border-color: var(--line); }
+
+.hire-extras { display: flex; flex-direction: column; gap: 12px; }
+.hire-fee-box { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--input-bg); }
+.hire-fee-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.hire-fee-line strong { font-weight: 700; }
+
+.hire-filters { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.hire-filters .mini-select { flex: 1 1 150px; }
+.hire-filters .chip-btn { display: inline-flex; align-items: center; gap: 6px; }
+.hire-filters .chip-btn svg { width: 15px; height: 15px; }
+
+.hire-actions-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.hire-actions-row .btn { display: inline-flex; align-items: center; gap: 6px; width: auto; }
+.hire-actions-row .btn svg { width: 15px; height: 15px; }
+
+.hire-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.hire-tags-select { padding: 2px 0; }
+
+.hire-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(91, 33, 182, 0.08)); border: 1px solid rgba(124, 58, 237, 0.22); }
+.hire-next-text { display: flex; flex-direction: column; gap: 2px; }
+.hire-next-text span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.hire-next-text strong { font-size: 15px; }
+
+.hire-inline-form { display: flex; flex-direction: column; gap: 8px; }
+.hire-inline-form summary { list-style: none; cursor: pointer; }
+.hire-inline-form summary::-webkit-details-marker { display: none; }
+.hire-inline-form form { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: var(--input-bg); }
+.hire-inline-block { display: flex; flex-direction: column; gap: 10px; }
+.hire-flash { box-shadow: 0 0 0 2px var(--accent), var(--shadow-sm); transition: box-shadow 0.2s ease; }
+
+.hire-session-list, .hire-offer-list, .hire-applicant-list, .hire-review-list, .hire-invoice-list { display: flex; flex-direction: column; gap: 10px; }
+.hire-session-card, .hire-offer-card, .hire-applicant, .hire-review { display: flex; flex-direction: column; gap: 9px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.hire-session-head, .hire-offer-head, .hire-review-head, .hire-chat-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.hire-session-head strong, .hire-offer-head strong, .hire-chat-head strong { font-size: 14px; }
+.hire-session-meta, .hire-offer-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); }
+.hire-session-meta span, .hire-offer-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.hire-session-meta svg, .hire-offer-meta svg { width: 14px; height: 14px; }
+.hire-offer-eyebrow { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 2px; }
+.hire-offer-total { display: flex; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 13px; }
+.hire-offer-total strong { font-weight: 800; }
+.hire-terms { margin: 0; font-size: 12.5px; color: var(--muted); white-space: pre-wrap; }
+
+.hire-applicant-head { display: flex; align-items: center; gap: 10px; }
+.hire-applicant-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.hire-applicant-body strong { font-size: 13.5px; }
+
+.hire-invoice-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); text-align: left; cursor: pointer; }
+.hire-invoice-row:hover { border-color: var(--accent); }
+.hire-invoice-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hire-invoice-main strong { font-size: 13.5px; }
+.hire-invoice-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: 0 0 auto; }
+.hire-invoice-side strong { font-size: 13.5px; }
+
+.hire-bill, .hire-payment-box { display: flex; flex-direction: column; gap: 7px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.hire-line-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+.hire-line-item.muted { color: var(--muted); font-size: 12.5px; }
+.hire-line-item.total { padding-top: 7px; border-top: 1px dashed var(--line); font-size: 14.5px; font-weight: 800; }
+.hire-bio { margin: 0; font-size: 13px; line-height: 1.5; }
+
+.hire-stars { display: inline-flex; gap: 1px; color: var(--line); }
+.hire-star svg { width: 14px; height: 14px; }
+.hire-star.on { color: #f59e0b; }
+.hire-review p { margin: 0; font-size: 13px; line-height: 1.5; }
+.hire-review .hire-review-head { align-items: center; flex-wrap: wrap; }
+.hire-review-reply { padding: 9px 11px; border-radius: 10px; background: var(--input-bg); }
+.hire-review-reply p { margin: 2px 0 0; font-size: 12.5px; }
+.hire-check { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
+
+.hire-timeline { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; }
+.hire-timeline-row { display: flex; gap: 10px; padding: 6px 0; }
+.hire-timeline-dot { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+.hire-timeline-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hire-timeline-text { font-size: 12.5px; }
+
+.composer-hire { padding: 0 12px 6px; }
+.composer-hire-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid rgba(124, 58, 237, 0.3); border-radius: 99px; background: rgba(124, 58, 237, 0.1); color: #7c3aed; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.composer-hire-btn svg { width: 15px; height: 15px; }
+.composer-hire-btn:hover { background: rgba(124, 58, 237, 0.16); }
+
+.bubble.hire-bubble { padding: 0; background: transparent; max-width: min(360px, 86vw); }
+.hire-chat-card { display: flex; flex-direction: column; gap: 9px; padding: 13px 14px; border: 1px solid rgba(124, 58, 237, 0.25); border-radius: 14px; background: var(--panel); }
+.hire-chat-rows { display: flex; flex-direction: column; gap: 4px; }
+.hire-chat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
+.hire-chat-row strong { color: var(--text); font-weight: 600; font-size: 12px; }
+.hire-chat-total { display: flex; justify-content: space-between; gap: 10px; padding-top: 7px; border-top: 1px dashed var(--line); font-size: 13px; }
+.hire-chat-total strong { font-weight: 800; }
+.hire-bubble .hire-actions-row { gap: 6px; }
+.hire-bubble .btn { padding: 5px 9px; font-size: 11.5px; }
+
+/* Post-payment rating overlay */
+
+.hire-rating-modal { width: min(430px, calc(100vw - 28px)); }
+.hire-rating-head { align-items: flex-start; padding: 16px 16px 8px 20px; }
+.hire-rating-head h2 { font-size: 19px; }
+.hire-rating-head p { margin: 3px 0 0; overflow-wrap: anywhere; }
+.hire-rating-body { display: flex; flex-direction: column; gap: 14px; padding: 4px 20px 18px; }
+.hire-rating-form { display: flex; flex-direction: column; gap: 14px; }
+.hire-rating-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--text); font-size: 12.5px; line-height: 1.45; }
+.hire-rating-stars { display: flex; justify-content: center; gap: 6px; }
+.hire-rating-star {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--line);
+    cursor: pointer;
+    transition: transform 0.12s ease, color 0.12s ease;
+}
+.hire-rating-star svg { width: 32px; height: 32px; }
+.hire-rating-star:hover, .hire-rating-star:focus-visible { color: #fbbf24; transform: translateY(-2px); }
+.hire-rating-star.on { color: #f59e0b; }
+.hire-rating-label { margin: 0; min-height: 20px; text-align: center; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.hire-rating-tags { display: flex; flex-direction: column; gap: 7px; }
+.hire-rating-tags-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
+.hire-rating-modal textarea.mini-input { min-height: 84px; resize: vertical; }
+.hire-rating-modal .modal-actions { padding: 0; margin-top: 2px; }
+.hire-rating-modal .modal-actions .btn { min-height: 44px; }
+
+.hire-countdown { font-variant-numeric: tabular-nums; font-weight: 600; }
+.hire-countdown.is-expired { color: var(--danger); }
+
+.hire-earnings-alert { flex-wrap: wrap; }
+.hire-earnings-alert .btn { margin-left: auto; }
+
+.hire-chart { display: flex; align-items: flex-end; gap: 8px; padding: 4px 0 2px; }
+.hire-chart-col { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.hire-chart-value { font-size: 10.5px; font-weight: 700; color: var(--muted); min-height: 14px; font-variant-numeric: tabular-nums; }
+.hire-chart-bar { display: flex; align-items: flex-end; width: 100%; height: 104px; border-radius: 8px; background: var(--input-bg); overflow: hidden; }
+.hire-chart-bar span { display: block; width: 100%; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #8b5cf6, #5b21b6); }
+.hire-chart-label { font-size: 11px; color: var(--muted); }
+
+@media (max-width: 520px) {
+    .hire-segment { grid-template-columns: 1fr; }
+    .hire-next { flex-direction: column; align-items: flex-start; }
+    .hire-chart-bar { height: 84px; }
+}

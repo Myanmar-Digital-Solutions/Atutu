@@ -1,0 +1,295 @@
+{
+  "purpose": "Capability bar for the Atutu Business Suite, read off Zoho's product line. Zoho ships the same four apps Atutu is building (Books, CRM, Desk, plus a help centre), so its listing is used here as a specification reference, not as a competitor survey.",
+  "updated_on": "2026-11-20",
+  "suite_source": "app/Modules/Suite/Support/SuiteApps.php",
+  "verdicts": {
+    "core": "Defines the bar for a suite app Atutu is already building, or a primitive those apps cannot work without.",
+    "adjacent": "Atutu already has this capability in a consumer module; the suite should reuse or expose it rather than rebuild it.",
+    "later": "A real capability with no Atutu equivalent yet, but not on the current four-app path.",
+    "skip": "No place in a Myanmar consumer super-app or in the workspace suite; recorded so the decision is not relitigated.",
+    "bundle": "A Zoho packaging of several apps, not a capability of its own. Useful as evidence for how Atutu should bundle the suite."
+  },
+  "apps": {
+    "accounting": {
+      "zoho_bar": ["books", "invoice", "payments", "checkout", "billing", "inventory"],
+      "atutu_start": [
+        "Wallet's double-entry ledger and ledger_periods/ledger_reconciliations tables already model accounts, postings and period close for platform money; the suite needs the same shape per workspace, in workspace currency.",
+        "The Invoices module is a read-only projection, not an invoice engine: InvoiceAdapter exposes only listFor/findFor over 18 adapters (ShopOrder, TaxiRide, HireInvoice, StayInvoice, TicketOrder, TradeOrder, ...) and the routes are GET plus an email POST. So Books must author its own invoice entity; what is already paid for is the document view, PDF and email delivery.",
+        "hire_invoices is the closest existing authored invoice: a number, a sequence, customer and counterparty, and issued/payment_sent/paid/overdue/disputed/void transitions. Books' receivable document should copy that shape rather than invent one.",
+        "Shop keeps a real inventory ledger (inventory_transactions) written on checkout, cancel, return and manual adjustment; that is the stock half of Books.",
+        "Money movement goes through Wallet/Payments in ATT; nothing in the suite may create a second balance."
+      ],
+      "do_not_copy": [
+        "Zoho Books' multi-currency revaluation and 100+ tax jurisdictions. Atutu is single-currency (ATT) with no VAT infrastructure in the seed data yet.",
+        "Bank feeds. Myanmar retail bank feeds are not available to Atutu; reconciliation stays manual with statement upload."
+      ],
+      "open_questions": [
+        "Does a workspace post to its own chart of accounts or share the platform ledger? The migration comment says a workspace must never leak into the public businesses directory, which implies a separate one.",
+        "fiscal_month_start defaults to 4 (April), which matches Myanmar's fiscal year; confirm whether reporting periods key off it."
+      ]
+    },
+    "crm": {
+      "zoho_bar": ["crm", "bigin", "forms", "campaigns", "marketing-automation", "salesiq"],
+      "atutu_start": [
+        "Start at Bigin's scope, not CRM's: contacts, companies, deals, one pipeline, activities. Zoho CRM adds workflows, blueprints, forecasting, CPQ and an AI assistant, none of which a first workspace pipeline needs.",
+        "BusinessAccounts already has BusinessBroadcast with segments and scheduling; that becomes the campaign surface once it can address CRM segments instead of its own list.",
+        "Contacts holds the address book and phone matching; a CRM contact must be able to reference an Atutu user by blind-indexed phone rather than duplicate the number.",
+        "Trade already collects structured buyer enquiries (RFQs, quotes, tenders). A lead is the same shape arriving from a form instead of from a buyer, so the two should share one pipeline record."
+      ],
+      "do_not_copy": [
+        "Territory management, revenue forecasting and sales analytics for a first pipeline; Myanmar SMB sellers track a handful of open deals, not hundreds.",
+        "Zoho's own social integrations. Atutu's social reach is Facebook, which is a Moments/Social concern, not a CRM module."
+      ],
+      "open_questions": [
+        "Does a workspace CRM own its contacts, or are customer relationships platform-level and merely projected into a workspace? The persona model says a seller's customers are also Atutu members.",
+        "Lead capture from a public business page needs a write path that does not let an anonymous visitor spam a workspace pipeline."
+      ]
+    },
+    "desk": {
+      "zoho_bar": ["desk", "teaminbox", "fsm"],
+      "atutu_start": [
+        "Reports already runs a submission, queue and resolution flow with moderation, and Mingalarpar already runs a merchant support path with bill-proof approval. Desk is that pattern generalised to a workspace with agents, priorities and SLAs.",
+        "Notifications carries the delivery and deep-link target; a ticket only needs to raise and follow events, never to send.",
+        "Chat gives the real-time channel; a ticket is the durable record around a conversation."
+      ],
+      "do_not_copy": [
+        "Assist and Lens (remote desktop and AR support). Not reachable from a super-app client and out of scope for the suite.",
+        "Zoho's knowledge-base half belongs in help-center, not Desk."
+      ],
+      "open_questions": [
+        "Does a customer of a workspace need a seat to raise a ticket? Probably not, which means Desk needs an unauthenticated intake path distinct from SuiteAccess."
+      ]
+    },
+    "help-center": {
+      "zoho_bar": ["learn", "sites", "landingpage", "cpaas"],
+      "atutu_start": [
+        "PublicServices already stores services, offices, documents and numbered steps: a curated answer structure is proven in this codebase and is the closest existing shape.",
+        "Mindfulness carries user-contributed articles with review (contribution review landed 2027_03_07), which is the article workflow a help centre needs.",
+        "Dictionary proves bilingual (EN/MY) content with search in both languages; a Myanmar help centre has to be bilingual by default."
+      ],
+      "do_not_copy": [
+        "Zoho Writer/Sheet/Show: Atutu is not a document editor and should not become one.",
+        "CommunitySpaces; Chat and Moments already own community, and a forum inside a super-app competes with them."
+      ],
+      "open_questions": [
+        "Is a help centre public (SEO-visible business pages) or workspace-internal? Zoho Sites makes it public, which conflicts with the migration note that a workspace must never leak into the directory."
+      ]
+    }
+  },
+  "platform_primitives": [
+    {
+      "key": "calendar",
+      "zoho_reference": ["calendar", "bookings"],
+      "needed_by": ["crm", "desk", "accounting"],
+      "atutu_state": "No calendar primitive exists. HireMe runs scheduled jobs, Bookings runs event dates and Invoices runs due dates, each with its own columns.",
+      "action": "A workspace-level activity/due-date model is what CRM tasks, Desk SLA due-by and invoice reminders all need. Build it once under Suite rather than per app."
+    },
+    {
+      "key": "todo",
+      "zoho_reference": ["todo", "crm"],
+      "needed_by": ["crm", "desk"],
+      "atutu_state": "Absent.",
+      "action": "Fold into the same activity record as calendar; a separate tasks app is not warranted."
+    },
+    {
+      "key": "file-storage",
+      "zoho_reference": ["workdrive"],
+      "needed_by": ["accounting", "crm", "desk"],
+      "atutu_state": "Disks exist per module (market offer images, bill proofs, avatar disk, media disk) with no shared workspace-scoped storage.",
+      "action": "Tickets, invoices and CRM deals all attach files. Give the suite one workspace-scoped storage path with per-app prefixes before each app invents its own."
+    },
+    {
+      "key": "reporting",
+      "zoho_reference": ["analytics", "analytics-plus", "ai-dashboard-generator"],
+      "needed_by": ["accounting", "crm", "desk"],
+      "atutu_state": "Analytics is INCOMPLETE per the feature inventory (admin aggregations only); Shop vendors have their own analytics endpoint.",
+      "action": "Every suite app will want counts, trends and an export. One per-workspace report surface, fed by each app, avoids four bespoke dashboards."
+    },
+    {
+      "key": "automation",
+      "zoho_reference": ["flow", "marketing-automation", "commandcenter", "rpa"],
+      "needed_by": ["crm", "desk"],
+      "atutu_state": "Integrations has an outbox, signed webhooks with retries and an event bridge, and every module emits events. Nothing composes them into user rules.",
+      "action": "Zoho's differentiator is rule engines on top of records. Atutu already has the event substrate; a small trigger/action layer per app is the highest-leverage later addition, not the first."
+    }
+  ],
+  "candidate_suite_apps": [
+    {
+      "app": "People (HR)",
+      "zoho_reference": ["people", "recruit", "shifts", "workerly", "payroll"],
+      "atutu_reuse": ["Jobs for vacancies", "Dining and Mingalarpar merchants already have staff-shaped data", "Suite members and roles before any HR app exists"],
+      "why": "Attendance, shift rostering and payroll are the daily operational tools of Myanmar retail and food businesses, which are Atutu's active sellers. Zoho splits this across four apps; one workspace app covering staff, roster and payslip is enough.",
+      "effort": "large"
+    },
+    {
+      "app": "POS",
+      "zoho_reference": ["pos", "commerce", "checkout", "inventory"],
+      "atutu_reuse": ["Shop catalog, stock and orders", "Mingalarpar merchant portal and coupon redemption", "Wallet QR pay"],
+      "why": "Counter sales in ATT via a phone, settling into the same ledger as online Shop stock, is closer to Atutu's existing strengths than a marketing suite is.",
+      "effort": "medium",
+      "built_as": "gold-pos - built as the counter of a Myanmar gold shop rather than a general till: whole-microgram weights, fineness per thousand, six ticket kinds (buy, sell, exchange, melt, transfer, adjust), pawn custody and per-branch reports, every ticket posting its journal through Books. See docs/atutu/ATUTU_SUITE_CAPABILITY_MAP.md section 4.5."
+    },
+    {
+      "app": "Social",
+      "zoho_reference": ["social", "campaigns", "landingpage", "linkthread"],
+      "atutu_reuse": ["Moments posting and audience", "BusinessAccounts broadcasts", "BusinessAccounts AI page layouts for business pages"],
+      "why": "Myanmar commerce runs on Facebook. A merchant planning posts and linking one bio page is a small feature with outsized pull; it is also the lead source a CRM then captures.",
+      "effort": "medium"
+    },
+    {
+      "app": "Projects",
+      "zoho_reference": ["projects", "sprints", "fsm"],
+      "atutu_reuse": ["HireMe sessions and disputes", "Delivery bookings and tracking"],
+      "why": "Useful for service sellers (contractors, wedding, tailoring) who need a job checklist per customer. Lower priority than HR and POS because the money path is already covered by HireMe.",
+      "effort": "medium"
+    }
+  ],
+  "do_not_build": [
+    "Email hosting, domains and DNS (mail, domains, clouddns) - Atutu is not an email or registrar provider.",
+    "Office editing (writer, sheet, show, office-suite, office-integrator, pdf-editor) - consumers are served by a document viewer, not an editor.",
+    "Endpoint, patch, MDM, certificate, vulnerability and SIEM tooling (the ManageEngine block) - enterprise IT operations, and Atutu's own equivalents (Devices, Security, audit_logs) are platform internals, not merchant products.",
+    "Identity provider and remote-access tooling (directory, identity360, identity-access, vault, assist, lens, remote-access-plus, ulaa-enterprise) - Atutu already runs phone OTP plus Sanctum abilities; reselling IAM is a different company.",
+    "Chemistry, RPA, test automation, ETL and low-code app platforms (chemstudio, rpa, qengine, dataprep, creator, catalyst, vertical-studio, qntrl) - developer products, not suite apps."
+  ],
+  "products": {
+    "crm": {"app": "crm", "verdict": "core", "module": "BusinessAccounts", "note": "The bar for the Crm app; Atutu should not attempt its workflow engine, blueprints or forecasting in v1."},
+    "bigin": {"app": "crm", "verdict": "core", "module": null, "note": "The right v1 size: contacts, companies, deals, pipeline, activities."},
+    "sign": {"app": null, "verdict": "later", "module": "HireMe", "note": "Named as a gap in the HireMe inventory line (no e-signature); useful for Trade contracts and workspace offers."},
+    "voice": {"app": null, "verdict": "later", "module": "Calls", "note": "Contact centre with queues and IVR. Calls is peer WebRTC with no TURN yet, so a PSTN/IVR layer is a separate product decision."},
+    "forms": {"app": "crm", "verdict": "later", "module": "PublicServices", "note": "Lead capture is how a Myanmar CRM fills itself from a business page; needs abuse limits on anonymous writes."},
+    "bookings": {"app": null, "verdict": "adjacent", "module": "Bookings", "note": "HireMe scheduled jobs plus BookingEvents already cover appointment scheduling."},
+    "routeiq": {"app": null, "verdict": "adjacent", "module": "Taxi", "note": "Taxi fixed routes and Delivery quoting exist; optimal multi-stop routing does not."},
+    "salesiq": {"app": null, "verdict": "later", "module": "Chat", "note": "Live chat widget on a public business page; Chat is in-app only today."},
+    "pos": {"app": null, "verdict": "later", "module": "Mingalarpar", "note": "See candidate_suite_apps; counter sales is arguably the strongest fifth app."},
+    "trainercentral": {"app": null, "verdict": "adjacent", "module": "Learning", "note": "Course/lesson/progress with certificates exists; external-partner training portals are not a suite concern."},
+    "thrive": {"app": null, "verdict": "adjacent", "module": "Rewards", "note": "Loyalty accounts, tiers and Mingalarpar coupons already cover reward, retain and grow."},
+    "dap": {"app": null, "verdict": "skip", "module": null, "note": "In-product adoption guidance; nothing in Atutu sells software adoption to a third party."},
+    "commandcenter": {"app": "crm", "verdict": "later", "module": "Notifications", "note": "Journey orchestration; see platform primitive automation."},
+    "touchpoint": {"app": null, "verdict": "skip", "module": "Contacts", "note": "Event networking and card capture; Atutu's Contacts plus business QR already do the useful half."},
+
+    "campaigns": {"app": "crm", "verdict": "adjacent", "module": "BusinessAccounts", "note": "BusinessBroadcast with segments and schedule is the seed; it should address CRM segments."},
+    "social": {"app": null, "verdict": "later", "module": "Moments", "note": "Multi-channel scheduling for Facebook-first sellers; see candidate_suite_apps."},
+    "backstage": {"app": null, "verdict": "adjacent", "module": "Bookings", "note": "BookingEvents, BookingTicketType and BookingTicketOrder give the ticketing spine already."},
+    "sites": {"app": null, "verdict": "adjacent", "module": "BusinessAccounts", "note": "AI BusinessPageLayout plus businesses.page_layout is Atutu's website-builder equivalent."},
+    "survey": {"app": null, "verdict": "later", "module": null, "note": "No survey engine; would feed Marketplace trust and PublicServices feedback."},
+    "domains": {"app": null, "verdict": "skip", "module": null, "note": "Registrar and DNS business."},
+    "marketing-automation": {"app": "crm", "verdict": "later", "module": "Notifications", "note": "Depends on the automation primitive; premature before a CRM pipeline exists."},
+    "pagesense": {"app": null, "verdict": "skip", "module": null, "note": "Web CRO personalisation; Atutu's public surface is app tiles, not landing traffic."},
+    "webinar": {"app": null, "verdict": "adjacent", "module": "Bookings", "note": "Live broadcast and second-screen cues just landed on booking_events (2027_03_08)."},
+    "communityspaces": {"app": null, "verdict": "adjacent", "module": "Chat", "note": "Chat has groups but no channels or communities; that gap is a Chat decision, not a suite app."},
+    "landingpage": {"app": null, "verdict": "adjacent", "module": "BusinessAccounts", "note": "Same AI page layout as sites, one page per campaign."},
+    "publish": {"app": null, "verdict": "skip", "module": "MiniApps", "note": "Syndics listings to Google and directories; Atutu is itself the Myanmar directory."},
+    "linkthread": {"app": null, "verdict": "later", "module": "Users", "note": "Link-in-bio is a small, high-recognisability feature for creator sellers."},
+
+    "commerce": {"app": null, "verdict": "adjacent", "module": "Shop", "note": "Shop covers catalog, variants, inventory, cart, checkout, returns and vendor earnings."},
+
+    "desk": {"app": "desk", "verdict": "core", "module": "Reports", "note": "The bar for the Desk app; Reports plus the Mingalarpar bill-proof queue are the closest existing flows."},
+    "assist": {"app": null, "verdict": "skip", "module": null, "note": "Unattended remote access is outside a super-app client."},
+    "fsm": {"app": null, "verdict": "later", "module": "HireMe", "note": "Field technicians, parts and job sheets; overlaps HireMe sessions and Delivery tracking."},
+    "lens": {"app": null, "verdict": "skip", "module": null, "note": "AR remote assistance."},
+    "solo": {"app": null, "verdict": "adjacent", "module": "HireMe", "note": "The all-in-one solopreneur toolkit is close to what Atutu already gives a verified professional: profile, offers, sessions, invoices, settlement."},
+
+    "books": {"app": "accounting", "verdict": "core", "module": "Invoices", "note": "The bar for the Accounting app: chart of accounts, authored invoices, bills, payments against them, reconciliation, statements. Atutu supplies the ledger mechanics and the document renderer, not the authoring."},
+    "expense": {"app": "accounting", "verdict": "later", "module": "Wallet", "note": "Employee claims and approvals; a real need once a workspace has more than the owner."},
+    "payroll": {"app": null, "verdict": "later", "module": null, "note": "Bundled under the candidate People app; payroll tax filing is Myanmar-specific and not a Zoho port."},
+    "inventory": {"app": "accounting", "verdict": "core", "module": "Shop", "note": "Shop's inventory ledger is the mechanism; Books needs it keyed to a workspace and its own valuation."},
+    "billing": {"app": "accounting", "verdict": "adjacent", "module": "Invoices", "note": "Recurring billing already runs through BusinessAccounts and Memberships subscriptions with proration."},
+    "spend": {"app": null, "verdict": "skip", "module": "Wallet", "note": "Corporate cards and spend control assume a PSP rail Atutu does not have."},
+    "procurement": {"app": null, "verdict": "adjacent", "module": "Trade", "note": "Trade v2 runs organizations, suppliers, RFQs, quotes and negotiations; purchase orders and GRN remain the documented gap."},
+    "practice": {"app": null, "verdict": "skip", "module": null, "note": "Practice management for accounting firms; Atutu's sellers are not firms."},
+    "checkout": {"app": "accounting", "verdict": "adjacent", "module": "Payments", "note": "Payment pages sit on Payments, which still only has a mock driver."},
+    "invoice": {"app": "accounting", "verdict": "core", "module": "Invoices", "note": "Free-standing invoicing is Zoho's customer acquisition hook and Atutu's sharpest gap: the Invoices module renders documents from other modules but a seller cannot raise one for their own customer."},
+    "payments": {"app": "accounting", "verdict": "adjacent", "module": "Payments", "note": "ATT wallet settlement plus a PSP gap; no Zoho-style unified payments today."},
+
+    "classes": {"app": null, "verdict": "adjacent", "module": "Learning", "note": "Courses, sections, lessons, enrollment, progress and certificates exist; grading and live classes do not."},
+
+    "mail": {"app": null, "verdict": "skip", "module": null, "note": "Deliberate: Atutu is not an email provider. NotificationMailer already sends an opt-in side channel filtered by notification type, which is the useful half; hosting mailboxes is a different business."},
+    "workdrive": {"app": "platform", "verdict": "core", "module": null, "note": "See platform primitive file-storage; every suite app attaches files and each module today keeps its own disk path."},
+    "cpaas": {"app": null, "verdict": "adjacent", "module": "Integrations", "note": "SMS plus push plus webhooks exist internally as drivers; exposing them as a merchant API is a separate product."},
+    "learn": {"app": "help-center", "verdict": "adjacent", "module": "Learning", "note": "The knowledge-management half is what help-center should look like, minus course mechanics."},
+    "cliq": {"app": null, "verdict": "adjacent", "module": "Chat", "note": "Chat gives team messaging; per-workspace group binding is the missing piece."},
+    "meeting": {"app": null, "verdict": "adjacent", "module": "Calls", "note": "1:1 and group WebRTC via Reverb; no scheduling, no dial-in, no TURN."},
+    "notebook": {"app": null, "verdict": "skip", "module": "Mindfulness", "note": "Personal notes; Mindfulness articles cover the publishing case."},
+    "teaminbox": {"app": "desk", "verdict": "later", "module": null, "note": "A shared inbox is the lighter front door to Desk, but it needs an inbound address to read; today mail only goes out."},
+    "connect": {"app": null, "verdict": "later", "module": "Notifications", "note": "Employee intranet; folds into the candidate People app as announcements."},
+    "tables": {"app": "platform", "verdict": "later", "module": null, "note": "Spreadsheet-database hybrid; the practical need behind it is bulk import/export for workspace records, which admin CSV already proves."},
+    "writer": {"app": null, "verdict": "skip", "module": null, "note": "Document editor."},
+    "vani": {"app": null, "verdict": "skip", "module": null, "note": "Whiteboard collaboration."},
+    "office-integrator": {"app": null, "verdict": "skip", "module": null, "note": "Embedded editors SDK."},
+    "sheet": {"app": null, "verdict": "skip", "module": null, "note": "Spreadsheet editor."},
+    "show": {"app": null, "verdict": "skip", "module": null, "note": "Slides editor."},
+    "office-suite": {"app": null, "verdict": "skip", "module": null, "note": "Bundling of the above."},
+    "calendar": {"app": "platform", "verdict": "core", "module": null, "note": "See platform primitive calendar; CRM activities, Desk SLAs and invoice due dates each reinvented it."},
+    "todo": {"app": "platform", "verdict": "core", "module": null, "note": "Fold into the same activity record as calendar."},
+    "pdf-editor": {"app": null, "verdict": "skip", "module": "Invoices", "note": "Editing is out of scope; invoice PDF generation is a real and already-needed output."},
+    "chemstudio": {"app": null, "verdict": "skip", "module": null, "note": "Chemistry drawing tool."},
+
+    "people": {"app": null, "verdict": "later", "module": "BusinessAccounts", "note": "Candidate People app; BusinessMember already models staff rows and predates suite_members."},
+    "recruit": {"app": null, "verdict": "adjacent", "module": "Jobs", "note": "Jobs runs postings, applications and employer accounts; no ATS pipeline or interview scheduling."},
+    "shifts": {"app": null, "verdict": "later", "module": "Dining", "note": "Rostering and time tracking for retail and food sellers, which are Atutu's active vendors."},
+    "workerly": {"app": null, "verdict": "skip", "module": null, "note": "Staffing-agency marketplace."},
+
+    "contracts": {"app": null, "verdict": "later", "module": "Trade", "note": "Explicitly listed as missing in the Trade gap line; pairs with sign."},
+    "start": {"app": null, "verdict": "adjacent", "module": "PublicServices", "note": "Company formation maps to the public-services documents and steps catalogue."},
+
+    "vault": {"app": null, "verdict": "skip", "module": "Auth", "note": "Password manager; Atutu authenticates by phone OTP."},
+    "directory": {"app": null, "verdict": "skip", "module": "Auth", "note": "Workforce IAM and SSO."},
+    "creator": {"app": null, "verdict": "skip", "module": null, "note": "Low-code app platform."},
+    "catalyst": {"app": null, "verdict": "skip", "module": null, "note": "Serverless cloud."},
+    "rpa": {"app": null, "verdict": "skip", "module": null, "note": "Desktop automation; the suite equivalent is the automation primitive."},
+    "eprotect": {"app": null, "verdict": "skip", "module": null, "note": "Email security and archiving."},
+    "qengine": {"app": null, "verdict": "skip", "module": null, "note": "Atutu tests with PHPUnit across a large feature suite already."},
+    "ulaa-enterprise": {"app": null, "verdict": "skip", "module": null, "note": "Managed browser."},
+    "oneauth": {"app": null, "verdict": "later", "module": "Auth", "note": "Genuine platform gap: the feature inventory records no MFA on an account that can hold wallet money."},
+    "toolkit": {"app": null, "verdict": "skip", "module": null, "note": "IT admin lookup utilities."},
+    "fortify": {"app": null, "verdict": "skip", "module": null, "note": "Secure-coding training."},
+
+    "endpoint-central": {"app": null, "verdict": "skip", "module": "Devices", "note": "UEM for corporate endpoints."},
+    "servicedesk-plus": {"app": "desk", "verdict": "skip", "module": null, "note": "ITSM for internal IT. Atutu's Desk serves a merchant's customers, which is a different queue; keep that distinction deliberately."},
+    "opmanager-nexus": {"app": null, "verdict": "skip", "module": "Integrations", "note": "Full-stack observability; Atutu's equivalent is LogApiRequests plus storage logs."},
+    "site24x7": {"app": null, "verdict": "adjacent", "module": "Integrations", "note": "Heartbeat and health endpoint already exist (HealthHeartbeat, HealthController)."},
+    "log360-cloud": {"app": null, "verdict": "adjacent", "module": "Security", "note": "audit_logs plus request IDs are Atutu's SIEM-lite."},
+    "patch-manager-plus": {"app": null, "verdict": "skip", "module": null, "note": "OS patching; Atutu runs on shared XAMPP/Apache hosting."},
+    "mobile-device-manager-plus": {"app": null, "verdict": "adjacent", "module": "Devices", "note": "Install ledger, device locations and push tokens exist; no configuration enforcement."},
+    "analytics-plus": {"app": "platform", "verdict": "adjacent", "module": "Analytics", "note": "Analytics is INCOMPLETE; the suite reporting primitive lands here."},
+    "remote-access-plus": {"app": null, "verdict": "skip", "module": null, "note": "Unattended remote access."},
+    "alarmsone": {"app": null, "verdict": "skip", "module": "Notifications", "note": "Cross-tool IT alert routing."},
+    "statusiq": {"app": null, "verdict": "skip", "module": "Integrations", "note": "Public status page; low value against the app's own error surfacing."},
+    "cloudspend": {"app": null, "verdict": "skip", "module": null, "note": "Cloud cost management."},
+    "clouddns": {"app": null, "verdict": "skip", "module": null, "note": "Managed DNS."},
+    "digital-risk-analyzer": {"app": null, "verdict": "skip", "module": null, "note": "External attack-surface scanning."},
+    "identity360": {"app": null, "verdict": "skip", "module": "Auth", "note": "Workforce identity platform."},
+    "saas-manager-plus": {"app": null, "verdict": "skip", "module": null, "note": "SaaS spend and provisioning."},
+    "dex-manager-plus": {"app": null, "verdict": "skip", "module": null, "note": "Device experience measurement."},
+    "key-manager-plus": {"app": null, "verdict": "skip", "module": null, "note": "Certificate lifecycle management."},
+    "vulnerability-manager-plus": {"app": null, "verdict": "skip", "module": null, "note": "Network vulnerability management."},
+    "identity-access": {"app": null, "verdict": "skip", "module": "Auth", "note": "Access management; at workspace level SuiteAccess plus per-app role floors already is Atutu's answer."},
+
+    "analytics": {"app": "platform", "verdict": "core", "module": "Analytics", "note": "See platform primitive reporting; a suite app without numbers is not sellable."},
+    "dataprep": {"app": null, "verdict": "skip", "module": null, "note": "ETL; Atutu's equivalent is admin CSV import and seeders."},
+    "embedded-bi": {"app": null, "verdict": "skip", "module": null, "note": "White-label analytics resale."},
+    "ai-dashboard-generator": {"app": null, "verdict": "adjacent", "module": "Integrations", "note": "AiLayoutService already generates layouts from prompts via Gemini; the same idea applies to workspace reports."},
+    "data-quality-analyzer": {"app": null, "verdict": "skip", "module": null, "note": "Dataset profiling tool."},
+    "sample-data-generator": {"app": null, "verdict": "skip", "module": null, "note": "Factories and seeders cover this internally."},
+
+    "projects": {"app": null, "verdict": "later", "module": "HireMe", "note": "Candidate Projects app for service sellers."},
+    "sprints": {"app": null, "verdict": "skip", "module": null, "note": "Agile software delivery tooling."},
+    "bugtracker": {"app": null, "verdict": "skip", "module": "Reports", "note": "Software defect tracking; Reports is the user-facing analogue."},
+
+    "flow": {"app": "platform", "verdict": "later", "module": "Integrations", "note": "See platform primitive automation; outbox, webhooks and per-module events are the substrate it needs."},
+    "iot": {"app": null, "verdict": "skip", "module": null, "note": "Connected-device platform."},
+    "apptics": {"app": null, "verdict": "adjacent", "module": "Devices", "note": "App crash and session analytics; device events plus API request logging partially cover it."},
+    "qntrl": {"app": null, "verdict": "skip", "module": null, "note": "Integration and orchestration middleware."},
+    "mcp": {"app": null, "verdict": "later", "module": "Integrations", "note": "Atutu already publishes OpenAPI through Scramble, so exposing the suite as agent-callable tools is a short step and worth tracking."},
+    "vertical-studio": {"app": null, "verdict": "skip", "module": null, "note": "Industry app builder."},
+
+    "crm-plus": {"app": "crm", "verdict": "bundle", "module": null, "note": "CRM plus Desk, Campaigns, SalesIQ, Forms, Analytics. That is exactly the Atutu pairing of Crm with Desk and BusinessBroadcast."},
+    "service-plus": {"app": "desk", "verdict": "bundle", "module": null, "note": "Desk, CRM, SalesIQ, Campaigns, Analytics - evidence that a help desk without a customer record is half a product."},
+    "finance-plus": {"app": "accounting", "verdict": "bundle", "module": null, "note": "Books, Expense, Billing, Inventory, Commerce, Sign - Books sold with the commerce it reconciles, which is Atutu's Shop-plus-Invoices position."},
+    "people-plus": {"app": null, "verdict": "bundle", "module": null, "note": "People, Recruit, Payroll, Shifts, Learn - the shape of the candidate People app."},
+    "workplace": {"app": null, "verdict": "bundle", "module": null, "note": "Mail, Cliq, Meeting, WorkDrive, Connect, Calendar - Atutu gives the consumer half of this already."},
+    "marketing-plus": {"app": "crm", "verdict": "bundle", "module": null, "note": "Campaigns, Social, Pagesense, LandingPage, Automation - all downstream of a contact base existing first."},
+    "projects-plus": {"app": null, "verdict": "bundle", "module": null, "note": "Projects, Sprints, BugTracker, Desk, Books."},
+    "creator-plus": {"app": null, "verdict": "bundle", "module": null, "note": "Creator, Catalyst, Flow, QEngine - developer toolchain, not a suite."}
+  }
+}

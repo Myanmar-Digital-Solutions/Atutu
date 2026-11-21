@@ -1,0 +1,75 @@
+erDiagram
+    %% Developer Platform (implemented contract + design additions)
+    mini_apps ||--o{ mini_app_connections : "app-to-app wiring"
+    mini_apps ||--o{ mini_app_intents : "declared intents"
+    mini_apps ||--o{ mini_app_event_logs : "usage events"
+    webhook_endpoints ||--o{ webhook_deliveries : "outbound subscriptions"
+    outbox_events ||--o{ webhook_deliveries : "relay publishes"
+    users ||--o{ personal_access_tokens : "Sanctum"
+    suite_workspaces ||--o{ developer_apps : "third-party registrations"
+    developer_apps ||--o{ developer_app_secrets : "hashed, rotatable"
+    developer_apps ||--o{ developer_scopes : "capability grants"
+    developer_apps ||--o{ api_rate_limits : "per-app buckets"
+
+    mini_apps {
+        bigint id PK
+        string slug UK
+        string name
+        string module
+        json capabilities
+        json entities
+        json links
+        boolean is_active
+    }
+    mini_app_connections {
+        bigint id PK
+        string publisher_slug
+        string listener_slug
+        json events
+    }
+    mini_app_intents {
+        bigint id PK
+        string from_slug
+        string to_slug
+        string intent
+    }
+    mini_app_event_logs {
+        bigint id PK
+        string publisher_slug
+        string listener_slug "nullable"
+        string event
+        bigint user_id FK "nullable"
+        bigint duration_ms
+    }
+    outbox_events {
+        bigint id PK
+        string event
+        json payload
+        string status "pending|published|failed"
+        timestamp published_at
+    }
+    developer_apps {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        string public_id UK
+        bigint owner_user_id FK
+        string status
+    }
+    developer_app_secrets {
+        bigint id PK
+        bigint developer_app_id FK
+        string secret_hash "sha256"
+        timestamp rotated_at
+    }
+    developer_scopes {
+        bigint id PK
+        bigint developer_app_id FK
+        string scope "mirrors suite_permissions keys"
+    }
+    api_rate_limits {
+        bigint id PK
+        bigint developer_app_id FK
+        string bucket
+        int per_minute
+    }

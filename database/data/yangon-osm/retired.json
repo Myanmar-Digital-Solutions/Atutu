@@ -1,0 +1,45 @@
+{
+    "meta": {
+        "purpose": "Demo rows that were invented for the seed and do not describe real Yangon places. `places:import-yangon` soft-deletes them, pauses their promotions and deactivates their areas. Soft deletes keep review/shop history intact and can be reverted.",
+        "decided_on": "2026-11-17",
+        "kept": [
+            "bogyoke-market",
+            "theingyi-market",
+            "sanchaung-market",
+            "hledan-market"
+        ],
+        "kept_reason": "These four are real markets. Bogyoke is matched to its OpenStreetMap object so its slug, promotions and curated text survive; the other three are not named in OpenStreetMap, so they stay as curated rows."
+    },
+    "clean": {
+        "reason": "Rows kept from the demo seed carry placeholder contacts (+95123456xx) that no source vouches for. The importer nulls them so nothing unverifiable is published.",
+        "fields": ["phone", "whatsapp", "email", "owner_name"],
+        "businesses": [
+            "bogyoke-market",
+            "theingyi-market",
+            "sanchaung-market",
+            "hledan-market"
+        ]
+    },
+    "businesses": [
+        { "slug": "shan-noodle-corner", "reason": "Invented name; no such registered place in OSM or Google Maps." },
+        { "slug": "golden-duck-bistro", "reason": "Invented name." },
+        { "slug": "inya-lake-coffee", "reason": "Invented name." },
+        { "slug": "orchid-bakery-cafe", "reason": "Invented name." },
+        { "slug": "city-lights-market", "reason": "Invented name." },
+        { "slug": "care-plus-pharmacy", "reason": "Invented name." },
+        { "slug": "serene-spa-salon", "reason": "Invented name." },
+        { "slug": "yangon-book-gallery", "reason": "Invented name." },
+        { "slug": "strand-hotel-lounge", "reason": "Demo row; the real hotel is imported from OSM as its own place." },
+        { "slug": "yangon-tea-house", "reason": "Demo row with a placeholder phone, WhatsApp number, email and owner; the real business is in OpenStreetMap as \"Rangoon Tea House\" (node/4790812587) and is imported instead." },
+        { "slug": "mandalay-night-bazaar", "reason": "Mandalay, outside the Yangon scope." },
+        { "slug": "naypyidaw-garden-cafe", "reason": "Naypyidaw, outside the Yangon scope." },
+        { "slug": "holly-wood", "reason": "Tachileik (Shan State), outside the Yangon scope." }
+    ],
+    "areas": [
+        { "slug": "downtown-yangon", "reason": "Not an administrative township; its real places now sit in their own township areas." },
+        { "slug": "chanayethazan", "reason": "Mandalay township." },
+        { "slug": "zabuthiri", "reason": "Naypyidaw township." },
+        { "slug": "tachileik", "reason": "Shan State township." },
+        { "slug": "cocokyun-township", "reason": "The Coco Islands are administered from Yangon but sit 400 km south in the Bay of Bengal and hold no places in the snapshot, so their marker would sit far outside the map." }
+    ]
+}

@@ -1,0 +1,85 @@
+erDiagram
+    %% Finance (Books + Wallet; wallet is the money authority)
+    suite_workspaces ||--o{ accounting_accounts : "chart of accounts"
+    suite_workspaces ||--o{ accounting_documents : "documents"
+    accounting_documents ||--o{ accounting_document_items : "lines"
+    accounting_documents ||--o{ accounting_journals : "posting"
+    accounting_accounts ||--o{ accounting_journals : "debit|credit sides"
+    suite_workspaces ||--o{ accounting_banks : "bank registers"
+    accounting_banks ||--o{ accounting_bank_transactions : "reconciliation"
+    accounting_documents ||--o{ accounting_payments : "settlement"
+    accounting_parties ||--o{ accounting_payments : "party"
+    accounting_parties ||--o{ accounting_documents : "party"
+    suite_workspaces ||--o{ accounting_tax_rates : "tax catalogue"
+    users ||--o{ wallets : "money authority"
+    wallets ||--o{ wallet_transactions : "double-entry ledger"
+    users ||--o{ savings_goals : "consumer savings"
+    users ||--o{ bill_payments : "consumer bills"
+
+    accounting_accounts {
+        bigint id PK
+        bigint workspace_id FK
+        string code
+        string name
+        string kind "asset|liability|income|expense|equity"
+        bigint parent_id FK "nullable self"
+    }
+    accounting_documents {
+        bigint id PK
+        bigint workspace_id FK
+        string kind "sales|purchase|journal"
+        string reference
+        date issue_date
+        date due_date
+        bigint total
+        char currency
+        string status "draft|approved|posted|void"
+    }
+    accounting_journals {
+        bigint id PK
+        bigint workspace_id FK
+        bigint document_id FK "nullable"
+        string fingerprint "idempotent posting"
+        date posted_at
+    }
+    accounting_journals_details {
+        bigint id PK
+        bigint journal_id FK
+        bigint account_id FK
+        bigint debit
+        bigint credit
+    }
+    accounting_payments {
+        bigint id PK
+        bigint workspace_id FK
+        bigint party_id FK
+        bigint document_id FK
+        bigint amount
+        char currency
+    }
+    accounting_tax_rates {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        decimal rate_percent "DECIMAL, the only non-integer money-adjacent numeric"
+        string applies_to
+        boolean is_default
+    }
+    wallets {
+        bigint id PK
+        bigint user_id FK
+        bigint balance "minor units, derived+verified against ledger"
+        char currency
+    }
+    wallet_transactions {
+        bigint id PK
+        bigint wallet_id FK
+        string direction "debit|credit"
+        bigint amount
+        string kind "payment|fee|transfer|loyalty|award"
+        string reference
+    }
+
+    accounting_budgets }o--|| accounting_accounts : "design addition"
+    accounting_recurring_documents }o--|| suite_workspaces : "design addition"
+    accounting_expense_claims }o--|| suite_members : "design addition, approval subject"

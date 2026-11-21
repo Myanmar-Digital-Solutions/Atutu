@@ -1,0 +1,70 @@
+erDiagram
+    %% Project Management (design-only; timesheet facts exist)
+    suite_workspaces ||--o{ projects : "tenant"
+    suite_members ||--o{ projects : "manager"
+    projects ||--o{ project_members : ""
+    suite_members ||--o{ project_members : "seat"
+    projects ||--o{ project_tasks : "tree"
+    project_tasks ||--o{ project_tasks : "parent_id"
+    suite_members ||--o{ project_tasks : "assignee"
+    projects ||--o{ project_milestones : ""
+    suite_workspaces ||--o{ project_timesheets : "time entries"
+    projects ||--o{ project_timesheets : ""
+    project_tasks |o--o{ project_timesheets : "task optional"
+    suite_members ||--o{ project_timesheets : "member"
+    hire_job_sessions |o--o{ project_timesheets : "imported source"
+    crm_activities |o--o{ project_tasks : "kind=task lightweight facts"
+    projects ||--o{ project_billings : "invoice bridges"
+    accounting_documents ||--o{ project_billings : "Books document"
+
+    projects {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        string status
+        bigint member_id FK
+        date starts_on
+        date ends_on
+        bigint budget "nullable"
+    }
+    project_members {
+        bigint id PK
+        bigint project_id FK
+        bigint member_id FK
+        string role
+    }
+    project_tasks {
+        bigint id PK
+        bigint project_id FK
+        bigint parent_id FK "nullable self"
+        string title
+        bigint assignee_member_id FK "nullable"
+        string status
+        date due_at "nullable"
+        string priority
+    }
+    project_timesheets {
+        bigint id PK
+        bigint workspace_id FK
+        bigint project_id FK
+        bigint task_id FK "nullable"
+        bigint member_id FK
+        date spent_on
+        int minutes
+        string source "manual|hire_job_session"
+    }
+    project_milestones {
+        bigint id PK
+        bigint project_id FK
+        string name
+        date due_at
+        timestamp completed_at
+    }
+    project_billings {
+        bigint id PK
+        bigint project_id FK
+        bigint document_id FK
+        date period_start
+        date period_end
+        bigint amount
+    }

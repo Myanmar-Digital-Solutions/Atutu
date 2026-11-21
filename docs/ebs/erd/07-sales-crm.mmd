@@ -1,0 +1,77 @@
+erDiagram
+    %% CRM & Sales (existing runtime + design additions)
+    crm_pipelines ||--o{ crm_stages : "ordered"
+    crm_pipelines ||--o{ crm_leads : "pipeline context"
+    crm_stages ||--o{ crm_deals : "stage"
+    accounting_parties ||--o{ crm_leads : "party_id on convert"
+    accounting_parties ||--o{ crm_deals : "party_id"
+    suite_members ||--o{ crm_leads : "owner_member_id"
+    suite_members ||--o{ crm_deals : "owner_member_id"
+    crm_deals |o--o{ crm_activities : "subject"
+    crm_leads |o--o{ crm_activities : "subject"
+
+    crm_deals |o--o{ crm_quotes : "deal"
+    crm_quotes ||--o{ crm_quote_items : "lines"
+    market_price_items ||--o{ crm_quote_items : "item master"
+    price_lists ||--o{ crm_quote_items : "pricing source"
+    crm_deals |o--o{ crm_sales_orders : "deal"
+    crm_sales_orders |o--o| accounting_documents : "Books bridge"
+    crm_competitors }o--|| suite_workspaces : "tenant"
+    crm_forecasts }o--|| suite_workspaces : "period snapshot"
+
+    crm_pipelines {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        boolean is_default
+    }
+    crm_stages {
+        bigint id PK
+        bigint pipeline_id FK
+        string name
+        int position
+    }
+    crm_leads {
+        bigint id PK
+        bigint workspace_id FK
+        bigint party_id FK "nullable until converted"
+        bigint owner_member_id FK
+        string status "new|contacted|qualified|lost"
+        string source
+    }
+    crm_deals {
+        bigint id PK
+        bigint workspace_id FK
+        bigint party_id FK
+        bigint stage_id FK
+        bigint value "minor units"
+        date expected_close_date
+        string status "open|won|lost"
+    }
+    crm_activities {
+        bigint id PK
+        bigint workspace_id FK
+        string kind "call|email|meeting|task|note"
+        string subject_type
+        bigint subject_id
+    }
+    crm_quotes {
+        bigint id PK
+        bigint workspace_id FK
+        bigint party_id FK
+        date valid_until
+        string status
+    }
+    crm_quote_items {
+        bigint id PK
+        bigint quote_id FK
+        bigint item_id FK
+        decimal qty
+        bigint unit_price
+    }
+    crm_sales_orders {
+        bigint id PK
+        bigint workspace_id FK
+        bigint deal_id FK
+        bigint document_id FK "accounting_documents"
+    }

@@ -1,0 +1,38 @@
+# Defense in depth: deny secrets/sensitive files even if mod_rewrite is off.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(composer\.(json|lock)|artisan|package(-lock)?\.json|vite\.config\.js|phpunit[^/]*\.xml|STATE\.md)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "\.(sql|sqlite|bak|log|env|ini|sh)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+    RewriteBase /Atutu/
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Root request goes to the web UI
+    RewriteRule ^$ web/ [R=302,L]
+
+    # Keep the UI on /Atutu/web/; without this mod_dir would rewrite the
+    # trailing slash onto the physical path (/Atutu/public/web/)
+    RewriteRule ^web$ web/ [R=301,L]
+
+    # Serve existing files and directories from public/ (UI, assets, storage)
+    RewriteCond %{DOCUMENT_ROOT}/Atutu/public/$1 -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/Atutu/public/$1 -d
+    RewriteRule ^(.*)$ public/$1 [END]
+
+    # Everything else goes to the Laravel front controller
+    RewriteRule ^ index.php [END]
+</IfModule>

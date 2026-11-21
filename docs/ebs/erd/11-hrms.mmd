@@ -1,0 +1,82 @@
+erDiagram
+    %% HRMS (core anchor is Phase 1; payroll is design)
+    suite_workspaces ||--o{ employee_profiles : "anchor"
+    users ||--o{ employee_profiles : "one per workspace"
+    organization_branches |o--o{ employee_profiles : "placement"
+    organization_departments |o--o{ employee_profiles : "placement"
+    employee_profiles ||--o{ hr_attendance_records : "check-in facts"
+    employee_profiles ||--o{ hr_leave_requests : ""
+    hr_leave_types ||--o{ hr_leave_requests : "policy"
+    suite_workspaces ||--o{ hr_shifts : "roster"
+    suite_members ||--o{ hr_shifts : "assigned seat"
+    employee_profiles ||--o{ hr_salary_structures : "pay components"
+    suite_workspaces ||--o{ hr_payroll_runs : "monthly run"
+    hr_payroll_runs ||--o{ hr_payroll_payslips : "results"
+    hr_payroll_runs |o--o{ approvals : "gated before posting"
+    hr_payroll_payslips |o--o{ accounting_documents : "salary journal posting"
+    job_categories ||--o{ job_listings : "hiring marketplace"
+    job_listings ||--o{ job_applications : ""
+    users ||--o{ job_applications : "applicants"
+    employee_profiles |o--o{ job_reviews : "gig reviews"
+
+    employee_profiles {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        bigint user_id FK
+        string employee_number
+        string job_title
+        date hired_at
+        string employment_type "full_time|part_time|contract"
+    }
+    hr_attendance_records {
+        bigint id PK
+        bigint workspace_id FK
+        bigint employee_profile_id FK
+        timestamp checked_in_at
+        timestamp checked_out_at
+        string source
+    }
+    hr_leave_types {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        int annual_days
+        boolean paid
+    }
+    hr_leave_requests {
+        bigint id PK
+        bigint employee_profile_id FK
+        bigint leave_type_id FK
+        date from_date
+        date to_date
+        string status "pending|approved|rejected"
+    }
+    hr_shifts {
+        bigint id PK
+        bigint workspace_id FK
+        bigint branch_id FK "nullable"
+        bigint member_id FK
+        timestamp starts_at
+        timestamp ends_at
+    }
+    hr_salary_structures {
+        bigint id PK
+        bigint employee_profile_id FK
+        json components "base|allowances|deductions"
+        date effective_from
+    }
+    hr_payroll_runs {
+        bigint id PK
+        bigint workspace_id FK
+        date period_start
+        date period_end
+        string status "draft|approved|posted"
+    }
+    hr_payroll_payslips {
+        bigint id PK
+        bigint payroll_run_id FK
+        bigint employee_profile_id FK
+        bigint gross
+        bigint deductions
+        bigint net
+    }

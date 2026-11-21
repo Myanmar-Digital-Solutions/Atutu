@@ -1,0 +1,1769 @@
+{
+    "source": {
+        "publisher": "Zoho Corporation",
+        "kind": "Product directory listing (zoho.com \"Products\" menu)",
+        "captured_on": "2026-11-19",
+        "licence": "Product names, taglines and NEW/FREE badges are Zoho marketing copy, kept as third-party reference data for Atutu capability analysis only.",
+        "regenerate": "php database/data/zoho/parse-catalog.php <dump.txt>"
+    },
+    "stats": {
+        "categories": 16,
+        "products": 125,
+        "listed_entries": 165,
+        "multi_category_products": 29,
+        "badge_new": 12,
+        "badge_free": 7
+    },
+    "categories": [
+        {
+            "key": "sales",
+            "name": "Sales",
+            "blurb": "Help your sales team be more productive with tools they’d love.",
+            "is_sub_section": false,
+            "product_keys": [
+                "crm",
+                "bigin",
+                "sign",
+                "voice",
+                "forms",
+                "bookings",
+                "routeiq",
+                "salesiq",
+                "pos",
+                "trainercentral",
+                "thrive",
+                "dap",
+                "commandcenter",
+                "touchpoint"
+            ]
+        },
+        {
+            "key": "marketing",
+            "name": "Marketing",
+            "blurb": "Engage with prospects using multi-channel marketing tools that help you personalize experiences at scale.",
+            "is_sub_section": false,
+            "product_keys": [
+                "sign",
+                "voice",
+                "forms",
+                "salesiq",
+                "trainercentral",
+                "thrive",
+                "commandcenter",
+                "touchpoint",
+                "campaigns",
+                "social",
+                "backstage",
+                "sites",
+                "survey",
+                "domains",
+                "marketing-automation",
+                "pagesense",
+                "webinar",
+                "communityspaces",
+                "landingpage",
+                "publish",
+                "linkthread"
+            ]
+        },
+        {
+            "key": "commerce-and-pos",
+            "name": "Commerce and POS",
+            "blurb": "Manage your in-person and online sales, streamline operations, and deliver memorable customer experiences.",
+            "is_sub_section": false,
+            "product_keys": [
+                "pos",
+                "commerce"
+            ]
+        },
+        {
+            "key": "service",
+            "name": "Service",
+            "blurb": "Empower your customer and field service teams to deliver happiness and win trust.",
+            "is_sub_section": false,
+            "product_keys": [
+                "voice",
+                "bookings",
+                "salesiq",
+                "trainercentral",
+                "commandcenter",
+                "desk",
+                "assist",
+                "fsm",
+                "lens",
+                "solo"
+            ]
+        },
+        {
+            "key": "finance",
+            "name": "Finance",
+            "blurb": "Keep a tab on your expenses and manage your back office operations smoothly.",
+            "is_sub_section": false,
+            "product_keys": [
+                "sign",
+                "commerce",
+                "solo",
+                "books",
+                "expense",
+                "payroll",
+                "inventory",
+                "billing",
+                "spend",
+                "procurement",
+                "practice",
+                "checkout",
+                "invoice",
+                "payments"
+            ]
+        },
+        {
+            "key": "education",
+            "name": "Education",
+            "blurb": "Education solutions for teaching, learning, and administration.",
+            "is_sub_section": false,
+            "product_keys": [
+                "classes"
+            ]
+        },
+        {
+            "key": "email-storage-and-collaboration",
+            "name": "Email, Storage, and Collaboration",
+            "blurb": "Create, collaborate, and communicate with your teams and customers.",
+            "is_sub_section": false,
+            "product_keys": [
+                "sign",
+                "voice",
+                "bookings",
+                "mail",
+                "workdrive",
+                "cpaas",
+                "learn",
+                "cliq",
+                "meeting",
+                "notebook",
+                "teaminbox",
+                "connect",
+                "tables",
+                "writer",
+                "vani",
+                "office-integrator",
+                "sheet",
+                "show",
+                "office-suite",
+                "calendar",
+                "todo",
+                "pdf-editor",
+                "chemstudio"
+            ]
+        },
+        {
+            "key": "human-resources",
+            "name": "Human Resources",
+            "blurb": "Hire new employees, run training sessions, and manage all HR operations with ease.",
+            "is_sub_section": false,
+            "product_keys": [
+                "sign",
+                "expense",
+                "payroll",
+                "learn",
+                "connect",
+                "people",
+                "recruit",
+                "shifts",
+                "workerly"
+            ]
+        },
+        {
+            "key": "legal",
+            "name": "Legal",
+            "blurb": "Streamline contract processes, mitigate risks, and improve your legal operations' efficiency.",
+            "is_sub_section": false,
+            "product_keys": [
+                "sign",
+                "contracts",
+                "start"
+            ]
+        },
+        {
+            "key": "security-and-it-management",
+            "name": "Security and IT Management",
+            "blurb": "Manage IT assets using ready tools or create a custom application to suit your needs.",
+            "is_sub_section": false,
+            "product_keys": [
+                "assist",
+                "lens",
+                "vault",
+                "directory",
+                "creator",
+                "catalyst",
+                "rpa",
+                "eprotect",
+                "qengine",
+                "ulaa-enterprise",
+                "oneauth",
+                "toolkit",
+                "fortify"
+            ]
+        },
+        {
+            "key": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "name": "Enterprise-grade solutions for IT and security operations from ManageEngine",
+            "blurb": null,
+            "is_sub_section": true,
+            "product_keys": [
+                "endpoint-central",
+                "servicedesk-plus",
+                "opmanager-nexus",
+                "site24x7",
+                "log360-cloud",
+                "patch-manager-plus",
+                "mobile-device-manager-plus",
+                "analytics-plus",
+                "remote-access-plus",
+                "alarmsone",
+                "statusiq",
+                "cloudspend",
+                "clouddns",
+                "digital-risk-analyzer",
+                "identity360",
+                "saas-manager-plus",
+                "dex-manager-plus",
+                "key-manager-plus",
+                "vulnerability-manager-plus",
+                "identity-access"
+            ]
+        },
+        {
+            "key": "bi-and-analytics",
+            "name": "BI and Analytics",
+            "blurb": "Bring data to life with appealing visuals and insightful dashboards.",
+            "is_sub_section": false,
+            "product_keys": [
+                "analytics",
+                "dataprep",
+                "embedded-bi",
+                "ai-dashboard-generator",
+                "data-quality-analyzer",
+                "sample-data-generator"
+            ]
+        },
+        {
+            "key": "project-management",
+            "name": "Project Management",
+            "blurb": "Choose a project management style that suits your business the best.",
+            "is_sub_section": false,
+            "product_keys": [
+                "dap",
+                "solo",
+                "projects",
+                "sprints",
+                "bugtracker"
+            ]
+        },
+        {
+            "key": "developer-platforms",
+            "name": "Developer Platforms",
+            "blurb": "Automate business processes, manage custom workflows, and build apps with a choice of no, low, and pro-code tools.",
+            "is_sub_section": false,
+            "product_keys": [
+                "cpaas",
+                "tables",
+                "office-integrator",
+                "creator",
+                "catalyst",
+                "rpa",
+                "qengine",
+                "dataprep",
+                "embedded-bi",
+                "flow",
+                "iot",
+                "apptics",
+                "qntrl",
+                "mcp",
+                "vertical-studio"
+            ]
+        },
+        {
+            "key": "iot",
+            "name": "IoT",
+            "blurb": "Bridge data, devices, and decisions with seamless IoT integrations and automations.",
+            "is_sub_section": false,
+            "product_keys": [
+                "iot"
+            ]
+        },
+        {
+            "key": "suites",
+            "name": "Suites",
+            "blurb": "The perfect combination of apps to help you with every aspect of your business.",
+            "is_sub_section": false,
+            "product_keys": [
+                "crm-plus",
+                "service-plus",
+                "finance-plus",
+                "people-plus",
+                "workplace",
+                "marketing-plus",
+                "projects-plus",
+                "creator-plus"
+            ]
+        }
+    ],
+    "products": [
+        {
+            "key": "crm",
+            "name": "CRM",
+            "tagline": "Comprehensive CRM platform for customer-facing teams.",
+            "badge": null,
+            "primary_category": "sales",
+            "first_seen_line": 5,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "bigin",
+            "name": "Bigin",
+            "tagline": "Simple CRM for small businesses moving from spreadsheets.",
+            "badge": null,
+            "primary_category": "sales",
+            "first_seen_line": 10,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "sign",
+            "name": "Sign",
+            "tagline": "Digital signature app for businesses.",
+            "badge": null,
+            "primary_category": "sales",
+            "listed_in": [
+                "sales",
+                "marketing",
+                "finance",
+                "email-storage-and-collaboration",
+                "human-resources",
+                "legal"
+            ],
+            "first_seen_line": 15,
+            "also_listed_in": [
+                "marketing",
+                "finance",
+                "email-storage-and-collaboration",
+                "human-resources",
+                "legal"
+            ],
+            "category_count": 6
+        },
+        {
+            "key": "voice",
+            "name": "Voice",
+            "tagline": "Cloud Contact Center Software for businesses.",
+            "badge": null,
+            "primary_category": "sales",
+            "listed_in": [
+                "sales",
+                "marketing",
+                "service",
+                "email-storage-and-collaboration"
+            ],
+            "first_seen_line": 20,
+            "also_listed_in": [
+                "marketing",
+                "service",
+                "email-storage-and-collaboration"
+            ],
+            "category_count": 4
+        },
+        {
+            "key": "forms",
+            "name": "Forms",
+            "tagline": "Build online forms for every business need.",
+            "badge": null,
+            "primary_category": "sales",
+            "listed_in": [
+                "sales",
+                "marketing"
+            ],
+            "first_seen_line": 25,
+            "also_listed_in": [
+                "marketing"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "bookings",
+            "name": "Bookings",
+            "tagline": "Appointment scheduling app for consultations with customers.",
+            "badge": null,
+            "primary_category": "sales",
+            "listed_in": [
+                "sales",
+                "service",
+                "email-storage-and-collaboration"
+            ],
+            "first_seen_line": 30,
+            "also_listed_in": [
+                "service",
+                "email-storage-and-collaboration"
+            ],
+            "category_count": 3
+        },
+        {
+            "key": "routeiq",
+            "name": "RouteIQ",
+            "tagline": "Comprehensive sales map visualization and optimal route planning solution.",
+            "badge": null,
+            "primary_category": "sales",
+            "first_seen_line": 35,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "salesiq",
+            "name": "SalesIQ",
+            "tagline": "Live chat app to engage and convert website visitors.",
+            "badge": null,
+            "primary_category": "sales",
+            "listed_in": [
+                "sales",
+                "marketing",
+                "service"
+            ],
+            "first_seen_line": 40,
+            "also_listed_in": [
+                "marketing",
+                "service"
+            ],
+            "category_count": 3
+        },
+        {
+            "key": "pos",
+            "name": "POS",
+            "tagline": "Modern retail POS to sell better, manage your entire business, and join the digital revolution.",
+            "badge": null,
+            "primary_category": "sales",
+            "listed_in": [
+                "sales",
+                "commerce-and-pos"
+            ],
+            "first_seen_line": 45,
+            "also_listed_in": [
+                "commerce-and-pos"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "trainercentral",
+            "name": "TrainerCentral",
+            "tagline": "Online platform to train sales teams, channel partners, and customers.",
+            "badge": null,
+            "primary_category": "sales",
+            "listed_in": [
+                "sales",
+                "marketing",
+                "service"
+            ],
+            "taglines": [
+                "Online platform to train sales teams, channel partners, and customers.",
+                "Online training platform for customers, partners, and resellers.",
+                "Online training platform for service teams and external partners."
+            ],
+            "first_seen_line": 50,
+            "also_listed_in": [
+                "marketing",
+                "service"
+            ],
+            "category_count": 3
+        },
+        {
+            "key": "thrive",
+            "name": "Thrive",
+            "tagline": "Loyalty platform to reward, retain, and grow your customer base.",
+            "badge": null,
+            "primary_category": "sales",
+            "listed_in": [
+                "sales",
+                "marketing"
+            ],
+            "first_seen_line": 55,
+            "also_listed_in": [
+                "marketing"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "dap",
+            "name": "DAP",
+            "tagline": "Platform to simplify software adoption with in-product guidance.",
+            "badge": null,
+            "primary_category": "sales",
+            "listed_in": [
+                "sales",
+                "project-management"
+            ],
+            "first_seen_line": 60,
+            "also_listed_in": [
+                "project-management"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "commandcenter",
+            "name": "CommandCenter",
+            "tagline": "Design dynamic journeys and automate contextual responses at every stage.",
+            "badge": "new",
+            "primary_category": "sales",
+            "listed_in": [
+                "sales",
+                "marketing",
+                "service"
+            ],
+            "first_seen_line": 65,
+            "also_listed_in": [
+                "marketing",
+                "service"
+            ],
+            "category_count": 3
+        },
+        {
+            "key": "touchpoint",
+            "name": "TouchPoint",
+            "tagline": "Smart networking tool that helps connect easily, track and drive conversions.",
+            "badge": "new",
+            "primary_category": "sales",
+            "listed_in": [
+                "sales",
+                "marketing"
+            ],
+            "first_seen_line": 70,
+            "also_listed_in": [
+                "marketing"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "campaigns",
+            "name": "Campaigns",
+            "tagline": "Create, send, and track targeted email campaigns that drive sales.",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 78,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "social",
+            "name": "Social",
+            "tagline": "All-in-one social media management software.",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 83,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "backstage",
+            "name": "Backstage",
+            "tagline": "End-to-end event management software.",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 103,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "sites",
+            "name": "Sites",
+            "tagline": "Online website builder with extensive customisation options.",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 108,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "survey",
+            "name": "Survey",
+            "tagline": "Design surveys to reach and interact with your audience.",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 113,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "domains",
+            "name": "Domains",
+            "tagline": "Easy domain registration, transfer, and secured DNS management.",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 118,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "marketing-automation",
+            "name": "Marketing Automation",
+            "tagline": "All-in-one marketing automation software.",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 123,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "pagesense",
+            "name": "PageSense",
+            "tagline": "Website conversion optimization and personalisation platform.",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 133,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "webinar",
+            "name": "Webinar",
+            "tagline": "Webinar platform for webcasting online webinars.",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 138,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "communityspaces",
+            "name": "CommunitySpaces",
+            "tagline": "Online community platform for individuals and businesses to grow their network and brand.",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 148,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "landingpage",
+            "name": "LandingPage",
+            "tagline": "Smart landing page builder to increase conversion rates",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 153,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "publish",
+            "name": "Publish",
+            "tagline": "Manage all your local business listings on a single platform.",
+            "badge": null,
+            "primary_category": "marketing",
+            "first_seen_line": 158,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "linkthread",
+            "name": "Linkthread",
+            "tagline": "Create a branded link-in-bio page to grow your online presence.",
+            "badge": "new",
+            "primary_category": "marketing",
+            "first_seen_line": 173,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "commerce",
+            "name": "Commerce",
+            "tagline": "eCommerce platform to manage and market your online store.",
+            "badge": null,
+            "primary_category": "commerce-and-pos",
+            "listed_in": [
+                "commerce-and-pos",
+                "finance"
+            ],
+            "first_seen_line": 191,
+            "also_listed_in": [
+                "finance"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "desk",
+            "name": "Desk",
+            "tagline": "Helpdesk software to deliver great customer support.",
+            "badge": null,
+            "primary_category": "service",
+            "first_seen_line": 199,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "assist",
+            "name": "Assist",
+            "tagline": "Remote support and unattended remote access software.",
+            "badge": null,
+            "primary_category": "service",
+            "listed_in": [
+                "service",
+                "security-and-it-management"
+            ],
+            "first_seen_line": 204,
+            "also_listed_in": [
+                "security-and-it-management"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "fsm",
+            "name": "FSM",
+            "tagline": "End-to-end field service management platform for service businesses.",
+            "badge": null,
+            "primary_category": "service",
+            "first_seen_line": 214,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "lens",
+            "name": "Lens",
+            "tagline": "Interactive remote assistance software with augmented reality.",
+            "badge": null,
+            "primary_category": "service",
+            "listed_in": [
+                "service",
+                "security-and-it-management"
+            ],
+            "first_seen_line": 234,
+            "also_listed_in": [
+                "security-and-it-management"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "solo",
+            "name": "Solo",
+            "tagline": "The all-in-one toolkit for solopreneurs.",
+            "badge": null,
+            "primary_category": "service",
+            "listed_in": [
+                "service",
+                "finance",
+                "project-management"
+            ],
+            "first_seen_line": 239,
+            "also_listed_in": [
+                "finance",
+                "project-management"
+            ],
+            "category_count": 3
+        },
+        {
+            "key": "books",
+            "name": "Books",
+            "tagline": "Powerful accounting platform for growing businesses.",
+            "badge": null,
+            "primary_category": "finance",
+            "first_seen_line": 252,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "expense",
+            "name": "Expense",
+            "tagline": "AI-native travel and expense management platform.",
+            "badge": null,
+            "primary_category": "finance",
+            "listed_in": [
+                "finance",
+                "human-resources"
+            ],
+            "first_seen_line": 257,
+            "also_listed_in": [
+                "human-resources"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "payroll",
+            "name": "Payroll",
+            "tagline": "Payroll software with automated tax payments and filing.",
+            "badge": "new",
+            "primary_category": "finance",
+            "listed_in": [
+                "finance",
+                "human-resources"
+            ],
+            "first_seen_line": 267,
+            "also_listed_in": [
+                "human-resources"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "inventory",
+            "name": "Inventory",
+            "tagline": "Powerful stock management and inventory control software.",
+            "badge": null,
+            "primary_category": "finance",
+            "first_seen_line": 272,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "billing",
+            "name": "Billing",
+            "tagline": "End-to-end billing solution for your business.",
+            "badge": null,
+            "primary_category": "finance",
+            "first_seen_line": 277,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "spend",
+            "name": "Spend",
+            "tagline": "Manage and control every business spend from a single unified platform.",
+            "badge": null,
+            "primary_category": "finance",
+            "first_seen_line": 287,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "procurement",
+            "name": "Procurement",
+            "tagline": "Complete source-to-pay platform to transform your procurement into a growth engine.",
+            "badge": null,
+            "primary_category": "finance",
+            "first_seen_line": 292,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "practice",
+            "name": "Practice",
+            "tagline": "Practice management software for accounting firms.",
+            "badge": null,
+            "primary_category": "finance",
+            "first_seen_line": 297,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "checkout",
+            "name": "Checkout",
+            "tagline": "Collect payments online with custom branded pages.",
+            "badge": null,
+            "primary_category": "finance",
+            "first_seen_line": 302,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "invoice",
+            "name": "Invoice",
+            "tagline": "100% Free invoicing solution.",
+            "badge": "free",
+            "primary_category": "finance",
+            "first_seen_line": 307,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "payments",
+            "name": "Payments",
+            "tagline": "Unified payment solution built for all businesses.",
+            "badge": null,
+            "primary_category": "finance",
+            "first_seen_line": 317,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "classes",
+            "name": "Classes",
+            "tagline": "AI-powered academic LMS for modern teaching and learning.",
+            "badge": "new",
+            "primary_category": "education",
+            "first_seen_line": 325,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "mail",
+            "name": "Mail",
+            "tagline": "Secure email service for teams of all sizes.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 333,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "workdrive",
+            "name": "WorkDrive",
+            "tagline": "Online file management for teams.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 338,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "cpaas",
+            "name": "CPaaS",
+            "tagline": "Reliable, secure, and compliant multi-channel communication platform.",
+            "badge": "new",
+            "primary_category": "email-storage-and-collaboration",
+            "listed_in": [
+                "email-storage-and-collaboration",
+                "developer-platforms"
+            ],
+            "first_seen_line": 358,
+            "also_listed_in": [
+                "developer-platforms"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "learn",
+            "name": "Learn",
+            "tagline": "Knowledge and learning management platform.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "listed_in": [
+                "email-storage-and-collaboration",
+                "human-resources"
+            ],
+            "first_seen_line": 363,
+            "also_listed_in": [
+                "human-resources"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "cliq",
+            "name": "Cliq",
+            "tagline": "Stay in touch with teams no matter where you are.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 368,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "meeting",
+            "name": "Meeting",
+            "tagline": "Online meeting software for your video conferencing needs.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 373,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "notebook",
+            "name": "Notebook",
+            "tagline": "Beautiful home for all your notes.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 378,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "teaminbox",
+            "name": "TeamInbox",
+            "tagline": "Shared inboxes for teams.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 383,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "connect",
+            "name": "Connect",
+            "tagline": "Employee experience intranet for informed, engaged, and connected employees.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "listed_in": [
+                "email-storage-and-collaboration",
+                "human-resources"
+            ],
+            "first_seen_line": 388,
+            "also_listed_in": [
+                "human-resources"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "tables",
+            "name": "Tables",
+            "tagline": "Modern spreadsheet-database hybrid to organize work and data.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "listed_in": [
+                "email-storage-and-collaboration",
+                "developer-platforms"
+            ],
+            "first_seen_line": 393,
+            "also_listed_in": [
+                "developer-platforms"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "writer",
+            "name": "Writer",
+            "tagline": "Word processor for focused writing and discussions.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 398,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "vani",
+            "name": "Vani",
+            "tagline": "A visual collaboration platform for teams.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 403,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "office-integrator",
+            "name": "Office Integrator",
+            "tagline": "Built in document editors for web apps.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "listed_in": [
+                "email-storage-and-collaboration",
+                "developer-platforms"
+            ],
+            "first_seen_line": 408,
+            "also_listed_in": [
+                "developer-platforms"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "sheet",
+            "name": "Sheet",
+            "tagline": "Spreadsheet software for collaborative teams.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 413,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "show",
+            "name": "Show",
+            "tagline": "Create, edit, and share slides with a sleek presentation app.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 418,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "office-suite",
+            "name": "Office Suite",
+            "tagline": "Powerful collaborative work platform for teams.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 423,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "calendar",
+            "name": "Calendar",
+            "tagline": "Online business calendar to manage events and schedule appointments.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 428,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "todo",
+            "name": "ToDo",
+            "tagline": "Collaborative task management for individuals and teams.",
+            "badge": null,
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 433,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "pdf-editor",
+            "name": "PDF Editor",
+            "tagline": "Collaborative online PDF editing tool.",
+            "badge": "free",
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 438,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "chemstudio",
+            "name": "ChemStudio",
+            "tagline": "Chemical drawing tool to create, visualize, and analyze chemical structures.",
+            "badge": "free",
+            "primary_category": "email-storage-and-collaboration",
+            "first_seen_line": 443,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "people",
+            "name": "People",
+            "tagline": "Organize, automate, and simplify your HR processes.",
+            "badge": null,
+            "primary_category": "human-resources",
+            "first_seen_line": 451,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "recruit",
+            "name": "Recruit",
+            "tagline": "Intuitive recruiting platform built to provide hiring solutions.",
+            "badge": null,
+            "primary_category": "human-resources",
+            "first_seen_line": 456,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "shifts",
+            "name": "Shifts",
+            "tagline": "Employee scheduling and time tracking app.",
+            "badge": null,
+            "primary_category": "human-resources",
+            "first_seen_line": 481,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "workerly",
+            "name": "Workerly",
+            "tagline": "Manage temporary staffing with an employee scheduling solution.",
+            "badge": null,
+            "primary_category": "human-resources",
+            "first_seen_line": 491,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "contracts",
+            "name": "Contracts",
+            "tagline": "Comprehensive contract lifecycle management software.",
+            "badge": null,
+            "primary_category": "legal",
+            "first_seen_line": 499,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "start",
+            "name": "Start",
+            "tagline": "Business formation service to launch and grow your businesses.",
+            "badge": null,
+            "primary_category": "legal",
+            "first_seen_line": 509,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "vault",
+            "name": "Vault",
+            "tagline": "Online password manager for teams.",
+            "badge": null,
+            "primary_category": "security-and-it-management",
+            "first_seen_line": 517,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "directory",
+            "name": "Directory",
+            "tagline": "Workforce identity and access management solution for cloud businesses.",
+            "badge": null,
+            "primary_category": "security-and-it-management",
+            "first_seen_line": 522,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "creator",
+            "name": "Creator",
+            "tagline": "AI-native development platform with enterprise-grade governance.",
+            "badge": null,
+            "primary_category": "security-and-it-management",
+            "listed_in": [
+                "security-and-it-management",
+                "developer-platforms"
+            ],
+            "first_seen_line": 532,
+            "also_listed_in": [
+                "developer-platforms"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "catalyst",
+            "name": "Catalyst",
+            "tagline": "Agent-ready full-stack cloud.",
+            "badge": null,
+            "primary_category": "security-and-it-management",
+            "listed_in": [
+                "security-and-it-management",
+                "developer-platforms"
+            ],
+            "first_seen_line": 542,
+            "also_listed_in": [
+                "developer-platforms"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "rpa",
+            "name": "RPA",
+            "tagline": "Automate manual, tedious, and repetitive tasks easily.",
+            "badge": null,
+            "primary_category": "security-and-it-management",
+            "listed_in": [
+                "security-and-it-management",
+                "developer-platforms"
+            ],
+            "first_seen_line": 547,
+            "also_listed_in": [
+                "developer-platforms"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "eprotect",
+            "name": "eProtect",
+            "tagline": "Comprehensive email security and archiving for every business.",
+            "badge": null,
+            "primary_category": "security-and-it-management",
+            "first_seen_line": 552,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "qengine",
+            "name": "QEngine",
+            "tagline": "Test automation software to build, manage, execute, and report testcases.",
+            "badge": null,
+            "primary_category": "security-and-it-management",
+            "listed_in": [
+                "security-and-it-management",
+                "developer-platforms"
+            ],
+            "first_seen_line": 557,
+            "also_listed_in": [
+                "developer-platforms"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "ulaa-enterprise",
+            "name": "Ulaa Enterprise",
+            "tagline": "Secure your business with built-in browser protection and control.",
+            "badge": null,
+            "primary_category": "security-and-it-management",
+            "first_seen_line": 562,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "oneauth",
+            "name": "OneAuth",
+            "tagline": "Secure multi-factor authenticator (MFA) for all your online accounts.",
+            "badge": "free",
+            "primary_category": "security-and-it-management",
+            "first_seen_line": 567,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "toolkit",
+            "name": "Toolkit",
+            "tagline": "Complete resource for any admin-related lookup queries.",
+            "badge": null,
+            "primary_category": "security-and-it-management",
+            "first_seen_line": 572,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "fortify",
+            "name": "Fortify",
+            "tagline": "Build your first line of defense with secure coding training.",
+            "badge": "new",
+            "primary_category": "security-and-it-management",
+            "first_seen_line": 577,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "endpoint-central",
+            "name": "Endpoint Central",
+            "tagline": "A 360-degree UEM solution for endpoint management and security.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 583,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "servicedesk-plus",
+            "name": "ServiceDesk Plus",
+            "tagline": "Cloud-based IT ticketing system to resolve issues faster.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 588,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "opmanager-nexus",
+            "name": "OpManager Nexus",
+            "tagline": "Unified IT operations platform designed to achieve full-stack observability.",
+            "badge": "new",
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 593,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "site24x7",
+            "name": "Site24x7",
+            "tagline": "End-to-end monitoring for uptime, performance, and digital user experience.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 598,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "log360-cloud",
+            "name": "Log360 Cloud",
+            "tagline": "Detect, investigate, and neutralize security threats with a cloud SIEM solution.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 603,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "patch-manager-plus",
+            "name": "Patch Manager Plus",
+            "tagline": "Automated multi-OS patch management.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 608,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "mobile-device-manager-plus",
+            "name": "Mobile Device Manager Plus",
+            "tagline": "Set up and secure your enterprise mobile devices and apps.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 613,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "analytics-plus",
+            "name": "Analytics Plus",
+            "tagline": "AI-powered unified analytics platform to correlate all IT data.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 618,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "remote-access-plus",
+            "name": "Remote Access Plus",
+            "tagline": "Secure and comprehensive unattended access at the click of your mouse.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 623,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "alarmsone",
+            "name": "AlarmsOne",
+            "tagline": "Centralized IT alert management.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 628,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "statusiq",
+            "name": "StatusIQ",
+            "tagline": "Status page for real-time status and incident communication.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 633,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "cloudspend",
+            "name": "CloudSpend",
+            "tagline": "Cloud cost management for modern software teams.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 638,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "clouddns",
+            "name": "CloudDNS",
+            "tagline": "Optimize your domains for speed, security, and controlled name resolution.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 643,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "digital-risk-analyzer",
+            "name": "Digital Risk Analyzer",
+            "tagline": "All-in-one digital risk assessment tool to ensure domain security.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 648,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "identity360",
+            "name": "Identity360",
+            "tagline": "Cloud-native identity platform redefining workforce IAM.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 653,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "saas-manager-plus",
+            "name": "Saas Manager Plus",
+            "tagline": "SaaS management platform to maximize ROI.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 658,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "dex-manager-plus",
+            "name": "DEX Manager Plus",
+            "tagline": "Cloud-based DEX solution to monitor, diagnose, and improve device performance and employee experience.",
+            "badge": null,
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 663,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "key-manager-plus",
+            "name": "Key Manager Plus",
+            "tagline": "Zero touch certificate lifecycle management platform for all your public and private CA SSL/TLS certificates.",
+            "badge": "new",
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 668,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "vulnerability-manager-plus",
+            "name": "Vulnerability Manager Plus",
+            "tagline": "Identify, prioritize, and remediate vulnerabilities across your entire network.",
+            "badge": "new",
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 673,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "identity-access",
+            "name": "Identity Access",
+            "tagline": "Cloud-native access management for every login surface.",
+            "badge": "new",
+            "primary_category": "enterprise-grade-solutions-for-it-and-security-operations-from-manageengine",
+            "first_seen_line": 678,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "analytics",
+            "name": "Analytics",
+            "tagline": "Modern self-service BI and analytics platform.",
+            "badge": null,
+            "primary_category": "bi-and-analytics",
+            "first_seen_line": 688,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "dataprep",
+            "name": "DataPrep",
+            "tagline": "AI-powered ETL tool for effective data integration and movement.",
+            "badge": null,
+            "primary_category": "bi-and-analytics",
+            "listed_in": [
+                "bi-and-analytics",
+                "developer-platforms"
+            ],
+            "first_seen_line": 693,
+            "also_listed_in": [
+                "developer-platforms"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "embedded-bi",
+            "name": "Embedded BI",
+            "tagline": "Embedded analytics and white label BI solutions, tailored for your needs.",
+            "badge": null,
+            "primary_category": "bi-and-analytics",
+            "listed_in": [
+                "bi-and-analytics",
+                "developer-platforms"
+            ],
+            "first_seen_line": 698,
+            "also_listed_in": [
+                "developer-platforms"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "ai-dashboard-generator",
+            "name": "AI Dashboard Generator",
+            "tagline": "AI-powered dashboard creation for instant insights with zero setup.",
+            "badge": "free",
+            "primary_category": "bi-and-analytics",
+            "first_seen_line": 703,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "data-quality-analyzer",
+            "name": "Data Quality Analyzer",
+            "tagline": "AI data quality tool that flags invalid and missing values instantly.",
+            "badge": "free",
+            "primary_category": "bi-and-analytics",
+            "first_seen_line": 708,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "sample-data-generator",
+            "name": "Sample Data Generator",
+            "tagline": "AI-powered tool for generating sample datasets.",
+            "badge": "free",
+            "primary_category": "bi-and-analytics",
+            "first_seen_line": 713,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "projects",
+            "name": "Projects",
+            "tagline": "Manage, track, and collaborate on projects with teams.",
+            "badge": null,
+            "primary_category": "project-management",
+            "first_seen_line": 721,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "sprints",
+            "name": "Sprints",
+            "tagline": "Scalable Agile software for faster and smarter delivery.",
+            "badge": null,
+            "primary_category": "project-management",
+            "first_seen_line": 726,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "bugtracker",
+            "name": "BugTracker",
+            "tagline": "Automatic bug tracking software for managing bugs.",
+            "badge": null,
+            "primary_category": "project-management",
+            "first_seen_line": 731,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "flow",
+            "name": "Flow",
+            "tagline": "Automate business workflows by creating smart integrations.",
+            "badge": null,
+            "primary_category": "developer-platforms",
+            "first_seen_line": 759,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "iot",
+            "name": "IoT",
+            "tagline": "Build, deploy, and scale IoT solutions for connected businesses.",
+            "badge": null,
+            "primary_category": "developer-platforms",
+            "listed_in": [
+                "developer-platforms",
+                "iot"
+            ],
+            "taglines": [
+                "Build, deploy, and scale IoT solutions for connected businesses.",
+                "Low-code IoT platform and solutions for connected businesses."
+            ],
+            "first_seen_line": 779,
+            "also_listed_in": [
+                "iot"
+            ],
+            "category_count": 2
+        },
+        {
+            "key": "apptics",
+            "name": "Apptics",
+            "tagline": "Application analytics for all apps.",
+            "badge": null,
+            "primary_category": "developer-platforms",
+            "first_seen_line": 784,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "qntrl",
+            "name": "Qntrl",
+            "tagline": "Orchestrate processes, systems, and data on a single platform.",
+            "badge": null,
+            "primary_category": "developer-platforms",
+            "first_seen_line": 799,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "mcp",
+            "name": "MCP",
+            "tagline": "Make apps agent-ready, build agentic workflows, and get work done with prompts.",
+            "badge": null,
+            "primary_category": "developer-platforms",
+            "first_seen_line": 814,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "vertical-studio",
+            "name": "Vertical Studio",
+            "tagline": "Build secure, scalable, and multi-tenant apps for any industry.",
+            "badge": "new",
+            "primary_category": "developer-platforms",
+            "first_seen_line": 819,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "crm-plus",
+            "name": "CRM Plus",
+            "tagline": "Unified platform to deliver top-notch customer experience.",
+            "badge": null,
+            "primary_category": "suites",
+            "first_seen_line": 835,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "service-plus",
+            "name": "Service Plus",
+            "tagline": "Unified platform for customer service and support teams.",
+            "badge": null,
+            "primary_category": "suites",
+            "first_seen_line": 840,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "finance-plus",
+            "name": "Finance Plus",
+            "tagline": "All-in-one suite to manage your operations and finances.",
+            "badge": null,
+            "primary_category": "suites",
+            "first_seen_line": 845,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "people-plus",
+            "name": "People Plus",
+            "tagline": "Comprehensive HR platform for seamless employee experiences.",
+            "badge": null,
+            "primary_category": "suites",
+            "first_seen_line": 850,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "workplace",
+            "name": "Workplace",
+            "tagline": "Application suite built to improve team productivity and collaboration.",
+            "badge": null,
+            "primary_category": "suites",
+            "first_seen_line": 855,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "marketing-plus",
+            "name": "Marketing Plus",
+            "tagline": "Unified marketing platform for marketing teams.",
+            "badge": null,
+            "primary_category": "suites",
+            "first_seen_line": 860,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "projects-plus",
+            "name": "Projects Plus",
+            "tagline": "Unified project management platform for intelligent, data-driven work.",
+            "badge": null,
+            "primary_category": "suites",
+            "first_seen_line": 865,
+            "also_listed_in": [],
+            "category_count": 1
+        },
+        {
+            "key": "creator-plus",
+            "name": "Creator Plus",
+            "tagline": "Unified platform for the entire app development lifecycle.",
+            "badge": null,
+            "primary_category": "suites",
+            "first_seen_line": 870,
+            "also_listed_in": [],
+            "category_count": 1
+        }
+    ]
+}

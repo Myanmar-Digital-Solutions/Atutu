@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Atutu</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="theme-color" id="theme-color" content="#3390ec">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Atutu">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%233390ec'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H34l-9 7v-7h-7a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4Z' fill='white'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=1.9.4">
+    <link rel="stylesheet" href="styles.css?v=20261121-app-menu">
+    <link rel="stylesheet" href="hire.css?v=20261107-earnings">
+</head>
+<body>
+    <a class="skip-link" id="skip-link" href="#search-input" hidden>Skip to conversations</a>
+    <!-- Global activity loader -->
+    <div class="app-loader" id="app-loader" role="status" aria-live="polite" aria-label="Loading Atutu">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="app-loader-label">Loading Atutu…</span>
+    </div>
+    <div class="activity-bar" id="activity-bar" aria-hidden="true"><span></span></div>
+
+    <div id="app">
+        <!-- Authentication -->
+        <section class="auth-view" id="auth-view" hidden>
+            <div class="auth-backdrop"></div>
+            <div class="auth-card">
+                <div class="auth-brand">
+                    <span class="brand-mark" data-icon="chat"></span>
+                    <h1>Atutu</h1>
+                    <p class="muted">Simple, private messaging.</p>
+                </div>
+
+                <form id="phone-form" class="auth-form" novalidate>
+                    <div class="auth-mode" id="auth-mode" role="tablist" aria-label="Sign-in method">
+                        <button type="button" class="chip active" id="auth-tab-phone" role="tab" aria-controls="phone-field" data-auth-mode="phone" aria-selected="true" tabindex="0">Phone</button>
+                        <button type="button" class="chip" id="auth-tab-email" role="tab" aria-controls="email-field" data-auth-mode="email" aria-selected="false" tabindex="-1">Email</button>
+                    </div>
+                    <label class="field" id="phone-field" role="tabpanel" aria-labelledby="auth-tab-phone">
+                        <span class="field-label">Phone number</span>
+                        <input id="phone-input" type="tel" autocomplete="tel" inputmode="tel"
+                               placeholder="+95 9 000 000 000" required>
+                    </label>
+                    <label class="field" id="email-field" role="tabpanel" aria-labelledby="auth-tab-email" hidden>
+                        <span class="field-label">Email</span>
+                        <input id="email-input" type="email" autocomplete="email" inputmode="email"
+                               placeholder="you@example.com" required>
+                    </label>
+                    <label class="field" id="signup-name-field" hidden>
+                        <span class="field-label">Your name</span>
+                        <input id="signup-name" type="text" maxlength="60" autocomplete="name"
+                               placeholder="Your name">
+                    </label>
+                    <p class="form-error" id="phone-error" role="alert"></p>
+                    <button class="btn btn-primary" id="phone-submit" type="submit">Send code</button>
+                    <p class="auth-switch" id="auth-switch" hidden>
+                        <span class="muted small" id="auth-switch-text">New to Atutu?</span>
+                        <button type="button" class="link-btn" id="signup-toggle">Create an account</button>
+                    </p>
+                    <div class="demo-accounts" id="demo-accounts">
+                        <span class="muted small">Local demo:</span>
+                        <button type="button" class="chip" data-phone="+959100000001">@aung</button>
+                        <button type="button" class="chip" data-phone="+959100000002">@su</button>
+                    </div>
+                </form>
+
+                <form id="otp-form" class="auth-form" hidden novalidate>
+                    <div class="otp-head">
+                        <button type="button" class="icon-btn" id="otp-back" title="Change number" data-icon="back"></button>
+                        <div>
+                            <p class="muted small">Enter the 6-digit code sent to</p>
+                            <strong id="otp-phone"></strong>
+                        </div>
+                    </div>
+                    <label class="field">
+                        <span class="field-label">Verification code</span>
+                        <input id="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code"
+                               pattern="[0-9]*" maxlength="6" placeholder="000000" required>
+                    </label>
+                    <p class="dev-code" id="dev-code" hidden></p>
+                    <p class="form-error" id="otp-error" role="alert"></p>
+                    <button class="btn btn-primary" id="otp-submit" type="submit">Verify</button>
+                    <button type="button" class="btn btn-ghost" id="resend-btn" disabled>Resend code</button>
+                </form>
+
+                <div id="auth-loading" class="auth-loading" hidden>
+                    <span class="spinner"></span>
+                    <p class="muted small">Connecting to Atutu…</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- First-run profile setup -->
+        <section class="auth-view" id="setup-view" hidden>
+            <div class="auth-backdrop"></div>
+            <div class="auth-card">
+                <div class="auth-brand">
+                    <span class="brand-mark" data-icon="user"></span>
+                    <h1>Your profile</h1>
+                    <p class="muted">Tell people who you are.</p>
+                </div>
+                <form id="setup-form" class="auth-form" novalidate>
+                    <label class="field">
+                        <span class="field-label">Name</span>
+                        <input id="setup-name" type="text" maxlength="60" autocomplete="name" placeholder="Your name" required>
+                    </label>
+                    <label class="field">
+                        <span class="field-label">Username <span class="muted">(optional)</span></span>
+                        <div class="input-prefix">
+                            <span>@</span>
+                            <input id="setup-username" type="text" maxlength="30" autocomplete="username"
+                                   placeholder="username" pattern="[a-zA-Z0-9_]+">
+                        </div>
+                    </label>
+                    <label class="field">
+                        <span class="field-label">I'm joining as</span>
+                        <select id="setup-account-type"></select>
+                        <span class="muted small" id="setup-account-type-hint"></span>
+                    </label>
+                    <p class="form-error" id="setup-error" role="alert"></p>
+                    <button class="btn btn-primary" type="submit" id="setup-submit">Start chatting</button>
+                    <button type="button" class="btn btn-ghost" id="setup-logout">Log out</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Application -->
+        <main class="shell" id="main-view" tabindex="-1" hidden>
+            <div class="offline-banner" id="offline-banner" role="status" aria-live="polite" hidden>
+                <span class="offline-dot" aria-hidden="true"></span>
+                You are offline. Cached content is shown and changes sync when you reconnect.
+            </div>
+            <aside class="sidebar" id="sidebar">
+                <header class="sidebar-head">
+                    <button class="avatar-btn" id="my-avatar-btn" title="Profile &amp; settings" aria-label="Profile and settings"></button>
+                    <div class="brand-text">Atutu</div>
+                    <div class="head-actions">
+                        <span class="conn-dot" id="conn-dot" title="Connecting…" data-state="off"></span>
+                        <button class="icon-btn notif-btn" id="notif-btn" title="Notifications" aria-label="Notifications">
+                            <span class="icon-slot" data-icon="bell"></span>
+                            <span class="notif-badge" id="notif-badge" hidden></span>
+                        </button>
+                        <button class="icon-btn" id="theme-btn" title="Toggle theme" aria-label="Toggle theme" data-icon="moon"></button>
+                        <button class="icon-btn accent" id="new-chat-btn" title="New chat" aria-label="New chat" data-icon="plus"></button>
+                    </div>
+                </header>
+                <div class="search-wrap">
+                    <span class="search-icon" data-icon="search"></span>
+                    <input id="search-input" type="search" placeholder="Search chats" autocomplete="off" aria-label="Search chats">
+                </div>
+                <div class="sidebar-ad" id="sidebar-ad" hidden></div>
+                <nav class="miniapps-rail" id="miniapps-rail" aria-label="Quick access">
+                    <button class="miniapps-entry" id="miniapps-entry" type="button" title="Mini apps — Shop, food &amp; places" aria-label="Mini apps">
+                        <span class="miniapps-entry-icon" data-icon="apps"></span>
+                    </button>
+                    <button class="miniapps-entry suite-entry" id="suite-entry" type="button" title="Business Suite — Books, CRM, People, Desk" aria-label="Business Suite">
+                        <span class="miniapps-entry-icon suite-entry-icon" data-icon="work"></span>
+                    </button>
+                    <button class="miniapps-entry" id="moments-entry" type="button" title="Moments — Photos &amp; updates from friends" aria-label="Moments">
+                        <span class="miniapps-entry-icon moments-entry-icon" data-icon="image"></span>
+                        <span class="moments-badge" id="moments-badge" hidden></span>
+                    </button>
+                    <button class="miniapps-entry" id="wallet-entry" type="button" title="Wallet — Balance, top-ups &amp; transfers" aria-label="Wallet">
+                        <span class="miniapps-entry-icon wallet-entry-icon" data-icon="wallet"></span>
+                    </button>
+                    <button class="miniapps-entry music-entry" id="music-entry" type="button" title="Music Studio — Upload tracks &amp; earn" aria-label="Music Studio">
+                        <span class="miniapps-entry-icon music-entry-icon" data-icon="music_note"></span>
+                    </button>
+                    <button class="miniapps-entry partner-entry" id="partner-entry" type="button" title="Partner console — Redeem discount cards" aria-label="Partner console" hidden>
+                        <span class="miniapps-entry-icon partner-entry-icon" data-icon="storefront"></span>
+                    </button>
+                    <button class="miniapps-entry admin-entry" id="admin-entry" type="button" title="Admin console — Moderation &amp; operations" aria-label="Admin console" hidden>
+                        <span class="miniapps-entry-icon admin-entry-icon" data-icon="shield"></span>
+                    </button>
+                </nav>
+                <div class="conv-list" id="conv-list" role="list"></div>
+                <footer class="sidebar-foot">
+                    <button class="me-line" id="me-line" title="Profile &amp; settings">
+                        <span class="me-name" id="me-name"></span>
+                        <span class="me-username" id="me-username"></span>
+                    </button>
+                    <button class="icon-btn" id="logout-btn" title="Log out" aria-label="Log out" data-icon="logout"></button>
+                </footer>
+            </aside>
+
+            <section class="chat" id="chat-pane">
+                <div class="chat-empty" id="chat-empty">
+                    <span class="empty-mark" data-icon="chat"></span>
+                    <h2>Welcome to Atutu</h2>
+                    <p class="muted">Pick a chat on the left, or start a new one.</p>
+                    <button class="btn btn-primary btn-inline" id="empty-new-chat">New chat</button>
+                </div>
+
+                <div class="chat-wrap" id="chat-wrap" hidden>
+                    <header class="chat-head">
+                        <button class="icon-btn back-btn" id="chat-back" title="Back" aria-label="Back" data-icon="back"></button>
+                        <button class="peer-avatar-btn" id="peer-avatar-btn" title="View profile"></button>
+                        <div class="peer-meta">
+                            <h2 id="peer-name"></h2>
+                            <p id="peer-status" class="muted small"></p>
+                        </div>
+                        <div class="chat-actions">
+                            <button class="icon-btn" id="chat-money-btn" title="Send money" aria-label="Send money" data-icon="wallet" hidden></button>
+                            <button class="icon-btn" id="audio-call-btn" title="Voice call" aria-label="Voice call" data-icon="phone" hidden></button>
+                            <button class="icon-btn" id="video-call-btn" title="Video call" aria-label="Video call" data-icon="video" hidden></button>
+                            <button class="icon-btn" id="peer-info-btn" title="Contact info" aria-label="Contact info" data-icon="info"></button>
+                        </div>
+                    </header>
+
+                    <button class="pinned-bar" id="pinned-bar" type="button" hidden>
+                        <span class="pinned-mark" data-icon="pin"></span>
+                        <span class="pinned-text">
+                            <b id="pinned-who">Pinned message</b>
+                            <span id="pinned-body"></span>
+                        </span>
+                    </button>
+
+                    <div class="messages" id="messages" tabindex="-1">
+                        <button class="load-more" id="load-more" hidden>Load earlier messages</button>
+                        <div id="message-list"></div>
+                    </div>
+
+                    <div class="composer-hire" id="composer-hire" hidden></div>
+                    <form class="composer" id="composer">
+                        <button class="composer-icon" id="attach-btn" type="button" title="Attach" aria-label="Attach" data-icon="clip"></button>
+                        <input type="file" id="attach-input" hidden multiple>
+                        <div class="composer-wrap">
+                            <textarea id="composer-input" rows="1" placeholder="Write a message…" maxlength="4096" aria-label="Message"></textarea>
+                            <button class="composer-icon" id="emoji-btn" type="button" title="Emoji" aria-label="Emoji" data-icon="smile"></button>
+                        </div>
+                        <button class="composer-icon" id="mic-btn" type="button" title="Voice message" aria-label="Record a voice message" data-icon="mic" hidden></button>
+                        <div class="voice-bar" id="voice-bar" hidden>
+                            <button class="composer-icon" id="voice-cancel" type="button" title="Cancel" aria-label="Cancel recording" data-icon="close"></button>
+                            <span class="rec-dot" aria-hidden="true"></span>
+                            <span class="rec-time" id="rec-time">0:00</span>
+                            <span class="rec-wave" id="rec-wave" aria-hidden="true"></span>
+                            <button class="send-btn" id="voice-send" type="button" title="Send" aria-label="Send voice message" data-icon="send"></button>
+                        </div>
+                        <button class="send-btn" id="send-btn" type="submit" title="Send" aria-label="Send" data-icon="send" disabled></button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Chat info -->
+            <aside class="chat-info" id="chat-info" aria-label="Chat info">
+                <header class="info-head">
+                    <h2 id="info-title">Info</h2>
+                    <button class="icon-btn" id="chat-info-close" type="button" title="Close" aria-label="Close chat info" data-icon="close"></button>
+                </header>
+                <div class="info-body" id="chat-info-body"></div>
+            </aside>
+
+            <!-- Mini apps -->
+            <section class="miniapps" id="miniapps-pane" hidden aria-label="Mini apps">
+                <header class="miniapps-head">
+                    <button class="icon-btn" id="miniapps-back" title="Back" aria-label="Back" data-icon="back" hidden></button>
+                    <div class="miniapps-head-text">
+                        <h2 id="miniapps-title">Mini apps</h2>
+                        <p class="muted small" id="miniapps-subtitle"></p>
+                    </div>
+                    <div class="miniapps-head-actions">
+                        <button class="icon-btn price-shortcut-btn" id="miniapps-prices" title="Market prices" aria-label="Market prices">
+                            <span class="icon-slot" data-icon="price_check"></span>
+                        </button>
+                        <button class="icon-btn cart-btn" id="miniapps-cart" title="Cart" aria-label="Cart">
+                            <span class="icon-slot" data-icon="cart"></span>
+                            <span class="cart-badge" id="miniapps-cart-badge" hidden></span>
+                        </button>
+                        <button class="icon-btn" id="miniapps-close" title="Close mini apps" aria-label="Close mini apps" data-icon="close"></button>
+                    </div>
+                </header>
+                <div class="miniapps-body" id="miniapps-body"></div>
+            </section>
+
+            <div class="panel-backdrop" id="panel-backdrop" hidden></div>
+
+            <!-- Slide-over profile / settings -->
+            <aside class="panel" id="profile-panel" hidden aria-label="Profile and settings">
+                <header class="panel-head">
+                    <h2>Profile &amp; settings</h2>
+                    <button class="icon-btn" id="profile-close" aria-label="Close" data-icon="close"></button>
+                </header>
+                <div class="panel-body" id="profile-body">
+                    <div class="profile-hero">
+                        <div id="profile-avatar"></div>
+                        <h3 id="profile-name"></h3>
+                        <p class="muted" id="profile-username"></p>
+                        <p class="muted small" id="profile-phone"></p>
+                        <span class="badge-chip" id="profile-account-type" hidden></span>
+                        <button class="btn btn-secondary btn-inline" type="button" id="my-moments-btn">View my moments</button>
+                    </div>
+
+                    <section class="panel-section">
+                        <h3>Edit profile</h3>
+                        <form id="profile-form" class="panel-form">
+                            <label class="field"><span class="field-label">Name</span>
+                                <input name="name" type="text" maxlength="60" required>
+                            </label>
+                            <label class="field"><span class="field-label">Username</span>
+                                <input name="username" type="text" maxlength="30" placeholder="username">
+                            </label>
+                            <label class="field"><span class="field-label">Account type</span>
+                                <select name="account_type" id="profile-account-type-select"></select>
+                                <span class="muted small" id="profile-account-type-hint"></span>
+                            </label>
+                            <label class="field"><span class="field-label">About</span>
+                                <input name="about" type="text" maxlength="160" placeholder="Hey there! I'm using Atutu.">
+                            </label>
+                            <label class="field"><span class="field-label">Location</span>
+                                <input name="location" type="text" maxlength="100" placeholder="City">
+                            </label>
+                            <label class="field"><span class="field-label">Website</span>
+                                <input name="website" type="url" maxlength="255" placeholder="https://">
+                            </label>
+                            <label class="field"><span class="field-label">Date of birth</span>
+                                <input name="date_of_birth" type="date">
+                            </label>
+                            <label class="field"><span class="field-label">Gender</span>
+                                <select name="gender">
+                                    <option value="">Not specified</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                    <option value="prefer_not_to_say">Prefer not to say</option>
+                                </select>
+                            </label>
+                            <p class="form-error" id="profile-error" role="alert"></p>
+                            <button class="btn btn-primary" type="submit" id="profile-save">Save changes</button>
+                        </form>
+                    </section>
+
+                    <section class="panel-section">
+                        <h3>Privacy</h3>
+                        <div class="panel-form">
+                            <label class="field"><span class="field-label">Who can message me</span>
+                                <select id="message-privacy">
+                                    <option value="everyone">Everyone</option>
+                                    <option value="contacts">My contacts</option>
+                                    <option value="nobody">Nobody</option>
+                                </select>
+                            </label>
+                            <label class="field"><span class="field-label">Who can call me</span>
+                                <select id="call-privacy">
+                                    <option value="everyone">Everyone</option>
+                                    <option value="contacts">My contacts</option>
+                                    <option value="nobody">Nobody</option>
+                                </select>
+                            </label>
+                            <label class="field"><span class="field-label">Last seen</span>
+                                <select id="last-seen-visibility">
+                                    <option value="everyone">Everyone</option>
+                                    <option value="contacts">My contacts</option>
+                                    <option value="nobody">Nobody</option>
+                                </select>
+                            </label>
+                            <label class="field"><span class="field-label">Profile photo</span>
+                                <select id="photo-visibility">
+                                    <option value="everyone">Everyone</option>
+                                    <option value="contacts">My contacts</option>
+                                    <option value="nobody">Nobody</option>
+                                </select>
+                            </label>
+                            <label class="field"><span class="field-label">Moments visible to friends</span>
+                                <select id="moments-visibility">
+                                    <option value="0">All moments</option>
+                                    <option value="3">Last 3 days</option>
+                                    <option value="30">Last 30 days</option>
+                                    <option value="180">Last 6 months</option>
+                                </select>
+                            </label>
+                            <label class="switch-row">
+                                <span>Let people find me</span>
+                                <input type="checkbox" id="discoverable-toggle">
+                            </label>
+                            <label class="switch-row">
+                                <span>Send read receipts</span>
+                                <input type="checkbox" id="read-receipts-toggle">
+                            </label>
+                            <button class="btn btn-secondary" type="button" id="privacy-save">Save privacy</button>
+                        </div>
+                    </section>
+
+                    <section class="panel-section">
+                        <div class="section-head">
+                            <h3>Active sessions</h3>
+                            <button class="link-btn" id="revoke-others">Log out others</button>
+                        </div>
+                        <div id="sessions-list" class="stack-list"></div>
+                    </section>
+
+                    <section class="panel-section">
+                        <h3>Blocked members</h3>
+                        <div id="blocks-list" class="stack-list"></div>
+                    </section>
+
+                    <section class="panel-section">
+                        <h3>Receipts &amp; invoices</h3>
+                        <p class="muted small">View, download or email receipts for every Atutu payment.</p>
+                        <button class="btn btn-secondary" type="button" id="receipts-link">Open receipts</button>
+                    </section>
+
+                    <section class="panel-section" id="staff-section" hidden>
+                        <h3>Staff tools</h3>
+                        <p class="muted small">Review cardholders, merchants, offers and redemptions in the Atutu admin console.</p>
+                        <a class="btn btn-secondary" id="admin-console-link" href="/admin">Open admin console</a>
+                    </section>
+
+                    <section class="panel-section" id="install-section" hidden>
+                        <h3>Install app</h3>
+                        <p class="muted small">Add Atutu to your home screen for a full-screen, app-like experience.</p>
+                        <p class="muted small" id="install-hint" hidden>On iPhone or iPad, open the Share menu in Safari and choose "Add to Home Screen".</p>
+                        <button class="btn btn-secondary" type="button" id="install-app-btn">Install Atutu</button>
+                    </section>
+
+                    <section class="panel-section danger">
+                        <h3>Account</h3>
+                        <div class="danger-actions">
+                            <button class="btn btn-ghost" id="deactivate-btn">Deactivate account</button>
+                            <button class="btn btn-danger" id="delete-btn">Delete account</button>
+                        </div>
+                    </section>
+                </div>
+            </aside>
+
+            <!-- Notifications -->
+            <aside class="panel notif-panel" id="notif-panel" hidden aria-hidden="true" aria-label="Notifications">
+                <header class="panel-head">
+                    <h2>Notifications</h2>
+                    <div class="notif-head-actions">
+                        <button class="link-btn" id="notif-read-all" type="button">Mark all read</button>
+                        <button class="icon-btn" id="notif-close" aria-label="Close" data-icon="close"></button>
+                    </div>
+                </header>
+                <div class="notif-filters" id="notif-filters" role="tablist" aria-label="Filter notifications"></div>
+                <div class="panel-body notif-body" id="notif-body"></div>
+            </aside>
+
+            <!-- New chat dialog -->
+            <dialog class="modal" id="new-chat-dialog">
+                <div class="modal-head">
+                    <button class="icon-btn" id="new-chat-back" aria-label="Back" data-icon="back" hidden></button>
+                    <h2 id="new-chat-title">New chat</h2>
+                    <button class="icon-btn" id="new-chat-close" aria-label="Close" data-icon="close"></button>
+                </div>
+                <div class="search-wrap modal-search" id="new-chat-search-wrap">
+                    <span class="search-icon" data-icon="search"></span>
+                    <input id="new-chat-search" type="search" placeholder="Search by name, @username or phone" autocomplete="off">
+                </div>
+                <div class="modal-body" id="new-chat-results"></div>
+                <div class="modal-actions" id="new-chat-actions" hidden></div>
+            </dialog>
+
+            <!-- Peer profile dialog -->
+            <!-- Voice / video call overlay -->
+            <section class="call-overlay" id="call-overlay" hidden aria-label="Call">
+                <div class="call-videos" id="call-videos"></div>
+                <header class="call-header">
+                    <div class="call-name" id="call-name"></div>
+                    <div class="call-status" id="call-status"></div>
+                </header>
+                <div class="call-local" id="call-local" hidden>
+                    <video id="call-local-video" autoplay muted playsinline></video>
+                </div>
+                <div class="call-controls" id="call-controls"></div>
+            </section>
+
+            <div class="toast-stack" id="toast-stack" role="status" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <script src="boot-guard.js?v=20261120-bootguard"></script>
+    <script src="qrcode.js?v=20261107-moments"></script>
+    <script src="vendor/leaflet/leaflet.js?v=1.9.4"></script>
+    <script src="app.js?v=20261121-app-menu"></script>
+</body>
+</html>

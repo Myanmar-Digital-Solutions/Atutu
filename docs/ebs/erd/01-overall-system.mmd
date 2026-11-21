@@ -1,0 +1,63 @@
+erDiagram
+    %% Overall system: platform core, foundation groups A-H, and the 15 domains
+    %% Tenant authority: suite_workspaces (Organization). No second tenants table.
+
+    suite_workspaces ||--o{ suite_members : "seats"
+    users ||--o{ suite_members : "is seated by"
+    suite_workspaces ||--o{ organization_branches : "branches"
+    organization_branches ||--o{ organization_departments : "departments"
+    organization_departments ||--o{ organization_teams : "teams"
+    suite_workspaces ||--o{ employee_profiles : "employees"
+    suite_workspaces ||--o{ organization_invitations : "invites"
+
+    suite_workspaces ||--o{ suite_role_permissions : "grants"
+    suite_permissions ||--o{ suite_role_permissions : "catalogued"
+    suite_permissions ||--o{ suite_user_permissions : "overridden"
+    suite_workspaces ||--o{ suite_access_policies : "policies"
+
+    mini_apps }o--|| application_categories : "grouped"
+    suite_workspaces ||--o{ organization_applications : "enables apps"
+    suite_workspaces ||--o{ application_favorites : "favorites"
+
+    suite_plans ||--o{ suite_plan_features : "entitlements"
+    suite_plans ||--o{ suite_subscriptions : "subscribed"
+    suite_workspaces ||--o{ suite_subscriptions : "one active"
+    suite_subscriptions ||--o{ suite_subscription_items : "add-ons"
+    suite_subscriptions ||--o{ suite_billing_invoices : "billed"
+    suite_workspaces ||--o{ usage_records : "meters"
+
+    accounting_parties ||--o{ party_addresses : "addresses"
+    accounting_parties ||--o{ party_contact_channels : "channels"
+    suite_workspaces ||--o{ price_lists : "price lists"
+    price_lists ||--o{ price_list_items : "lines"
+    market_price_items ||--o{ price_list_items : "item master"
+
+    suite_workspaces ||--o{ notification_preferences : "preferences"
+    suite_workspaces ||--o{ message_templates : "templates"
+    suite_workspaces ||--o{ announcements : "announcements"
+
+    suite_workspaces ||--o{ workflows : "automations"
+    workflows ||--o{ workflow_steps : "steps"
+    workflows ||--o{ workflow_runs : "runs"
+    workflow_runs ||--o{ workflow_run_logs : "trace"
+    suite_workspaces ||--o{ approvals : "approvals"
+    approvals ||--o{ approval_steps : "chain"
+    approvals ||--o{ approval_actions : "history"
+    suite_workspaces ||--o{ scheduled_tasks : "schedules"
+    suite_workspaces ||--o{ webhook_endpoints : "subscriptions"
+    webhook_endpoints ||--o{ webhook_deliveries : "delivers"
+    suite_workspaces ||--o{ outbox_events : "events"
+
+    suite_workspaces ||--o{ integrations : "connections"
+    integrations ||--o{ integration_credentials : "secrets"
+    suite_workspaces ||--o{ import_jobs : "imports"
+    suite_workspaces ||--o{ export_jobs : "exports"
+    suite_workspaces ||--o{ data_retention_policies : "retention"
+
+    %% Domains (Group I) reference the core:
+    crm_leads }o--|| accounting_parties : "party master"
+    crm_deals }o--|| accounting_parties : "party master"
+    desk_tickets }o--|| accounting_parties : "party master"
+    accounting_documents }o--|| suite_workspaces : "tenant books"
+    products }o--|| market_price_items : "item master"
+    employee_profiles }o--|| suite_workspaces : "HRMS anchor"

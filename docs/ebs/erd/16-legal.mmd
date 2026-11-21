@@ -1,0 +1,59 @@
+erDiagram
+    %% Legal (design-only)
+    suite_workspaces ||--o{ legal_contracts : "tenant"
+    accounting_parties ||--o{ legal_contracts : "counterparty"
+    trade_documents |o--o{ legal_contracts : "source record"
+    legal_contracts ||--o{ legal_contract_renewals : ""
+    legal_contracts ||--o{ legal_signature_requests : ""
+    suite_attachments |o--o{ legal_signature_requests : "signed copy"
+    suite_workspaces ||--o{ legal_templates : "null = platform"
+    suite_workspaces ||--o{ legal_compliance_items : "obligations"
+    suite_members ||--o{ legal_compliance_items : "assignee"
+    suite_members |o--o{ legal_contract_renewals : "decider"
+
+    legal_contracts {
+        bigint id PK
+        bigint workspace_id FK
+        bigint party_id FK
+        string title
+        string reference
+        bigint value "nullable, minor units"
+        char currency
+        date effective_from
+        date expires_at
+        string status "draft|active|expired|terminated"
+        bigint document_id FK "nullable"
+        bigint amended_from_id FK "nullable self"
+    }
+    legal_contract_renewals {
+        bigint id PK
+        bigint contract_id FK
+        timestamp due_at
+        string decision "renew|renegotiate|terminate|pending"
+        string note
+    }
+    legal_templates {
+        bigint id PK
+        bigint workspace_id FK "nullable"
+        string name
+        text body
+        json variables
+    }
+    legal_signature_requests {
+        bigint id PK
+        bigint contract_id FK
+        string signer_name
+        string signer_contact "encrypted"
+        string status "sent|signed|declined|expired"
+        timestamp signed_at
+        bigint signature_attachment_id FK "nullable"
+    }
+    legal_compliance_items {
+        bigint id PK
+        bigint workspace_id FK
+        string title
+        timestamp due_at
+        string recurrence "once|monthly|quarterly|annual"
+        string status
+        bigint assignee_member_id FK "nullable"
+    }

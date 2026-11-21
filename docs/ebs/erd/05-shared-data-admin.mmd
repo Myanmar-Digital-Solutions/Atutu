@@ -1,0 +1,141 @@
+erDiagram
+    %% Shared master data (Group E), communication (Group F), administration (Group H)
+
+    accounting_parties ||--o{ party_addresses : "billing|shipping|registered"
+    accounting_parties ||--o{ party_contact_channels : "phone|email|whatsapp|telegram|web"
+    suite_workspaces ||--o{ price_lists : ""
+    price_lists ||--o{ price_list_items : ""
+    market_price_items ||--o{ price_list_items : "item master reference"
+    currencies |o--o{ suite_workspaces : "workspace currency"
+
+    users ||--o{ notification_preferences : "per channel + type"
+    suite_workspaces ||--o{ message_templates : "null = platform"
+    suite_workspaces ||--o{ announcements : "null = platform-wide"
+
+    suite_workspaces ||--o{ integrations : ""
+    integrations ||--o{ integration_credentials : "encrypted secret"
+    suite_workspaces ||--o{ api_logs : "opt-in sampling"
+    suite_workspaces ||--o{ import_jobs : ""
+    suite_workspaces ||--o{ export_jobs : ""
+    suite_workspaces ||--o{ data_retention_policies : "null workspace = platform"
+    audit_logs }o--|| users : "actor"
+
+    accounting_parties {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string kind "customer|vendor|both"
+        string name
+        string reference
+    }
+    party_addresses {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        bigint party_id FK "cascade"
+        string kind
+        string line1
+        string township
+        string city
+        string state_region
+        string postal_code
+        boolean is_default
+    }
+    party_contact_channels {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        bigint party_id FK "cascade"
+        string kind "phone|email|whatsapp|telegram|web"
+        string value "encrypted"
+        boolean is_primary
+    }
+    price_lists {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string name
+        char currency
+        date valid_from
+        date valid_until
+        boolean is_default
+    }
+    price_list_items {
+        bigint id PK
+        bigint price_list_id FK "cascade"
+        bigint item_id FK "market_price_items"
+        bigint party_id FK "nullable, party-specific price"
+        bigint unit_price "minor units"
+    }
+    notification_preferences {
+        bigint id PK
+        bigint workspace_id FK "nullable"
+        bigint user_id FK
+        string channel "in_app|email|sms|push|telegram"
+        string type_key
+        boolean enabled
+    }
+    message_templates {
+        bigint id PK
+        bigint workspace_id FK "nullable"
+        string kind "email|sms|in_app"
+        string key
+        string subject
+        text body
+        json variables
+        boolean is_active
+    }
+    announcements {
+        bigint id PK
+        bigint workspace_id FK "nullable"
+        string title
+        text body
+        string audience
+        timestamp published_at
+        timestamp expires_at
+    }
+    integrations {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string provider
+        string status "active|disabled|error"
+        json config "non-secret only"
+    }
+    integration_credentials {
+        bigint id PK
+        bigint integration_id FK "cascade"
+        string secret "encrypted cast"
+        timestamp expires_at
+    }
+    api_logs {
+        bigint id PK
+        bigint workspace_id FK "nullable"
+        string method
+        string path
+        int status_code
+        bigint duration_ms
+        string request_id
+    }
+    import_jobs {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string subject_type
+        string file_path
+        bigint total_rows
+        bigint processed_rows
+        bigint failed_rows
+        json error_report
+        string status
+    }
+    export_jobs {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string subject_type
+        json filters
+        string status
+        bigint attachment_id FK "nullable, suite_attachments"
+    }
+    data_retention_policies {
+        bigint id PK
+        bigint workspace_id FK "nullable, null = platform"
+        string subject_type
+        int retain_days
+        string action "purge|anonymize"
+        boolean is_active
+    }

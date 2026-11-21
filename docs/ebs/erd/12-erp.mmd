@@ -1,0 +1,84 @@
+erDiagram
+    %% ERP: inventory truth, procurement, warehousing
+    market_price_items ||--o{ inventory_transactions : "stock ledger"
+    suite_workspaces ||--o{ inventory_transactions : "tenant"
+    warehouse_slots ||--o{ inventory_transactions : "slot placement"
+    trade_contracts |o--o{ trade_shipments : "trade flows"
+    trade_organizations |o--o{ trade_contracts : "public directory org (NOT a tenant)"
+    erp_supplier_profiles |o--|| accounting_parties : "vendor party"
+    accounting_parties ||--o{ erp_purchase_orders : "supplier"
+    erp_purchase_orders ||--o{ erp_purchase_order_items : "lines"
+    market_price_items ||--o{ erp_purchase_order_items : "item master"
+    erp_purchase_orders ||--o{ erp_goods_receipts : "receiving"
+    erp_goods_receipts ||--o{ erp_goods_receipt_items : "received lines"
+    warehouse_slots ||--o{ erp_goods_receipt_items : "putaway slot"
+    erp_goods_receipt_items ||--o{ inventory_transactions : "posts movement"
+    suite_workspaces ||--o{ erp_stock_counts : "cycle counting"
+    erp_stock_counts ||--o{ erp_stock_count_items : "counted vs book"
+    market_price_items ||--o{ erp_stock_count_items : ""
+
+    inventory_transactions {
+        bigint id PK
+        bigint workspace_id FK
+        bigint item_id FK
+        string kind "in|out|transfer|adjust"
+        decimal qty
+        bigint slot_id FK "nullable"
+        string reference
+        timestamp moved_at
+    }
+    warehouse_slots {
+        bigint id PK
+        bigint workspace_id FK
+        string code
+        string zone
+    }
+    erp_supplier_profiles {
+        bigint id PK
+        bigint workspace_id FK
+        bigint party_id FK
+        int payment_terms_days
+        int lead_time_days
+    }
+    erp_purchase_orders {
+        bigint id PK
+        bigint workspace_id FK
+        bigint party_id FK
+        string status "draft|approved|sent|received|closed"
+        date expected_at
+        bigint document_id FK "nullable, Books purchase doc"
+    }
+    erp_purchase_order_items {
+        bigint id PK
+        bigint po_id FK
+        bigint item_id FK
+        decimal qty
+        bigint unit_price
+        decimal received_qty
+    }
+    erp_goods_receipts {
+        bigint id PK
+        bigint po_id FK
+        bigint member_id FK
+        timestamp received_at
+    }
+    erp_goods_receipt_items {
+        bigint id PK
+        bigint goods_receipt_id FK
+        bigint item_id FK
+        decimal qty
+        bigint slot_id FK
+    }
+    erp_stock_counts {
+        bigint id PK
+        bigint workspace_id FK
+        string scope
+        string status
+    }
+    erp_stock_count_items {
+        bigint id PK
+        bigint stock_count_id FK
+        bigint item_id FK
+        decimal booked_qty
+        decimal counted_qty
+    }

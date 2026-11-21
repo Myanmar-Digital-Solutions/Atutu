@@ -1,0 +1,57 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
+# The web app shell is ~3.9 MB of plain text (app.js 3.2 MB, styles.css 460 KB)
+# and ships verbatim without this, which is what pushes a first load past the
+# boot timeout on a real connection. gzip takes that to roughly 0.75 MB.
+# Inert until LoadModule deflate_module is enabled in the server config.
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE \
+        text/html text/css text/plain text/javascript \
+        application/javascript application/x-javascript application/ecmascript \
+        application/json application/manifest+json application/xml \
+        image/svg+xml font/ttf font/otf application/fontdata+json
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Static files (including extensionless uploads) never reach Laravel's
+    # SecurityHeaders middleware, so the baseline is applied here too. "set"
+    # replaces the middleware's identical value instead of appending a second.
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set Referrer-Policy "no-referrer"
+    Header set Permissions-Policy "camera=(), microphone=(self), geolocation=()"
+    Header set Cross-Origin-Opener-Policy "same-origin"
+    Header set Cross-Origin-Resource-Policy "same-site"
+
+    <Files "index.html">
+        Header set Content-Security-Policy "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    </Files>
+</IfModule>

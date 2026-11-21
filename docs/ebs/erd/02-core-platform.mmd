@@ -1,0 +1,92 @@
+erDiagram
+    %% Core platform: organization structure, memberships, invitations
+
+    suite_workspaces ||--o{ suite_workspaces : "parent_workspace_id (group tree)"
+    suite_workspaces ||--o{ suite_members : "seats"
+    users ||--o{ suite_members : "one person, many orgs"
+    suite_workspaces ||--o{ organization_branches : ""
+    suite_workspaces ||--o{ organization_departments : ""
+    organization_branches ||--o{ organization_departments : "optional"
+    organization_departments ||--o{ organization_departments : "parent_department_id"
+    suite_workspaces ||--o{ organization_teams : ""
+    organization_departments ||--o{ organization_teams : "optional"
+    organization_teams ||--o{ organization_team_members : ""
+    suite_members ||--o{ organization_team_members : ""
+    suite_workspaces ||--o{ employee_profiles : ""
+    users ||--o{ employee_profiles : "one per workspace"
+    suite_members |o--o| organization_branches : "branch_id"
+    suite_members |o--o| organization_departments : "department_id"
+    suite_workspaces ||--o{ organization_invitations : ""
+    suite_members |o--o{ organization_invitations : "accepted_member_id"
+    suite_workspaces ||--o{ suite_settings : "settings (workspace_id, app)"
+
+    suite_workspaces {
+        bigint id PK
+        bigint parent_workspace_id FK "nullable, group/subsidiary tree"
+        string name
+        string slug UK
+        string legal_name "nullable"
+        string organization_code UK "nullable"
+        string currency
+        string status
+        bigint owner_id FK
+    }
+    suite_members {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        bigint user_id FK
+        string role "viewer|agent|manager|admin|owner"
+        json app_roles "per-app overrides"
+        bigint branch_id FK "nullable"
+        bigint department_id FK "nullable"
+        string employee_code "nullable"
+        string status
+    }
+    organization_branches {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string name
+        string code
+        boolean is_headquarters
+        string status
+    }
+    organization_departments {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        bigint branch_id FK "nullable"
+        bigint parent_department_id FK "nullable self"
+        string name
+    }
+    organization_teams {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        bigint department_id FK "nullable"
+        bigint branch_id FK "nullable"
+        string name
+    }
+    organization_team_members {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        bigint team_id FK
+        bigint member_id FK "suite_members.id"
+    }
+    employee_profiles {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        bigint user_id FK
+        string employee_number
+        string job_title
+        date hired_at
+        string employment_type
+    }
+    organization_invitations {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string token_hash UK "sha256 of 48-char raw token"
+        string email
+        string phone
+        string role "never owner"
+        timestamp expires_at
+        bigint accepted_member_id FK "nullable"
+        string status
+    }

@@ -1,0 +1,84 @@
+erDiagram
+    %% Marketing (existing runtime + design additions)
+    ad_campaigns ||--o{ ad_daily_metrics : "daily facts"
+    ad_campaigns ||--o{ ad_viewers : "reach"
+    marketing_segments ||--o{ marketing_campaigns : "audience"
+    message_templates ||--o{ marketing_campaigns : "content"
+    marketing_campaigns ||--o{ marketing_campaign_jobs : "batches"
+    crm_leads ||--o| marketing_leads_scores : "scoring cache"
+    suite_workspaces ||--o{ marketing_segments : "tenant"
+    suite_workspaces ||--o{ marketing_campaigns : "tenant"
+
+    ad_campaigns {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        bigint budget
+        date starts_on
+        date ends_on
+    }
+    ad_daily_metrics {
+        bigint id PK
+        bigint ad_campaign_id FK
+        date day
+        bigint spend
+        int impressions
+        int clicks
+    }
+    ad_viewers {
+        bigint id PK
+        bigint ad_campaign_id FK
+        bigint user_id FK "nullable"
+    }
+    promotions {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        json rules
+        boolean is_active
+    }
+    coupons {
+        bigint id PK
+        bigint workspace_id FK
+        string token_hash "ADR-004 pattern"
+        string human_code
+        bigint amount
+        date expires_on
+    }
+    discounts {
+        bigint id PK
+        bigint workspace_id FK
+        string scope
+        decimal rate_percent
+    }
+    marketing_segments {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        json definition "FilterGrammar"
+        int member_count_cached
+    }
+    marketing_campaigns {
+        bigint id PK
+        bigint workspace_id FK
+        bigint segment_id FK "nullable"
+        bigint template_id FK "nullable"
+        string channel
+        string status
+        timestamp scheduled_at
+    }
+    marketing_campaign_jobs {
+        bigint id PK
+        bigint campaign_id FK
+        int total
+        int sent
+        int failed
+        string status
+    }
+    marketing_leads_scores {
+        bigint id PK
+        bigint workspace_id FK
+        bigint lead_id FK
+        int score
+        timestamp computed_at
+    }

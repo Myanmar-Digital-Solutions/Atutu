@@ -1,0 +1,69 @@
+erDiagram
+    %% Customer Service (Desk + Help Center)
+    desk_threads ||--o{ desk_tickets : "conversation container"
+    accounting_parties ||--o{ desk_tickets : "party_id"
+    suite_members ||--o{ desk_tickets : "owner_member_id"
+    desk_tickets ||--o{ desk_ticket_sla_events : "breach tracking"
+    desk_sla_policies ||--o{ desk_ticket_sla_events : "policy"
+    desk_tickets ||--o{ desk_ticket_tags : ""
+    desk_tickets ||--o{ desk_csat_responses : "post-resolution"
+    suite_workspaces ||--o{ desk_canned_replies : "agent macros"
+    help_categories ||--o{ help_articles : "public KB"
+    suite_workspaces ||--o{ desk_sla_policies : "tenant"
+
+    desk_tickets {
+        bigint id PK
+        bigint workspace_id FK
+        bigint thread_id FK
+        bigint party_id FK
+        bigint owner_member_id FK "nullable"
+        string subject
+        string status "open|pending|escalated|closed"
+        string priority
+    }
+    desk_sla_policies {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        int first_response_minutes
+        int resolve_minutes
+        string priority
+    }
+    desk_ticket_sla_events {
+        bigint id PK
+        bigint ticket_id FK
+        bigint sla_policy_id FK
+        string kind "response|resolve"
+        timestamp due_at
+        timestamp met_at
+    }
+    desk_canned_replies {
+        bigint id PK
+        bigint workspace_id FK
+        string shortcut
+        text body
+    }
+    desk_ticket_tags {
+        bigint id PK
+        bigint workspace_id FK
+        bigint ticket_id FK
+        string tag
+    }
+    desk_csat_responses {
+        bigint id PK
+        bigint ticket_id FK
+        int rating
+        string comment
+    }
+    help_categories {
+        bigint id PK
+        string name
+        string slug
+    }
+    help_articles {
+        bigint id PK
+        bigint help_category_id FK
+        string title
+        text body
+        boolean is_published
+    }

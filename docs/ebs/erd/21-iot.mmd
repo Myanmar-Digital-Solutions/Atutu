@@ -1,0 +1,57 @@
+erDiagram
+    %% IoT (existing runtime + telemetry design)
+    users ||--o{ devices : "owners"
+    devices ||--o{ device_events : "lifecycle"
+    devices ||--o{ device_locations : "position history"
+    devices ||--o{ iot_telemetry_readings : "time series"
+    iot_device_types ||--o{ devices : "typed fleet"
+    iot_device_types ||--o{ iot_telemetry_readings : "expected schema"
+    devices ||--o{ iot_telemetry_aggregates : "rollups"
+    iot_telemetry_readings ||--o{ iot_telemetry_aggregates : "aggregated from"
+    suite_workspaces ||--o{ iot_alert_rules : "thresholds"
+    devices ||--o{ iot_alert_rules : ""
+    iot_alert_rules ||--o{ iot_alerts : "fired"
+    devices ||--o{ iot_alerts : ""
+    iot_telemetry_readings ||--o{ iot_alerts : "triggering reading"
+    hazard_bulletins }o--|| suite_workspaces : "warning surface"
+    devices ||--o{ hazard_bulletins : "source device, optional"
+
+    iot_device_types {
+        bigint id PK
+        string name
+        json telemetry_schema "expected type_keys + units"
+    }
+    iot_telemetry_readings {
+        bigint id PK
+        bigint device_id FK
+        string type_key "temperature|humidity|vibration|..."
+        decimal value_numeric "DECIMAL, sensor scale"
+        string unit
+        timestamp recorded_at
+    }
+    iot_telemetry_aggregates {
+        bigint id PK
+        bigint device_id FK
+        string type_key
+        timestamp bucket_start "hourly|daily"
+        decimal min
+        decimal max
+        decimal avg
+    }
+    iot_alert_rules {
+        bigint id PK
+        bigint workspace_id FK
+        bigint device_id FK "nullable = all devices of type"
+        string type_key
+        string op "gt|lt|eq (FilterGrammar ops)"
+        decimal threshold
+        boolean is_active
+    }
+    iot_alerts {
+        bigint id PK
+        bigint rule_id FK
+        bigint device_id FK
+        bigint reading_id FK
+        timestamp fired_at
+        timestamp acknowledged_at
+    }

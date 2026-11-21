@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atutu — Places UI style preview</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="styles.css">
+<style>
+/* Preview chrome only. Everything below .pv-stage reuses the live app CSS. */
+.pv-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    padding: 14px 18px;
+    background: var(--mini-card);
+    box-shadow: var(--shadow-sm);
+}
+.pv-bar h1 { margin: 0; font-size: 17px; font-weight: 800; }
+.pv-bar p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.pv-bar-main { flex: 1 1 260px; min-width: 0; }
+.pv-choose { display: flex; flex-wrap: wrap; gap: 8px; }
+.pv-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.pv-choice small { display: block; font-weight: 600; color: var(--muted); }
+.pv-choice span.pv-key {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 7px;
+    background: var(--input-bg);
+    font-size: 11px;
+}
+.pv-choice.active { border-color: var(--accent); background: rgba(237, 61, 71, 0.08); }
+.pv-choice.active .pv-key { background: var(--accent); color: #fff; }
+.pv-stage { display: flex; flex-direction: column; gap: 26px; padding: 18px; max-width: 1080px; margin: 0 auto; }
+.pv-section { display: flex; flex-direction: column; gap: 12px; }
+.pv-section > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pv-section > header h2 { margin: 0; font-size: 15px; font-weight: 800; }
+.pv-section > header .muted { font-size: 12.5px; }
+.pv-sub { margin: 18px 0 2px; font-size: 12px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted); }
+.pv-note {
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--mini-card);
+    box-shadow: var(--shadow-sm);
+    font-size: 13px;
+    color: var(--muted);
+}
+.pv-note strong { color: var(--text); }
+.pv-map-fake {
+    position: relative;
+    height: 150px;
+    border-radius: 14px;
+    overflow: hidden;
+    background:
+        repeating-linear-gradient(0deg, rgba(120, 140, 160, 0.22) 0 1px, transparent 1px 26px),
+        repeating-linear-gradient(90deg, rgba(120, 140, 160, 0.22) 0 1px, transparent 1px 30px),
+        linear-gradient(140deg, #dfe9f2, #eef4f8);
+}
+.pv-map-fake::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: #ed3d47;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.pv-map-fake span {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.86);
+    font-size: 11px;
+    font-weight: 700;
+    color: #5a6472;
+}
+.pv-map-fake.is-tall { height: 210px; }
+
+/* Style B — compact single column */
+body.pv-compact .biz-mosaic { grid-auto-rows: 62px; border-radius: 16px; }
+body.pv-compact .biz-head { padding: 12px 14px; border-radius: 16px; }
+body.pv-compact .biz-head-title h2 { font-size: 18px; }
+body.pv-compact .biz-cta .btn { flex: 0 0 auto; min-width: 0; padding: 8px 12px; }
+body.pv-compact .biz-cols { display: flex; flex-direction: column; }
+body.pv-compact .biz-side { position: static; }
+body.pv-compact .biz-side-card { padding: 12px 14px; }
+body.pv-compact .place-row { padding: 8px; }
+body.pv-compact .place-thumb { width: 62px; height: 62px; border-radius: 12px; }
+body.pv-compact .area-card { min-height: 96px; padding: 12px; }
+
+/* Style C — card wall */
+body.pv-cards .place-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+}
+body.pv-cards .place-row { align-items: stretch; }
+body.pv-cards .place-row-main { flex-direction: column; gap: 10px; }
+body.pv-cards .place-thumb { width: 100%; height: 132px; border-radius: 14px; }
+body.pv-cards .place-row-actions { justify-content: flex-start; }
+body.pv-cards .biz-mosaic { grid-auto-rows: 78px; }
+body.pv-cards .biz-side {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+}
+body.pv-cards .biz-side-card { flex: 1 0 260px; scroll-snap-align: start; }
+@media (min-width: 900px) {
+    body.pv-cards .biz-cols { grid-template-columns: minmax(0, 1fr); }
+    body.pv-cards .biz-side { position: static; }
+}
+</style>
+</head>
+<body>
+<div class="pv-bar">
+    <div class="pv-bar-main">
+        <h1>Places UI — style preview</h1>
+        <p>Locations, Businesses and Nearby rendered with the live app stylesheet (<code>styles.css</code>), on sample data. Pick a layout; it applies to all three screens.</p>
+    </div>
+    <div class="pv-choose" id="pv-choose" role="radiogroup" aria-label="Layout style">
+        <button class="pv-choice active" type="button" role="radio" aria-checked="true" data-style="yelp"><span class="pv-key">A</span><span>Photo-first detail<small>current app</small></span></button>
+        <button class="pv-choice" type="button" role="radio" aria-checked="false" data-style="compact"><span class="pv-key">B</span><span>Compact single column<small>less scrolling</small></span></button>
+        <button class="pv-choice" type="button" role="radio" aria-checked="false" data-style="cards"><span class="pv-key">C</span><span>Card wall<small>image-led lists</small></span></button>
+    </div>
+    <a class="btn ghost" href="./">Open live app</a>
+</div>
+
+<main class="pv-stage" id="pv-stage"></main>
+
+<div class="pv-stage">
+    <div class="pv-note" id="pv-selected"></div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    const ICONS = {
+        search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+        info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>',
+        bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>',
+        tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 11 3.8A2 2 0 0 0 9.6 3H5a2 2 0 0 0-2 2v4.6a2 2 0 0 0 .6 1.4l9.6 9.6a2 2 0 0 0 2.8 0l4.6-4.6a2 2 0 0 0 0-2.8Z"/><path d="M7.5 7.5h.01"/></svg>',
+        business: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/></svg>',
+        star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+        phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>',
+        directions: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></svg>',
+        share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/></svg>',
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>',
+        image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+        globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg>',
+        menu_book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H4Z"/><path d="M20 4h-4a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5H20Z"/></svg>',
+        sparkles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/></svg>',
+        route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></svg>',
+        chevron_right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+        copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+        pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+    };
+
+    const el = (tag, attrs, ...kids) => {
+        const node = document.createElement(tag);
+        if (attrs) {
+            Object.keys(attrs).forEach((key) => {
+                const value = attrs[key];
+                if (key === 'class') node.className = value || '';
+                else if (key === 'html') node.innerHTML = value;
+                else if (key === 'style') Object.assign(node.style, value);
+                else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+                else if (value !== null && value !== undefined && value !== false) {
+                    node.setAttribute(key, value);
+                }
+            });
+        }
+        kids.flat().forEach((kid) => {
+            if (kid === null || kid === undefined || kid === false) return;
+            node.append(typeof kid === 'object' ? kid : document.createTextNode(String(kid)));
+        });
+        return node;
+    };
+
+    const ic = (name) => el('span', { class: 'svg-icon', html: ICONS[name] || ICONS.business });
+    const gradient = (colors) => `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
+
+    const CATS = {
+        market: { label: 'Market', colors: ['#f7971e', '#f2711c'], icon: 'business' },
+        restaurant: { label: 'Restaurant', colors: ['#ff512f', '#dd2476'], icon: 'menu_book' },
+        cafe: { label: 'Café', colors: ['#7f5af2', '#2cb67d'], icon: 'sparkles' },
+        hotel: { label: 'Hotel', colors: ['#0abde3', '#0984e3'], icon: 'business' },
+    };
+
+    // Sample catalogue — mirrors the fields BusinessResource/AreaResource expose.
+    const BUSINESS = {
+        id: 'haledan',
+        name: 'Hledan Market',
+        category: 'market',
+        subcategory_label: 'Wet market',
+        business_type_label: 'Independent',
+        area: { name: 'Kamayut' },
+        address: 'Hledan Road, near Hledan Junction, Kamayut Township, Yangon',
+        landmark: 'Opposite Hledan Junction, by the YU campus gate',
+        plus_code: '6PVW+2C Yangon',
+        phone: '+95 9 1000 0001',
+        website_url: 'hledanmarket.example',
+        latitude: 16.8246,
+        longitude: 96.1318,
+        price_level: 1,
+        rating_average: 4.3,
+        rating_count: 3,
+        is_verified: true,
+        is_featured: false,
+        has_shop: false,
+        promotion_count: 2,
+        opening_status: { label: 'Open now', state: 'open' },
+        photos: [
+            'media/hledan-market/cover.jpg',
+            'media/hledan-market/produce.jpg',
+            'media/hledan-market/flowers.jpg',
+            'media/hledan-market/evening.jpg',
+        ],
+        amenities: ['Fresh Produce', 'Meat & Fish', 'Flowers', 'Dry Goods', 'Street Food', 'Covered Walkways', 'Parking nearby', 'Cash only'],
+        payments: ['Cash'],
+        tags: ['Budget', 'Local favourite', 'Outdoor', 'Breakfast', 'Late night'],
+        about: 'Hledan Junction is the neighbourhood’s morning market: vegetables from the Dry Zone, river fish landed before sunrise, and a flower lane that fills the pavement with marigold and jasmine. By nine the produce lanes thin out and the tea leaf stalls take over, and after dark the mohinga carts line the corner until late.',
+        hours: [
+            { label: 'Mon', value: '05:30 – 20:00' }, { label: 'Tue', value: '05:30 – 20:00' },
+            { label: 'Wed', value: '05:30 – 20:00' }, { label: 'Thu', value: '05:30 – 20:00' },
+            { label: 'Fri', value: '05:30 – 20:00' }, { label: 'Sat', value: '05:00 – 21:00' },
+            { label: 'Sun', value: 'Closed' },
+        ],
+        prices: [
+            { name: 'Tomato (per kg)', price: '1,200', unit: 'ATT', stall: 'Lane A' },
+            { name: 'Baby cucumber (per kg)', price: '900', unit: 'ATT', stall: 'Lane A' },
+            { name: 'Cat fish (per kg)', price: '4,500', unit: 'ATT', stall: 'Fish row' },
+            { name: 'Marigold (per string)', price: '600', unit: 'ATT', stall: 'Flower lane' },
+        ],
+        reviews: [
+            { name: 'Ninn Wai', rating: 5, when: '3 days ago', text: 'My go-to market in Kamayut. The flower stall near the junction is lovely and the evening mohinga carts are worth the trip alone. Cash only, so come prepared.' },
+            { name: 'Thiri', rating: 4, when: '6 days ago', text: 'Went early around 7am for vegetables and everything was fresh and cheaper than the supermarket. The lane gets crowded by 9am, so bring a basket and small notes.' },
+        ],
+    };
+
+    const PLACES = [
+        { name: 'Hledan Market', category: 'market', subcategory_label: 'Wet market', area: { name: 'Kamayut' }, price_level: 1, rating_average: 4.3, rating_count: 3, is_verified: true, has_shop: false, promotion_count: 2, opening_status: { label: 'Open now', state: 'open' }, address: 'Hledan Road, Kamayut', photos: ['media/hledan-market/cover.jpg'], phone: '+95 9 1000 0001', website_url: 'hledanmarket.example', distance_km: 1.2, latitude: 16.8246, longitude: 96.1318 },
+        { name: 'MinGa Bar', category: 'restaurant', subcategory_label: 'Burmese', area: { name: 'Kamayut' }, price_level: 2, rating_average: 4.6, rating_count: 18, is_verified: true, is_featured: true, has_shop: true, promotion_count: 0, opening_status: { label: 'Open now', state: 'open' }, address: 'Zawmada Road', photos: [], phone: '+95 9 2223 3344', website_url: null, distance_km: 0.6, latitude: 16.83, longitude: 96.14 },
+        { name: 'City Lights Market', category: 'market', subcategory_label: 'Supermarket', area: { name: 'Hlaing' }, price_level: 2, rating_average: 4.1, rating_count: 9, is_verified: false, has_shop: true, promotion_count: 1, opening_status: { label: 'Closed', state: 'closed' }, address: 'Universities Avenue', photos: [], phone: null, website_url: 'citylights.example', distance_km: 2.4, latitude: 16.81, longitude: 96.12 },
+        { name: 'Golden Crown Tea Leaf', category: 'cafe', subcategory_label: 'Tea shop', area: { name: 'Kamayut' }, price_level: 1, rating_average: 4.8, rating_count: 26, is_verified: true, has_shop: false, promotion_count: 0, opening_status: { label: 'Opens 06:00', state: 'soon' }, address: 'Hledan side lane', photos: [], phone: '+95 9 5566 7788', website_url: null, distance_km: 0.9, latitude: 16.826, longitude: 96.129 },
+        { name: 'Sule Royal Hotel', category: 'hotel', subcategory_label: 'Hotel', area: { name: 'Downtown' }, price_level: 3, rating_average: 4.0, rating_count: 41, is_verified: true, is_featured: true, has_shop: false, promotion_count: 3, opening_status: { label: 'Open 24 hours', state: 'open' }, address: 'Bogyoke Aung San Road', photos: [], phone: '+95 1 234 5678', website_url: 'suleroyal.example', distance_km: 5.1, latitude: 16.784, longitude: 96.15 },
+    ];
+
+    const AREAS = [
+        { name: 'Kamayut', city: 'Yangon', places: 4, restaurants: 1, open: 2, deals: 1, dist: '2.1 km', image: 'media/hledan-market/produce.jpg', cats: ['Market', 'Tea shop', 'Burmese', 'Convenience'] },
+        { name: 'Hlaing', city: 'Yangon', places: 6, restaurants: 2, open: 3, deals: 0, dist: '3.4 km', image: 'media/hledan-market/flowers.jpg', cats: ['Café', 'Bakery', 'Market'] },
+        { name: 'Downtown', city: 'Yangon', places: 9, restaurants: 4, open: 5, deals: 2, dist: '5.0 km', image: 'media/hledan-market/evening.jpg', cats: ['Hotel', 'Street food', 'Tea shop', 'Market'] },
+        { name: 'Botahtaung', city: 'Yangon', places: 3, restaurants: 1, open: 1, deals: 0, dist: '6.2 km', image: null, cats: ['Ferry', 'Café'] },
+    ];
+
+    /* ---------- shared builders (same class names as public/web/app.js) ---------- */
+
+    function stars(value) {
+        const rating = Math.max(0, Math.min(5, Number(value) || 0));
+        return el('span', { class: 'rating-stars', 'aria-label': `${rating.toFixed(1)} out of 5` },
+            ...Array.from({ length: 5 }, (_, index) => el('span', {
+                class: 'rating-star' + (index < Math.round(rating) ? ' filled' : ''),
+            }, ic('star'))));
+    }
+
+    function openBadge(place) {
+        if (!place.opening_status) return null;
+        const state = place.opening_status.state === 'open' ? '' : (place.opening_status.state === 'soon' ? ' unknown' : ' closed');
+        return el('span', { class: 'open-badge' + state }, place.opening_status.label);
+    }
+
+    function mosaic(photos, count) {
+        const shown = photos.slice(0, count || 5);
+        const box = el('div', { class: 'biz-mosaic is-' + Math.max(1, Math.min(shown.length, 5)) });
+        shown.forEach((src) => {
+            box.append(el('span', { class: 'biz-mosaic-item' },
+                el('img', { src, alt: '', loading: 'lazy' }),
+                el('button', { class: 'biz-mosaic-hit', type: 'button', 'aria-label': 'Open photo' })));
+        });
+        if (!shown.length) {
+            box.append(el('span', { class: 'biz-mosaic-blank', style: { background: gradient(CATS.market.colors) } }, ic('business')));
+        }
+        if (shown.length > 1) {
+            box.append(el('button', { class: 'biz-mosaic-more', type: 'button' }, ic('image'), `${shown.length} photos`));
+        }
+        return box;
+    }
+
+    function block(title, actionLabel, ...kids) {
+        return el('section', { class: 'biz-block' },
+            el('div', { class: 'biz-block-head' },
+                el('h3', {}, title),
+                actionLabel ? el('button', { class: 'link-btn', type: 'button' }, actionLabel) : null),
+            ...kids);
+    }
+
+    function sideCard(title, iconName, ...kids) {
+        return el('section', { class: 'biz-side-card' },
+            el('h3', { class: 'mini-subtitle' }, iconName ? ic(iconName) : null, title), ...kids);
+    }
+
+    function infoRow(iconName, text, href) {
+        return el(href ? 'a' : 'div', { class: 'mini-info-row', href: href || null }, ic(iconName), text);
+    }
+
+    function hoursRows(rows) {
+        return el('div', { class: 'hours-list' }, rows.map((row) => el('div', {
+            class: 'hours-row' + (row.today ? ' today' : '') + (row.value === 'Closed' ? ' closed' : ''),
+        }, el('span', { class: 'hours-day' }, row.label), el('span', { class: 'hours-value' }, row.value))));
+    }
+
+    function factsRows(rows) {
+        return el('div', { class: 'hours-list' }, rows.map((row) => el('div', { class: 'hours-row' },
+            el('span', { class: 'hours-day' }, row[0]), el('span', { class: 'hours-value' }, row[1]))));
+    }
+
+    function tabs(defs) {
+        const bar = el('div', { class: 'biz-tabs', role: 'tablist' });
+        const buttons = [];
+        const nodes = [];
+
+        const show = (index) => {
+            nodes.forEach((node, nodeIndex) => { node.hidden = nodeIndex !== index; });
+            buttons.forEach((button, buttonIndex) => {
+                const active = buttonIndex === index;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+        };
+
+        defs.forEach((def, index) => {
+            const btn = el('button', {
+                class: 'biz-tab' + (index === 0 ? ' active' : ''),
+                type: 'button',
+                role: 'tab',
+                'aria-selected': index === 0 ? 'true' : 'false',
+                onclick: () => show(index),
+            }, def.label, def.count ? el('span', { class: 'biz-tab-count' }, String(def.count)) : null);
+            buttons.push(btn);
+            bar.append(btn);
+            nodes.push(el('div', { class: 'biz-pane' }, def.node));
+        });
+
+        nodes.forEach((node, index) => { node.hidden = index !== 0; });
+
+        return { bar, nodes };
+    }
+
+    function placeRow(place, opts) {
+        const showArea = (opts || {}).showArea !== false;
+        const meta = CATS[place.category] || CATS.market;
+        const bits = ['$'.repeat(place.price_level || 1)];
+        if (place.subcategory_label || meta.label) bits.push(place.subcategory_label || meta.label);
+        if (showArea && place.area) bits.push(place.area.name);
+        if (place.distance_km != null) bits.push(`${place.distance_km.toFixed(1)} km away`);
+
+        const thumb = el('span', { class: 'place-thumb', style: { background: gradient(meta.colors) } });
+        if (place.photos && place.photos[0]) thumb.append(el('img', { src: place.photos[0], alt: '', loading: 'lazy' }));
+        else {
+            thumb.append(el('span', { class: 'place-thumb-initial' },
+                place.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()));
+        }
+
+        const actions = el('div', { class: 'place-row-actions' });
+        if (place.phone) actions.append(el('span', { class: 'icon-btn', title: 'Call' }, ic('phone')));
+        if (place.latitude) actions.append(el('span', { class: 'icon-btn', title: 'Directions' }, ic('directions')));
+        if (place.website_url) actions.append(el('span', { class: 'icon-btn', title: 'Website' }, ic('globe')));
+
+        return el('article', { class: 'place-row' },
+            el('button', { class: 'place-row-main', type: 'button' },
+                thumb,
+                el('span', { class: 'place-body' },
+                    el('span', { class: 'place-name' },
+                        place.name,
+                        place.is_verified ? el('span', { class: 'biz-badge verified' }, ic('check'), 'Verified') : null,
+                        place.is_featured ? el('span', { class: 'biz-badge' }, 'Featured') : null,
+                        place.has_shop ? el('span', { class: 'biz-badge shop' }, ic('bag'), 'Shop') : null),
+                    el('span', { class: 'place-rating' },
+                        stars(place.rating_average),
+                        el('strong', {}, place.rating_average.toFixed(1)),
+                        el('span', { class: 'muted small' }, `${place.rating_count} reviews`)),
+                    el('span', { class: 'place-meta' },
+                        el('span', {}, bits.join(' · ')),
+                        openBadge(place),
+                        place.promotion_count ? el('span', { class: 'meta-offers' }, ic('tag'), `${place.promotion_count} offers`) : null),
+                    place.address ? el('span', { class: 'place-addr' }, place.address) : null)),
+            actions);
+    }
+
+    function chips(list, active) {
+        const row = el('div', { class: 'chip-row' });
+        list.forEach((label) => {
+            row.append(el('button', { class: 'chip-btn' + (label === active ? ' active' : ''), type: 'button' }, label));
+        });
+        return row;
+    }
+
+    function chipList(labels) {
+        const row = el('div', { class: 'chip-row' });
+        labels.forEach((label) => row.append(el('span', { class: 'chip-btn' }, label)));
+        return row;
+    }
+
+    function btn(label, iconName, ghost) {
+        return el('button', { class: 'btn ' + (ghost ? 'btn-ghost' : 'btn-secondary') + ' btn-inline', type: 'button' },
+            iconName ? ic(iconName) : null, label);
+    }
+
+    function mapBox(label) {
+        return el('div', { class: 'biz-map-canvas pv-map-fake' }, el('span', {}, label));
+    }
+
+    /* ---------- section 1: Businesses ---------- */
+
+    function businessesSection() {
+        const list = el('div', { class: 'place-list' }, PLACES.map((place) => placeRow(place)));
+
+        const overview = el('div', {},
+            block('Highlights', null, el('div', { class: 'chip-row' },
+                el('span', { class: 'chip-btn' }, 'Fresh produce'),
+                el('span', { class: 'chip-btn' }, 'Flowers'),
+                el('span', { class: 'chip-btn' }, 'Street food'),
+                el('span', { class: 'chip-btn' }, 'Budget'))),
+            block('About', 'Read more', el('p', { class: 'mini-text' }, BUSINESS.about)),
+            block('Amenities', null, el('div', { class: 'biz-amenity-grid' },
+                BUSINESS.amenities.map((a) => el('span', { class: 'biz-amenity' }, ic('check'), a)))),
+            block('Prices at Hledan Market', 'See all prices', el('div', { class: 'place-list' },
+                BUSINESS.prices.map((row) => el('article', { class: 'place-row' },
+                    el('div', { class: 'place-row-main' },
+                        el('span', { class: 'place-body' },
+                            el('span', { class: 'place-name' }, row.name),
+                            el('span', { class: 'place-addr' }, row.stall)),
+                        el('strong', {}, `${row.price} ${row.unit}`)))))));
+
+        const menu = block('Stalls & sections', null, el('div', { class: 'chip-row' },
+            ['Vegetables', 'Fruit', 'Meat & fish', 'Flowers', 'Dry goods', 'Cooked food']
+                .map((label) => el('span', { class: 'chip-btn' }, label))));
+
+        const photos = el('div', { class: 'biz-photo-grid' },
+            BUSINESS.photos.map((src) => el('span', { class: 'biz-photo-cell' }, el('img', { src, alt: '', loading: 'lazy' }))));
+
+        const reviews = el('div', {},
+            block('Review summary', 'Write a review',
+                el('div', { class: 'biz-head-rating' }, stars(4.3), el('strong', { class: 'biz-score' }, '4.3'),
+                    el('span', { class: 'muted small' }, '3 reviews')),
+                el('div', { class: 'place-list' }, BUSINESS.reviews.map((review) => el('article', { class: 'place-row' },
+                    el('div', { class: 'place-row-main' },
+                        el('span', { class: 'place-thumb' }, el('span', { class: 'place-thumb-initial' }, review.name.slice(0, 1).toUpperCase())),
+                        el('span', { class: 'place-body' },
+                            el('span', { class: 'place-name' }, review.name, el('span', { class: 'muted small' }, ' · ' + review.when)),
+                            el('span', { class: 'place-rating' }, stars(review.rating)),
+                            el('span', { class: 'place-addr' }, review.text))))))));
+
+        const about = el('div', {},
+            block('Business details', null, el('div', { class: 'chip-row' },
+                ['Wet market', 'Independent', 'Established 1998', 'ATT', 'Cash', 'Outdoor', 'Breakfast', 'Late night']
+                    .map((label) => el('span', { class: 'chip-btn' }, label)))),
+            block('Full description', null, el('p', {}, BUSINESS.about)));
+
+        const nearby = el('div', { class: 'place-list' }, PLACES.slice(1, 4).map((place) => placeRow(place, { showArea: true })));
+
+        const paneSet = tabs([
+            { label: 'Overview', node: overview },
+            { label: 'Menu', node: menu },
+            { label: 'Photos', count: 4, node: photos },
+            { label: 'Reviews', count: 3, node: reviews },
+            { label: 'About', node: about },
+            { label: 'Nearby', node: nearby },
+        ]);
+
+        const detail = el('div', { class: 'mini-wrap biz-page' },
+            mosaic(BUSINESS.photos, 5),
+            el('div', { class: 'biz-head' },
+                el('div', { class: 'biz-head-main' },
+                    el('div', { class: 'biz-head-title' },
+                        el('h2', {}, BUSINESS.name),
+                        el('span', { class: 'biz-badge verified' }, ic('check'), 'Verified')),
+                    el('div', { class: 'biz-head-rating' },
+                        stars(4.3), el('strong', { class: 'biz-score' }, '4.3'),
+                        el('button', { class: 'link-btn', type: 'button' }, '3 reviews')),
+                    el('p', { class: 'biz-head-meta' }, '$ · Wet market · Independent · Kamayut'),
+                    el('div', { class: 'biz-head-status' },
+                        openBadge(BUSINESS),
+                        el('span', { class: 'biz-stat' }, ic('clock'), 'Closes 20:00'),
+                        el('span', { class: 'biz-stat' }, ic('tag'), '2 offers'))),
+                el('span', { class: 'icon-btn', title: 'Share' }, ic('share'))),
+            el('div', { class: 'biz-cta' },
+                btn('Call', 'phone'), btn('Directions', 'directions'),
+                btn('Menu', 'menu_book', true), btn('Website', 'globe', true), btn('Share', 'share', true)),
+            paneSet.bar,
+            el('div', { class: 'biz-cols' },
+                el('div', { class: 'biz-main' }, paneSet.nodes),
+                el('aside', { class: 'biz-side' },
+                    sideCard('Location', 'pin',
+                        mapBox('Leaflet · live tiles in the app'),
+                        infoRow('pin', BUSINESS.address),
+                        infoRow('info', BUSINESS.landmark),
+                        infoRow('tag', 'Plus code ' + BUSINESS.plus_code),
+                        el('div', { class: 'biz-block-actions' },
+                            btn('Directions', 'directions', true), btn('Copy coordinates', 'copy', true))),
+                    sideCard('Hours', 'clock',
+                        el('p', { class: 'mini-text' }, 'Today: 05:30 – 20:00'),
+                        hoursRows(BUSINESS.hours.map((row) => ({ label: row.label, value: row.value, today: row.label === 'Thu' }))),
+                        el('p', { class: 'hours-note' }, 'Produce lanes empty out around 10:00; flowers run until 20:00.')),
+                    sideCard('Contact', 'phone',
+                        infoRow('phone', BUSINESS.phone, 'tel:' + BUSINESS.phone.replace(/\s/g, '')),
+                        infoRow('globe', 'hledanmarket.example', 'https://example.com'),
+                        el('div', { class: 'biz-block-actions' }, btn('Facebook', 'globe', true))),
+                    sideCard('Good to know', 'info',
+                        el('p', { class: 'mini-text' }, 'Cash only — small notes help. Bring a basket; lanes are tight after 9am.')))));
+
+        return section('Businesses', 'List rows and the detail page', [
+            el('p', { class: 'pv-sub' }, 'List'),
+            el('div', { class: 'mini-toolbar' },
+                el('label', { class: 'mini-search' }, ic('search'), el('input', { type: 'search', placeholder: 'Search markets, cafés, hotels…' })),
+                btn('Filter', 'tag', true)),
+            chips(['All', 'Markets', 'Restaurants', 'Cafés', 'Hotels', 'Open now', 'Has shop'], 'All'),
+            list,
+            el('p', { class: 'pv-sub' }, 'Business detail'),
+            detail,
+        ]);
+    }
+
+    /* ---------- section 2: Locations ---------- */
+
+    function locationsSection() {
+        const grid = el('div', { class: 'area-grid' }, AREAS.map((area) => {
+            const photo = area.image
+                ? el('img', { class: 'area-photo', src: area.image, alt: '', loading: 'lazy' })
+                : null;
+            return el('button', {
+                class: 'area-card' + (photo ? ' has-photo' : ''),
+                type: 'button',
+                style: photo ? null : { background: gradient(['#1f6f8b', '#3a86ff']) },
+            },
+                photo,
+                el('span', { class: 'svg-icon area-icon', html: ICONS.pin }),
+                el('span', { class: 'area-name' }, area.name),
+                el('span', { class: 'area-city' }, area.city),
+                el('span', { class: 'area-distance' }, area.dist + ' away'),
+                el('span', { class: 'area-count' }, `${area.places} places · ${area.restaurants} restaurants`));
+        }));
+
+        const popular = el('div', { class: 'place-list' }, PLACES.slice(0, 3).map((place) => placeRow(place, { showArea: false })));
+
+        const paneSet = tabs([
+            { label: 'Overview', node: el('div', {},
+                block('What Kamayut is known for', null, el('p', { class: 'muted' },
+                    'A university neighbourhood built around the Hledan morning market — tea shops on every corner, cheap mohinga before sunrise, and the flower lane that supplies half of Yangon.')),
+                block('Popular in this area', 'See all places', popular)) },
+            { label: 'Places', count: 4, node: el('div', { class: 'place-list' }, PLACES.slice(0, 4).map((place) => placeRow(place, { showArea: false }))) },
+            { label: 'Food', count: 1, node: el('div', { class: 'place-list' }, [PLACES[1], PLACES[3]].map((place) => placeRow(place, { showArea: false }))) },
+            { label: 'Photos', node: el('div', { class: 'biz-photo-grid' },
+                BUSINESS.photos.map((src) => el('span', { class: 'biz-photo-cell' }, el('img', { src, alt: '', loading: 'lazy' })))) },
+        ]);
+
+        const stat = (value, label) => el('span', { class: 'biz-stat' }, el('strong', {}, value), label);
+
+        const detail = el('div', { class: 'mini-wrap biz-page loc-page' },
+            mosaic([BUSINESS.photos[1], BUSINESS.photos[2], BUSINESS.photos[3]], 3),
+            el('div', { class: 'biz-head' },
+                el('div', { class: 'biz-head-main' },
+                    el('div', { class: 'biz-head-title' }, el('h2', {}, 'Kamayut'),
+                        el('span', { class: 'biz-badge' }, 'Yangon')),
+                    el('div', { class: 'biz-head-status' },
+                        stat('4', 'places'), stat('1', 'eatery'), stat('2', 'open now'), stat('1', 'with deals')),
+                    el('div', { class: 'chip-row' }, ['Market', 'Tea shop', 'Burmese', 'Convenience'].map((c) => el('span', { class: 'chip-btn' }, c))))),
+            el('div', { class: 'biz-cta' },
+                btn('Explore nearby', 'route'), btn('All places', 'business', true),
+                btn('Directions', 'directions', true), btn('Share', 'share', true)),
+            paneSet.bar,
+            el('div', { class: 'biz-cols' },
+                el('div', { class: 'biz-main' }, paneSet.nodes),
+                el('aside', { class: 'biz-side' },
+                    sideCard('Map of Kamayut', 'pin', mapBox('One pin per place, click → detail')),
+                    sideCard('Area guide', 'info', factsRows([
+                        ['Centre', 'Hledan Junction'],
+                        ['Best time', '06:00 – 09:00'],
+                        ['Getting around', 'Foot or bike'],
+                        ['Budget', '$ – $$'],
+                    ])),
+                    sideCard('Neighbourhoods nearby', 'route',
+                        AREAS.filter((a) => a.name !== 'Kamayut').map((a) => el('button', { class: 'neighbour', type: 'button' },
+                            ic('pin'), `${a.name} · ${a.dist}`, ic('chevron_right')))))));
+
+        return section('Locations', 'Area list and the area guide page', [
+            el('p', { class: 'pv-sub' }, 'Area list'),
+            chips(['All cities', 'Yangon', 'Mandalay', 'Near me'], 'Yangon'),
+            grid,
+            el('p', { class: 'pv-sub' }, 'Location detail (area guide)'),
+            detail,
+        ]);
+    }
+
+    /* ---------- section 3: Nearby ---------- */
+
+    function nearbySection() {
+        const results = el('div', { class: 'place-list' }, PLACES.map((place) => placeRow(place)));
+
+        return section('Nearby', 'Filters, results and map', [
+            el('div', { class: 'mini-toolbar' },
+                el('label', { class: 'mini-search' }, ic('search'), el('input', { type: 'search', placeholder: 'Search around Kamayut…' })),
+                btn('Use my location', 'pin', true)),
+            chips(['All', 'Open now', '$', '$$', '$$$', 'Within 3 km', 'Map', 'Has shop'], 'Within 3 km'),
+            el('p', { class: 'muted small' }, 'Showing 5 of 14 places within 3 km of Kamayut · Area guide'),
+            el('div', { class: 'nearby-map' }, mapBox('Leaflet · centre marker + result pins')),
+            results,
+        ]);
+    }
+
+    /* ---------- page assembly ---------- */
+
+    function section(title, subtitle, kids) {
+        return el('section', { class: 'pv-section' },
+            el('header', {}, el('h2', {}, title), el('span', { class: 'muted' }, subtitle)),
+            ...kids);
+    }
+
+    const stage = document.getElementById('pv-stage');
+    stage.append(businessesSection(), locationsSection(), nearbySection());
+
+    const LABELS = {
+        yelp: ['A', 'Photo-first detail — the layout that is live in the app today'],
+        compact: ['B', 'Compact single column — same content, shorter scroll, sidebar below the panes'],
+        cards: ['C', 'Card wall — image-led result grid, sidebar cards as a horizontal rail'],
+    };
+    const selected = document.getElementById('pv-selected');
+    const buttons = Array.from(document.querySelectorAll('.pv-choice'));
+
+    function choose(style) {
+        document.body.classList.remove('pv-compact', 'pv-cards');
+        if (style === 'compact') document.body.classList.add('pv-compact');
+        if (style === 'cards') document.body.classList.add('pv-cards');
+        buttons.forEach((btn) => {
+            const on = btn.dataset.style === style;
+            btn.classList.toggle('active', on);
+            btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+        const [key, text] = LABELS[style];
+        selected.innerHTML = '';
+        selected.append(
+            el('strong', {}, `Selected style ${key}: `),
+            text,
+            el('br'),
+            el('span', {}, 'Reply with A, B or C and it gets applied to Locations, Businesses and Nearby in '),
+            el('code', {}, 'public/web/app.js'),
+            el('span', {}, ' / '),
+            el('code', {}, 'styles.css'),
+            el('span', {}, '. Style B and C are preview-only overrides and do not change the app yet.'),
+        );
+    }
+
+    buttons.forEach((btn) => btn.addEventListener('click', () => choose(btn.dataset.style)));
+    choose('yelp');
+}());
+</script>
+</body>
+</html>

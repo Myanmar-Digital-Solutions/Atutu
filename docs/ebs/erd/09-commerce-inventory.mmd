@@ -1,0 +1,82 @@
+erDiagram
+    %% Commerce & Inventory (existing runtime + POS design)
+    users ||--o{ cart_items : "cart"
+    users ||--o{ wishlist_items : "wishlist"
+    products ||--o{ product_variants : ""
+    market_price_items ||--o{ products : "item_id (item master)"
+    users ||--o{ orders : "buyer"
+    orders ||--o{ order_items : "lines"
+    products ||--o{ order_items : "product"
+    orders |o--o{ shop_returns : "returns"
+    suite_workspaces ||--o{ pos_registers : "terminals"
+    organization_branches ||--o{ pos_registers : "branch"
+    pos_registers ||--o{ pos_shifts : "shifts"
+    suite_members ||--o{ pos_shifts : "cashier"
+    pos_shifts ||--o{ pos_sales : "counter sales"
+    pos_shifts ||--o{ pos_cash_movements : "pay in|out"
+    pos_sales ||--o{ pos_sale_items : "lines"
+    market_price_items ||--o{ pos_sale_items : "item master"
+    pos_sales |o--o| accounting_documents : "receipt document"
+    promotions |o--o{ orders : "applied at checkout"
+    coupons |o--o{ orders : "redeemed"
+
+    orders {
+        bigint id PK
+        string number
+        bigint user_id FK
+        bigint total "minor units"
+        string status
+    }
+    order_items {
+        bigint id PK
+        bigint order_id FK
+        bigint product_id FK
+        int qty
+        bigint unit_price
+    }
+    shop_returns {
+        bigint id PK
+        bigint order_id FK
+        string status
+        text reason
+    }
+    pos_registers {
+        bigint id PK
+        bigint workspace_id FK
+        bigint branch_id FK "nullable"
+        string name
+        bigint opening_float
+        string status
+    }
+    pos_shifts {
+        bigint id PK
+        bigint register_id FK
+        bigint member_id FK
+        timestamp opened_at
+        timestamp closed_at
+        bigint counted_cash
+    }
+    pos_sales {
+        bigint id PK
+        bigint workspace_id FK
+        bigint shift_id FK
+        bigint member_id FK
+        bigint total
+        string tender_type
+        bigint document_id FK "nullable"
+    }
+    pos_sale_items {
+        bigint id PK
+        bigint pos_sale_id FK
+        bigint item_id FK
+        int qty
+        bigint unit_price
+        bigint discount
+    }
+    pos_cash_movements {
+        bigint id PK
+        bigint shift_id FK
+        string kind "pay_in|pay_out|drop"
+        bigint amount
+        string reason
+    }

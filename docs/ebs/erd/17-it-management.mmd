@@ -1,0 +1,57 @@
+erDiagram
+    %% IT & Security (existing runtime + design additions)
+    users ||--o{ devices : "registered devices"
+    devices ||--o{ device_tokens : "push tokens"
+    devices ||--o{ device_events : "lifecycle facts"
+    devices ||--o{ device_locations : "location history"
+    devices ||--o{ media_scans : "scan results"
+    suite_workspaces ||--o{ it_assets : "asset inventory"
+    suite_members |o--o{ it_assets : "assigned seat"
+    it_assets ||--o{ it_asset_assignments : "history"
+    suite_members ||--o{ it_asset_assignments : ""
+    suite_workspaces ||--o{ it_access_reviews : "permission audits"
+    suite_workspaces ||--o{ security_incidents : ""
+    suite_workspaces ||--o{ security_policy_documents : "versions"
+
+    it_assets {
+        bigint id PK
+        bigint workspace_id FK
+        string kind "laptop|phone|router|vehicle|other"
+        string name
+        string serial
+        bigint assigned_member_id FK "nullable"
+        string status "in_stock|assigned|maintenance|retired"
+        date purchase_date
+    }
+    it_asset_assignments {
+        bigint id PK
+        bigint asset_id FK
+        bigint member_id FK
+        timestamp assigned_at
+        timestamp returned_at
+    }
+    it_access_reviews {
+        bigint id PK
+        bigint workspace_id FK
+        string scope "app|workspace"
+        bigint reviewed_by_member_id FK
+        json findings
+        timestamp reviewed_at
+    }
+    security_incidents {
+        bigint id PK
+        bigint workspace_id FK
+        string severity "low|medium|high|critical"
+        string title
+        string status "open|investigating|resolved"
+        timestamp detected_at
+        timestamp resolved_at
+    }
+    security_policy_documents {
+        bigint id PK
+        bigint workspace_id FK
+        string title
+        text body
+        int version
+        timestamp effective_at
+    }

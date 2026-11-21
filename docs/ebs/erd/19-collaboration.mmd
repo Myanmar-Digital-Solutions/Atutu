@@ -1,0 +1,56 @@
+erDiagram
+    %% Collaboration: email/storage/chat (existing runtime + design additions)
+    users ||--o{ conversations : "via conversation_user"
+    conversations ||--o{ messages : ""
+    users ||--o{ messages : "sender"
+    messages ||--o{ message_reactions : ""
+    suite_workspaces ||--o{ suite_attachments : "file store"
+    suite_workspaces ||--o{ collab_folders : "file tree"
+    collab_folders ||--o{ collab_folders : "parent_id"
+    collab_folders ||--o{ collab_folder_files : "entries"
+    suite_attachments ||--o{ collab_folder_files : "reference, not blob copy"
+    collab_folders ||--o{ collab_shares : "folder shares"
+    collab_folder_files ||--o{ collab_shares : "file shares"
+    suite_members ||--o{ collab_shares : "grantee"
+    organization_teams ||--o{ collab_shares : "grantee team"
+    suite_workspaces ||--o{ collab_docs : "lightweight docs"
+    suite_members ||--o{ collab_docs : "last editor"
+    users ||--o{ moments : "social surface"
+
+    suite_attachments {
+        bigint id PK
+        bigint workspace_id FK "nullable"
+        string subject_type
+        bigint subject_id
+        string disk_path
+        string mime
+        bigint size_bytes
+    }
+    collab_folders {
+        bigint id PK
+        bigint workspace_id FK
+        bigint parent_id FK "nullable self"
+        string name
+        bigint created_by_member_id FK
+    }
+    collab_folder_files {
+        bigint id PK
+        bigint folder_id FK
+        bigint attachment_id FK
+        string name
+    }
+    collab_shares {
+        bigint id PK
+        string subject_type "collab_folders|collab_folder_files"
+        bigint subject_id
+        bigint grantee_member_id FK "nullable"
+        bigint grantee_team_id FK "nullable"
+        string mode "view|edit"
+    }
+    collab_docs {
+        bigint id PK
+        bigint workspace_id FK
+        string title
+        text content
+        bigint updated_by_member_id FK
+    }

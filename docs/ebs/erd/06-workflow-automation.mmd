@@ -1,0 +1,130 @@
+erDiagram
+    %% Workflow and automation (Group G): normalized engine, approvals, schedules, webhooks
+
+    suite_workspaces ||--o{ workflows : ""
+    suite_workspaces ||--o{ suite_automations : "flat rules (legacy, kept)"
+    workflows ||--o{ workflow_steps : "trigger|condition|action"
+    workflows ||--o{ workflow_runs : "per subject"
+    workflow_runs ||--o{ workflow_run_logs : "step trace"
+    suite_workspaces ||--o{ approvals : ""
+    approvals ||--o{ approval_steps : "ordered chain"
+    approvals ||--o{ approval_actions : "every decision"
+    suite_workspaces ||--o{ scheduled_tasks : ""
+    suite_workspaces ||--o{ webhook_endpoints : ""
+    webhook_endpoints ||--o{ webhook_deliveries : ""
+    suite_workspaces ||--o{ outbox_events : "transactional event bus"
+
+    workflows {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string app
+        string subject_type
+        string name
+        int version
+        string status "draft|active|retired"
+        boolean is_active
+        bigint created_by_member_id FK
+    }
+    workflow_steps {
+        bigint id PK
+        bigint workflow_id FK "cascade"
+        string step_type "trigger|condition|action"
+        int position
+        json config "on|filters|type+field+value|approval"
+        boolean is_active
+    }
+    workflow_runs {
+        bigint id PK
+        bigint workflow_id FK "cascade"
+        bigint workspace_id FK "cascade"
+        string subject_type
+        bigint subject_id
+        string fingerprint "sha256, idempotency for once triggers"
+        string status "running|success|failed|skipped"
+        timestamp started_at
+        timestamp finished_at
+        text error
+    }
+    workflow_run_logs {
+        bigint id PK
+        bigint run_id FK "cascade"
+        bigint step_id FK "nullable"
+        string step_type
+        string outcome "matched|skipped|acted|failed"
+        string detail
+    }
+    approvals {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string app
+        string subject_type
+        bigint subject_id
+        string title
+        bigint requested_by_member_id FK
+        bigint current_step_id "index only, no FK (circular)"
+        string status "pending|approved|rejected|cancelled"
+        timestamp requested_at
+        timestamp decided_at
+    }
+    approval_steps {
+        bigint id PK
+        bigint approval_id FK "cascade"
+        int position
+        bigint approver_member_id FK "nullable, named approver"
+        string min_role "nullable, role floor"
+        string status "waiting|approved|rejected|skipped"
+        bigint decided_by_member_id FK "nullable"
+        timestamp decided_at
+        string note
+    }
+    approval_actions {
+        bigint id PK
+        bigint approval_id FK "cascade"
+        bigint step_id FK "nullable"
+        bigint user_id FK
+        string action "submitted|approved|rejected|cancelled|commented"
+        string note
+        timestamp acted_at
+    }
+    scheduled_tasks {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string name
+        string command "artisan command signature"
+        json parameters
+        string frequency "hourly|daily|weekly|monthly|cron"
+        string cron_expression "nullable"
+        timestamp next_run_at
+        timestamp last_run_at
+        string last_status
+        boolean is_active
+    }
+    webhook_endpoints {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string name
+        string url
+        string secret_hash "sha256; unsigned deliveries, identified by endpoint_id"
+        json events "null or empty = all events"
+        boolean is_active
+    }
+    webhook_deliveries {
+        bigint id PK
+        string event
+        string url
+        string status "pending|delivered|failed"
+        int attempts
+        json payload
+        bigint endpoint_id FK "nullable"
+        bigint workspace_id "plain index"
+        int response_status
+        string error
+        timestamp delivered_at
+    }
+    outbox_events {
+        bigint id PK
+        string event
+        json payload
+        string status "pending|published|failed"
+        timestamp published_at
+    }

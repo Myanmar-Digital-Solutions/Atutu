@@ -1,0 +1,79 @@
+erDiagram
+    %% Education (existing runtime + design additions)
+    suite_workspaces ||--o{ courses : "tenant"
+    courses ||--o{ course_lessons : "lessons"
+    courses ||--o{ course_enrollments : "seats"
+    users ||--o{ course_enrollments : "learners"
+    users ||--o{ instructor_profiles : "instructors"
+    courses ||--o{ learning_cohorts : "scheduled runs"
+    suite_members |o--o{ learning_cohorts : "lead instructor"
+    learning_cohorts ||--o{ learning_cohort_enrollments : ""
+    users ||--o{ learning_cohort_enrollments : ""
+    learning_cohorts ||--o{ learning_sessions : "live schedule"
+    courses ||--o{ learning_assignments : ""
+    learning_assignments ||--o{ learning_submissions : ""
+    users ||--o{ learning_submissions : ""
+    suite_attachments |o--o{ learning_submissions : "file"
+    users ||--o{ learning_certificates : "completion"
+    courses ||--o{ learning_certificates : ""
+
+    courses {
+        bigint id PK
+        bigint workspace_id FK "nullable, platform courses too"
+        string title
+        text description
+        string status
+    }
+    course_enrollments {
+        bigint id PK
+        bigint course_id FK
+        bigint user_id FK
+        string status
+        int progress_percent
+    }
+    learning_cohorts {
+        bigint id PK
+        bigint workspace_id FK
+        bigint course_id FK
+        string name
+        date starts_on
+        date ends_on
+        bigint member_id FK "lead instructor"
+    }
+    learning_cohort_enrollments {
+        bigint id PK
+        bigint cohort_id FK
+        bigint user_id FK
+        string status
+        int progress_percent
+    }
+    learning_sessions {
+        bigint id PK
+        bigint cohort_id FK
+        timestamp starts_at
+        timestamp ends_at
+        string topic
+    }
+    learning_assignments {
+        bigint id PK
+        bigint course_id FK
+        string title
+        int max_score
+        timestamp due_at
+    }
+    learning_submissions {
+        bigint id PK
+        bigint assignment_id FK
+        bigint user_id FK
+        int score
+        bigint attachment_id FK "nullable"
+        string status
+    }
+    learning_certificates {
+        bigint id PK
+        bigint workspace_id FK
+        bigint user_id FK
+        bigint course_id FK
+        date issued_at
+        string reference
+    }

@@ -1,0 +1,39 @@
+erDiagram
+    %% Business Intelligence (read-only over other domains)
+    suite_workspaces ||--o{ reports : "saved reports"
+    suite_members ||--o{ reports : "author"
+    reports ||--o{ report_snapshots : "materialized cache"
+    suite_workspaces ||--o{ dashboard_boards : "dashboards"
+    suite_workspaces ||--o{ bi_metric_definitions : "null workspace = platform KPI"
+    ad_daily_metrics ||--o{ report_snapshots : "metric source (read)"
+    mini_app_event_logs ||--o{ report_snapshots : "usage facts (read)"
+
+    reports {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        string subject_type "SuiteSubjects token only"
+        json filters "FilterGrammar shape"
+        string visualization "table|line|bar|kpi"
+        bigint created_by_member_id FK
+        boolean is_shared
+    }
+    report_snapshots {
+        bigint id PK
+        bigint report_id FK
+        timestamp computed_at
+        json payload
+    }
+    dashboard_boards {
+        bigint id PK
+        bigint workspace_id FK
+        string name
+        json widgets "report references + layout"
+    }
+    bi_metric_definitions {
+        bigint id PK
+        bigint workspace_id FK "nullable"
+        string key
+        json formula
+        string unit
+    }

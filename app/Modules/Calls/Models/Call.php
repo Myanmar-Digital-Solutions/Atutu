@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Modules\Calls\Models;
+
+use App\Modules\Chat\Models\Conversation;
+use App\Modules\Users\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class Call extends Model
+{
+    public const STATUS_RINGING = 'ringing';
+
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_ENDED = 'ended';
+
+    public const MEDIA_AUDIO = 'audio';
+
+    public const MEDIA_VIDEO = 'video';
+
+    public const TYPE_DIRECT = 'direct';
+
+    public const TYPE_GROUP = 'group';
+
+    public const PARTICIPANT_INVITED = 'invited';
+
+    public const PARTICIPANT_JOINED = 'joined';
+
+    public const PARTICIPANT_DECLINED = 'declined';
+
+    public const PARTICIPANT_LEFT = 'left';
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'conversation_id',
+        'type',
+        'caller_id',
+        'callee_id',
+        'status',
+        'media',
+        'ended_reason',
+        'answered_at',
+        'ended_at',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'answered_at' => 'datetime',
+            'ended_at' => 'datetime',
+        ];
+    }
+
+    public function conversation(): BelongsTo
+    {
+        return $this->belongsTo(Conversation::class);
+    }
+
+    public function caller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'caller_id');
+    }
+
+    public function callee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'callee_id');
+    }
+
+    public function participants(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'call_participants')
+            ->withPivot(['status', 'joined_at', 'left_at'])
+            ->withTimestamps();
+    }
+
+    public function isGroup(): bool
+    {
+        return $this->type === self::TYPE_GROUP;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function participantIds(): array
+    {
+        return $this->participants()
+            ->pluck('users.id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function invitedUserIds(): array
+    {
+        return $this->participants()
+            ->wherePivot('status', self::PARTICIPANT_INVITED)
+            ->pluck('users.id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function joinedUserIds(): array
+    {
+        return $this->participants()
+            ->wherePivot('status', self::PARTICIPANT_JOINED)
+            ->pluck('users.id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    public function participantStatus(int $userId): ?string
+    {
+        $participant = $this->participants()
+            ->where('users.id', $userId)
+            ->first();
+
+        return $participant?->pivot?->status;
+    }
+
+    public function hasJoined(int $userId): bool
+    {
+        return $this->participantStatus($userId) === self::PARTICIPANT_JOINED;
+    }
+
+    public function isRinging(): bool
+    {
+        return $this->status === self::STATUS_RINGING;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    public function isFinished(): bool
+    {
+        return $this->status === self::STATUS_ENDED;
+    }
+
+    public function isVideo(): bool
+    {
+        return $this->media === self::MEDIA_VIDEO;
+    }
+
+    public function hasParticipant(int $userId): bool
+    {
+        if ($this->caller_id === $userId || $this->callee_id === $userId) {
+            return true;
+        }
+
+        return $this->participants()->where('users.id', $userId)->exists();
+    }
+
+    public function durationSeconds(): ?int
+    {
+        if ($this->answered_at === null) {
+            return null;
+        }
+
+        return (int) $this->answered_at->diffInSeconds($this->ended_at ?? now());
+    }
+
+    public function otherUserId(int $userId): ?int
+    {
+        if ($this->isGroup()) {
+            return null;
+        }
+
+        return $this->caller_id === $userId ? $this->callee_id : $this->caller_id;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function otherJoinedUserIds(int $userId): array
+    {
+        return array_values(array_filter(
+            $this->joinedUserIds(),
+            fn (int $id) => $id !== $userId,
+        ));
+    }
+}

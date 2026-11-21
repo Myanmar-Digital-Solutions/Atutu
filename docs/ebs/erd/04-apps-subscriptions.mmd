@@ -1,0 +1,117 @@
+erDiagram
+    %% Application management + subscriptions + billing (Groups C and D)
+
+    application_categories ||--o{ mini_apps : "groups apps"
+    mini_apps ||--o{ application_modules : "feature inventory"
+    suite_workspaces ||--o{ organization_applications : "enablement"
+    suite_workspaces ||--o{ application_favorites : "per person"
+    users ||--o{ application_favorites : ""
+    suite_workspaces ||--o{ suite_settings : "application_settings"
+
+    suite_plans ||--o{ suite_plan_features : ""
+    suite_plans ||--o{ suite_subscriptions : ""
+    suite_workspaces ||--o{ suite_subscriptions : "one active"
+    suite_subscriptions ||--o{ suite_subscription_items : "add-on apps/seats"
+    suite_subscriptions |o--o{ suite_billing_invoices : "billed"
+    suite_billing_invoices ||--o{ suite_billing_invoice_items : "lines"
+    payments |o--o{ suite_subscriptions : "settlement via Wallet"
+    suite_workspaces ||--o{ usage_records : "metered counters"
+
+    application_categories {
+        bigint id PK
+        string name
+        string slug UK
+        int sort_order
+    }
+    mini_apps {
+        bigint id PK
+        string slug UK
+        string name
+        bigint application_category_id FK "nullable"
+        boolean is_active
+    }
+    application_modules {
+        bigint id PK
+        string app
+        string key
+        string name
+        boolean is_core
+    }
+    organization_applications {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string app
+        string status "enabled|disabled|suspended"
+    }
+    application_favorites {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        bigint user_id FK
+        string app
+    }
+    suite_plans {
+        bigint id PK
+        string name
+        string slug UK
+        bigint price "minor units"
+        char currency "MMK; Ks is display only"
+        string billing_period
+        int seat_limit "nullable"
+        boolean is_active
+    }
+    suite_plan_features {
+        bigint id PK
+        bigint plan_id FK "cascade"
+        string app
+        string key "included|documents_monthly_limit|seats|..."
+        string value
+        bigint value_numeric "nullable"
+    }
+    suite_subscriptions {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        bigint suite_plan_id FK "restrict"
+        string status "trialing|active|past_due|cancelled|expired"
+        timestamp current_period_start
+        timestamp current_period_end
+        bigint payment_id FK "nullable, Wallet-settled"
+        bigint price_paid
+        char currency
+    }
+    suite_subscription_items {
+        bigint id PK
+        bigint subscription_id FK "cascade"
+        string kind "addon_app|addon_seats"
+        string app
+        bigint quantity
+        bigint unit_price
+        char currency
+    }
+    suite_billing_invoices {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        bigint subscription_id FK "nullable"
+        string number UK
+        date issue_date
+        date due_date
+        bigint total
+        char currency
+        string status
+    }
+    suite_billing_invoice_items {
+        bigint id PK
+        bigint invoice_id FK "cascade"
+        string description
+        bigint quantity
+        bigint unit_price
+        bigint amount
+    }
+    usage_records {
+        bigint id PK
+        bigint workspace_id FK "cascade"
+        string app
+        string key
+        date period_start
+        date period_end
+        bigint quantity
+    }
