@@ -21,6 +21,13 @@
     const TOKEN_KEY = 'atutu.token';
     const REFRESH_TOKEN_KEY = 'atutu.refresh';
     const THEME_KEY = 'atutu.theme';
+    const THEME_PREF_KEY = 'atutu.themePref';
+    const CHAT_FILTER_KEY = 'atutu.chatFilter';
+    const SIDEBAR_RAIL_KEY = 'atutu.sidebarRail';
+    const SIDEBAR_W_KEY = 'atutu.sidebarWidth';
+    const SIDEBAR_MIN_W = 400;
+    const SIDEBAR_MAX_W = 640;
+    const FAV_APP_KEY = 'atutu.favApps';
     const IS_MOBILE = () => window.matchMedia('(max-width: 820px)').matches;
 
     const $ = (sel, root = document) => root.querySelector(sel);
@@ -75,6 +82,9 @@
         send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>',
         apps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
         chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+        chevron_left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+        fullscreen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9"/><path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9"/><path d="M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg>',
+        fullscreen_exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4"/><path d="M20 9h-3.5A1.5 1.5 0 0 1 15 7.5V4"/><path d="M15 20v-3.5a1.5 1.5 0 0 1 1.5-1.5H20"/><path d="M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20"/></svg>',
         cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h2.2l2.3 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L21 7H6"/></svg>',
         bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>',
         storefront: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 5 3h14l2 6"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9Z"/><path d="M5 13v8h14v-8"/><path d="M9 21v-5h6v5"/></svg>',
@@ -87,6 +97,9 @@
         star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/></svg>',
         clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
         phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>',
+        call_incoming: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 7.5 7.5 16.5"/><path d="M16.5 16.5h-9v-9"/></svg>',
+        call_outgoing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 16.5 16.5 7.5"/><path d="M7.5 7.5h9v9"/></svg>',
+        call_missed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5"/><path d="m11 7-6 5 6 5"/></svg>',
         directions: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></svg>',
         walk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m12 8-3 6 3 2 1 6"/><path d="m12 8 4 3 3 1"/><path d="m9 14-3 4"/></svg>',
         copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
@@ -177,6 +190,7 @@
         movie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M2.5 9h19"/><path d="m7 4 2.2 5M13 4l2.2 5M18.5 4l2.2 5"/><path d="M7 20v-4h5v4"/></svg>',
         globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg>',
         sports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/><path d="M3.6 9.5h16.8M3.6 14.5h16.8"/></svg>',
+        games: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7h11a4.6 4.6 0 0 1 4.5 3.7l.8 4a3.6 3.6 0 0 1-6.2 3.1L15.4 16H8.6l-1.2 1.8a3.6 3.6 0 0 1-6.2-3.1l.8-4A4.6 4.6 0 0 1 6.5 7Z"/><path d="M7 11v3M5.5 12.5h3"/><path d="M15.6 11.6h.01M17.8 13.6h.01"/></svg>',
         shorts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="m10.8 9.2 3.7 2.8-3.7 2.8V9.2Z"/></svg>',
         panel_left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 4v16"/><path d="m6.6 9.6-1.8 2.4 1.8 2.4"/></svg>',
         panel_left_open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 4v16"/><path d="m4.8 9.6 1.8 2.4-1.8 2.4"/></svg>',
@@ -368,7 +382,9 @@
     function resolveUrl(url) {
         if (!url) return null;
         if (/^(https?:|blob:|data:)/i.test(url)) return url;
-        if (url.startsWith('/')) return MEDIA_ORIGIN + url;
+        // Media recorded against the app root (/storage/…) still needs the
+        // deploy sub-directory, which the bare origin does not carry.
+        if (url.startsWith('/')) return MEDIA_ORIGIN + BASE_PATH + url;
         return `${MEDIA_ORIGIN}/${url}`;
     }
     function avatar(user, sizeClass = '') {
@@ -442,6 +458,7 @@
         search: 'search',
         sports: 'sports',
         shorts: 'shorts',
+        games: 'games',
     };
 
     const BUSINESS_CATEGORIES = {
@@ -1028,6 +1045,14 @@
         loadedConversations: false,
         emojiPop: null,
         voice: null,
+        chatFilter: storage.get(CHAT_FILTER_KEY) || 'all',
+        calls: [],
+        callsLoaded: false,
+        callsLoading: false,
+        sidebarRail: storage.get(SIDEBAR_RAIL_KEY) === '1',
+        suiteRail: false,
+        suiteSurface: false,
+        sidebarWidth: Number(storage.get(SIDEBAR_W_KEY)) || SIDEBAR_MIN_W,
     };
 
     const NOTIFICATION_GROUPS = [
@@ -1249,6 +1274,7 @@
         config: null,
         configAt: 0,
         session: null,
+        starting: false,
         pendingSignals: [],
         ringtone: { ctx: null, timer: null },
     };
@@ -1306,10 +1332,31 @@
         }
     }
 
+    // getUserMedia is only available on a secure origin, so on http://<LAN
+    // address> the fix is to move the whole page to TLS before asking for the
+    // devices. The one-minute flag keeps a box without a 443 listener from
+    // turning every call attempt into a redirect loop; the second attempt
+    // explains what to do instead.
+    function upgradeToSecureOrigin() {
+        if (location.protocol !== 'http:') return false;
+        const flag = 'atutu-secure-upgrade-at';
+        try {
+            if (Date.now() - (Number(sessionStorage.getItem(flag)) || 0) < 60 * 1000) return false;
+            sessionStorage.setItem(flag, String(Date.now()));
+        } catch {
+            return false;
+        }
+        location.replace(location.href.replace(/^http:/, 'https:'));
+        return true;
+    }
+
     async function acquireLocalMedia(media) {
         if (!window.isSecureContext) {
-            const error = new Error('Calls need a secure connection. Open the app over https:// or http://localhost.');
+            const error = upgradeToSecureOrigin()
+                ? new Error('Switching to a secure connection…')
+                : new Error('Calls need a secure connection. Open the app over https:// and trust the Atutu certificate, or use http://localhost on this computer.');
             error.name = 'NotSupportedError';
+            error.upgrading = error.message.startsWith('Switching');
             throw error;
         }
         if (!window.RTCPeerConnection || !navigator.mediaDevices?.getUserMedia) {
@@ -1824,10 +1871,23 @@
         els.callLocal.hidden = true;
         els.callLocal.classList.remove('camera-off');
         callCenter.pendingSignals = [];
+        loadCalls({ force: true });
         if (message) toast(message);
     }
 
+    // Config, the permission prompt and the POST are all awaited, so a second
+    // click lands a duplicate create that the server answers 409 busy.
     async function startCall(media) {
+        if (callCenter.starting) return;
+        callCenter.starting = true;
+        try {
+            await beginCall(media);
+        } finally {
+            callCenter.starting = false;
+        }
+    }
+
+    async function beginCall(media) {
         const conversationId = state.activeId;
         if (!conversationId) return;
         if (callCenter.session && !callCenter.session.closed) {
@@ -1879,8 +1939,10 @@
     async function resumeIncomingCall() {
         if (callCenter.session && !callCenter.session.closed) return;
         try {
-            const result = await api('/calls');
-            const list = result?.data || (Array.isArray(result) ? result : []);
+            const list = await fetchCalls();
+            state.calls = list;
+            state.callsLoaded = true;
+            if (state.chatFilter === 'calls') renderConversations();
             const me = state.me?.id;
             const timeout = Math.max(10, Number(callSettings().ringing_timeout) || 90) * 1000;
             const ringing = list.find((call) => call.status === 'ringing'
@@ -1921,6 +1983,9 @@
         } catch (error) {
             stopStream(session.localStream);
             session.localStream = null;
+            // Navigating to https is what this needs, and the reloaded page
+            // finds the still-ringing call again in resumeIncomingCall().
+            if (error?.upgrading) return;
             toast(error?.status ? error.message : callMediaError(error), 'error');
             try { await api(`/calls/${session.call.id}/reject`, { method: 'POST' }); } catch {}
             finishCallUi(session, null);
@@ -2093,6 +2158,10 @@
         els.mainView.hidden = false;
         els.mainView.focus({ preventScroll: true });
         hydrateIcons();
+        applySidebarRail();
+        if (els.sidebarRailToggle) els.sidebarRailToggle.checked = state.sidebarRail;
+        renderRailShortcuts();
+        loadRecentApps();
         renderSelf();
         loadConversations();
         refreshWalletBadge();
@@ -2112,6 +2181,9 @@
         openRestaurantDeepLink();
         openContentDeepLink();
         openAwardsDeepLink();
+        openResellerDeepLink();
+        openGamesDeepLink();
+        if (!restoreShellFromHistory()) syncShellHistory();
     }
 
     // The service worker appends ?notif_target= when it opens a fresh window
@@ -2231,6 +2303,49 @@
 
         miniGo(awardEditionView({ slug: edition }));
     }
+
+    /**
+     * A share link opens the app with ?resell=<token>, the same hand-off the
+     * crew and job share links use. Storing the token before anything else runs
+     * is what lets a guest sign in first and still buy attributed.
+     */
+    function openResellerDeepLink() {
+        const params = new URLSearchParams(location.search);
+        const token = params.get('resell');
+        if (!token) return;
+
+        rememberResellerToken(token);
+        params.delete('resell');
+        const query = params.toString();
+        history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+
+        mini.stage = 'apps';
+        showMiniPane();
+        miniGo(resellShareView({ id: token }));
+    }
+
+    /**
+     * A game shared outside Atutu opens with ?games={slug}. The shelf page a game links
+     * out to is public, and the play address is never in a URL — it comes back from the
+     * POST that records the play — so landing here as a guest costs nothing but a read.
+     */
+    function openGamesDeepLink() {
+        const params = new URLSearchParams(location.search);
+        const slug = params.get('games');
+        if (!slug) return;
+
+        params.delete('games');
+        const query = params.toString();
+        history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+
+        mini.stage = 'apps';
+        showMiniPane();
+        miniGo(gameDetailView({ slug }));
+    }
+
+    // A share link is often the first thing a person sees, before there is a
+    // session to attach it to, so the token is kept the moment the script runs.
+    rememberResellerToken(new URLSearchParams(location.search).get('resell'));
 
     function clearSession() {
         const activeCall = callCenter.session;
@@ -2743,6 +2858,14 @@
             if (state.activeId && !findConversation(state.activeId)) {
                 closeChat();
             }
+            if (shellNav.pendingChat && !shellNav.applying) {
+                const restored = shellNav.pendingChat;
+                shellNav.pendingChat = null;
+                if (findConversation(restored)) {
+                    applyNavSnapshot({ pane: 'chat', chat: restored, stack: [] });
+                    return;
+                }
+            }
             if (!state.activeId && !state.autoSelected && !IS_MOBILE() && state.conversations.length) {
                 state.autoSelected = true;
                 selectConversation(state.conversations[0].id, { focus: false });
@@ -2787,6 +2910,9 @@
     function conversationPreview(conv) {
         const message = conv.last_message;
         if (!message) return 'Start the conversation';
+        // A group event already names who did it, so prefixing it with the
+        // sender reads as "You: Aung Aung changed the group name to …".
+        if (message.type === 'system') return (message.body || '').replace(/\s+/g, ' ').trim();
         const mine = message.sender && state.me && message.sender.id === state.me.id;
         const body = chatMessageSummary(message);
         if (mine) return `You: ${body}`;
@@ -2813,6 +2939,21 @@
         return (message.body || '').replace(/\s+/g, ' ').trim();
     }
 
+    // The row's avatar carries the identity signal: a presence dot for a DM that
+    // is live right now, a group glyph otherwise. Both read off data the
+    // conversation payload already sends, so no extra request per row.
+    function conversationAvatarMark(conv, isGroup) {
+        if (isGroup) {
+            const mark = h('span', { class: 'conv-mark is-group', title: 'Group chat', 'aria-hidden': 'true' });
+            mark.innerHTML = ICONS.users;
+            return mark;
+        }
+        const peer = conv.peer || {};
+        if (!peer.last_seen_at) return null;
+        if (presence(peer) !== 'online') return null;
+        return h('span', { class: 'conv-mark is-online', title: 'Online now' });
+    }
+
     function conversationRow(conv) {
         const isGroup = conv.type === 'group';
         const person = isGroup
@@ -2825,21 +2966,27 @@
         pin.innerHTML = ICONS.pin;
         const muteIcon = h('span', { class: 'conv-mute', title: 'Notifications muted' });
         muteIcon.innerHTML = ICONS.mute;
+        const mark = conversationAvatarMark(conv, isGroup);
+        const name = isGroup ? person.name : displayName(person);
+        const preview = conversationPreview(conv);
         return h('button', {
             type: 'button',
             role: 'listitem',
-            class: 'conv' + (conv.id === state.activeId ? ' active' : ''),
+            class: `conv${conv.id === state.activeId ? ' active' : ''}${unread ? ' has-unread' : ''}`,
+            'aria-current': conv.id === state.activeId ? 'true' : null,
+            'aria-label': `${name}${unread ? `, ${unread} unread` : ''}${isGroup ? ', group' : ''}`,
+            title: isGroup ? `${name} — ${Number(conv.participant_count) || 0} members` : name,
             onclick: () => selectConversation(conv.id),
         },
-            avatar(person),
+            h('span', { class: 'conv-avatar' }, avatar(person), mark),
             h('span', { class: 'conv-body' },
                 h('span', { class: 'conv-top' },
-                    h('span', { class: 'conv-name' }, isGroup ? person.name : displayName(person)),
+                    h('span', { class: 'conv-name' }, name),
                     pinned ? pin : null,
                     h('span', { class: 'conv-time' }, listTime(conv.last_message_at || conv.updated_at)),
                 ),
                 h('span', { class: 'conv-bottom' },
-                    h('span', { class: 'conv-preview' }, conversationPreview(conv)),
+                    h('span', { class: 'conv-preview' }, preview),
                     muted ? muteIcon : null,
                     unread > 0 ? h('span', { class: 'unread' }, unread > 99 ? '99+' : String(unread)) : null,
                 ),
@@ -2847,9 +2994,527 @@
         );
     }
 
+    /* ------------------------------------------------------------------ *
+     * Call history, shown in place of the chat list under the Calls tab
+     * ------------------------------------------------------------------ */
+
+    const CALLS_SEEN_KEY = 'atutu.callsSeenAt';
+
+    function callsSeenAt() {
+        const raw = Number(storage.get(CALLS_SEEN_KEY));
+        return Number.isFinite(raw) && raw > 0 ? raw : 0;
+    }
+
+    function markCallsSeen() {
+        storage.set(CALLS_SEEN_KEY, String(Date.now()));
+    }
+
+    function callsTabAvailable() {
+        return callSettings().enabled !== false;
+    }
+
+    function callIsOutgoing(call) {
+        return Number(call.caller_id) === Number(state.me?.id);
+    }
+
+    /*
+     * A call the person declined themselves is not nagged for: only a ring that
+     * never connected counts toward the missed badge on the Calls tab.
+     */
+    function callIsMissed(call) {
+        return call.outcome === 'missed' && !callIsOutgoing(call);
+    }
+
+    function missedCallsCount() {
+        const seen = callsSeenAt();
+        return state.calls.filter((call) => callIsMissed(call)
+            && Date.parse(call.created_at) > seen).length;
+    }
+
+    async function fetchCalls() {
+        const result = await api('/calls');
+        return result?.data || (Array.isArray(result) ? result : []);
+    }
+
+    async function loadCalls({ force = false } = {}) {
+        if (!state.me || state.callsLoading || (state.callsLoaded && !force)) return state.calls;
+        state.callsLoading = true;
+        try {
+            state.calls = await fetchCalls();
+            state.callsLoaded = true;
+        } catch {
+            state.callsLoaded = false;
+        } finally {
+            state.callsLoading = false;
+            renderConversations();
+        }
+        return state.calls;
+    }
+
+    function callLength(seconds) {
+        const total = Math.max(0, Math.round(Number(seconds) || 0));
+        if (!total) return '';
+        const hours = Math.floor(total / 3600);
+        const rest = formatDuration(total - hours * 3600) || '0:00';
+        return hours ? `${hours}:${rest}` : rest;
+    }
+
+    function callMediaWord(call) {
+        return call.media === 'video' ? 'video' : 'voice';
+    }
+
+    function callConversation(call) {
+        return state.conversations.find((conv) => String(conv.id) === String(call.conversation_id)) || null;
+    }
+
+    function callParty(call) {
+        const conv = callConversation(call);
+        if (call.type === 'group' || conv?.type === 'group') {
+            const name = conv?.title || call.conversation_title || 'Group call';
+            return {
+                name,
+                person: { id: `group-${call.conversation_id}`, name, avatar_url: conv?.avatar_url },
+            };
+        }
+        const peerId = callIsOutgoing(call) ? call.callee_id : call.caller_id;
+        const person = (conv?.peer && Number(conv.peer.id) === Number(peerId) ? conv.peer : null)
+            || [call.caller, call.callee].find((user) => user && Number(user.id) === Number(peerId))
+            || (call.participants || []).find((user) => Number(user.id) === Number(peerId));
+        return { name: displayName(person), person: person || { id: peerId } };
+    }
+
+    function callEntryText(call) {
+        const group = call.type === 'group';
+        if (call.outcome === 'live') {
+            return { text: callIsOutgoing(call) ? 'Calling…' : 'Incoming call', tone: 'live' };
+        }
+        if (call.outcome === 'answered') {
+            const length = callLength(call.duration_seconds);
+            const phrase = group
+                ? `Group ${callMediaWord(call)} call`
+                : `${callMediaWord(call).replace(/^./, (letter) => letter.toUpperCase())} call`;
+            return { text: length ? `${phrase} · ${length}` : phrase, tone: '' };
+        }
+        if (call.outcome === 'declined') {
+            return { text: group ? 'Group call declined' : 'Declined', tone: 'missed' };
+        }
+        if (callIsOutgoing(call)) {
+            return { text: call.ended_reason === 'cancelled' ? 'Cancelled' : 'No answer', tone: 'missed' };
+        }
+        return { text: `Missed ${group ? 'group ' : ''}${callMediaWord(call)} call`, tone: 'missed' };
+    }
+
+    function callFlagIcon(call) {
+        if (call.outcome === 'missed' || call.outcome === 'declined') return 'call_missed';
+        return callIsOutgoing(call) ? 'call_outgoing' : 'call_incoming';
+    }
+
+    function openCallChat(call) {
+        const conv = callConversation(call);
+        if (!conv) {
+            toast('This chat is no longer in your list.', 'error');
+            return;
+        }
+        setChatFilter('all');
+        selectConversation(conv.id);
+    }
+
+    function callBack(call, media) {
+        if (media === 'video' && callSettings().video_enabled === false) {
+            toast('Video calls are currently disabled.', 'error');
+            return;
+        }
+        const conv = callConversation(call);
+        if (!conv) {
+            toast('This chat is no longer in your list.', 'error');
+            return;
+        }
+        // selectConversation sets state.activeId before it waits on the thread,
+        // so the call is dialled into this chat and not the one left open.
+        setChatFilter('all');
+        selectConversation(conv.id);
+        startCall(media);
+    }
+
+    function callRow(call) {
+        const party = callParty(call);
+        const entry = callEntryText(call);
+        const actions = callConversation(call)
+            ? h('span', { class: 'call-actions' },
+                h('button', {
+                    type: 'button',
+                    class: 'icon-btn call-action',
+                    title: 'Voice call',
+                    'aria-label': `Voice call with ${party.name}`,
+                    onclick: (event) => { event.stopPropagation(); callBack(call, 'audio'); },
+                }, svgIcon('phone')),
+                h('button', {
+                    type: 'button',
+                    class: 'icon-btn call-action',
+                    title: 'Video call',
+                    'aria-label': `Video call with ${party.name}`,
+                    onclick: (event) => { event.stopPropagation(); callBack(call, 'video'); },
+                }, svgIcon('video')))
+            : null;
+        return h('div', {
+            class: `conv call-row${entry.tone ? ` is-${entry.tone}` : ''}`,
+            role: 'listitem',
+            tabindex: '0',
+            title: `${party.name} · ${entry.text}`,
+            'aria-label': `${party.name}, ${entry.text}`,
+            onclick: () => openCallChat(call),
+            onkeydown: (event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                openCallChat(call);
+            },
+        },
+            h('span', { class: 'conv-avatar' }, avatar(party.person)),
+            h('span', { class: 'conv-body' },
+                h('span', { class: 'conv-top' },
+                    h('span', { class: 'conv-name' }, party.name),
+                    h('span', { class: 'conv-time' }, listTime(call.created_at)),
+                ),
+                h('span', { class: 'conv-bottom' },
+                    h('span', { class: 'call-flag' },
+                        svgIcon(callFlagIcon(call), 'call-flag-icon'),
+                        svgIcon(call.media === 'video' ? 'video' : 'phone', 'call-media-icon'),
+                    ),
+                    h('span', { class: 'conv-preview' }, entry.text),
+                    actions,
+                ),
+            ),
+        );
+    }
+
+    function renderCallHistory() {
+        els.convList.replaceChildren();
+        const term = state.filter.trim();
+        if (state.callsLoading && !state.calls.length) {
+            for (let i = 0; i < 4; i += 1) {
+                els.convList.append(
+                    h('div', { class: 'skeleton-row' },
+                        h('div', { class: 'sk sk-avatar' }),
+                        h('div', { class: 'sk-lines' },
+                            h('div', { class: 'sk sk-line', style: { width: '42%' } }),
+                            h('div', { class: 'sk sk-line', style: { width: '64%' } }),
+                        ),
+                    ),
+                );
+            }
+            return;
+        }
+        const entries = state.calls.filter((call) => {
+            if (!term) return true;
+            const lower = term.toLowerCase();
+            return callParty(call).name.toLowerCase().includes(lower)
+                || callEntryText(call).text.toLowerCase().includes(lower);
+        });
+        if (!entries.length) {
+            els.convList.append(h('div', { class: 'conv-empty' }, term
+                ? `No calls match “${term}”.`
+                : h('span', {},
+                    h('p', {}, 'No calls yet.'),
+                    h('p', { class: 'small' }, 'Use the phone or camera button at the top of a chat to start one.'),
+                )));
+            return;
+        }
+        const fragment = document.createDocumentFragment();
+        let day = '';
+        entries.forEach((call) => {
+            const key = dayKey(call.created_at);
+            if (key !== day) {
+                day = key;
+                fragment.append(h('div', { class: 'call-day' }, h('span', {}, dayLabel(call.created_at))));
+            }
+            fragment.append(callRow(call));
+        });
+        els.convList.append(fragment);
+    }
+
+    /*
+     * One search box for the whole app. The sidebar field keeps filtering chats
+     * locally, then layers the service registry (already cached) and /discover
+     * (permission-checked server-side) on top, so a person, a shop and a job all
+     * answer from the same place they would in Telegram's global search.
+     */
+    const SIDEBAR_SEARCH = {
+        apps: [],
+        appsLoaded: false,
+        data: null,
+        term: '',
+        loading: false,
+        error: null,
+        seq: 0,
+    };
+    const SEARCH_HISTORY_KEY = 'atutu.search.history';
+    const SEARCH_MIN_TERM = 2;
+
+    function searchHistory() {
+        try {
+            const parsed = JSON.parse(storage.get(SEARCH_HISTORY_KEY) || '[]');
+            return Array.isArray(parsed) ? parsed.filter((term) => typeof term === 'string' && term).slice(0, 8) : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function rememberSearchTerm(term) {
+        const value = String(term || '').trim();
+        if (value.length < SEARCH_MIN_TERM) return;
+        const next = [value, ...searchHistory().filter((entry) => entry.toLowerCase() !== value.toLowerCase())].slice(0, 8);
+        storage.set(SEARCH_HISTORY_KEY, JSON.stringify(next));
+    }
+
+    function clearSearchHistory() {
+        storage.set(SEARCH_HISTORY_KEY, '[]');
+        renderSearchSuggest();
+    }
+
+    async function ensureSearchApps() {
+        if (SIDEBAR_SEARCH.appsLoaded) return SIDEBAR_SEARCH.apps;
+        try {
+            SIDEBAR_SEARCH.apps = (await api('/mini-apps'))?.data || [];
+            SIDEBAR_SEARCH.appsLoaded = true;
+        } catch {
+            SIDEBAR_SEARCH.apps = [];
+        }
+        return SIDEBAR_SEARCH.apps;
+    }
+
+    function searchAppMatches(term) {
+        if (!term) return [];
+        return SIDEBAR_SEARCH.apps
+            .filter((app) => miniAppMatches(app, term, MINI_HOME_INTENTS))
+            .slice(0, 4);
+    }
+
+    const runSidebarSearch = debounce(async () => {
+        const term = state.filter.trim();
+        if (term.length < SEARCH_MIN_TERM) {
+            SIDEBAR_SEARCH.data = null;
+            SIDEBAR_SEARCH.error = null;
+            SIDEBAR_SEARCH.loading = false;
+            renderConversations();
+            return;
+        }
+        const seq = ++SIDEBAR_SEARCH.seq;
+        SIDEBAR_SEARCH.term = term;
+        SIDEBAR_SEARCH.loading = true;
+        SIDEBAR_SEARCH.error = null;
+        renderConversations();
+        ensureSearchApps().then(() => {
+            if (seq !== SIDEBAR_SEARCH.seq) return;
+            renderConversations();
+        });
+        try {
+            const response = await api('/discover', { query: { q: term.slice(0, 80), limit: 4 } });
+            if (seq !== SIDEBAR_SEARCH.seq) return;
+            SIDEBAR_SEARCH.data = response?.data || null;
+        } catch (error) {
+            if (seq !== SIDEBAR_SEARCH.seq) return;
+            SIDEBAR_SEARCH.error = error.message || 'Search is unavailable.';
+        }
+        if (seq !== SIDEBAR_SEARCH.seq) return;
+        SIDEBAR_SEARCH.loading = false;
+        renderConversations();
+    }, 320);
+
+    function sidebarResultRow(item) {
+        const meta = discoverTypeMeta(item.type);
+        const row = h('button', {
+            type: 'button',
+            class: 'search-result',
+            role: 'listitem',
+            onclick: () => {
+                rememberSearchTerm(state.filter.trim());
+                openDiscoverItem(item);
+            },
+        },
+            h('span', { class: 'search-result-kind' }, svgIcon(meta.icon || 'search')),
+            h('span', { class: 'search-result-body' },
+                h('span', { class: 'search-result-title' }, item.title || ''),
+                h('span', { class: 'search-result-sub' }, item.subtitle || meta.label || ''),
+            ),
+            h('span', { class: 'search-result-tag' }, meta.label),
+        );
+        return row;
+    }
+
+    function sidebarSearchSection(term, chats = 0) {
+        const wrap = h('div', { class: 'search-extra' });
+        const apps = searchAppMatches(term);
+        if (apps.length) {
+            wrap.append(h('p', { class: 'search-group-label' }, 'Mini apps'));
+            apps.forEach((app) => wrap.append(h('button', {
+                type: 'button',
+                class: 'search-result is-app',
+                role: 'listitem',
+                onclick: () => {
+                    rememberSearchTerm(term);
+                    openMiniApp(app);
+                },
+            },
+                h('span', { class: 'search-result-kind' }, svgIcon(miniIconName(app.icon) || 'apps')),
+                h('span', { class: 'search-result-body' },
+                    h('span', { class: 'search-result-title' }, app.name),
+                    h('span', { class: 'search-result-sub' }, app.description || ''),
+                ),
+            )));
+        }
+
+        const groups = SIDEBAR_SEARCH.term === term && Array.isArray(SIDEBAR_SEARCH.data?.groups)
+            ? SIDEBAR_SEARCH.data.groups
+            : [];
+        if (SIDEBAR_SEARCH.loading && !groups.length) {
+            wrap.append(h('p', { class: 'search-group-label' },
+                h('span', { class: 'spinner is-inline' }), ' Searching everything…'));
+        } else if (SIDEBAR_SEARCH.error) {
+            wrap.append(h('p', { class: 'search-group-note is-error' }, SIDEBAR_SEARCH.error));
+        } else if (groups.length) {
+            const total = Number(SIDEBAR_SEARCH.data?.total) || 0;
+            wrap.append(h('p', { class: 'search-group-label' }, `Everything on Atutu · ${total}`));
+            groups.slice(0, 3).forEach((group) => (group.items || []).slice(0, 2).forEach((item) => {
+                wrap.append(sidebarResultRow(item));
+            }));
+        } else if (!apps.length && !chats && SIDEBAR_SEARCH.term === term) {
+            wrap.append(h('p', { class: 'search-group-note' }, `Nothing on Atutu matches “${term}” yet.`));
+        }
+
+        if (term.length >= SEARCH_MIN_TERM) {
+            wrap.append(h('button', {
+                type: 'button',
+                class: 'search-everything',
+                onclick: () => {
+                    rememberSearchTerm(term);
+                    openDiscover(term);
+                },
+            }, svgIcon('globe'), `Search everything for “${term}”`, svgIcon('chevron')));
+        }
+        return wrap.children.length ? wrap : null;
+    }
+
+    // Suggestions only occupy the box while it is focused and empty, so typing
+    // always falls back to the plain chat list.
+    function renderSearchSuggest() {
+        if (!els.searchSuggest) return;
+        const open = document.activeElement === els.searchInput && !state.filter.trim() && searchHistory().length > 0;
+        els.searchSuggest.hidden = !open;
+        if (!open) {
+            els.searchSuggest.replaceChildren();
+            return;
+        }
+        els.searchSuggest.replaceChildren(
+            h('div', { class: 'search-suggest-head' },
+                h('span', {}, 'Recent searches'),
+                h('button', { class: 'link-btn', type: 'button', onclick: clearSearchHistory }, 'Clear'),
+            ),
+            ...searchHistory().map((term) => h('button', {
+                type: 'button',
+                class: 'search-suggest-item',
+                role: 'option',
+                onclick: () => {
+                    els.searchInput.value = term;
+                    state.filter = term;
+                    renderSearchSuggest();
+                    renderConversations();
+                    runSidebarSearch();
+                    els.searchInput.focus();
+                },
+            }, svgIcon('clock'), h('span', {}, term))),
+        );
+    }
+
+    const CHAT_FILTERS = [
+        ['all', 'All'],
+        ['unread', 'Unread'],
+        ['groups', 'Groups'],
+        ['direct', 'Direct'],
+    ];
+
+    function isGroupConversation(conv) {
+        return conv.type === 'group';
+    }
+
+    function chatFilterMatches(conv, key) {
+        if (key === 'unread') return (Number(conv.unread_count) || 0) > 0;
+        if (key === 'groups') return isGroupConversation(conv);
+        if (key === 'direct') return !isGroupConversation(conv);
+        return true;
+    }
+
+    function chatFilterCount(key) {
+        if (key === 'calls') return missedCallsCount();
+        return state.conversations.filter((conv) => chatFilterMatches(conv, key)).length;
+    }
+
+    // Calls only earns a tab while the platform offers calls at all.
+    function chatFilterTabs() {
+        return callsTabAvailable() ? [...CHAT_FILTERS, ['calls', 'Calls']] : CHAT_FILTERS;
+    }
+
+    // The tab row lives outside the scrolling list so it stays put while the
+    // chat list moves; counts come from the same rows the list already holds.
+    function renderChatFilters() {
+        if (!els.chatFilters) return;
+        const tabs = chatFilterTabs();
+        if (!tabs.some(([key]) => key === state.chatFilter)) {
+            state.chatFilter = 'all';
+            storage.set(CHAT_FILTER_KEY, 'all');
+        }
+        const showBar = state.conversations.length > 0 || state.calls.length > 0;
+        els.chatFilters.hidden = !showBar;
+        if (!showBar) {
+            els.chatFilters.replaceChildren();
+            return;
+        }
+        els.chatFilters.replaceChildren(...tabs.map(([key, label]) => {
+            const count = chatFilterCount(key);
+            const active = state.chatFilter === key;
+            return h('button', {
+                type: 'button',
+                class: `chat-filter${active ? ' active' : ''}`,
+                role: 'tab',
+                'aria-selected': active ? 'true' : 'false',
+                tabindex: active ? '0' : '-1',
+                dataset: { filter: key },
+                onclick: () => setChatFilter(key),
+                onkeydown: (event) => {
+                    const index = tabs.findIndex(([value]) => value === key);
+                    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+                    if (!step) return;
+                    event.preventDefault();
+                    const next = tabs[(index + step + tabs.length) % tabs.length];
+                    setChatFilter(next[0]);
+                    const button = els.chatFilters.querySelector(`[data-filter="${next[0]}"]`);
+                    if (button) button.focus();
+                },
+            },
+                h('span', { class: 'chat-filter-label' }, label),
+                count ? h('span', { class: 'chat-filter-count' }, key === 'unread' && count > 99 ? '99+' : String(count)) : null,
+            );
+        }));
+    }
+
+    function setChatFilter(key) {
+        if (state.chatFilter === key) return;
+        state.chatFilter = key;
+        storage.set(CHAT_FILTER_KEY, key);
+        if (key === 'calls') markCallsSeen();
+        renderConversations();
+    }
+
     function renderConversations() {
+        renderChatFilters();
+
+        if (state.chatFilter === 'calls') {
+            renderCallHistory();
+            if (!state.callsLoaded && !state.callsLoading) loadCalls();
+            return;
+        }
+
         const filter = state.filter.trim().toLowerCase();
-        let list = state.conversations;
+        let list = state.conversations.filter((conv) => chatFilterMatches(conv, state.chatFilter));
         if (filter) {
             list = list.filter((conv) => {
                 const peer = conv.peer || {};
@@ -2860,6 +3525,10 @@
         }
 
         els.convList.replaceChildren();
+
+        const term = state.filter.trim();
+        const extra = term.length >= SEARCH_MIN_TERM ? sidebarSearchSection(term, list.length) : null;
+
         if (!state.conversations.length) {
             els.convList.append(
                 h('div', { class: 'conv-empty' },
@@ -2867,20 +3536,27 @@
                     h('p', { class: 'small' }, 'Start a conversation with the + button.'),
                 ),
             );
+            if (extra) els.convList.append(extra);
             return;
         }
         if (!list.length) {
-            els.convList.append(h('div', { class: 'conv-empty' }, `No chats match “${state.filter.trim()}”.`));
+            const label = (CHAT_FILTERS.find(([key]) => key === state.chatFilter) || ['', ''])[1];
+            els.convList.append(h('div', { class: 'conv-empty' }, filter
+                ? `No ${label.toLowerCase() === 'all' ? '' : `${label.toLowerCase()} `}chats match “${state.filter.trim()}”.`
+                : `No ${label.toLowerCase()} chats yet.`));
+            if (extra) els.convList.append(extra);
             return;
         }
         const fragment = document.createDocumentFragment();
         list.forEach((conv) => fragment.append(conversationRow(conv)));
         els.convList.append(fragment);
+        if (extra) els.convList.append(extra);
     }
 
     async function selectConversation(id, { focus = true } = {}) {
         const conv = findConversation(id);
         if (!conv) return;
+        shellNav.pendingChat = null;
         if (!els.miniappsPane.hidden) closeMiniApps();
         state.autoSelected = true;
         state.activeId = id;
@@ -2891,6 +3567,7 @@
         if (isChatInfoOpen()) renderChatInfo(conv);
         els.chatEmpty.hidden = true;
         els.chatWrap.hidden = false;
+        syncShellHistory();
 
         const thread = state.threads.get(id);
         if (!thread) {
@@ -2908,6 +3585,8 @@
         }
         if (state.activeId !== id) return;
         renderMessages({ forceBottom: true });
+        // Without this the mic only appears after the member types something.
+        autoGrow();
         markRead(id);
         refreshHireOfferComposer();
         if (focus && !IS_MOBILE()) els.composerInput.focus();
@@ -2925,6 +3604,7 @@
             els.composerHire.replaceChildren();
         }
         renderConversations();
+        syncShellHistory();
     }
 
     async function fetchThread(id) {
@@ -3166,6 +3846,7 @@
 
         const classes = ['msg', mine ? 'out' : 'in'];
         if (firstOfGroup) classes.push('first');
+        if (lastOfGroup) classes.push('last');
         if (message.status === 'failed') classes.push('failed');
         if (message.status === 'sending') classes.push('pending');
 
@@ -3476,10 +4157,61 @@
         els.composerInput.hidden = on;
     }
 
+    // getUserMedia only exists on a secure origin, so an http:// address on a LAN
+    // IP looks like an unsupported browser when the scheme is really the problem.
+    function voiceRecorderProblem() {
+        if (!window.isSecureContext) {
+            return {
+                secureUrl: location.port ? '' : `https://${location.hostname}${location.pathname}${location.search}`,
+                message: 'Voice messages need https — this page is open over http://, so the browser hides the microphone.',
+            };
+        }
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+            return { secureUrl: '', message: 'Voice recording is not available in this browser. Try Chrome, Edge, Firefox or Safari 14.1+.' };
+        }
+        return null;
+    }
+
+    function showVoiceRecorderProblem(problem) {
+        if (!problem.secureUrl) {
+            toast(problem.message, 'error');
+            return;
+        }
+        // Some engines never fire close on a dialog, which would leave one hidden
+        // node per click; drop any earlier copy first.
+        document.querySelectorAll('.voice-https-modal').forEach((node) => node.remove());
+        const dialog = h('dialog', { class: 'modal voice-https-modal', 'aria-label': 'Voice messages need a secure address' });
+        const dismiss = () => {
+            dialog.close();
+            dialog.remove();
+        };
+        dialog.append(
+            h('div', { class: 'modal-head' },
+                h('h2', {}, 'Voice messages need https'),
+                h('button', {
+                    class: 'icon-btn',
+                    type: 'button',
+                    'aria-label': 'Close',
+                    onclick: dismiss,
+                }, svgIcon('close'))),
+            h('div', { class: 'modal-body' },
+                h('p', { class: 'modal-hint' }, problem.message),
+                h('p', { class: 'modal-hint' }, 'Text, photos and files still work here. Recording needs the same page over https, where you sign in again — if the browser warns about the certificate, install the Atutu CA first.'),
+                h('p', { class: 'modal-hint' }, problem.secureUrl)),
+            h('div', { class: 'modal-actions' },
+                h('button', { class: 'btn btn-secondary', type: 'button', onclick: dismiss }, 'Stay here'),
+                h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { location.href = problem.secureUrl; } }, 'Open https')),
+        );
+        document.body.append(dialog);
+        dialog.addEventListener('close', () => dialog.remove());
+        dialog.showModal();
+    }
+
     async function startVoiceRecording() {
         if (state.voice) return;
-        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-            toast('Voice recording is not available in this browser.', 'error');
+        const problem = voiceRecorderProblem();
+        if (problem) {
+            showVoiceRecorderProblem(problem);
             return;
         }
         let stream;
@@ -5284,6 +6016,9 @@
     function setConnectionState(status) {
         els.connDot.dataset.state = status;
         els.connDot.title = status === 'on' ? 'Realtime connected' : (status === 'connecting' ? 'Connecting…' : 'Realtime offline — using refresh');
+        // A call.started published while the socket was down is not replayed by
+        // Reverb, so whoever reconnects has to ask whether anything rang meanwhile.
+        if (status === 'on') resumeIncomingCall();
     }
 
     /* ------------------------------------------------------------------ *
@@ -5763,10 +6498,32 @@
                 return shortsView(params);
             case 'short-creator':
                 return shortCreatorView({ id: params.user_id || params.id });
+            case 'games':
+                return gamesView(params);
+            case 'game-detail':
+                return gameDetailView(params);
+            case 'game-scores':
+                return gameScoresView(params);
             case 'live':
                 return liveHubView(params);
             case 'live-match':
                 return liveMatchView(params);
+            case 'resell':
+                return resellHomeView();
+            case 'resell-catalogue':
+                return resellCatalogueView(params);
+            case 'resell-earnings':
+                return resellEarningsView(params);
+            case 'resell-programs':
+                return resellProgramsView(params);
+            case 'gig-board':
+                return gigBoardView(params);
+            case 'gig-post':
+                return gigPostView(params);
+            case 'gig-mine':
+                return gigMineView(params);
+            case 'gig-detail':
+                return gigDetailView({ id: params.gig_id || params.id });
             default:
                 return null;
         }
@@ -5946,6 +6703,9 @@
                 loadConversations({ silent: true });
                 if (state.activeId) refreshThread(state.activeId);
                 refreshNotificationBadge();
+                // Without the socket there is no call.started, and a call the
+                // user never sees ringing reads as a silent missed call.
+                resumeIncomingCall();
             }
         }, 12000);
     }
@@ -5964,17 +6724,165 @@
      * Theme
      * ------------------------------------------------------------------ */
 
+    const THEME_PREFS = ['light', 'dark', 'system'];
+
+    function resolveTheme(pref) {
+        if (pref === 'system') return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        return pref === 'dark' ? 'dark' : 'light';
+    }
+
+    // THEME_PREF_KEY remembers the choice; THEME_KEY stays the resolved value so
+    // every existing reader (and the pre-boot inline script) keeps working.
+    function themePreference() {
+        const pref = storage.get(THEME_PREF_KEY);
+        if (THEME_PREFS.includes(pref)) return pref;
+        const legacy = storage.get(THEME_KEY);
+        return legacy === 'dark' || legacy === 'light' ? legacy : 'system';
+    }
+
     function applyTheme(theme) {
         document.documentElement.dataset.theme = theme;
         els.themeBtn.innerHTML = ICONS[theme === 'dark' ? 'sun' : 'moon'];
         els.themeBtn.dataset.icon = theme === 'dark' ? 'sun' : 'moon';
+        els.themeBtn.title = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
         const meta = document.getElementById('theme-color');
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e1621' : '#3390ec');
         storage.set(THEME_KEY, theme);
+        paintThemePref();
+    }
+
+    function paintThemePref() {
+        if (!els.themePrefRow) return;
+        const pref = themePreference();
+        $$('.theme-pick', els.themePrefRow).forEach((button) => {
+            const active = button.dataset.themePref === pref;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    }
+
+    function setThemePreference(pref) {
+        if (!THEME_PREFS.includes(pref)) return;
+        storage.set(THEME_PREF_KEY, pref);
+        applyTheme(resolveTheme(pref));
     }
 
     function toggleTheme() {
-        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+        setThemePreference(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    function watchSystemTheme() {
+        const media = window.matchMedia('(prefers-color-scheme: dark)');
+        const sync = () => {
+            if (themePreference() === 'system') applyTheme(resolveTheme('system'));
+        };
+        if (typeof media.addEventListener === 'function') media.addEventListener('change', sync);
+        else if (typeof media.addListener === 'function') media.addListener(sync);
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Sidebar density
+     * ------------------------------------------------------------------ */
+
+    // Two things fold the sidebar: the saved preference and a suite desk, which
+    // needs the room the chat list takes. On a phone the sidebar is the whole
+    // screen, so folding it would hide the chats behind an icon.
+    function sidebarRailWanted() {
+        return (state.suiteRail || state.sidebarRail) && !IS_MOBILE();
+    }
+
+    function applySidebarRail() {
+        const rail = sidebarRailWanted();
+        if (els.sidebar) els.sidebar.classList.toggle('is-rail', rail);
+        if (els.shell) els.shell.classList.toggle('rail-mode', rail);
+        if (els.sidebarRailBtn) {
+            els.sidebarRailBtn.innerHTML = ICONS[rail ? 'panel_left_open' : 'panel_left'];
+            els.sidebarRailBtn.title = rail ? 'Expand sidebar' : 'Collapse sidebar';
+            els.sidebarRailBtn.setAttribute('aria-expanded', rail ? 'false' : 'true');
+        }
+        storage.set(SIDEBAR_RAIL_KEY, state.sidebarRail ? '1' : '0');
+    }
+
+    /**
+     * A desk carries its own module menu and wide tables, so entering one folds the
+     * sidebar and leaving unfolds it. Moves inside the same desk are ignored, which
+     * keeps a person who opened the sidebar again from being folded shut.
+     */
+    function syncSuiteRail(view) {
+        const inSuite = String(view?.name || '').startsWith('suite');
+        if (inSuite === state.suiteSurface) return;
+        state.suiteSurface = inSuite;
+        state.suiteRail = inSuite;
+        applySidebarRail();
+    }
+
+    function toggleSidebarRail() {
+        // Inside a desk the fold came from the desk, so the first click opens the
+        // sidebar for the rest of the visit; from there it is the ordinary toggle.
+        if (state.suiteRail) {
+            state.suiteRail = false;
+            state.sidebarRail = false;
+        } else {
+            state.sidebarRail = !state.sidebarRail;
+        }
+        applySidebarRail();
+    }
+
+    // The saved width outlives the window it was set in, so the ceiling is
+    // always relative to the current viewport instead of a flat 640px.
+    function sidebarWidthMax() {
+        return Math.max(SIDEBAR_MIN_W, Math.min(SIDEBAR_MAX_W, Math.round(window.innerWidth * 0.5)));
+    }
+
+    function clampSidebarWidth(width) {
+        if (!Number.isFinite(width)) return SIDEBAR_MIN_W;
+        return Math.min(sidebarWidthMax(), Math.max(SIDEBAR_MIN_W, Math.round(width)));
+    }
+
+    function applySidebarWidth() {
+        const width = clampSidebarWidth(state.sidebarWidth);
+        state.sidebarWidth = width;
+        if (els.shell) els.shell.style.setProperty('--sidebar-w', `${width}px`);
+        if (els.sidebarResizer) {
+            els.sidebarResizer.setAttribute('aria-valuemin', String(SIDEBAR_MIN_W));
+            els.sidebarResizer.setAttribute('aria-valuemax', String(sidebarWidthMax()));
+            els.sidebarResizer.setAttribute('aria-valuenow', String(width));
+        }
+    }
+
+    function setSidebarWidth(width, persist = true) {
+        state.sidebarWidth = clampSidebarWidth(width);
+        applySidebarWidth();
+        if (persist) storage.set(SIDEBAR_W_KEY, String(state.sidebarWidth));
+    }
+
+    function startSidebarResize(event) {
+        if (event.button || IS_MOBILE() || state.sidebarRail) return;
+        event.preventDefault();
+        const startX = event.clientX;
+        const startWidth = state.sidebarWidth;
+        const onMove = (moveEvent) => setSidebarWidth(startWidth + (moveEvent.clientX - startX), false);
+        const onEnd = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onEnd);
+            window.removeEventListener('pointercancel', onEnd);
+            if (els.shell) els.shell.classList.remove('is-resizing');
+            storage.set(SIDEBAR_W_KEY, String(state.sidebarWidth));
+        };
+        if (els.shell) els.shell.classList.add('is-resizing');
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+    }
+
+    function onSidebarResizerKeydown(event) {
+        const step = event.shiftKey ? 48 : 16;
+        if (event.key === 'ArrowRight') setSidebarWidth(state.sidebarWidth + step);
+        else if (event.key === 'ArrowLeft') setSidebarWidth(state.sidebarWidth - step);
+        else if (event.key === 'Home') setSidebarWidth(SIDEBAR_MIN_W);
+        else if (event.key === 'End') setSidebarWidth(SIDEBAR_MAX_W);
+        else return;
+        event.preventDefault();
     }
 
     /* ------------------------------------------------------------------ *
@@ -6010,6 +6918,10 @@
     };
 
     const MINI_RECENT_KEY = 'atutu.mini.recent';
+    const RECENT_APPS_LIMIT = 8;
+    // The sidebar's "Recent" row, as the server last reported it. Local storage
+    // keeps its own copy for the home dashboard until that row is moved over.
+    let recentAppRow = [];
 
     // Intent groups are a client-side lens over the live /mini-apps registry:
     // every seeded slug is mapped so the home can answer "what do I want to do?"
@@ -6040,7 +6952,7 @@
             my: 'အပန်းဖြေ ရုပ်ရှင် ခရီးစဉ် စားသောက် ကျန်းမာရေး',
             icon: 'movie',
             color: '#9333EA',
-            slugs: ['dining', 'cinema', 'tours', 'wellness', 'moments', 'events', 'stays', 'music', 'awards', 'live', 'shorts'],
+            slugs: ['dining', 'cinema', 'tours', 'wellness', 'moments', 'events', 'stays', 'music', 'games', 'awards', 'live', 'shorts'],
         },
         {
             key: 'money',
@@ -6058,7 +6970,7 @@
             my: 'ဝင်ငွေ အလုပ် ရောင်းချ ဆုလာဘ်',
             icon: 'work',
             color: '#0B6BCB',
-            slugs: ['jobs', 'hireme', 'income', 'go', 'rewards', 'music', 'trade', 'marketplace'],
+            slugs: ['jobs', 'hireme', 'income', 'go', 'resell', 'rewards', 'music', 'trade', 'marketplace'],
         },
         {
             key: 'learn',
@@ -6076,7 +6988,7 @@
             my: 'စီးပွားရေး လုပ်ငန်း ကြော်ငြာ ကုန်သွယ် အလုပ်ခန့်',
             icon: 'business',
             color: '#4A69BD',
-            slugs: ['advertise', 'trade', 'jobs', 'hireme', 'go', 'businesses', 'membership', 'shop', 'restaurants', 'marketplace', 'taxi', 'delivery', 'suite'],
+            slugs: ['advertise', 'trade', 'jobs', 'hireme', 'go', 'resell', 'businesses', 'membership', 'shop', 'restaurants', 'marketplace', 'taxi', 'delivery', 'suite'],
         },
     ];
 
@@ -6102,6 +7014,8 @@
         jobs: 'အလုပ် အလုပ်အကိုင် လုပ်ငန်းခွင် ခန့်ထား အလုပ်ရှင်',
         income: 'ဝင်ငွေ ချမ်းသာ ဆုလာဘ် ရောင်းချ ဖန်တီး ငွေရှာ',
         go: 'အလုပ် ငွေရှာ ရောင်းချ ငွေထုတ် လမ်းပေါ် လှုပ်ရှား',
+        resell: 'ရောင်းပေး ကော်မရှင် မျှဝေ လင့်ခ် ဝင်ငွေ အပိုငွေ ဈေးကွက်',
+        games: 'ဂိမ်း ကစား ကစားပွဲ ကစားနည်း ရမှတ် ဇယား မြန်မာဂိမ်း',
         trade: 'ကုန်သွယ် လက်ကား လက်လီ ရောင်းဝယ် ကုန်ပစ္စည်း',
         marketplace: 'ဈေးကွက် ဝယ်ရောင်း ပစ္စည်း အရောင်း အဝယ်',
         advertise: 'ကြော်ငြာ ကြော်ငြာပွဲ ပွဲစဉ်',
@@ -6157,6 +7071,118 @@
         if (!app?.slug) return;
         const next = [app.slug, ...miniRecentSlugs().filter((slug) => slug !== app.slug)].slice(0, 8);
         storage.set(MINI_RECENT_KEY, JSON.stringify(next));
+        if (els.railDynamic) renderRailShortcuts();
+        trackMiniAppLaunch(app);
+    }
+
+    /**
+     * Records the open on the server and moves the tile to the front of the row
+     * straight away, so a tap is never waiting on the network to be acknowledged.
+     */
+    function trackMiniAppLaunch(app) {
+        recentAppRow = [app, ...recentAppRow.filter((entry) => entry.slug !== app.slug)].slice(0, RECENT_APPS_LIMIT);
+        renderRecentApps();
+        api(`/mini-apps/${encodeURIComponent(String(app.slug))}/launch`, { method: 'POST' }).catch(() => {});
+    }
+
+    async function loadRecentApps() {
+        if (!els.recentRailList) return;
+        try {
+            // cachedApi wraps the response body in { data, offline, savedAt }, so the
+            // endpoint's own array lives one level deeper than with api().
+            const body = (await cachedApi('/mini-apps/recent', { query: { limit: RECENT_APPS_LIMIT } }))?.data;
+            recentAppRow = Array.isArray(body?.data) ? body.data : [];
+        } catch {
+            return;
+        }
+        renderRecentApps();
+    }
+
+    function renderRecentApps() {
+        if (!els.recentRail || !els.recentRailList) return;
+        const rows = recentAppRow.slice(0, RECENT_APPS_LIMIT);
+        els.recentRail.hidden = !rows.length;
+        els.recentRailList.replaceChildren(...rows.map((app) => h('button', {
+            class: 'recent-app',
+            type: 'button',
+            title: `${app.name} — ${app.description || 'Open mini app'}`,
+            'aria-label': app.name,
+            onclick: () => openMiniApp(app),
+        }, miniAppIcon(app), h('span', { class: 'recent-app-name' }, app.name))));
+    }
+
+    // Pinned apps are the user's own shortlist: they drive both the sidebar
+    // quick-access rail and the "Your favourites" row on the home dashboard.
+    function favAppSlugs() {
+        try {
+            const parsed = JSON.parse(storage.get(FAV_APP_KEY) || '[]');
+            return Array.isArray(parsed) ? parsed.filter((slug) => typeof slug === 'string' && slug) : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function isFavApp(slug) {
+        return favAppSlugs().includes(String(slug));
+    }
+
+    function toggleFavApp(slug) {
+        if (!slug) return false;
+        const key = String(slug);
+        const current = favAppSlugs();
+        const saved = !current.includes(key);
+        const next = saved
+            ? [key, ...current].slice(0, 12)
+            : current.filter((entry) => entry !== key);
+        storage.set(FAV_APP_KEY, JSON.stringify(next));
+        if (els.railDynamic) renderRailShortcuts();
+        return saved;
+    }
+
+    function miniAppIcon(app) {
+        const span = h('span', {
+            class: 'miniapps-entry-icon rail-app-icon',
+            style: { background: withAlpha(app.color || '#3390ec', 0.16), color: app.color || '#3390ec' },
+        });
+        span.innerHTML = ICONS[miniIconName(app.icon)] || ICONS.apps;
+        return span;
+    }
+
+    /**
+     * Three pinned shortcuts, minus the apps the fixed entries already cover. A
+     * slug the registry no longer serves is dropped rather than rendered dead.
+     * Recents are no longer folded in here — they have their own rail below.
+     */
+    async function renderRailShortcuts() {
+        if (!els.railDynamic) return;
+        const fixedSlugs = new Set(['miniapps', 'wallet', 'moments', 'music', 'suite']);
+        const wanted = favAppSlugs()
+            .filter((slug, index, all) => all.indexOf(slug) === index && !fixedSlugs.has(slug))
+            .slice(0, 3);
+        if (!wanted.length) {
+            els.railDynamic.hidden = true;
+            els.railDynamic.replaceChildren();
+            return;
+        }
+        let apps = [];
+        try {
+            // cachedApi wraps the response body in { data, offline, savedAt }, so the
+            // endpoint's own array lives one level deeper than with api().
+            const body = (await cachedApi('/mini-apps'))?.data;
+            apps = Array.isArray(body?.data) ? body.data : [];
+        } catch {
+            return;
+        }
+        const bySlug = new Map(apps.map((app) => [app.slug, app]));
+        const rows = wanted.map((slug) => bySlug.get(slug)).filter(Boolean);
+        els.railDynamic.hidden = !rows.length;
+        els.railDynamic.replaceChildren(...rows.map((app) => h('button', {
+            class: 'miniapps-entry rail-app-entry',
+            type: 'button',
+            title: `${app.name} — ${app.description || 'Open mini app'}`,
+            'aria-label': app.name,
+            onclick: () => openMiniApp(app),
+        }, miniAppIcon(app))));
     }
 
     function miniGreeting() {
@@ -6180,6 +7206,7 @@
         'events', 'event-detail', 'tickets-mine',
         'dining', 'dining-detail', 'dining-mine',
         'cinema', 'cinema-detail', 'cinema-mine', 'cinema-venues', 'cinema-venue', 'cinema-watchlist',
+        'books-home', 'books-shelf', 'books-authors', 'books-author', 'book',
         'tours', 'tour-detail', 'tours-mine',
         'wellness', 'wellness-detail', 'wellness-mine',
         'prices', 'price-detail', 'price-report', 'price-alerts', 'price-nearby',
@@ -6237,6 +7264,170 @@
         music_royalty: { label: 'Play royalty', icon: 'music_note' },
     };
 
+    /**
+     * The shell mirrors itself into the browser history, so the hardware Back key
+     * steps out of a mini-app screen the same way the header chevron does, and a
+     * reload lands where the person left off instead of back at the chat list.
+     *
+     * Only `chat` and `mini` are written into the query string. The share links the
+     * app already answers (?restaurant=, ?live=, ?awards=, ?resell=, ...) keep their
+     * own params, because every other param is copied through untouched.
+     */
+    const shellNav = { applying: false, ready: false, path: [], pendingChat: null, incoming: null };
+    const NAV_KEYS = ['chat', 'mini', 'q'];
+
+    function navSerializeView(view) {
+        if (!view || !view.name) return null;
+        const params = {};
+        Object.entries(view.params || {}).forEach(([key, value]) => {
+            if (value === null || ['string', 'number', 'boolean'].includes(typeof value)) params[key] = value;
+        });
+        return { name: view.name, title: view.title || '', subtitle: view.subtitle || '', stage: view.stage || '', params };
+    }
+
+    function navSnapshot() {
+        const inMini = Boolean(els.miniappsPane) && !els.miniappsPane.hidden;
+        return {
+            pane: inMini ? 'mini' : 'chat',
+            chat: inMini ? null : (state.activeId || shellNav.pendingChat || null),
+            stage: mini.stage,
+            stack: inMini ? mini.stack.map(navSerializeView).filter(Boolean) : [],
+        };
+    }
+
+    function navPathOf(snap) {
+        if (snap.pane !== 'mini') return snap.chat ? [`chat:${snap.chat}`] : ['shell'];
+        return ['mini', ...snap.stack.map((view) => view.name)];
+    }
+
+    /** True when `short` is the head of `full` — i.e. we navigated backwards or redrew. */
+    function navIsPrefix(short, full) {
+        return short.length <= full.length && short.every((step, index) => full[index] === step);
+    }
+
+    function navUrlOf(snap) {
+        const params = new URLSearchParams(location.search);
+        NAV_KEYS.forEach((key) => params.delete(key));
+        if (snap.pane === 'mini') {
+            const top = snap.stack[snap.stack.length - 1];
+            const slug = top && top.name !== 'home' ? String(top.params?.slug || top.name) : '';
+            if (slug) params.set('mini', slug);
+            // A search screen is only worth a link if the link carries the term.
+            if (top && top.name === 'discover' && top.params?.q) params.set('q', top.params.q);
+        } else if (snap.chat) {
+            params.set('chat', String(snap.chat));
+        }
+        const query = params.toString();
+        return `${location.pathname}${query ? `?${query}` : ''}${location.hash}`;
+    }
+
+    function syncShellHistory() {
+        if (shellNav.applying) return;
+        const snap = navSnapshot();
+        const path = navPathOf(snap);
+        // Going back or redrawing the same place rewrites the current entry; a new
+        // screen — deeper, or a sibling chat — becomes a step you can Back out of.
+        const replace = !shellNav.ready || navIsPrefix(path, shellNav.path);
+        shellNav.ready = true;
+        shellNav.path = path;
+        const entry = { atutu: snap };
+        if (replace) history.replaceState(entry, '', navUrlOf(snap));
+        else history.pushState(entry, '', navUrlOf(snap));
+    }
+
+    async function applyNavSnapshot(snap) {
+        if (!snap || shellNav.applying) return;
+        shellNav.applying = true;
+        try {
+            shellNav.path = navPathOf(snap);
+            if (snap.pane === 'mini') {
+                mini.stage = snap.stage || 'apps';
+                mini.stack = (snap.stack || []).map((view) => ({ ...view, params: { ...view.params } }));
+                const top = mini.stack[mini.stack.length - 1];
+                if (top && !top.title) {
+                    // A bare ?mini=jobs link carries no header text; the registry has it.
+                    try {
+                        const app = (await ensureSearchApps()).find((entry) => entry.slug === top.name);
+                        if (app) {
+                            top.title = app.name;
+                            top.subtitle = app.description || '';
+                        }
+                    } catch {}
+                }
+                if (!mini.stack.length) mini.stack.push(miniHome());
+                showMiniPane();
+                renderMini();
+                return;
+            }
+            if (!els.miniappsPane.hidden) closeMiniApps();
+            const id = snap.chat ? Number(snap.chat) : null;
+            if (!id) {
+                closeChat();
+            } else if (findConversation(id)) {
+                state.autoSelected = true;
+                await selectConversation(id, { focus: false });
+            } else {
+                // The list has not arrived yet (a cold reload); hold the place for it.
+                shellNav.pendingChat = id;
+                state.autoSelected = true;
+            }
+        } finally {
+            shellNav.applying = false;
+            syncShellHistory();
+        }
+    }
+
+    function navSnapshotFromUrl() {
+        const params = new URLSearchParams(location.search);
+        const chat = params.get('chat');
+        if (chat && /^\d+$/.test(String(chat))) return { pane: 'chat', chat: Number(chat), stack: [] };
+        const mini = params.get('mini');
+        if (mini === 'home') return { pane: 'mini', stage: 'apps', stack: [miniHome()] };
+        if (mini && MINI_NAV_PARAMLESS.has(mini)) {
+            return { pane: 'mini', stage: 'apps', stack: [miniHome(), { name: mini, params: {} }] };
+        }
+        return null;
+    }
+
+    // Screens that open from their name alone; anything deeper needs the history
+    // entry, which a reload keeps but a hand-pasted link cannot carry.
+    const MINI_NAV_PARAMLESS = new Set([
+        'shop-home', 'cart', 'addresses', 'restaurants', 'promotions', 'nearby',
+        'businesses', 'locations', 'jobs', 'trade', 'marketplace', 'learning',
+        'mindfulness', 'taxi', 'stays', 'events', 'dining', 'cinema', 'tours',
+        'wellness', 'weather', 'bus-guide', 'miniapps',
+    ]);
+
+    function watchShellHistory() {
+        window.addEventListener('popstate', (event) => {
+            const snap = event.state?.atutu;
+            if (snap) {
+                applyNavSnapshot(snap);
+                return;
+            }
+            // A step we did not write (a deep link that cleaned its own params)
+            // still has a screen worth opening, so fall back to the query.
+            const fromUrl = navSnapshotFromUrl();
+            if (fromUrl) applyNavSnapshot(fromUrl);
+            else applyNavSnapshot({ pane: 'chat', chat: null, stack: [] });
+        });
+    }
+
+    function restoreShellFromHistory() {
+        const snap = shellNav.incoming;
+        shellNav.incoming = null;
+        if (!snap) return false;
+        // A share link that just opened its own screen wins over the stored place.
+        if (snap.pane === 'chat' && !snap.chat) return false;
+        if (!els.miniappsPane.hidden || state.activeId) return false;
+        applyNavSnapshot(snap);
+        return true;
+    }
+
+    // Whatever entry the browser hands over at load time has to be read before the
+    // first sync rewrites it, or a reload forgets the screen the person left.
+    shellNav.incoming = history.state?.atutu || navSnapshotFromUrl();
+
     function miniHome() {
         return { name: 'home', title: 'Mini apps', subtitle: 'Services and places inside Atutu' };
     }
@@ -6277,6 +7468,8 @@
         els.chatPane.hidden = false;
         musicStop();
         updatePaneEntries();
+        syncSuiteRail(null);
+        syncShellHistory();
         if (state.activeId) els.shell.classList.add('chat-open');
     }
 
@@ -6551,6 +7744,8 @@
         }
         updateMiniCartBadge();
         updatePaneEntries();
+        syncSuiteRail(view);
+        syncShellHistory();
         const restoreScroll = mini.keepScroll;
         mini.keepScroll = null;
         els.miniappsBody.scrollTop = 0;
@@ -6622,6 +7817,24 @@
                     break;
                 case 'digital-store':
                     node = await buildDigitalStore(view);
+                    break;
+                case 'books-home':
+                    node = await buildBooksHome(view);
+                    break;
+                case 'books-shelf':
+                    node = await buildBooksShelf(view);
+                    break;
+                case 'books-authors':
+                    node = await buildBooksAuthors(view);
+                    break;
+                case 'books-author':
+                    node = await buildBooksAuthor(view);
+                    break;
+                case 'book':
+                    node = await buildBookDetail(view);
+                    break;
+                case 'book-reader':
+                    node = await buildBookReader(view);
                     break;
                 case 'library':
                     node = await buildLibrary();
@@ -6733,6 +7946,33 @@
                     break;
                 case 'go':
                     node = await buildGo();
+                    break;
+                case 'resell':
+                    node = await buildResell();
+                    break;
+                case 'resell-catalogue':
+                    node = await buildResellCatalogue(view);
+                    break;
+                case 'resell-earnings':
+                    node = await buildResellEarnings(view);
+                    break;
+                case 'resell-programs':
+                    node = await buildResellPrograms(view);
+                    break;
+                case 'gig-board':
+                    node = await buildGigBoard(view);
+                    break;
+                case 'gig-post':
+                    node = await buildGigPost(view);
+                    break;
+                case 'gig-mine':
+                    node = await buildGigMine(view);
+                    break;
+                case 'gig-detail':
+                    node = await buildGigDetail(view);
+                    break;
+                case 'resell-share':
+                    node = await buildResellShare(view);
                     break;
                 case 'income-leaderboard':
                     node = await buildIncomeLeaderboard(view);
@@ -7042,6 +8282,15 @@
                 case 'short-creator':
                     node = await buildShortCreator(view);
                     break;
+                case 'games':
+                    node = await buildGamesHub(view);
+                    break;
+                case 'game-detail':
+                    node = await buildGameDetail(view);
+                    break;
+                case 'game-scores':
+                    node = await buildGameScores(view);
+                    break;
                 case 'tickets-mine':
                     node = await buildTicketsMine(view);
                     break;
@@ -7306,6 +8555,12 @@
                 case 'suite-app-soon':
                     node = buildSuiteCatalogApp(view);
                     break;
+                case 'suite-app-locked':
+                    node = buildSuiteLockedApp(view);
+                    break;
+                case 'suite-plans':
+                    node = await buildSuitePlans();
+                    break;
                 case 'suite-people-employee':
                     node = await buildPeopleEmployeeShow(view);
                     break;
@@ -7500,11 +8755,11 @@
         );
     }
 
-    function miniSection(title, children, onSeeAll) {
+    function miniSection(title, children, onSeeAll, seeAllLabel = 'See all') {
         return h('section', { class: 'mini-section' },
             h('div', { class: 'mini-section-head' },
                 h('h3', {}, title),
-                onSeeAll ? h('button', { class: 'link-btn', type: 'button', onclick: onSeeAll }, 'See all') : null,
+                onSeeAll ? h('button', { class: 'link-btn', type: 'button', onclick: onSeeAll }, seeAllLabel) : null,
             ),
             children,
         );
@@ -7875,6 +9130,392 @@
                     onclick: row.onclick || null,
                 }, ...(row.cells || []))))),
         );
+    }
+
+    /* ------------------------------------------------------------------
+     * The desk: how a suite app arranges itself in a browser window.
+     *
+     * The parts of the app run down the left and again across the top, the
+     * controls for the part you are standing in sit in one card under them,
+     * and what they narrow is a table that keeps its headings. Because the
+     * two rows of choices are the same choices, the menu clicks the tab
+     * rather than holding a second copy of which one is picked.
+     * ------------------------------------------------------------------ */
+
+    const DESK_RAIL_KEY = 'atutu.suite.deskRail';
+
+    function deskButton(label, run, options = {}) {
+        const button = h('button', { class: `desk-btn${options.primary ? ' is-primary' : ''}`, type: 'button', title: options.title || label },
+            options.icon ? svgIcon(options.icon) : null, label);
+
+        button.onclick = async () => {
+            button.disabled = true;
+            try {
+                await run();
+            } catch (error) {
+                toast(error.message || 'Could not do that.', 'error');
+            } finally {
+                button.disabled = false;
+            }
+        };
+
+        return button;
+    }
+
+    function deskIconButton(icon, label, run) {
+        const button = h('button', { class: 'desk-btn is-icon', type: 'button', title: label, 'aria-label': label }, svgIcon(icon));
+
+        button.onclick = () => run();
+
+        return button;
+    }
+
+    function deskCell(main, options = {}) {
+        const blank = main === null || main === undefined || main === '';
+
+        if (blank && !options.sub) return h('td', { class: 'is-plain' }, '—');
+
+        const classes = [
+            options.align === 'right' ? 'is-right' : options.align === 'left' ? 'is-left' : '',
+            options.strong ? 'is-strong' : '',
+            options.plain ? 'is-plain' : '',
+        ].filter(Boolean);
+
+        const td = h('td', { class: classes.join(' ') });
+
+        if (blank) td.append(h('span', { class: 'is-plain' }, '—'));
+        else if (main.nodeType) td.append(main);
+        else td.append(String(main));
+
+        if (options.sub) td.append(h('span', { class: 'is-sub' }, String(options.sub)));
+
+        return td;
+    }
+
+    function deskMoney(value, currency, options = {}) {
+        return deskCell(money(Number(value) || 0, currency), Object.assign({ align: 'right', strong: true }, options));
+    }
+
+    function deskPerson(main, sub, initialsFrom) {
+        return h('td', { class: 'is-left' },
+            h('div', { class: 'desk-person' },
+                h('span', { class: 'desk-avatar', 'aria-hidden': 'true' }, nameInitials(initialsFrom || main || '?')),
+                h('div', { class: 'desk-person-text' },
+                    h('strong', {}, String(main || '—')),
+                    sub ? h('em', {}, String(sub)) : null)));
+    }
+
+    function deskActions(nodes) {
+        const kept = (Array.isArray(nodes) ? nodes : [nodes]).filter(Boolean);
+
+        if (!kept.length) return h('td', { class: 'is-plain' }, '—');
+
+        return h('td', {}, h('div', { class: 'desk-cell-actions' }, ...kept));
+    }
+
+    /**
+     * A table whose headings may sit in two tiers: a column with a `group`
+     * hangs under that group's spanned heading, and one without takes the
+     * full height of the head on its own.
+     */
+    function deskTable(columns, rows, options = {}) {
+        const card = h('div', { class: 'desk-card' });
+
+        if (options.title || options.meta) {
+            card.append(h('div', { class: 'desk-card-head' },
+                h('h4', {}, options.title || ''),
+                options.meta ? h('span', { class: 'desk-card-meta' }, String(options.meta)) : null));
+        }
+
+        if (!rows.length) {
+            card.append(h('p', { class: 'desk-card-empty' }, options.empty || 'Nothing here yet.'));
+            return card;
+        }
+
+        const head = h('thead', {});
+
+        if (columns.some((column) => column.group)) {
+            const top = h('tr', {});
+            const leaves = h('tr', {});
+
+            for (let at = 0; at < columns.length;) {
+                const column = columns[at];
+
+                if (!column.group) {
+                    top.append(h('th', { rowspan: '2', class: deskColumnClass(column) }, column.label));
+                    at += 1;
+                    continue;
+                }
+
+                let span = 0;
+
+                while (at + span < columns.length && columns[at + span].group === column.group) span += 1;
+
+                top.append(h('th', { colspan: String(span), class: 'is-group' }, column.group));
+                for (let leaf = 0; leaf < span; leaf += 1) {
+                    leaves.append(h('th', { class: deskColumnClass(columns[at + leaf]) }, columns[at + leaf].label));
+                }
+
+                at += span;
+            }
+
+            head.append(top, leaves);
+        } else {
+            head.append(h('tr', {}, ...columns.map((column) => h('th', { class: deskColumnClass(column) }, column.label))));
+        }
+
+        const table = h('table', { class: 'desk-table' }, head,
+            h('tbody', {}, ...rows.map((row) => h('tr', {
+                class: row.onclick ? 'is-click' : '',
+                tabindex: row.onclick ? '0' : null,
+                onclick: row.onclick || null,
+                onkeydown: row.onclick ? (event) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    row.onclick(event);
+                } : null,
+            }, ...(row.cells || []).map((cell) => (cell && cell.nodeType === 1 ? cell : deskCell(cell)))))));
+
+        // A ledger table that adds up says so under the rows, not beside them.
+        if (Array.isArray(options.foot) && options.foot.length) {
+            table.append(h('tfoot', {}, h('tr', { class: 'is-total' },
+                ...options.foot.map((cell) => (cell && cell.nodeType === 1 ? cell : deskCell(cell))))));
+        }
+
+        card.append(h('div', { class: 'desk-card-scroll' }, table));
+
+        return card;
+    }
+
+    function deskColumnClass(column) {
+        if (column.align === 'right') return 'is-right';
+        if (column.align === 'left') return 'is-left';
+        return '';
+    }
+
+    /**
+     * The menu of parts. `active` reads which one is chosen from whoever owns
+     * the choice, and `select` hands a click back to them, so the menu never
+     * disagrees with the tab row beside it.
+     */
+    function deskMenu(title, icon, items, active, select, foot) {
+        const nav = h('nav', { class: 'suite-desk-nav', 'aria-label': `${title} sections` });
+        const head = h('header', { class: 'suite-desk-menu-head' },
+            h('span', { class: 'suite-desk-mark' }, svgIcon(icon)),
+            h('h3', {}, title));
+
+        const draw = () => nav.replaceChildren(...items.map((item, index) => {
+            const on = index === active();
+
+            return h('button', {
+                class: `desk-nav-item${on ? ' active' : ''}`,
+                type: 'button',
+                title: item.label,
+                'aria-current': on ? 'page' : null,
+                onclick: () => { if (!on) select(index); },
+            }, svgIcon(item.icon), h('span', {}, item.label), item.count == null ? null : h('span', { class: 'desk-nav-count' }, String(item.count)));
+        }));
+
+        const collapse = h('button', {
+            class: 'icon-btn',
+            type: 'button',
+            title: 'Collapse this menu',
+            'aria-label': 'Collapse this menu',
+            'aria-expanded': 'true',
+        }, svgIcon('chevron_left'));
+
+        draw();
+
+        const aside = h('aside', { class: 'suite-desk-menu' }, head, nav);
+
+        collapse.onclick = () => {
+            const railed = aside.closest('.suite-desk').classList.toggle('is-rail');
+
+            storage.set(DESK_RAIL_KEY, railed ? '1' : '0');
+            collapse.setAttribute('aria-expanded', String(!railed));
+            collapse.title = railed ? 'Expand this menu' : 'Collapse this menu';
+        };
+
+        head.append(collapse);
+        if (foot) aside.append(h('div', { class: 'suite-desk-menu-foot' }, foot));
+
+        return { el: aside, draw };
+    }
+
+    function deskFilterBar(nodes) {
+        return h('div', { class: 'desk-filterbar' }, ...nodes.filter(Boolean));
+    }
+
+    function deskSearchInput(placeholder, onDone, value = '') {
+        let timer = null;
+        const input = h('input', {
+            type: 'search',
+            placeholder,
+            'aria-label': placeholder,
+            autocomplete: 'off',
+            oninput: () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => onDone(input.value.trim()), 350);
+            },
+        });
+
+        if (value) input.value = value;
+
+        return h('div', { class: 'desk-search' }, svgIcon('search'), input);
+    }
+
+    function deskSegmented(items, st, key, onChange, label = 'View') {
+        const row = h('div', { class: 'desk-seg', role: 'group', 'aria-label': label });
+
+        const draw = () => row.replaceChildren(...items.map((item) => {
+            const on = String(st[key] ?? '') === String(item.value);
+
+            return h('button', {
+                class: on ? 'active' : '',
+                type: 'button',
+                'aria-pressed': on ? 'true' : 'false',
+                onclick: () => {
+                    if (on) return;
+                    st[key] = item.value;
+                    draw();
+                    onChange(item);
+                },
+            }, item.label);
+        }));
+
+        draw();
+        row.draw = draw;
+
+        return row;
+    }
+
+    /*
+     * The rows are always a picture of one window of days. The date says which
+     * window and the segmented control says how wide it is, so the two together
+     * are what the list's own from/to params are built from.
+     */
+    const DESK_PERIOD_MODES = [
+        { value: 'day', label: 'Day' },
+        { value: 'month', label: 'Month' },
+        { value: 'quarter', label: 'Quarter' },
+    ];
+
+    function deskDayPart(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function deskPeriod(st) {
+        const base = new Date(`${st.periodDate || deskDayPart(new Date())}T00:00:00`);
+        const year = base.getFullYear();
+        const month = base.getMonth();
+
+        if (st.periodMode === 'day') return { from: deskDayPart(base), to: deskDayPart(base) };
+
+        if (st.periodMode === 'quarter') {
+            const first = Math.floor(month / 3) * 3;
+
+            return { from: deskDayPart(new Date(year, first, 1)), to: deskDayPart(new Date(year, first + 3, 0)) };
+        }
+
+        return { from: deskDayPart(new Date(year, month, 1)), to: deskDayPart(new Date(year, month + 1, 0)) };
+    }
+
+    function deskPeriodLabel(period) {
+        const long = (value) => new Date(`${value}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+        return period.from === period.to ? long(period.from) : `${long(period.from)} – ${long(period.to)}`;
+    }
+
+    function deskDateStep(st, onChange) {
+        const input = h('input', { type: 'date', 'aria-label': 'Window', value: st.periodDate });
+
+        input.onchange = () => {
+            if (!input.value) {
+                input.value = st.periodDate;
+                return;
+            }
+
+            st.periodDate = input.value;
+            onChange();
+        };
+
+        const move = (step) => {
+            const base = new Date(`${st.periodDate}T00:00:00`);
+
+            if (st.periodMode === 'day') base.setDate(base.getDate() + step);
+            else if (st.periodMode === 'quarter') base.setMonth(base.getMonth() + (3 * step));
+            else base.setMonth(base.getMonth() + step);
+
+            st.periodDate = deskDayPart(base);
+            input.value = st.periodDate;
+            onChange();
+        };
+
+        return h('div', { class: 'desk-datestep' },
+            deskIconButton('chevron_left', 'Earlier window', () => move(-1)),
+            input,
+            deskIconButton('chevron', 'Later window', () => move(1)));
+    }
+
+    function deskCaption(text, flags = []) {
+        return h('p', { class: 'desk-caption' },
+            h('span', {}, text),
+            ...flags.filter(Boolean).map((flag) => h('span', { class: `desk-flag${flag.bad ? ' is-bad' : ''}` }, flag.text)));
+    }
+
+    function deskOverflow(items, label = 'More actions') {
+        const kept = items.filter(Boolean);
+        const pop = h('div', { class: 'suite-desk-pop', role: 'menu' });
+
+        kept.forEach((item) => {
+            const button = h('button', { class: 'desk-btn', type: 'button', role: 'menuitem' }, item.icon ? svgIcon(item.icon) : null, item.label);
+
+            button.onclick = async () => {
+                close();
+                button.disabled = true;
+                try {
+                    await item.run();
+                } catch (error) {
+                    toast(error.message || 'Could not do that.', 'error');
+                } finally {
+                    button.disabled = false;
+                }
+            };
+
+            pop.append(button);
+        });
+
+        pop.hidden = true;
+
+        const button = h('button', {
+            class: 'desk-btn is-icon',
+            type: 'button',
+            title: label,
+            'aria-label': label,
+            'aria-haspopup': 'menu',
+            'aria-expanded': 'false',
+        }, '⋯');
+
+        function close() {
+            pop.hidden = true;
+            button.setAttribute('aria-expanded', 'false');
+        }
+
+        button.onclick = (event) => {
+            event.stopPropagation();
+            pop.hidden = !pop.hidden;
+            button.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true');
+        };
+
+        document.addEventListener('click', close);
+
+        const previous = mini.cleanup;
+        mini.cleanup = () => {
+            document.removeEventListener('click', close);
+            if (previous) previous();
+        };
+
+        return h('div', { class: 'suite-desk-pop-wrap' }, button, pop);
     }
 
     /**
@@ -8369,9 +10010,20 @@
         });
     }
 
-    // A seat can be locked out of an app while still holding a workspace seat.
+    // A seat can be locked out of an app while still holding a workspace seat, and
+    // the whole suite can be locked behind a plan nobody is paying for yet.
     function suiteLockedNode(name) {
-        return h('p', { class: 'muted small' }, `Your seat does not open ${name}. Ask an owner for a role in it.`);
+        const billing = suiteState().home?.billing;
+        const needsPlan = Boolean(billing?.paywall) && !billing?.licensed;
+
+        return h('p', { class: 'muted small suite-locked-note' },
+            needsPlan
+                ? `${name} opens on a paid Business Suite plan.`
+                : `Your seat does not open ${name}. Ask an owner for a role in it.`,
+            needsPlan
+                ? suiteActionButton('See plans', () => miniGo(suitePlansView()), 'btn-ghost')
+                : null,
+        );
     }
 
     // A term typed once, asked of every list the seat can reach. Each source is
@@ -8418,6 +10070,374 @@
                 }),
             );
         }));
+    }
+
+    /* ------------------------------------------------------------------
+     * Paying for the suite. A plan is what opens an app, so the bill sits with
+     * the shelves rather than behind a settings tab: what this workspace is on,
+     * what it would move to, and the wallet the money comes out of.
+     *
+     * The server decides who may buy and what a plan covers. The client repeats
+     * that answer and offers the buttons that change it — nothing here widens a
+     * seat's reach on its own.
+     * ------------------------------------------------------------------ */
+
+    function suitePlansView() {
+        return { name: 'suite-plans', title: 'Plans and billing', subtitle: 'What pays for this workspace' };
+    }
+
+    function suiteLockedAppView(app) {
+        return {
+            name: 'suite-app-locked',
+            title: app.name,
+            subtitle: 'Closed on what this workspace pays for now',
+            params: { app: app.key },
+        };
+    }
+
+    function suiteAppName(key) {
+        return (suiteState().home?.catalog || []).find((app) => app.key === key)?.name || humanLabel(key);
+    }
+
+    function suitePeriodNoun(period) {
+        return { monthly: 'month', quarterly: 'quarter', yearly: 'year' }[period] || 'month';
+    }
+
+    function suitePlanPrice(plan) {
+        const price = Number(plan?.price) || 0;
+
+        return price > 0 ? money(price, plan.currency || 'MMK') : 'No charge';
+    }
+
+    function suiteWalletValue(overview) {
+        return overview ? Number(overview.available_balance ?? overview.balance) || 0 : null;
+    }
+
+    /**
+     * Buy, renew or cancel, then redraw from the answer: a plan moves every seat
+     * in the workspace, so the launcher keeps the apps it just opened rather than
+     * the list it read before the money moved.
+     */
+    async function suiteBill(path, body, button) {
+        if (button) button.disabled = true;
+
+        try {
+            const result = await suiteApi(path, { method: 'POST', body });
+            const home = suiteState().home;
+
+            if (home && result) {
+                home.billing = result.billing || home.billing;
+                home.apps = result.apps || home.apps;
+            }
+
+            if (result?.billing?.licensed) {
+                toast(`${result.subscription.plan} is open until ${shortDate(result.subscription.period_end)}.`);
+            } else {
+                toast('That plan is closed, and its apps with it.');
+            }
+
+            renderMini();
+        } catch (error) {
+            toast(error.message || 'The suite could not be billed just now.', 'error');
+            if (button) button.disabled = false;
+        }
+    }
+
+    function suiteBillButton(label, path, body, kind = 'btn-secondary') {
+        const button = suiteActionButton(label, () => suiteBill(path, body, button), kind);
+
+        return button;
+    }
+
+    function suitePlanCard(plan, { current = false, onPick = null, wallet = null } = {}) {
+        const blocked = current || plan.is_public === false;
+        const short = plan.seat_limit
+            ? `${plan.seat_limit} seats`
+            : 'Seats as the platform sets them';
+        const tight = wallet !== null && Number(plan.price) > wallet;
+
+        const button = onPick === null ? null : h('button', {
+            class: `btn ${blocked ? 'btn-secondary' : 'btn-primary'}`,
+            type: 'button',
+            disabled: blocked,
+        }, current ? 'This plan is in use' : (plan.is_public === false ? 'Not on sale' : `Subscribe for ${suitePlanPrice(plan)}`));
+
+        if (button) button.onclick = () => onPick(plan, button);
+
+        return h('div', { class: `suite-plan${current ? ' is-current' : ''}` },
+            h('div', { class: 'suite-plan-top' },
+                h('strong', {}, plan.name),
+                current
+                    ? pill('Paying now', 'green')
+                    : (plan.is_public === false ? pill('Not on sale', 'gray') : null),
+            ),
+            h('div', { class: 'suite-plan-price' },
+                h('span', {}, suitePlanPrice(plan)),
+                h('span', { class: 'muted small' }, `per ${suitePeriodNoun(plan.billing_period)}`),
+            ),
+            plan.description ? h('p', { class: 'muted small' }, plan.description) : null,
+            h('div', { class: 'suite-plan-apps' },
+                ...(plan.apps || []).map((key) => h('span', { class: 'suite-plan-app' }, suiteAppName(key))),
+            ),
+            h('p', { class: 'muted small' }, [
+                short,
+                wallet === null ? null : `wallet ${money(wallet, walletCurrency())}`,
+                tight ? 'the wallet is short for this one' : null,
+            ].filter(Boolean).join(' · ')),
+            button ? h('div', { class: 'form-actions' }, button) : null,
+        );
+    }
+
+    function suiteBillingSummary(billing) {
+        const ends = billing.period_end ? shortDate(billing.period_end) : null;
+        const days = Number(billing.days_left);
+
+        return h('div', { class: 'suite-plan is-current' },
+            h('div', { class: 'suite-plan-top' },
+                h('strong', {}, billing.plan?.name || 'A suite plan'),
+                pill(humanLabel(billing.status || 'active'), billing.status === 'active' ? 'green' : 'orange'),
+            ),
+            h('p', { class: 'muted small' }, [
+                ends ? `Paid through ${ends}` : 'Paid, with no end date set',
+                Number.isFinite(days) ? `${days} day${days === 1 ? '' : 's'} left` : null,
+                billing.price_paid ? `${money(billing.price_paid, billing.currency)} paid so far` : null,
+            ].filter(Boolean).join(' · ')),
+            h('div', { class: 'suite-plan-apps' },
+                ...(billing.plan?.apps || []).map((key) => h('span', { class: 'suite-plan-app' }, suiteAppName(key))),
+            ),
+            h('div', { class: 'chip-row' },
+                suiteBillButton('Renew this plan', '/suite/subscription/renew', {}),
+                suiteActionButton('Change plan', () => miniGo(suitePlansView())),
+            ),
+        );
+    }
+
+    /**
+     * The launcher's own bill line. A workspace already paying sees what it is on
+     * and how long it runs; one that is not sees the plans, because the closed
+     * tiles below have no other explanation.
+     */
+    function suiteBillingCard(home) {
+        const billing = home.billing;
+
+        if (!billing) return null;
+
+        if (billing.licensed) {
+            return miniSection('Plans and billing', suiteBillingSummary(billing), () => miniGo(suitePlansView()));
+        }
+
+        if (!billing.paywall) return null;
+
+        const plans = billing.plans || [];
+
+        return miniSection('The suite needs a plan', h('div', { class: 'suite-plans' },
+            h('p', { class: 'muted small' },
+                'Every app on the shelf below opens when the plan this workspace is on sells it. Subscribing debits '
+                + 'your own Atutu wallet — the price is stated on the plan, one period at a time.'),
+            ...plans.map((plan) => suitePlanCard(plan, {
+                onPick: (picked, button) => suiteBill('/suite/subscription', { suite_plan_id: picked.id }, button),
+            })),
+            plans.length ? null : h('p', { class: 'muted small' },
+                'No plan is on sale right now. The platform can still put a workspace on one from its console.'),
+        ), () => miniGo(suitePlansView()));
+    }
+
+    async function buildSuitePlans() {
+        const root = h('div', { class: 'mini-wrap' });
+        const [billing, walletOverview] = await Promise.all([
+            suiteApi('/suite/subscription').catch(() => null),
+            api('/wallet').catch(() => null),
+        ]);
+
+        if (!billing) {
+            root.append(miniError('The bill for this workspace could not be read.', () => renderMini()));
+            return root;
+        }
+
+        const home = suiteState().home || {};
+        const wallet = suiteWalletValue(walletOverview);
+        const plans = billing.plans || home.billing?.plans || [];
+        const canBill = ['owner', 'admin'].includes(home.workspace?.role);
+        const picks = canBill
+            ? (plan, button) => suiteBill('/suite/subscription', { suite_plan_id: plan.id }, button)
+            : null;
+
+        root.append(moduleHero({
+            icon: 'card',
+            colors: MODULE_COLORS.suite,
+            eyebrow: home.workspace?.name || 'Business Suite',
+            title: billing.licensed
+                ? `On the ${billing.plan?.name || 'suite'} plan`
+                : (billing.paywall ? 'Nothing is paying for this suite yet' : 'The paywall is switched off here'),
+            body: billing.licensed
+                ? 'The apps this plan sells stay open while it runs. Renewing stacks another period onto the days still to come rather than restarting the clock.'
+                : 'The Business Suite is a paid product: an app opens when the plan the workspace is on sells it, and the wallet of whoever subscribes pays for it.',
+            tagline: canBill
+                ? 'You can move this workspace between plans'
+                : 'An owner or admin of the workspace is the one who pays for it',
+        }));
+
+        root.append(statStrip([
+            ['Wallet', wallet === null ? '—' : money(wallet, walletCurrency())],
+            ['Seats', billing.plan?.seat_limit ? `${billing.plan.seat_limit}` : (home.seats?.allowed ?? '—')],
+            ['Paid so far', billing.price_paid ? money(billing.price_paid, billing.currency) : '—'],
+            ['Runs until', billing.period_end ? shortDate(billing.period_end) : '—'],
+        ]));
+
+        if (billing.licensed) {
+            root.append(miniSection('What is open now', suiteBillingSummary(billing)));
+        }
+
+        root.append(miniSection(billing.licensed ? 'Move to another plan' : 'Plans on sale', h('div', { class: 'suite-plans' },
+            ...plans.map((plan) => suitePlanCard(plan, {
+                current: billing.licensed && Number(plan.id) === Number(billing.plan?.id),
+                onPick: picks,
+                wallet,
+            })),
+            plans.length ? null : h('p', { class: 'muted small' },
+                'No plan is on sale right now, so the platform puts workspaces on one from its console.'),
+            canBill ? null : h('p', { class: 'muted small' },
+                'This seat may read the bill but not spend the business’s money on it.'),
+        )));
+
+        if (billing.licensed && canBill) {
+            root.append(miniSection('Stop paying', h('div', { class: 'mini-card' },
+                h('p', { class: 'muted small' },
+                    'Cancelling ends the period on the spot: the apps the plan sells close now, and the workspace keeps every record it wrote.'),
+                h('div', { class: 'form-actions' },
+                    suiteBillButton('Cancel the plan', '/suite/subscription/cancel', {}, 'btn-danger')),
+            )));
+        }
+
+        const invoices = billing.invoices || [];
+
+        if (invoices.length) {
+            root.append(miniSection('Billed for this workspace', h('div', { class: 'svc-list' },
+                ...invoices.map((row) => svcCard({
+                    thumb: svcThumb(null, 'receipt', MODULE_COLORS.suite),
+                    title: `${row.number} · ${money(row.total, row.currency)}`,
+                    subtitle: [
+                        humanLabel(row.status),
+                        row.issue_date ? `issued ${shortDate(row.issue_date)}` : null,
+                        row.period_end ? `through ${shortDate(row.period_end)}` : null,
+                    ].filter(Boolean).join(' · '),
+                    badges: [row.status === 'paid' ? pill('Paid', 'green') : pill(humanLabel(row.status), 'orange')],
+                })),
+            )));
+        }
+
+        if (wallet !== null && wallet < (Math.min(...plans.filter((p) => p.is_public !== false).map((p) => Number(p.price) || 0)) ?? 0)) {
+            root.append(miniSection('The wallet is short', h('div', { class: 'mini-card' },
+                h('p', { class: 'muted small' }, `There is ${money(wallet, walletCurrency())} to spend. Top it up before subscribing.`),
+                h('div', { class: 'form-actions' }, suiteActionButton('Top up the wallet', () => miniGo({ name: 'wallet', title: 'Wallet' }))),
+            )));
+        }
+
+        return root;
+    }
+
+    function buildSuiteLockedApp(view) {
+        const root = h('div', { class: 'mini-wrap' });
+        const home = suiteState().home || {};
+        const app = (home.catalog || []).find((row) => row.key === view.params?.app);
+        const entry = suiteAppEntry(view.params?.app);
+
+        if (!app) {
+            root.append(miniState({
+                icon: 'lock',
+                title: 'Not in the suite',
+                body: 'That app is no longer part of the catalogue for this workspace.',
+                actionLabel: 'Back to the launcher',
+                action: () => miniBack(),
+            }));
+            return root;
+        }
+
+        const reason = entry?.locked_reason;
+        const needsPlan = reason === 'unsubscribed' || reason === 'plan';
+
+        root.append(moduleHero({
+            icon: app.icon,
+            colors: MODULE_COLORS.suite,
+            eyebrow: app.name,
+            title: reason === 'disabled' ? 'Switched off for this workspace'
+                : (reason === 'plan' ? 'Not on the plan this workspace pays for' : 'Needs a paid plan'),
+            body: app.blurb,
+            tagline: home.workspace?.name || 'Business Suite',
+        }));
+
+        root.append(miniSection('Why it is closed', h('div', { class: 'mini-card' },
+            h('p', { class: 'muted small' }, matchSuiteLock(reason, home)),
+            needsPlan ? h('div', { class: 'form-actions' },
+                suiteActionButton('Plans and billing', () => miniGo(suitePlansView()), 'btn-primary')) : null,
+        )));
+
+        const open = (home.apps || []).filter((row) => row.open && row.key !== app.key);
+
+        if (open.length) {
+            root.append(miniSection('Open now', h('div', { class: 'chip-row' },
+                ...open.map((row) => suiteActionButton(row.name, () => miniGo(suiteAppView(row.key)), 'btn-secondary')),
+            )));
+        }
+
+        return root;
+    }
+
+    function matchSuiteLock(reason, home) {
+        if (reason === 'disabled') {
+            return 'An owner or admin has this app switched off for the workspace. The launcher’s app switches open it again — nothing about the plan is in the way.';
+        }
+
+        if (reason === 'plan') {
+            const plan = home.billing?.plan?.name;
+
+            return `The workspace is paying for ${plan || 'a plan'} that does not sell this app. A bigger plan does, and switching to it closes nothing the current one already covers.`;
+        }
+
+        return home.billing?.paywall
+            ? 'The Business Suite opens on a paid plan, and nothing is paying for this workspace yet. Its records are safe: subscribing opens the app with whatever is already written in it.'
+            : 'Your seat does not reach this app. An owner can give you a role in it from Team and seats.';
+    }
+
+    /**
+     * The browser suite is the same workspace at a bigger desk, and it signs
+     * people in with a session rather than with the token this shell holds — so
+     * a member who arrived by OTP or a device code would meet a password door
+     * for a password they may never have set. The ticket hands over the identity
+     * this token already proves.
+     *
+     * The tab is opened on the click, before the request, because a popup raised
+     * after an await is the one browsers block. When it is blocked anyway the
+     * ticket is spent in this tab rather than wasted: Back returns here.
+     */
+    async function openSuiteDesk() {
+        const tab = window.open('', '_blank', 'noopener');
+
+        try {
+            const entry = await api('/suite/web-entry', {
+                method: 'POST',
+                body: suiteState().workspaceId ? { workspace: suiteState().workspaceId } : {},
+            });
+
+            if (!entry?.url) {
+                if (tab) tab.close();
+                toast('The suite did not hand over a link. Try again.');
+
+                return;
+            }
+
+            if (tab) {
+                tab.opener = null;
+                tab.location.href = entry.url;
+
+                return;
+            }
+
+            location.href = entry.url;
+        } catch (error) {
+            if (tab) tab.close();
+            throw error;
+        }
     }
 
     function suiteHomeView() {
@@ -8521,7 +10541,9 @@
             actions: [h('div', { class: 'chip-row' },
                 suiteActionButton('Workspace profile', () => miniGo({ name: 'suite-workspace', title: 'The workspace', subtitle: home.workspace.name })),
                 suiteActionButton('Team and seats', () => miniGo(suiteMembersView())),
+                suiteActionButton('Plans and billing', () => miniGo(suitePlansView())),
                 suiteActionButton('How the shop runs', () => miniGo(suitePlatformView())),
+                suiteActionButton('Open the full suite', openSuiteDesk),
             ), ...actions],
         }));
 
@@ -8535,16 +10557,26 @@
         const seats = home.seats || {};
         const active = (home.members || []).filter((m) => m.status === 'active').length;
 
+        const unlicensed = Boolean(home.billing?.paywall) && !home.billing?.licensed;
+
         root.append(statStrip([
             ['Seats used', `${seats.used ?? (home.members || []).length}${seats.allowed ? ` of ${seats.allowed}` : ''}`],
-            ['Plan', seats.plan || 'Free'],
+            ['Plan', seats.plan || (unlicensed ? 'No plan' : 'Free')],
             ['Team active', `${active}`],
             ['Still owed', `${summary?.total ?? '—'}`],
             ['Running late', `${summary?.overdue ?? '—'}`],
             ['Due in 3 days', `${summary?.soon ?? '—'}`],
         ]));
 
-        const quick = SUITE_QUICK.filter((action) => suiteAppEntry(action.app)?.can_write !== false);
+        const bill = suiteBillingCard(home);
+
+        if (bill) root.append(bill);
+
+        const quick = SUITE_QUICK.filter((action) => {
+            const entry = suiteAppEntry(action.app);
+
+            return entry && entry.open !== false && entry.can_write !== false;
+        });
 
         if (quick.length) {
             root.append(miniSection('Start something', h('div', { class: 'chip-row' },
@@ -8618,13 +10650,16 @@
 
             apps.forEach((app) => {
                 const entry = suiteAppEntry(app.key);
-                const open = app.built === true && Boolean(entry);
+                const open = app.built === true && Boolean(entry) && entry.open !== false;
+                const locked = app.built === true && Boolean(entry) && entry.open === false;
                 const owed = Number(summary?.by_app?.[app.key]) || 0;
 
                 const tile = h('button', {
-                    class: `hex-tile${open ? '' : ' is-pending'}`,
+                    class: `hex-tile${open ? '' : ' is-pending'}${locked ? ' is-locked' : ''}`,
                     type: 'button',
-                    onclick: () => miniGo(open ? suiteAppView(app.key) : suiteSoonView(app, category)),
+                    onclick: () => miniGo(open
+                        ? suiteAppView(app.key)
+                        : (locked ? suiteLockedAppView(app) : suiteSoonView(app, category))),
                 },
                 h('span', { class: 'hex-cell' },
                     h('span', {
@@ -8634,10 +10669,12 @@
                             : { background: 'var(--hover)', color: 'var(--muted)' },
                     }, svgIcon(app.icon)),
                     owed ? h('span', { class: 'hex-badge' }, `${owed}`) : null,
-                    open && entry.can_write === false ? h('span', { class: 'hex-lock' }, svgIcon('lock')) : null,
+                    locked || (open && entry.can_write === false) ? h('span', { class: 'hex-lock' }, svgIcon('lock')) : null,
                 ),
                 h('span', { class: 'hex-name' }, app.name),
-                app.built ? null : h('span', { class: 'hex-soon' }, 'soon'),
+                !app.built
+                    ? h('span', { class: 'hex-soon' }, 'soon')
+                    : (locked ? h('span', { class: 'hex-soon' }, entry.locked_reason === 'plan' ? 'not on plan' : 'paid plan') : null),
                 );
 
                 if (open) {
@@ -10138,458 +12175,979 @@
     }
 
     async function buildSuiteBooks(view) {
-        const root = h('div', { class: 'mini-wrap' });
-        const st = view.state || (view.state = { tab: 'documents', status: 'open', kind: '', q: '', ostatus: 'ordered' });
+        const st = view.state || (view.state = {
+            tab: 'documents',
+            status: 'open',
+            kind: '',
+            q: '',
+            pkind: '',
+            pstatus: 'active',
+            ostatus: 'ordered',
+            periodDate: deskDayPart(new Date()),
+            periodMode: 'month',
+            report: 'trial-balance',
+            reportSide: 'receivables',
+        });
+
+        /*
+         * The parts of Books, in the order the ledger is asked of them: what
+         * was owed, who owes it, what settled it, what was asked of a supplier,
+         * what the bank says, what repeats, what the tax year owes, what a
+         * customer may see for themselves, and the two views of the whole.
+         */
+        const PARTS = [
+            { value: 'documents', label: 'Documents', icon: 'receipt' },
+            { value: 'parties', label: 'Contacts', icon: 'users' },
+            { value: 'payments', label: 'Payments', icon: 'account_balance' },
+            { value: 'orders', label: 'Purchases', icon: 'local_shipping' },
+            { value: 'banking', label: 'Banking', icon: 'bank' },
+            { value: 'recurring', label: 'Recurring', icon: 'refresh' },
+            { value: 'tax', label: 'Tax', icon: 'sell' },
+            { value: 'portal', label: 'Portal', icon: 'share' },
+            { value: 'chart', label: 'Chart of accounts', icon: 'menu_book' },
+            { value: 'reports', label: 'Reports', icon: 'trending_up' },
+        ];
+
+        /*
+         * The five reports the ledger can answer. `controls` says which knobs a
+         * report actually reads: a window, a single day, or one side of the debt.
+         */
+        const REPORT_CHOICES = [
+            { value: 'trial-balance', label: 'Trial balance', controls: 'as-of' },
+            { value: 'profit-and-loss', label: 'Profit and loss', controls: 'range' },
+            { value: 'balance-sheet', label: 'Balance sheet', controls: 'as-of' },
+            { value: 'aged', label: 'Aged debts', controls: 'side' },
+            { value: 'cash-flow', label: 'Cash flow', controls: 'range' },
+        ];
+
+        const AGED_SIDES = [
+            { value: 'receivables', label: 'Owed to us' },
+            { value: 'payables', label: 'We owe' },
+        ];
+
+        const BUCKET_LABELS = {
+            current: 'Not yet due',
+            '1-30': '1 to 30 days',
+            '31-60': '31 to 60 days',
+            '61-90': '61 to 90 days',
+            '90+': 'Over 90 days',
+        };
+
+        const reportDef = () => REPORT_CHOICES.find((entry) => entry.value === st.report) || REPORT_CHOICES[0];
+
+        const DOCUMENT_COLUMNS = [
+            { label: 'Document' },
+            { label: 'Contact' },
+            { group: 'Dates', label: 'Issued' },
+            { group: 'Dates', label: 'Due' },
+            { group: 'Value', label: 'Gross', align: 'right' },
+            { group: 'Value', label: 'Paid', align: 'right' },
+            { group: 'Owed', label: 'Balance', align: 'right' },
+            { group: 'Owed', label: 'Late by' },
+            { label: 'Reference' },
+            { label: 'Status' },
+        ];
+
+        const PARTY_COLUMNS = [
+            { label: 'Contact' },
+            { label: 'Kind' },
+            { label: 'Identifier' },
+            { label: 'City' },
+            { group: 'Balance', label: 'To collect', align: 'right' },
+            { group: 'Balance', label: 'To pay', align: 'right' },
+            { label: 'Terms' },
+            { label: 'Status' },
+        ];
+
+        const PAYMENT_COLUMNS = [
+            { label: 'Payment' },
+            { label: 'Contact' },
+            { label: 'Paid on' },
+            { label: 'Method' },
+            { label: 'Account' },
+            { group: 'Applied', label: 'Allocated', align: 'right' },
+            { group: 'Applied', label: 'Unapplied', align: 'right' },
+            { label: 'Amount', align: 'right' },
+            { label: 'Status' },
+        ];
+
+        const ORDER_COLUMNS = [
+            { label: 'Order' },
+            { label: 'Vendor' },
+            { group: 'Dates', label: 'Raised' },
+            { group: 'Dates', label: 'Expected' },
+            { label: 'Total', align: 'right' },
+            { label: 'Still owed', align: 'right' },
+            { label: 'Reference' },
+            { label: 'Status' },
+        ];
+
+        const BANK_ACCOUNT_COLUMNS = [
+            { label: 'Account' },
+            { label: 'Kind' },
+            { label: 'Bank' },
+            { label: 'Last four' },
+            { group: 'Money', label: 'Opened with', align: 'right' },
+            { group: 'Money', label: 'Now', align: 'right' },
+            { label: 'Status' },
+        ];
+
+        const BANK_RULE_COLUMNS = [
+            { label: 'Rule' },
+            { label: 'Action' },
+            { label: 'Account' },
+            { label: 'When a row' },
+            { label: 'Applied', align: 'right' },
+            { label: 'Last taken' },
+            { label: 'Status' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const RECURRING_COLUMNS = [
+            { label: 'Rule' },
+            { label: 'Document' },
+            { label: 'Contact' },
+            { label: 'Frequency' },
+            { group: 'Runs', label: 'Raised' },
+            { group: 'Runs', label: 'Limit' },
+            { label: 'Next' },
+            { label: 'Last' },
+            { label: 'Status' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const TAX_COLUMNS = [
+            { label: 'Period' },
+            { group: 'On the ledger', label: 'Charged', align: 'right' },
+            { group: 'On the ledger', label: 'Paid in', align: 'right' },
+            { group: 'On the ledger', label: 'Net due', align: 'right' },
+            { label: 'Reported', align: 'right' },
+            { label: 'Filed on' },
+            { label: 'Reference' },
+            { label: 'Filings' },
+            { label: 'Status' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const PORTAL_COLUMNS = [
+            { label: 'Contact' },
+            { label: 'Label' },
+            { label: 'Opens' },
+            { group: 'Visits', label: 'Times' },
+            { group: 'Visits', label: 'Last seen' },
+            { label: 'Expires' },
+            { label: 'Status' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const CHART_COLUMNS = [
+            { label: 'Code' },
+            { label: 'Account' },
+            { group: 'Class', label: 'Type' },
+            { group: 'Class', label: 'Subtype' },
+            { label: 'Normal side' },
+            { label: 'Currency' },
+            { group: 'Movement', label: 'Debit', align: 'right' },
+            { group: 'Movement', label: 'Credit', align: 'right' },
+            { label: 'Balance', align: 'right' },
+        ];
+
         let book;
 
         try {
             book = await suiteApi('/suite/accounting');
         } catch (error) {
-            root.append(miniError(error.message, () => renderMini()));
-            return root;
+            return h('div', { class: 'mini-wrap' }, miniError(error.message, () => renderMini()));
         }
 
         const d = book.dashboard || {};
         const currency = book.workspace?.currency || suiteCurrency();
         const canWrite = suiteAppEntry('accounting')?.can_write !== false;
-        const actions = [];
+
+        /*
+         * What the ledger itself is unhappy about describes the whole set of
+         * books, not the rows currently on the screen, so it rides at the top
+         * of every part rather than only on the front page.
+         */
+        const flags = [];
+
+        if (!d.health?.chart_seeded) flags.push({ text: 'Chart of accounts not seeded', bad: true });
+        if (d.health?.unbalanced_journals) flags.push({ text: `${d.health.unbalanced_journals} journal(s) do not balance`, bad: true });
+        if (d.suspense) flags.push({ text: `${money(d.suspense, currency)} sitting in suspense` });
+        if (d.overdue_count) flags.push({ text: `${d.overdue_count} bill(s) late` });
+
+        const daysLate = (value) => {
+            if (!value) return null;
+
+            const due = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+
+            if (Number.isNaN(due.getTime())) return null;
+
+            const now = new Date();
+            const late = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - due) / 86400000);
+
+            return late > 0 ? late : null;
+        };
+
+        const filters = h('div', { class: 'desk-filterbar' });
+        const work = h('div', { class: 'desk-work' });
+        const partTitle = h('h2', {}, 'Documents');
+
+        const tabRow = suiteTabs(PARTS, st, 'tab', () => {
+            const part = PARTS.find((entry) => entry.value === st.tab) || PARTS[0];
+
+            partTitle.textContent = part.label;
+            st.q = '';
+            menu.draw();
+            drawControls();
+            reload();
+        }, { nav: true, label: 'Parts of Books', panel: work });
+
+        const menu = deskMenu(
+            'Books',
+            'bank',
+            PARTS,
+            () => PARTS.findIndex((entry) => entry.value === st.tab),
+            (index) => tabRow.children[index].click(),
+            h('button', { class: 'desk-nav-item', type: 'button', onclick: () => closeMiniApps() },
+                svgIcon('back'), h('span', {}, 'Back to the chats')),
+        );
+
+        const headActions = [];
 
         if (canWrite) {
-            actions.push(h('div', { class: 'chip-row' },
-                suiteActionButton('New invoice', () => miniGo(suiteDocumentFormView('invoice')), 'btn-primary'),
-                suiteActionButton('New bill', () => miniGo(suiteDocumentFormView('bill'))),
-                suiteActionButton('New contact', () => miniGo(suitePartyFormView())),
-            ));
+            headActions.push(
+                deskButton('New bill', () => miniGo(suiteDocumentFormView('bill')), { icon: 'receipt' }),
+                deskButton('New invoice', () => miniGo(suiteDocumentFormView('invoice')), { icon: 'plus', primary: true }),
+            );
         }
 
-        root.append(moduleHero({
-            icon: 'bank',
-            colors: MODULE_COLORS.accounting,
-            eyebrow: 'Books',
-            title: book.workspace?.name || 'The ledger',
-            body: 'Every figure here comes from posted journal entries. The wallet still holds the money; Books only records what happened to it, so a number is counted once.',
-            tagline: `${d.as_of || ''} · ${book.accounts} accounts in the chart`,
-            actions,
-        }));
-
-        root.append(statStrip([
-            ['Money held', money(d.money_held || 0, currency)],
-            ['To collect', money(d.receivable || 0, currency)],
-            ['To pay', money(d.payable || 0, currency)],
-            ['Tax due', money(d.tax_due || 0, currency)],
-            ['Net this month', money(d.month_net || 0, currency)],
-            ['Overdue', `${d.overdue_count || 0} bills late`],
+        headActions.push(deskOverflow([
+            canWrite ? { label: 'New estimate', icon: 'receipt_long', run: () => miniGo(suiteDocumentFormView('estimate')) } : null,
+            canWrite ? { label: 'New contact', icon: 'user', run: () => miniGo(suitePartyFormView()) } : null,
+            { label: 'Read the books again', icon: 'refresh', run: () => reload() },
         ]));
 
-        const attention = [];
+        const head = h('header', { class: 'suite-desk-head' },
+            partTitle,
+            h('span', { class: 'suite-desk-head-tag' }, `${book.workspace?.name || 'The ledger'} · ${currency} · ${book.accounts} accounts`),
+            h('div', { class: 'suite-desk-head-actions' }, ...headActions));
 
-        if (d.suspense) attention.push(`${money(d.suspense, currency)} sitting in suspense — the ledger cannot tell where it belongs.`);
-        if (d.health?.unbalanced_journals) attention.push(`${d.health.unbalanced_journals} journal(s) do not balance.`);
-        if (!d.health?.chart_seeded) attention.push('The chart of accounts is not seeded yet.');
-        if (attention.length) {
-            root.append(miniSection('Needs attention', h('div', { class: 'suite-note' },
-                ...attention.map((line) => h('p', {}, line)),
-            )));
-        }
+        /* ------------------------------------------------------------------
+         * Each part draws its own line of controls. The window of days and
+         * how wide it is belong to the parts that read the ledger by date;
+         * the rest are asked plainly and say so by showing nothing above.
+         * ------------------------------------------------------------------ */
 
-        const tabBar = h('div', { class: 'app-tabbar' });
-        const controls = h('div', { class: 'suite-controls' });
-        const list = h('div', { class: 'svc-list' });
+        const periodControls = (onChange) => [
+            deskDateStep(st, onChange),
+            deskSegmented(DESK_PERIOD_MODES, st, 'periodMode', onChange, 'How wide the window is'),
+        ];
 
-        root.append(miniSection('The books', h('div', {}, tabBar, controls, list)));
+        const chipRow = (label, chips) => h('div', { class: 'desk-filter-row' },
+            h('span', { class: 'desk-filter-row-label' }, label), chips);
 
-        const loadDocuments = () => suiteLoad(list, view, async () => {
-            // Choosing a kept list hands the filtering to it; the chips beside it
-            // would otherwise stack a second, narrower condition on top.
-            const kept = st.view_document ? { view: st.view_document } : { status: st.status || undefined, kind: st.kind || undefined };
-            const result = await suiteApi('/suite/accounting/documents', {
-                query: { ...kept, q: st.q || undefined, per_page: 30 },
-            });
+        const filtersToggle = (rows) => {
+            const panel = h('div', { class: 'desk-filter-rows' }, ...rows.filter(Boolean));
+            const button = h('button', { class: 'desk-btn', type: 'button', 'aria-expanded': 'false' }, svgIcon('sort'), 'Filters');
+            const kept = rows.filter(Boolean);
 
-            return (result.data || []).map((doc) => svcCard({
-                thumb: svcThumb(null, 'receipt', MODULE_COLORS.accounting),
-                title: `${doc.number} · ${doc.party?.name || 'No contact'}`,
-                subtitle: `${humanLabel(doc.kind)} · issued ${shortDate(doc.issue_date)}`
-                    + (doc.due_date ? ` · due ${shortDate(doc.due_date)}` : ''),
-                price: money(doc.balance || doc.grand_total || 0, doc.currency),
-                priceSub: doc.balance && doc.balance !== doc.grand_total ? `${money(doc.amount_paid || 0, doc.currency)} paid` : null,
-                badges: [statusPill(doc.status), doc.is_overdue ? pill('Overdue', 'red') : null],
-                onclick: () => miniGo({ name: 'suite-document', title: doc.number, subtitle: doc.party?.name || '', params: { id: doc.id } }),
-            }));
-        }, 'No document matches this filter.');
+            if (!kept.length) return null;
 
-        const loadParties = () => suiteLoad(list, view, async () => {
-            // A kept list decides the status itself; the default 'active' floor
-            // would otherwise overrule it and show an empty screen.
-            const kept = st.view_party ? { view: st.view_party } : { kind: st.pkind || undefined, status: st.pstatus || 'active' };
-            const result = await suiteApi('/suite/accounting/parties', { query: { ...kept, q: st.q || undefined, per_page: 50 } });
+            panel.hidden = true;
 
-            return (result.data || []).map((party) => svcCard({
-                thumb: svcThumb(null, party.kind === 'vendor' ? 'storefront' : 'user', MODULE_COLORS.accounting),
-                title: party.name || party.company || `Contact ${party.id}`,
-                subtitle: [humanLabel(party.kind), party.city, party.phone].filter(Boolean).join(' · '),
-                meta: [`Payment terms: ${party.terms_days} days`],
-                onclick: () => miniGo({ name: 'suite-party', title: party.name || `Contact ${party.id}`, subtitle: humanLabel(party.kind), params: { id: party.id } }),
-            }));
-        }, 'No contacts yet — add the people you bill and the ones you pay.');
+            button.onclick = () => {
+                panel.hidden = !panel.hidden;
+                button.setAttribute('aria-expanded', String(!panel.hidden));
+            };
 
-        const loadPayments = () => suiteLoad(list, view, async () => {
-            const result = await suiteApi('/suite/accounting/payments', { query: { status: 'all', per_page: 30 } });
-
-            return (result.data || []).map((payment) => svcCard({
-                thumb: svcThumb(null, payment.kind === 'receipt' ? 'trending_up' : 'trending_down', MODULE_COLORS.accounting),
-                title: `${humanLabel(payment.kind)} · ${payment.party?.name || 'No contact'}`,
-                subtitle: `${shortDate(payment.paid_on)} · ${humanLabel(payment.method)}${payment.reference ? ` · ${payment.reference}` : ''}`,
-                price: money(payment.amount, payment.currency),
-                badges: [statusPill(payment.status)],
-            }));
-        }, 'No payment recorded in the books yet.');
-
-        const loadChart = () => suiteLoad(list, view, async () => {
-            const result = await suiteApi('/suite/accounting/accounts');
-
-            return (result.data || []).map((account) => h('div', { class: 'suite-line' },
-                h('span', {}, `${account.code} ${account.name}`),
-                h('strong', {}, money(account.balance, account.currency || currency)),
-                h('span', { class: 'muted small' }, `${humanLabel(account.type)} · ${humanLabel(account.subtype || account.normal_balance)}`),
-            ));
-        }, 'The chart of accounts has not been seeded.');
-
-        const drawReport = () => suiteLoad(list, view, () => loadReport(st.report || 'trial-balance', currency));
-
-        const loadOrders = () => suiteLoad(list, view, async () => {
-            const result = await suiteApi('/suite/accounting/orders', {
-                query: { status: st.ostatus || 'all', per_page: 30 },
-            });
-
-            return (result.data || []).map((order) => svcCard({
-                thumb: svcThumb(null, 'local_shipping', MODULE_COLORS.accounting),
-                title: `${order.number} · ${order.party?.name || 'No vendor'}`,
-                subtitle: `${humanLabel(order.status)} · raised ${shortDate(order.issue_date)}`
-                    + (order.expected_on ? ` · expected ${shortDate(order.expected_on)}` : ''),
-                price: money(order.grand_total || 0, order.currency),
-                badges: [statusPill(order.status)],
-                onclick: () => miniGo(suiteOrderView(order)),
-            }));
-        }, 'Nothing has been asked of a supplier yet.');
-
-        const loadBanking = () => suiteLoad(list, view, async () => {
-            const [accounts, rules] = await Promise.all([
-                suiteApi('/suite/accounting/bank-accounts'),
-                suiteApi('/suite/accounting/bank-rules'),
-            ]);
-            const rows = [];
-
-            rows.push(h('p', { class: 'suite-report-head' }, 'Accounts'));
-
-            if (!(accounts.data || []).length) {
-                rows.push(h('p', { class: 'muted small' }, 'No bank account is kept in Books, so there is no statement to read.'));
-            }
-
-            (accounts.data || []).forEach((account) => rows.push(suiteLine(
-                `${account.name} · ${humanLabel(account.kind)}${account.bank_name ? ` · ${account.bank_name}` : ''}`,
-                money(account.balance ?? account.opening_balance ?? 0, account.currency || currency),
-                account.account_number_tail ? `…${account.account_number_tail}` : null,
-            )));
-
-            rows.push(h('p', { class: 'suite-report-head' }, `Rules (${rules.meta?.total ?? (rules.data || []).length})`));
-
-            if (!(rules.data || []).length) {
-                rows.push(h('p', { class: 'muted small' }, 'No rule reads the statement yet, so every row waits for a person.'));
-            }
-
-            (rules.data || []).forEach((rule) => rows.push(h('div', { class: 'svc-card' },
-                h('div', { class: 'svc-body' },
-                    h('strong', {}, rule.name),
-                    h('p', { class: 'muted small' }, `${rule.applied_count} row(s) taken · ${humanLabel(rule.action)}${rule.bank_account ? ` · ${rule.bank_account}` : ' · every account'}`),
-                    h('p', { class: 'muted small' }, suiteRuleSentence(rule)),
-                ),
-                h('div', { class: 'chip-row' },
-                    statusPill(rule.is_active ? 'active' : 'draft'),
-                    suiteActionButton(rule.is_active ? 'Stop' : 'Start', async () => {
-                        await suiteApi(`/suite/accounting/bank-rules/${rule.id}`, { method: 'PATCH', body: { is_active: !rule.is_active } });
-                        toast(rule.is_active ? 'The rule sits out now.' : 'The rule reads the feed again.');
-                        loadBanking();
-                    }),
-                    suiteActionButton('Edit', () => miniGo(suiteBankRuleFormView(rule))),
-                ),
-            )));
-
-            if (canWrite) rows.push(suiteActionButton('Write a new rule', () => miniGo(suiteBankRuleFormView()), 'btn-secondary'));
-
-            return rows;
-        }, 'No bank account has been opened in Books.');
-
-        const loadRecurring = () => suiteLoad(list, view, async () => {
-            const result = await suiteApi('/suite/accounting/recurring');
-
-            return (result.data || []).map((rule) => svcCard({
-                thumb: svcThumb(null, 'calendar', MODULE_COLORS.accounting),
-                title: rule.name || `${rule.template_number || `Document ${rule.document_id}`} · ${humanLabel(rule.frequency)}`,
-                subtitle: `${humanLabel(rule.status)} · ${rule.occurrences_run} raised${rule.occurrences_limit ? ` of ${rule.occurrences_limit}` : ''}`
-                    + (rule.next_run_on ? ` · next ${shortDate(rule.next_run_on)}` : ''),
-                meta: [
-                    rule.party ? `For ${rule.party} · ${money(rule.template_total || 0, currency)} a time` : null,
-                    (rule.schedule || []).length ? `Coming up: ${rule.schedule.slice(0, 3).map(shortDate).join(', ')}` : null,
-                    rule.last_document ? `Last one: ${rule.last_document}${rule.last_run_on ? ` on ${shortDate(rule.last_run_on)}` : ''}` : null,
-                ].filter(Boolean),
-                badges: [statusPill(rule.status), rule.auto_issue ? null : pill('Needs a look', 'orange')].filter(Boolean),
-                onclick: () => suiteAskRuleRun(rule, loadRecurring),
-            }));
-        }, 'Nothing repeats yet — open a document and make it recur.');
-
-        const loadTax = () => suiteLoad(list, view, async () => {
-            const body = await suiteApi('/suite/accounting/tax-periods');
-            const summary = body.summary || {};
-            const rows = [statStrip([
-                ['Filed', `${summary.filed || 0} return(s)`],
-                ['Still open', String(summary.open || 0)],
-                ['Due now', money(summary.due_now || 0, currency)],
-                ['To be repaid', money(summary.repayment || 0, currency)],
-            ])];
-
-            (body.periods || []).forEach((period) => rows.push(h('div', { class: 'svc-card' },
-                h('div', { class: 'svc-body' },
-                    h('strong', {}, `${shortDate(period.start_on)} → ${shortDate(period.end_on)}`),
-                    h('p', { class: 'muted small' }, period.reported_tax != null
-                        ? `Reported ${money(period.reported_tax, period.currency)} · filed ${shortDate(period.filed_on)}${period.filing_reference ? ` (${period.filing_reference})` : ''}`
-                        : `On the ledger: ${money(period.net_due, period.currency)} — ${money(period.output_tax, period.currency)} out, ${money(period.input_tax, period.currency)} in`),
-                    period.is_amended ? h('p', { class: 'muted small' }, `${period.filings} filings for this period.`) : null,
-                ),
-                h('div', { class: 'chip-row' },
-                    statusPill(period.status),
-                    canWrite ? (period.status === 'filed'
-                        ? suiteActionButton('Reopen', async () => {
-                            await suiteApi(`/suite/accounting/tax-periods/${period.id}/reopen`, { method: 'POST' });
-                            toast('The figures move again.');
-                            loadTax();
-                        })
-                        : suiteActionButton('File this return', () => miniGo(suiteTaxFileFormView(period)), 'btn-primary')) : null,
-                ),
-            )));
-
-            return rows;
-        }, 'No tax period has been opened.');
-
-        const loadPortal = () => suiteLoad(list, view, async () => {
-            const result = await suiteApi('/suite/accounting/portal-links');
-
-            return [
-                h('p', { class: 'muted small' },
-                    'A portal link shows one contact their own invoices and statement. It is read-only, it expires, and its address is shown once — only its fingerprint is kept.'),
-                canWrite
-                    ? h('div', { class: 'chip-row' },
-                        suiteActionButton('Open a link for a contact', () => miniGo(suitePortalLinkFormView()), 'btn-primary'))
-                    : null,
-                h('p', { class: 'suite-report-head' }, `${result.meta?.live ?? 0} live of ${result.meta?.total ?? 0}`),
-                ...(result.data || []).map((link) => svcCard({
-                    thumb: svcThumb(null, 'share', MODULE_COLORS.accounting),
-                    title: `${link.party || `Contact ${link.party_id}`} · ${link.label || humanLabel((link.scopes || []).join(', ') || 'Link')}`,
-                    subtitle: `${link.seen_count} visit(s)`
-                        + (link.last_seen_at ? ` · last seen ${shortDate(link.last_seen_at.slice(0, 10))}` : ' · never opened')
-                        + (link.expires_at ? ` · expires ${shortDate(link.expires_at.slice(0, 10))}` : ' · no expiry'),
-                    meta: [(link.scopes || []).map((scope) => humanLabel(scope)).join(' · ') || null],
-                    badges: [statusPill(link.revoked_at ? 'void' : (link.is_live ? 'active' : 'expired'))],
-                    onclick: link.revoked_at || !canWrite ? null : () => suiteAskRevokeLink(link, loadPortal),
-                })),
-            ].filter(Boolean);
-        }, 'No customer holds a window into the books.');
+            return [button, panel];
+        };
 
         const drawControls = () => {
+            const line = [];
+            const rows = [];
+
             if (st.tab === 'documents') {
-                controls.replaceChildren(
-                    suiteTabs([
+                line.push(
+                    deskSearchInput('Search number, reference or contact', (value) => {
+                        st.q = value;
+                        loadDocuments();
+                    }, st.q),
+                    ...periodControls(loadDocuments),
+                );
+                rows.push(
+                    chipRow('Standing', suiteTabs([
                         { value: 'open', label: 'Open' },
                         { value: 'overdue', label: 'Overdue' },
                         { value: 'draft', label: 'Drafts' },
                         { value: 'paid', label: 'Paid' },
                         { value: 'all', label: 'All' },
-                    ], st, 'status', () => { st.view_document = null; drawControls(); loadDocuments(); }, { label: 'Which documents' }),
-                    suiteSearch('Search number, reference or contact', (value) => {
-                        st.q = value;
-                        loadDocuments();
-                    }),
-                    suiteViewsBar('document', st, loadDocuments, () => [
+                    ], st, 'status', () => { st.view_document = null; loadDocuments(); }, { label: 'Which documents' })),
+                    chipRow('Kind', suiteTabs([
+                        { value: '', label: 'Any' },
+                        { value: 'invoice', label: 'Invoices' },
+                        { value: 'bill', label: 'Bills' },
+                        { value: 'estimate', label: 'Estimates' },
+                        { value: 'credit_note', label: 'Credit notes' },
+                    ], st, 'kind', () => { st.view_document = null; loadDocuments(); }, { label: 'Which kind' })),
+                    chipRow('Lists', suiteViewsBar('document', st, loadDocuments, () => [
                         { field: 'status', value: st.status },
                         { field: 'kind', value: st.kind },
-                    ]),
+                    ])),
                 );
-                return;
-            }
-
-            if (st.tab === 'parties') {
-                controls.replaceChildren(
-                    suiteTabs([
+            } else if (st.tab === 'parties') {
+                line.push(deskSearchInput('Search name, company or identifier', (value) => {
+                    st.q = value;
+                    loadParties();
+                }, st.q));
+                rows.push(
+                    chipRow('Standing', suiteTabs([
                         { value: '', label: 'Anyone' },
                         { value: 'customer', label: 'Customers' },
                         { value: 'vendor', label: 'Suppliers' },
                         { value: 'both', label: 'Both' },
-                    ], st, 'pkind', () => { st.view_party = null; drawControls(); loadParties(); }, { label: 'Which kind of contact' }),
-                    suiteTabs([
+                    ], st, 'pkind', () => { st.view_party = null; loadParties(); }, { label: 'Which kind of contact' })),
+                    chipRow('Kept', suiteTabs([
                         { value: 'active', label: 'Active' },
                         { value: 'archived', label: 'Archived' },
                         { value: 'all', label: 'Everyone' },
-                    ], st, 'pstatus', () => { st.view_party = null; drawControls(); loadParties(); }, { label: 'Active or archived' }),
-                    suiteSearch('Search name, company or identifier', (value) => {
-                        st.q = value;
-                        loadParties();
-                    }),
-                    suiteViewsBar('party', st, loadParties, () => [
+                    ], st, 'pstatus', () => { st.view_party = null; loadParties(); }, { label: 'Active or archived' })),
+                    chipRow('Lists', suiteViewsBar('party', st, loadParties, () => [
                         { field: 'kind', value: st.pkind },
                         { field: 'status', value: st.pstatus },
-                    ]),
+                    ])),
                 );
-                return;
-            }
-
-            if (st.tab === 'orders') {
-                controls.replaceChildren(
-                    suiteTabs([
-                        { value: 'ordered', label: 'Awaiting' },
-                        { value: 'partially_received', label: 'Part in' },
-                        { value: 'received', label: 'Received' },
-                        { value: 'billed', label: 'Billed' },
-                        { value: 'draft', label: 'Drafts' },
-                        { value: 'all', label: 'All' },
-                    ], st, 'ostatus', loadOrders, { label: 'Which purchases' }),
-                    canWrite
-                        ? h('div', { class: 'chip-row' },
-                            suiteActionButton('Ask a supplier', () => miniGo(suiteOrderFormView()), 'btn-primary'))
-                        : null,
+            } else if (st.tab === 'payments') {
+                line.push(...periodControls(loadPayments));
+                rows.push(
+                    chipRow('Standing', suiteTabs([
+                        { value: '', label: 'Any' },
+                        { value: 'receipt', label: 'Received' },
+                        { value: 'disbursement', label: 'Paid out' },
+                        { value: 'refund', label: 'Refunded' },
+                        { value: 'advance', label: 'Advance' },
+                    ], st, 'paykind', () => { st.view_payment = null; loadPayments(); }, { label: 'Which payments' })),
+                    chipRow('Lists', suiteViewsBar('payment', st, loadPayments, () => [
+                        { field: 'kind', value: st.paykind },
+                    ])),
                 );
-                return;
-            }
-
-            if (st.tab === 'banking') {
-                controls.replaceChildren(
-                    canWrite ? h('div', { class: 'chip-row' },
-                        suiteActionButton('See what the rules would do', async () => {
-                            const result = await suiteApi('/suite/accounting/bank-rules/sweep', { method: 'POST', body: { dry_run: true } });
-
-                            toast(`${result.scanned} row(s) read · ${result.matched + result.ignored} would be settled. Nothing was written.`);
-                        }),
-                        suiteActionButton('Let the rules work', async () => {
-                            const result = await suiteApi('/suite/accounting/bank-rules/sweep', { method: 'POST', body: {} });
-
-                            toast(`${result.matched} matched, ${result.ignored} ignored, ${result.skipped} left for a person.`);
-                            loadBanking();
-                        }, 'btn-primary')) : null,
-                    h('p', { class: 'muted small' },
-                        'A rule only ever does what a person does at the same button: match the row, hold it as credit, or raise the bill it describes.'),
+            } else if (st.tab === 'orders') {
+                line.push(
+                    canWrite ? deskButton('Ask a supplier', () => miniGo(suiteOrderFormView()), { icon: 'plus', primary: true }) : null,
+                    ...periodControls(loadOrders),
                 );
-                return;
-            }
+                rows.push(chipRow('Standing', suiteTabs([
+                    { value: 'ordered', label: 'Awaiting' },
+                    { value: 'partially_received', label: 'Part in' },
+                    { value: 'received', label: 'Received' },
+                    { value: 'billed', label: 'Billed' },
+                    { value: 'draft', label: 'Drafts' },
+                    { value: 'all', label: 'All' },
+                ], st, 'ostatus', loadOrders, { label: 'Which purchases' })));
+            } else if (st.tab === 'banking') {
+                line.push(
+                    canWrite ? deskButton('See what the rules would do', async () => {
+                        const result = await suiteApi('/suite/accounting/bank-rules/sweep', { method: 'POST', body: { dry_run: true } });
 
-            if (st.tab === 'recurring') {
-                controls.replaceChildren(canWrite
-                    ? h('div', { class: 'chip-row' },
-                        suiteActionButton('Repeat a document', () => miniGo(suiteRecurringFormView()), 'btn-primary'),
-                        suiteActionButton('Bill what is due', async () => {
-                            const result = await suiteApi('/suite/accounting/recurring/run-due', { method: 'POST', body: {} });
+                        toast(`${result.scanned} row(s) read · ${result.matched + result.ignored} would be settled. Nothing was written.`);
+                    }) : null,
+                    canWrite ? deskButton('Let the rules work', async () => {
+                        const result = await suiteApi('/suite/accounting/bank-rules/sweep', { method: 'POST', body: {} });
 
-                            toast(`${result.billed} issued, ${result.drafts} left as drafts${result.failed?.length ? ` · ${result.failed.length} could not run` : ''}.`);
-                            loadRecurring();
-                        }))
+                        toast(`${result.matched} matched, ${result.ignored} ignored, ${result.skipped} left for a person.`);
+                        loadBanking();
+                    }, { icon: 'refresh', primary: true }) : null,
+                );
+                rows.push(h('div', { class: 'desk-filter-row' },
+                    h('span', { class: 'desk-filter-row-label' }, 'Rules'),
+                    h('span', { class: 'muted small' }, 'A rule only ever does what a person does at the same button: match the row, hold it as credit, or raise the bill it describes.')));
+            } else if (st.tab === 'recurring') {
+                line.push(
+                    canWrite ? deskButton('Repeat a document', () => miniGo(suiteRecurringFormView()), { icon: 'plus', primary: true }) : null,
+                    canWrite ? deskButton('Bill what is due', async () => {
+                        const result = await suiteApi('/suite/accounting/recurring/run-due', { method: 'POST', body: {} });
+
+                        toast(`${result.billed} issued, ${result.drafts} left as drafts${result.failed?.length ? ` · ${result.failed.length} could not run` : ''}.`);
+                        loadRecurring();
+                    }, { icon: 'sell' }) : null,
+                );
+            } else if (st.tab === 'portal') {
+                line.push(canWrite
+                    ? deskButton('Open a link for a contact', () => miniGo(suitePortalLinkFormView()), { icon: 'share', primary: true })
                     : null);
-                return;
+            } else if (st.tab === 'reports') {
+                // Choosing a report changes the knobs beside it, so the chooser
+                // redraws the bar before it asks the server for the lines.
+                const onReport = () => {
+                    drawControls();
+                    drawReport();
+                };
+                const def = reportDef();
+
+                line.push(
+                    h('span', { class: 'desk-filter-row-label' }, 'Report'),
+                    suiteTabs(REPORT_CHOICES, st, 'report', onReport, { label: 'Which report' }),
+                );
+
+                if (def.controls === 'side') {
+                    line.push(deskSegmented(AGED_SIDES, st, 'reportSide', onReport, 'Which side of the ledger'));
+                } else {
+                    line.push(...(def.controls === 'range' ? periodControls(onReport) : [deskDateStep(st, onReport)]));
+                }
             }
 
-            if (st.tab === 'tax' || st.tab === 'portal') {
-                controls.replaceChildren();
-                return;
-            }
+            const extras = rows.length ? (filtersToggle(rows) || []) : [];
 
-            controls.replaceChildren();
+            filters.replaceChildren(...line.filter(Boolean), ...extras.filter(Boolean));
         };
+
+        /* ------------------------------------------------------------------
+         * The rows. Every part reads the same way: a line saying what the
+         * table below it is a picture of, then the table.
+         * ------------------------------------------------------------------ */
+
+        const loadDocuments = () => suiteLoad(work, view, async () => {
+            const period = deskPeriod(st);
+            const kept = st.view_document
+                ? { view: st.view_document }
+                : { status: st.status || undefined, kind: st.kind || undefined };
+            const result = await suiteApi('/suite/accounting/documents', {
+                query: { ...kept, q: st.q || undefined, from: period.from, to: period.to, per_page: 100 },
+            });
+            const meta = result.meta || {};
+
+            const rows = (result.data || []).map((doc) => {
+                const late = doc.is_overdue ? daysLate(doc.due_date) : null;
+
+                return {
+                    onclick: () => miniGo({ name: 'suite-document', title: doc.number, subtitle: doc.party?.name || '', params: { id: doc.id } }),
+                    cells: [
+                        deskCell(doc.number, { sub: humanLabel(doc.kind), strong: true }),
+                        deskPerson(doc.party?.name || 'No contact', [doc.party?.company, doc.party?.city].filter(Boolean).join(' · ')),
+                        deskCell(shortDate(doc.issue_date)),
+                        deskCell(doc.due_date ? shortDate(doc.due_date) : null),
+                        deskMoney(doc.grand_total, doc.currency),
+                        deskMoney(doc.amount_paid, doc.currency),
+                        deskMoney(doc.balance, doc.currency),
+                        deskCell(late ? `${late} day(s)` : null),
+                        deskCell(doc.reference),
+                        h('td', {}, statusPill(doc.status), doc.is_overdue ? pill('Overdue', 'red') : null),
+                    ],
+                };
+            });
+
+            return [
+                deskCaption([
+                    `${meta.total || 0} document(s) issued ${deskPeriodLabel({ from: meta.from || period.from, to: meta.to || period.to })} — `,
+                    h('span', { class: 'muted small' }, `${money(meta.value || 0, currency)} of value, ${money(meta.outstanding || 0, currency)} still owed.`),
+                ], flags),
+                deskTable(DOCUMENT_COLUMNS, rows, { empty: 'No document matches this filter.' }),
+            ];
+        }, 'No document matches this filter.');
+
+        const loadParties = () => suiteLoad(work, view, async () => {
+            const kept = st.view_party
+                ? { view: st.view_party }
+                : { kind: st.pkind || undefined, status: st.pstatus || 'active' };
+            const result = await suiteApi('/suite/accounting/parties', { query: { ...kept, q: st.q || undefined, per_page: 100 } });
+
+            const rows = (result.data || []).map((party) => ({
+                onclick: () => miniGo({ name: 'suite-party', title: party.name || `Contact ${party.id}`, subtitle: humanLabel(party.kind), params: { id: party.id } }),
+                cells: [
+                    deskPerson(party.name || `Contact ${party.id}`, party.company),
+                    deskCell(humanLabel(party.kind)),
+                    deskCell(party.identifier),
+                    deskCell(party.city),
+                    deskMoney(party.receivable, party.currency || currency),
+                    deskMoney(party.payable, party.currency || currency),
+                    deskCell(`${party.terms_days} days`),
+                    h('td', {}, statusPill(party.status)),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${result.meta?.total ?? rows.length} contact(s) — `,
+                    h('span', { class: 'muted small' }, 'who you bill, and who you pay.'),
+                ], flags),
+                deskTable(PARTY_COLUMNS, rows, { empty: 'No contacts yet — add the people you bill and the ones you pay.' }),
+            ];
+        }, 'No contacts yet.');
+
+        const loadPayments = () => suiteLoad(work, view, async () => {
+            const period = deskPeriod(st);
+            const kept = st.view_payment
+                ? { view: st.view_payment }
+                : { kind: st.paykind || undefined };
+            const result = await suiteApi('/suite/accounting/payments', {
+                query: { ...kept, status: 'all', from: period.from, to: period.to, per_page: 100 },
+            });
+            const meta = result.meta || {};
+            const byKind = meta.by_kind || {};
+
+            const rows = (result.data || []).map((payment) => ({
+                cells: [
+                    deskCell(payment.number || humanLabel(payment.kind), { sub: payment.reference, strong: true }),
+                    deskPerson(payment.party?.name || 'No contact', payment.party?.company),
+                    deskCell(shortDate(payment.paid_on)),
+                    deskCell(humanLabel(payment.method)),
+                    deskCell(payment.account?.name),
+                    deskMoney(payment.allocated, payment.currency),
+                    deskMoney(Number(payment.amount) - Number(payment.allocated || 0), payment.currency),
+                    deskMoney(payment.amount, payment.currency),
+                    h('td', {}, statusPill(payment.status)),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${meta.total || rows.length} payment(s) ${deskPeriodLabel({ from: meta.from || period.from, to: meta.to || period.to })} — `,
+                    h('span', { class: 'muted small' }, `${money(byKind.receipt || 0, currency)} received, ${money(byKind.disbursement || 0, currency)} paid out.`),
+                ], flags),
+                deskTable(PAYMENT_COLUMNS, rows, { empty: 'No payment recorded in the books in this window.' }),
+            ];
+        }, 'No payment recorded in the books yet.');
+
+        const loadOrders = () => suiteLoad(work, view, async () => {
+            const period = deskPeriod(st);
+            const result = await suiteApi('/suite/accounting/orders', {
+                query: { status: st.ostatus || 'all', from: period.from, to: period.to, per_page: 100 },
+            });
+            const meta = result.meta || {};
+
+            const rows = (result.data || []).map((order) => ({
+                onclick: () => miniGo(suiteOrderView(order)),
+                cells: [
+                    deskCell(order.number, { sub: humanLabel(order.status), strong: true }),
+                    deskPerson(order.party?.name || 'No vendor', order.party?.city),
+                    deskCell(shortDate(order.issue_date)),
+                    deskCell(order.expected_on ? shortDate(order.expected_on) : null),
+                    deskMoney(order.grand_total, order.currency),
+                    deskMoney(order.balance, order.currency),
+                    deskCell(order.reference),
+                    h('td', {}, statusPill(order.status)),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${meta.total || rows.length} order(s) raised ${deskPeriodLabel({ from: meta.from || period.from, to: meta.to || period.to })} — `,
+                    h('span', { class: 'muted small' }, `${money(meta.value || 0, currency)} asked for, ${money(meta.outstanding || 0, currency)} still awaited.`),
+                ], flags),
+                deskTable(ORDER_COLUMNS, rows, { empty: 'Nothing has been asked of a supplier in this window.' }),
+            ];
+        }, 'Nothing has been asked of a supplier yet.');
+
+        const loadBanking = () => suiteLoad(work, view, async () => {
+            const [accounts, rules] = await Promise.all([
+                suiteApi('/suite/accounting/bank-accounts'),
+                suiteApi('/suite/accounting/bank-rules'),
+            ]);
+
+            const accountRows = (accounts.data || []).map((account) => ({
+                cells: [
+                    deskPerson(account.name, account.bank_name),
+                    deskCell(humanLabel(account.kind)),
+                    deskCell(account.bank_name),
+                    deskCell(account.account_number_tail ? `…${account.account_number_tail}` : null),
+                    deskMoney(account.opening_balance, account.currency || currency),
+                    deskMoney(account.balance, account.currency || currency),
+                    h('td', {}, statusPill(account.status), account.is_default ? pill('Default', 'blue') : null),
+                ],
+            }));
+
+            const ruleRows = (rules.data || []).map((rule) => ({
+                cells: [
+                    deskCell(rule.name, { sub: `Priority ${rule.priority}`, strong: true }),
+                    deskCell(humanLabel(rule.action), { sub: rule.account ? rule.account : null }),
+                    deskCell(rule.bank_account || 'Every account'),
+                    deskCell(suiteRuleSentence(rule)),
+                    deskCell(String(rule.applied_count), { align: 'right' }),
+                    deskCell(rule.last_applied_at ? shortDate(rule.last_applied_at.slice(0, 10)) : null),
+                    h('td', {}, statusPill(rule.is_active ? 'active' : 'draft')),
+                    deskActions([
+                        canWrite ? deskButton(rule.is_active ? 'Stop' : 'Start', async () => {
+                            await suiteApi(`/suite/accounting/bank-rules/${rule.id}`, { method: 'PATCH', body: { is_active: !rule.is_active } });
+                            toast(rule.is_active ? 'The rule sits out now.' : 'The rule reads the feed again.');
+                            loadBanking();
+                        }) : null,
+                        canWrite ? deskButton('Edit', () => miniGo(suiteBankRuleFormView(rule))) : null,
+                    ]),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${accountRows.length} bank account(s) and ${ruleRows.length} rule(s) — `,
+                    h('span', { class: 'muted small' }, 'the statement is read against the rules; a rule never moves money on its own.'),
+                ], flags),
+                deskTable(BANK_ACCOUNT_COLUMNS, accountRows, { title: 'Accounts', empty: 'No bank account is kept in Books, so there is no statement to read.' }),
+                deskTable(BANK_RULE_COLUMNS, ruleRows, {
+                    title: 'Rules',
+                    meta: `${rules.meta?.total ?? ruleRows.length} written`,
+                    empty: 'No rule reads the statement yet, so every row waits for a person.',
+                }),
+            ];
+        }, 'No bank account has been opened in Books.');
+
+        const loadRecurring = () => suiteLoad(work, view, async () => {
+            const result = await suiteApi('/suite/accounting/recurring');
+
+            const rows = (result.data || []).map((rule) => ({
+                cells: [
+                    deskCell(rule.name || `Rule ${rule.id}`, { sub: rule.auto_issue ? 'Issues itself' : 'Waits for a person', strong: true }),
+                    deskCell(rule.template_number || `Document ${rule.document_id}`, { sub: money(rule.template_total || 0, currency) }),
+                    deskCell(rule.party),
+                    deskCell(`${humanLabel(rule.frequency)}${rule.interval > 1 ? ` × ${rule.interval}` : ''}`),
+                    deskCell(String(rule.occurrences_run)),
+                    deskCell(rule.occurrences_limit == null ? 'No cap' : String(rule.occurrences_limit)),
+                    deskCell(rule.next_run_on ? shortDate(rule.next_run_on) : null),
+                    deskCell(rule.last_document ? `${rule.last_document}${rule.last_run_on ? ` · ${shortDate(rule.last_run_on)}` : ''}` : null),
+                    h('td', {}, statusPill(rule.status), rule.auto_issue ? null : pill('Needs a look', 'orange')),
+                    deskActions([canWrite ? deskButton('Run it now', () => suiteAskRuleRun(rule, loadRecurring)) : null]),
+                ],
+            }));
+
+            const waiting = (result.data || []).filter((rule) => !rule.auto_issue).length;
+
+            return [
+                deskCaption([
+                    `${rows.length} document(s) set to repeat${waiting ? ` · ${waiting} wait for a person` : ''} — `,
+                    h('span', { class: 'muted small' }, 'a rule raises the next one on its own only when it is told to.'),
+                ], flags),
+                deskTable(RECURRING_COLUMNS, rows, { empty: 'Nothing repeats yet — open a document and make it recur.' }),
+            ];
+        }, 'Nothing repeats yet.');
+
+        const loadTax = () => suiteLoad(work, view, async () => {
+            const body = await suiteApi('/suite/accounting/tax-periods');
+            const summary = body.summary || {};
+
+            const rows = (body.periods || []).map((period) => ({
+                cells: [
+                    deskCell(`${shortDate(period.start_on)} → ${shortDate(period.end_on)}`, {
+                        sub: period.is_amended ? 'Amended' : null,
+                        strong: true,
+                    }),
+                    deskMoney(period.output_tax, period.currency),
+                    deskMoney(period.input_tax, period.currency),
+                    deskMoney(period.net_due, period.currency),
+                    deskMoney(period.reported_tax, period.currency),
+                    deskCell(period.filed_on ? shortDate(period.filed_on) : null),
+                    deskCell(period.filing_reference),
+                    deskCell(String(period.filings ?? 0)),
+                    h('td', {}, statusPill(period.status)),
+                    deskActions([
+                        canWrite ? (period.status === 'filed'
+                            ? deskButton('Reopen', async () => {
+                                await suiteApi(`/suite/accounting/tax-periods/${period.id}/reopen`, { method: 'POST' });
+                                toast('The figures move again.');
+                                loadTax();
+                            })
+                            : deskButton('File this return', () => miniGo(suiteTaxFileFormView(period)), { primary: true })) : null,
+                    ]),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${summary.filed || 0} return(s) filed, ${summary.open || 0} still open — `,
+                    h('span', { class: 'muted small' }, `${money(summary.due_now || 0, currency)} due now, ${money(summary.repayment || 0, currency)} to be repaid.`),
+                ], flags),
+                deskTable(TAX_COLUMNS, rows, { empty: 'No tax period has been opened.' }),
+            ];
+        }, 'No tax period has been opened.');
+
+        const loadPortal = () => suiteLoad(work, view, async () => {
+            const result = await suiteApi('/suite/accounting/portal-links');
+
+            const rows = (result.data || []).map((link) => ({
+                cells: [
+                    deskPerson(link.party || `Contact ${link.party_id}`, link.label),
+                    deskCell(link.label),
+                    deskCell((link.scopes || []).map((scope) => humanLabel(scope)).join(' · ')),
+                    deskCell(String(link.seen_count)),
+                    deskCell(link.last_seen_at ? shortDate(link.last_seen_at.slice(0, 10)) : 'Never opened'),
+                    deskCell(link.expires_at ? shortDate(link.expires_at.slice(0, 10)) : 'No expiry'),
+                    h('td', {}, statusPill(link.revoked_at ? 'void' : (link.is_live ? 'active' : 'expired'))),
+                    deskActions([link.revoked_at || !canWrite ? null : deskButton('Close it', () => suiteAskRevokeLink(link, loadPortal))]),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${result.meta?.live ?? 0} live of ${result.meta?.total ?? 0} — `,
+                    h('span', { class: 'muted small' }, 'a portal link is read-only, it expires, and its address is shown once; only its fingerprint is kept.'),
+                ], flags),
+                deskTable(PORTAL_COLUMNS, rows, { empty: 'No customer holds a window into the books.' }),
+            ];
+        }, 'No customer holds a window into the books.');
+
+        const loadChart = () => suiteLoad(work, view, async () => {
+            const result = await suiteApi('/suite/accounting/accounts');
+
+            const rows = (result.data || []).map((account) => ({
+                cells: [
+                    deskCell(account.code, { strong: true }),
+                    deskCell(account.name, { sub: account.description }),
+                    deskCell(humanLabel(account.type)),
+                    deskCell(account.subtype ? humanLabel(account.subtype) : humanLabel(account.normal_balance)),
+                    deskCell(humanLabel(account.normal_balance)),
+                    deskCell(account.currency),
+                    deskMoney(account.debit_total, account.currency || currency),
+                    deskMoney(account.credit_total, account.currency || currency),
+                    deskMoney(account.balance, account.currency || currency),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${rows.length} accounts in the chart — `,
+                    h('span', { class: 'muted small' }, 'every figure elsewhere on this screen is one of these added up.'),
+                ], flags),
+                deskTable(CHART_COLUMNS, rows, { empty: 'The chart of accounts has not been seeded.' }),
+            ];
+        }, 'The chart of accounts has not been seeded.');
+
+        /* ------------------------------------------------------------------
+         * A report is one dense table with its total under the rows. A person
+         * reads a report down a column, so the sum belongs where the eye ends
+         * up, not beside the figures it adds.
+         * ------------------------------------------------------------------ */
+
+        const ACCOUNT_COLUMNS = [
+            { label: 'Account' },
+            { label: 'Class' },
+            { label: 'Amount', align: 'right' },
+        ];
+
+        const TURNED_COLUMNS = [
+            { label: 'Code' },
+            { label: 'Account' },
+            { group: 'Turned over', label: 'Debit', align: 'right' },
+            { group: 'Turned over', label: 'Credit', align: 'right' },
+            { label: 'Balance', align: 'right' },
+        ];
+
+        const AGED_COLUMNS = [
+            { label: 'Document' },
+            { label: 'Contact' },
+            { group: 'Age', label: 'Due' },
+            { group: 'Age', label: 'Days late' },
+            { group: 'Age', label: 'Bucket' },
+            { label: 'Still owed', align: 'right' },
+        ];
+
+        const CASH_COLUMNS = [
+            { label: 'What moved it' },
+            { group: 'Movement', label: 'In', align: 'right' },
+            { group: 'Movement', label: 'Out', align: 'right' },
+            { label: 'Net', align: 'right' },
+        ];
+
+        const accountRow = (line, cls) => ({
+            cells: [
+                deskCell(line.name || line.code, { sub: line.name ? line.code : null }),
+                deskCell(cls),
+                deskMoney(line.amount, currency),
+            ],
+        });
+
+        const deskReport = async (report) => {
+            const period = deskPeriod(st);
+            const asOf = shortDate(st.periodDate);
+
+            if (report === 'trial-balance') {
+                const result = await suiteApi('/suite/accounting/reports/trial-balance', { query: { as_at: st.periodDate } });
+                const rows = (result.rows || []).map((line) => ({
+                    cells: [
+                        deskCell(line.code, { strong: true }),
+                        deskCell(line.name),
+                        deskMoney(line.debit, currency),
+                        deskMoney(line.credit, currency),
+                        deskMoney(line.signed, currency),
+                    ],
+                }));
+
+                return [
+                    deskCaption([
+                        `${rows.length} account(s) have moved as at ${asOf} — `,
+                        h('span', { class: 'muted small' }, 'an account sits at zero once its debits and credits cancel out.'),
+                    ], result.balanced ? flags : [...flags, { text: 'Debits and credits do not agree', bad: true }]),
+                    deskTable(TURNED_COLUMNS, rows, {
+                        title: 'Trial balance',
+                        meta: `${money(result.debit || 0, currency)} turned through the ledger`,
+                        empty: 'Nothing has been posted to the ledger yet.',
+                        foot: [
+                            deskCell('Totals'),
+                            deskCell(result.balanced ? 'The sides agree' : 'They do not agree', { plain: true }),
+                            deskMoney(result.debit, currency),
+                            deskMoney(result.credit, currency),
+                            deskMoney((result.debit || 0) - (result.credit || 0), currency),
+                        ],
+                    }),
+                ];
+            }
+
+            if (report === 'profit-and-loss') {
+                const result = await suiteApi('/suite/accounting/reports/profit-and-loss', { query: period });
+                const rows = [
+                    ...(result.income || []).map((line) => accountRow(line, 'Income')),
+                    ...(result.expenses || []).map((line) => accountRow(line, 'Expense')),
+                ];
+
+                return [
+                    deskCaption([
+                        `${rows.length} trading account(s) between ${deskPeriodLabel(period)} — `,
+                        h('span', { class: 'muted small' }, `earned ${money(result.income_total || 0, currency)}, spent ${money(result.expense_total || 0, currency)}.`),
+                    ], result.net < 0 ? [...flags, { text: 'The window closed at a loss', bad: true }] : flags),
+                    deskTable(ACCOUNT_COLUMNS, rows, {
+                        title: 'Profit and loss',
+                        meta: deskPeriodLabel(period),
+                        empty: 'Nothing was earned or spent in this window.',
+                        foot: [
+                            deskCell('Net for the window'),
+                            deskCell(result.margin == null ? 'Nothing earned to weigh against' : `${result.margin}% of what was earned`, { plain: true }),
+                            deskMoney(result.net, currency),
+                        ],
+                    }),
+                ];
+            }
+
+            if (report === 'balance-sheet') {
+                const result = await suiteApi('/suite/accounting/reports/balance-sheet', { query: { as_at: st.periodDate } });
+                const kept = Number(result.retained_earnings) || 0;
+                const rows = [
+                    ...(result.assets || []).map((line) => accountRow(line, 'Asset')),
+                    ...(result.liabilities || []).map((line) => accountRow(line, 'Liability')),
+                    ...(result.equity || []).map((line) => accountRow(line, 'Equity')),
+                ];
+
+                // A profit of nil is not a holding, so it earns no line of its own.
+                if (kept) rows.push({ cells: [deskCell('Retained earnings'), deskCell('Equity'), deskMoney(kept, currency)] });
+
+                return [
+                    deskCaption([
+                        `${money(result.asset_total || 0, currency)} held as at ${asOf} — `,
+                        h('span', { class: 'muted small' }, `against ${money(result.liability_total || 0, currency)} owed and ${money(result.equity_total || 0, currency)} owned, profit kept inside.`),
+                    ], result.balanced ? flags : [...flags, { text: 'The two sides of the sheet do not agree', bad: true }]),
+                    deskTable(ACCOUNT_COLUMNS, rows, {
+                        title: 'Balance sheet',
+                        meta: `As at ${asOf}`,
+                        empty: 'The ledger holds nothing yet.',
+                        foot: [
+                            deskCell('Assets less what is owed and owned'),
+                            deskCell(result.balanced ? 'Should be nil' : 'Should be nil but is not', { plain: true }),
+                            deskMoney((result.asset_total || 0) - (result.liability_total || 0) - (result.equity_total || 0), currency),
+                        ],
+                    }),
+                ];
+            }
+
+            if (report === 'aged') {
+                const side = st.reportSide || 'receivables';
+                const owed = side !== 'payables';
+                const result = await suiteApi('/suite/accounting/reports/aged', { query: { side } });
+                const buckets = Object.entries(result.buckets || {})
+                    .filter(([, value]) => Number(value) > 0)
+                    .map(([key, value]) => `${BUCKET_LABELS[key] || humanLabel(key)} ${money(value, currency)}`)
+                    .join(' · ');
+
+                const rows = (result.rows || []).map((line) => ({
+                    cells: [
+                        deskCell(line.number, { strong: true }),
+                        deskCell(line.party || 'No contact'),
+                        deskCell(line.due_on ? shortDate(line.due_on) : null),
+                        deskCell(line.days_late ? `${line.days_late} day(s)` : 'On time'),
+                        deskCell(BUCKET_LABELS[line.bucket] || humanLabel(line.bucket)),
+                        deskMoney(line.balance, currency),
+                    ],
+                    onclick: () => miniGo({
+                        name: 'suite-document',
+                        title: line.number,
+                        subtitle: line.party || '',
+                        params: { id: line.document_id },
+                    }),
+                }));
+
+                return [
+                    deskCaption([
+                        `${rows.length} open ${owed ? 'invoice' : 'bill'}(s) — `,
+                        h('span', { class: 'muted small' }, buckets || 'Nothing is outstanding on this side.'),
+                    ], result.overdue ? [...flags, { text: `${money(result.overdue, currency)} past its due date`, bad: true }] : flags),
+                    deskTable(AGED_COLUMNS, rows, {
+                        title: owed ? 'Aged receivables' : 'Aged payables',
+                        meta: owed ? 'What customers still owe' : 'What the business still owes',
+                        empty: owed ? 'Every invoice has been paid.' : 'Every bill has been settled.',
+                        foot: [
+                            deskCell('All open'),
+                            deskCell(null),
+                            deskCell(null),
+                            deskCell(null),
+                            deskCell(`${money(result.overdue || 0, currency)} of it late`, { plain: true }),
+                            deskMoney(result.total, currency),
+                        ],
+                    }),
+                ];
+            }
+
+            const result = await suiteApi('/suite/accounting/reports/cash-flow', { query: period });
+            const rows = (result.lines || []).map((line) => ({
+                cells: [
+                    deskCell(humanLabel(line.source || 'journal')),
+                    deskMoney(line.in, currency),
+                    deskMoney(line.out, currency),
+                    deskMoney(line.net, currency),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `Cash between ${deskPeriodLabel(period)} — `,
+                    h('span', { class: 'muted small' }, 'only posted journals touching a money account move what the business can actually spend.'),
+                ], flags),
+                deskTable(CASH_COLUMNS, rows, {
+                    title: 'Cash flow',
+                    meta: `Opened ${money(result.opening || 0, currency)}`,
+                    empty: 'No money moved in this window.',
+                    foot: [
+                        deskCell(`Closing ${money(result.closing || 0, currency)}`),
+                        deskMoney(result.in, currency),
+                        deskMoney(result.out, currency),
+                        deskMoney((result.in || 0) - (result.out || 0), currency),
+                    ],
+                }),
+            ];
+        };
+
+        const drawReport = () => suiteLoad(work, view, () => deskReport(st.report || 'trial-balance'), 'No report lines yet.');
 
         const reload = () => {
             if (st.tab === 'documents') return loadDocuments();
             if (st.tab === 'parties') return loadParties();
             if (st.tab === 'payments') return loadPayments();
-            if (st.tab === 'chart') return loadChart();
             if (st.tab === 'orders') return loadOrders();
             if (st.tab === 'banking') return loadBanking();
             if (st.tab === 'recurring') return loadRecurring();
             if (st.tab === 'tax') return loadTax();
             if (st.tab === 'portal') return loadPortal();
+            if (st.tab === 'chart') return loadChart();
 
             return drawReport();
         };
 
-        tabBar.append(suiteTabs([
-            { value: 'documents', label: 'Documents' },
-            { value: 'parties', label: 'Contacts' },
-            { value: 'payments', label: 'Payments' },
-            { value: 'orders', label: 'Purchases' },
-            { value: 'banking', label: 'Banking' },
-            { value: 'recurring', label: 'Recurring' },
-            { value: 'tax', label: 'Tax' },
-            { value: 'portal', label: 'Portal' },
-            { value: 'chart', label: 'Chart of accounts' },
-            { value: 'reports', label: 'Reports' },
-        ], st, 'tab', () => {
-            drawControls();
-            reload();
-        }, { nav: true, label: 'Parts of Books', panel: list }));
+        const main = h('div', { class: 'suite-desk-main' },
+            head,
+            h('div', { class: 'suite-desk-tabs' }, tabRow),
+            h('div', { class: 'suite-desk-body' }, filters, work));
+
+        const root = h('div', { class: `suite-desk${storage.get(DESK_RAIL_KEY) === '1' ? ' is-rail' : ''}` }, menu.el, main);
 
         drawControls();
         await reload();
 
         return root;
-    }
-
-    async function loadReport(report, currency) {
-        const result = await suiteApi(`/suite/accounting/reports/${report}`, { query: { side: 'receivables' } });
-        const rows = [];
-        const money2 = (value) => money(Number(value) || 0, currency);
-
-        const group = (title, list) => {
-            if (!Array.isArray(list) || !list.length) return;
-            rows.push(h('p', { class: 'suite-report-head' }, title));
-            list.forEach((line) => rows.push(h('div', { class: 'suite-line' },
-                h('span', {}, `${line.code || line.bucket || humanLabel(line.source || '')} ${line.name || line.party || humanLabel(line.source || '')}`),
-                h('strong', {}, money2(line.amount ?? line.balance ?? line.net ?? 0)),
-                line.days_late ? h('span', { class: 'muted small' }, `${line.days_late} days late`) : null,
-                (line.debit || line.credit) ? h('span', { class: 'muted small' }, `${money2(line.debit)} / ${money2(line.credit)}`) : null,
-            )));
-        };
-
-        if (report === 'trial-balance') {
-            group('Accounts', result.rows);
-            rows.push(h('div', { class: 'suite-total' },
-                h('span', {}, `Debits ${money2(result.debit)} · Credits ${money2(result.credit)}`),
-                result.balanced ? pill('Balanced', 'green') : pill('Not balanced', 'red'),
-            ));
-        } else if (report === 'profit-and-loss') {
-            group('Income', result.income);
-            group('Expenses', result.expenses);
-            rows.push(h('div', { class: 'suite-total' },
-                h('span', {}, `Net ${money2(result.net)} of ${money2(result.income_total)} earned`),
-                result.margin != null ? pill(`${result.margin}%`, 'blue') : null,
-            ));
-        } else if (report === 'balance-sheet') {
-            group('Assets', result.assets);
-            group('Liabilities', result.liabilities);
-            group('Equity', result.equity);
-            rows.push(h('div', { class: 'suite-total' },
-                h('span', {}, `${money2(result.asset_total)} held against ${money2(result.liability_total)} owed and ${money2(result.equity_total)} owned`),
-                result.balanced ? pill('Balanced', 'green') : pill('Not balanced', 'red'),
-            ));
-        } else if (report === 'aged') {
-            group('By bucket', result.rows);
-            rows.push(h('div', { class: 'suite-total' },
-                h('span', {}, `${humanLabel(result.side)} total ${money2(result.total)}`),
-                result.overdue ? pill(`${money2(result.overdue)} overdue`, 'red') : pill('Nothing overdue', 'green'),
-            ));
-        } else {
-            group('Movement by source', result.lines);
-            rows.push(h('div', { class: 'suite-total' },
-                h('span', {}, `Opened ${money2(result.opening)}, closed ${money2(result.closing)}`),
-                pill(`In ${money2(result.in)} · Out ${money2(result.out)}`, 'gray'),
-            ));
-        }
-
-        return rows;
     }
 
     function suiteDocumentFormView(kind) {
@@ -11311,7 +13869,7 @@
 
     async function buildSuiteRecurringForm(view) {
         const [documents, rates] = await Promise.all([
-            suiteApi('/suite/accounting/documents', { query: { status: 'all', per_page: 60 } }),
+            suiteApi('/suite/accounting/documents', { query: { status: 'all', per_page: 100 } }),
             suiteApi('/suite/accounting/recurring'),
         ]);
         const template = (documents.data || []).find((doc) => doc.id === Number(view.params?.document_id)) || null;
@@ -11525,7 +14083,7 @@
 
         try {
             party = (await suiteApi(`/suite/accounting/parties/${view.params.id}`)).party;
-            ledger = await suiteApi('/suite/accounting/documents', { query: { party_id: party.id, status: 'open', per_page: 20 } });
+            ledger = await suiteApi('/suite/accounting/documents', { query: { party_id: party.id, status: 'open', per_page: 100 } });
         } catch (error) {
             root.append(miniError(error.message, () => renderMini()));
             return root;
@@ -11565,353 +14123,922 @@
      * only ever counted in the ledger.
      * ------------------------------------------------------------------ */
     async function buildSuiteCrm(view) {
-        const root = h('div', { class: 'mini-wrap' });
-        const st = view.state || (view.state = { tab: 'leads', status: 'new', q: '' });
+        const st = view.state || (view.state = {
+            tab: 'leads',
+            status: 'workable',
+            source: '',
+            owner: '',
+            dstatus: 'open',
+            dpipeline: '',
+            astate: 'open',
+            akind: '',
+            q: '',
+            subject: 'lead',
+            fpipeline: '',
+            rpipeline: '',
+            report: 'funnel',
+            periodDate: deskDayPart(new Date()),
+            periodMode: 'month',
+        });
+
+        /*
+         * The parts of CRM, in the order a sale is asked of them: who might buy,
+         * what they may pay, the promise to come back, what the month is worth,
+         * who gets the next one, what a stage demands before a deal may stand on
+         * it, the copies a list grew, and the two views of the whole.
+         */
+        const PARTS = [
+            { value: 'leads', label: 'Leads', icon: 'user' },
+            { value: 'deals', label: 'Deals', icon: 'handshake' },
+            { value: 'activities', label: 'Follow-ups', icon: 'work' },
+            { value: 'forecast', label: 'Forecast', icon: 'sell' },
+            { value: 'routing', label: 'Assignment', icon: 'route' },
+            { value: 'gates', label: 'Stage gates', icon: 'lock' },
+            { value: 'copies', label: 'Copies', icon: 'copy' },
+            { value: 'reports', label: 'Reports', icon: 'trending_up' },
+        ];
+
+        // The two questions the sales side is asked of the whole. `controls` says
+        // which knob a report actually reads: one pipeline, or one window of days.
+        const REPORT_CHOICES = [
+            { value: 'funnel', label: 'The funnel', controls: 'pipeline' },
+            { value: 'summary', label: 'The window', controls: 'range' },
+        ];
+
+        // A lead's picklists belong to the workspace, not to this file, so the
+        // chips are read from the server. These three keys always answer.
+        const LEAD_STATUS_FALLBACK = [
+            { value: 'workable', label: 'Worth working' },
+            { value: 'all', label: 'Every lead' },
+            { value: 'trashed', label: 'Bin' },
+        ];
+
+        const OWNER_CHOICES = [
+            { value: '', label: 'Anyone' },
+            { value: 'me', label: 'Mine' },
+            { value: 'none', label: 'Nobody yet' },
+        ];
+
+        const DEAL_STATES = [
+            { value: 'open', label: 'Open' },
+            { value: 'won', label: 'Won' },
+            { value: 'lost', label: 'Lost' },
+            { value: 'all', label: 'All' },
+        ];
+
+        const ACTIVITY_STATES = [
+            { value: 'open', label: 'To do' },
+            { value: 'overdue', label: 'Overdue' },
+            { value: 'done', label: 'Done' },
+            { value: 'all', label: 'All' },
+        ];
+
+        const LEAD_COLUMNS = [
+            { label: 'Lead' },
+            { label: 'Source' },
+            { group: 'Fit', label: 'Score' },
+            { group: 'Fit', label: 'Rating' },
+            { group: 'Fit', label: 'Industry' },
+            { group: 'Fit', label: 'Where' },
+            { label: 'Worth', align: 'right' },
+            { label: 'Owner' },
+            { label: 'Added' },
+            { label: 'Standing' },
+        ];
+
+        const DEAL_COLUMNS = [
+            { label: 'Deal' },
+            { label: 'Contact' },
+            { label: 'Stage' },
+            { group: 'Money', label: 'Amount', align: 'right' },
+            { group: 'Money', label: 'Weighted', align: 'right' },
+            { label: 'Closes' },
+            { label: 'Owner' },
+            { label: 'Invoice' },
+            { label: 'Standing' },
+        ];
+
+        const ACTIVITY_COLUMNS = [
+            { label: 'Follow-up' },
+            { label: 'Kind' },
+            { label: 'Due' },
+            { label: 'About' },
+            { label: 'For' },
+            { label: 'Kept on' },
+            { label: 'Standing' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const BUCKET_COLUMNS = [
+            { label: 'Where the money sits' },
+            { label: 'Money', align: 'right' },
+            { label: 'Deals' },
+            { label: 'How it is counted' },
+        ];
+
+        const SEAT_COLUMNS = [
+            { label: 'Seat' },
+            { group: 'Held open', label: 'Deals' },
+            { group: 'Held open', label: 'Money', align: 'right' },
+            { group: 'The month', label: 'Expected', align: 'right' },
+            { group: 'The month', label: 'Committed', align: 'right' },
+            { group: 'The month', label: 'Banked', align: 'right' },
+            { group: 'The month', label: 'Undated' },
+            { label: 'Target', align: 'right' },
+            { label: 'Attainment' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const TARGET_COLUMNS = [
+            { label: 'Whose' },
+            { label: 'For the month' },
+            { label: 'Amount', align: 'right' },
+            { label: 'What is behind it' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const RULE_COLUMNS = [
+            { label: 'Rule' },
+            { label: 'When it speaks' },
+            { group: 'The share', label: 'How' },
+            { group: 'The share', label: 'Pool' },
+            { group: 'The share', label: 'Cap' },
+            { label: 'Handed out' },
+            { label: 'Last' },
+            { label: 'Standing' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const SEAT_LOAD_COLUMNS = [
+            { label: 'Seat' },
+            { label: 'Holding', align: 'right' },
+            { label: 'Standing' },
+        ];
+
+        const GATE_COLUMNS = [
+            { label: 'Pipeline' },
+            { label: 'Stage' },
+            { label: 'Odds' },
+            { label: 'Labels it demands' },
+            { label: 'Least it is worth', align: 'right' },
+            { label: 'Who may move it in' },
+            { label: 'Note' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const COPY_COLUMNS = [
+            { label: 'The lead that stays' },
+            { label: 'Matched on' },
+            { group: 'The set', label: 'Copies' },
+            { group: 'The set', label: 'Oldest on' },
+            { label: 'Worth', align: 'right' },
+            { label: 'The copies' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const STAGE_COLUMNS = [
+            { label: 'Stage' },
+            { label: 'Odds' },
+            { label: 'Deals', align: 'right' },
+            { label: 'Amount', align: 'right' },
+            { label: 'Weighted', align: 'right' },
+        ];
+
+        const WINDOW_COLUMNS = [
+            { label: 'What happened' },
+            { label: 'Count', align: 'right' },
+            { label: 'Money', align: 'right' },
+            { label: 'Read as' },
+        ];
+
+        const BREAKDOWN_COLUMNS = [
+            { label: 'Grouped by' },
+            { label: 'Records', align: 'right' },
+            { label: 'Money', align: 'right' },
+        ];
+
         let crm;
 
         try {
             crm = await suiteApi('/suite/crm');
         } catch (error) {
-            root.append(miniError(error.message, () => renderMini()));
-            return root;
+            return h('div', { class: 'mini-wrap' }, miniError(error.message, () => renderMini()));
         }
 
         const s = crm.summary || {};
+        const follow = crm.activity_counts || {};
         const currency = s.currency || suiteCurrency();
         const canWrite = suiteAppEntry('crm')?.can_write !== false;
-        const actions = [];
+        const pipelines = crm.pipelines || [];
+
+        /*
+         * What the pipeline is unhappy about describes the whole board, not the
+         * rows currently on the screen, so it rides at the top of every part.
+         */
+        const flags = [];
+
+        if (follow.overdue) flags.push({ text: `${follow.overdue} follow-up(s) overdue`, bad: true });
+        if (!pipelines.length) flags.push({ text: 'No pipeline set', bad: true });
+        if ((s.leads?.total || 0) > 0 && !s.leads?.converted) flags.push({ text: 'No lead has become a customer yet' });
+
+        const monthOf = (date) => String(date || '').slice(0, 7);
+        const monthLabel = (period) => new Date(`${period}-01T00:00:00`)
+            .toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+        // A follow-up is a moment, not a day, and being late is a matter of hours.
+        const whenLabel = (iso) => {
+            if (!iso) return null;
+
+            const at = new Date(iso);
+
+            if (Number.isNaN(at.getTime())) return shortDate(iso);
+
+            return `${shortDate(iso)} · ${at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        };
+
+        const pipelineChoices = () => pipelines.map((pipeline) => ({ value: String(pipeline.id), label: pipeline.name }));
+
+        const filters = h('div', { class: 'desk-filterbar' });
+        const work = h('div', { class: 'desk-work' });
+        const partTitle = h('h2', {}, 'Leads');
+
+        const tabRow = suiteTabs(PARTS, st, 'tab', () => {
+            const part = PARTS.find((entry) => entry.value === st.tab) || PARTS[0];
+
+            partTitle.textContent = part.label;
+            st.q = '';
+            menu.draw();
+            drawControls();
+            reload();
+        }, { nav: true, label: 'Parts of CRM', panel: work });
+
+        const menu = deskMenu(
+            'CRM',
+            'user',
+            PARTS,
+            () => PARTS.findIndex((entry) => entry.value === st.tab),
+            (index) => tabRow.children[index].click(),
+            h('button', { class: 'desk-nav-item', type: 'button', onclick: () => closeMiniApps() },
+                svgIcon('back'), h('span', {}, 'Back to the chats')),
+        );
+
+        const headActions = [];
 
         if (canWrite) {
-            actions.push(h('div', { class: 'chip-row' },
-                suiteActionButton('New lead', () => miniGo({ name: 'suite-lead-form', title: 'New lead', subtitle: 'Where did they come from?' }), 'btn-primary'),
-                suiteActionButton('New deal', () => miniGo({ name: 'suite-deal-form', title: 'New deal', subtitle: 'What are you selling, and for how much?' })),
-                suiteActionButton('Schedule work', () => miniGo({ name: 'suite-activity-form', title: 'A follow-up', subtitle: 'A promise to come back' })),
-            ));
+            headActions.push(
+                deskButton('New deal', () => miniGo({
+                    name: 'suite-deal-form', title: 'New deal', subtitle: 'What are you selling, and for how much?',
+                }), { icon: 'handshake' }),
+                deskButton('New lead', () => miniGo({
+                    name: 'suite-lead-form', title: 'New lead', subtitle: 'Where did they come from?',
+                }), { icon: 'plus', primary: true }),
+            );
         }
 
-        root.append(moduleHero({
-            icon: 'user',
-            colors: MODULE_COLORS.crm,
-            eyebrow: 'CRM',
-            title: 'The pipeline',
-            body: 'A lead is somebody worth a conversation; a deal is money that may arrive. Converting a lead writes one contact into Books, and winning a deal raises one invoice — the ledger stays the only place money is counted.',
-            tagline: `${s.leads?.conversion_rate || 0}% of leads became customers`,
-            actions,
-        }));
-
-        root.append(statStrip([
-            ['Leads', `${s.leads?.total || 0}`],
-            ['New', `${s.leads?.new || 0}`],
-            ['Open deals', `${s.deals?.open || 0}`],
-            ['Open value', money(s.deals?.open_amount || 0, currency)],
-            ['Likely', money(s.deals?.weighted_amount || 0, currency)],
-            ['Won', money(s.deals?.won_amount || 0, currency)],
+        headActions.push(deskOverflow([
+            canWrite ? {
+                label: 'Schedule a follow-up',
+                icon: 'work',
+                run: () => miniGo({ name: 'suite-activity-form', title: 'A follow-up', subtitle: 'A promise to come back' }),
+            } : null,
+            canWrite ? { label: 'Guard a stage', icon: 'lock', run: () => miniGo(suiteCrmGateFormView()) } : null,
+            canWrite ? { label: 'Write an assignment rule', icon: 'route', run: () => miniGo(suiteCrmRuleFormView({ subject: st.subject })) } : null,
+            { label: 'Read the pipeline again', icon: 'refresh', run: () => reload() },
         ]));
 
-        const follow = crm.activity_counts || {};
+        const head = h('header', { class: 'suite-desk-head' },
+            partTitle,
+            h('span', { class: 'suite-desk-head-tag' },
+                `${suiteState().home?.workspace?.name || 'The pipeline'} · ${currency} · ${s.deals?.open || 0} open deal(s)`),
+            h('div', { class: 'suite-desk-head-actions' }, ...headActions));
 
-        if (follow.overdue || follow.scheduled) {
-            root.append(miniSection('What is due', h('div', { class: 'suite-note' },
-                h('p', {}, `${follow.scheduled || 0} follow-up(s) scheduled, ${follow.overdue || 0} overdue, ${follow.due_within_3_days || 0} due within three days.`),
-            )));
-        }
+        /* ------------------------------------------------------------------
+         * Each part draws its own line of controls. A window of days belongs
+         * to the parts that read the pipeline by date; the rest are asked
+         * plainly and say so by showing nothing above.
+         * ------------------------------------------------------------------ */
 
-        const tabBar = h('div', { class: 'app-tabbar' });
-        const controls = h('div', { class: 'suite-controls' });
-        const list = h('div', { class: 'svc-list' });
+        const periodControls = (onChange) => [
+            deskDateStep(st, onChange),
+            deskSegmented(DESK_PERIOD_MODES, st, 'periodMode', onChange, 'How wide the window is'),
+        ];
 
-        root.append(miniSection('The board', h('div', {}, tabBar, controls, list)));
+        const chipRow = (label, chips) => h('div', { class: 'desk-filter-row' },
+            h('span', { class: 'desk-filter-row-label' }, label), chips);
 
-        const leadRow = (lead) => svcCard({
-            thumb: svcThumb(null, 'user', MODULE_COLORS.crm),
-            title: lead.name,
-            subtitle: [lead.company, humanLabel(lead.source), lead.phone || lead.email].filter(Boolean).join(' · '),
-            meta: [lead.value ? `Worth ${money(lead.value, currency)}` : null, lead.owner?.name ? `Owned by ${lead.owner.name}` : 'Nobody has claimed it'],
-            badges: [statusPill(lead.status)],
-            onclick: () => miniGo({ name: 'suite-lead', title: lead.name, subtitle: humanLabel(lead.status), params: { id: lead.id } }),
-        });
+        const filtersToggle = (rows) => {
+            const kept = rows.filter(Boolean);
+            const panel = h('div', { class: 'desk-filter-rows' }, ...kept);
+            const button = h('button', { class: 'desk-btn', type: 'button', 'aria-expanded': 'false' }, svgIcon('sort'), 'Filters');
 
-        const dealRow = (deal) => svcCard({
-            thumb: svcThumb(null, 'handshake', MODULE_COLORS.crm),
-            title: deal.name,
-            subtitle: [deal.party?.name, deal.stage?.name, deal.expected_close_on ? `closes ${shortDate(deal.expected_close_on)}` : null].filter(Boolean).join(' · '),
-            price: money(deal.amount, deal.currency),
-            priceSub: `Stage ${deal.probability}% likely · ${money(deal.weighted_amount, deal.currency)} weighted`,
-            badges: [statusPill(deal.status), deal.document ? pill(`Invoice ${deal.document.number}`, 'blue') : null],
-            onclick: () => miniGo({ name: 'suite-deal', title: deal.name, subtitle: deal.stage?.name || '', params: { id: deal.id } }),
-        });
+            if (!kept.length) return null;
 
-        const activityRow = (activity) => svcCard({
-            thumb: svcThumb(null, 'work', MODULE_COLORS.crm),
-            title: activity.title,
-            subtitle: `${humanLabel(activity.kind)} · ${activity.due_at ? shortDate(activity.due_at) : 'no date set'}`
-                + (activity.deal?.name ? ` · ${activity.deal.name}` : (activity.lead?.name ? ` · ${activity.lead.name}` : '')),
-            meta: [activity.assignee?.name ? `For ${activity.assignee.name}` : 'Unassigned'],
-            badges: [activity.done_at ? pill('Done', 'green') : (activity.is_overdue ? pill('Overdue', 'red') : pill('Due', 'orange'))],
-            onclick: canWrite ? () => miniGo({ name: 'suite-activity', title: activity.title, subtitle: humanLabel(activity.kind), params: { id: activity.id } }) : null,
-        });
+            panel.hidden = true;
 
-        const loadLeads = () => suiteLoad(list, view, async () => {
-            const kept = st.view_lead ? { view: st.view_lead } : { status: st.status || undefined };
-            const result = await suiteApi('/suite/crm/leads', { query: { ...kept, q: st.q || undefined, per_page: 30 } });
-            return (result.data || []).map(leadRow);
+            button.onclick = () => {
+                panel.hidden = !panel.hidden;
+                button.setAttribute('aria-expanded', String(!panel.hidden));
+            };
+
+            return [button, panel];
+        };
+
+        const leadChoices = () => {
+            const statuses = (st.options?.statuses || []).filter((row) => row.is_active);
+
+            if (!statuses.length) return LEAD_STATUS_FALLBACK;
+
+            return [
+                { value: 'workable', label: 'Worth working' },
+                ...statuses.map((row) => ({ value: row.key, label: row.label || humanLabel(row.key) })),
+                { value: 'all', label: 'Every lead' },
+                { value: 'trashed', label: 'Bin' },
+            ];
+        };
+
+        const sourceChoices = () => (st.options?.sources || [])
+            .filter((row) => row.is_active)
+            .map((row) => ({ value: row.key, label: row.label || humanLabel(row.key) }));
+
+        /* The chips that narrow a lead are the workspace's own words, so they
+         * arrive a beat after the screen and redraw only their own row. */
+        const loadLeadOptions = () => {
+            if (st.options || st.optionsLoading) return;
+
+            st.optionsLoading = true;
+
+            suiteApi('/suite/crm/leads/options')
+                .then((result) => { st.options = result; })
+                .catch(() => { st.options = { statuses: [], sources: [] }; })
+                .finally(() => {
+                    st.optionsLoading = false;
+                    if (mini.stack[mini.stack.length - 1] === view && st.tab === 'leads') drawControls();
+                });
+        };
+
+        const drawControls = () => {
+            const line = [];
+            const rows = [];
+
+            if (st.tab === 'leads') {
+                line.push(deskSearchInput('Search names, companies or notes', (value) => {
+                    st.q = value;
+                    loadLeads();
+                }, st.q));
+                rows.push(
+                    chipRow('Standing', suiteTabs(leadChoices(), st, 'status', () => {
+                        st.view_lead = null;
+                        loadLeads();
+                    }, { label: 'Which leads' })),
+                    sourceChoices().length ? chipRow('From', suiteTabs(
+                        [{ value: '', label: 'Anywhere' }, ...sourceChoices()], st, 'source', () => {
+                            st.view_lead = null;
+                            loadLeads();
+                        }, { label: 'Where they came from' },
+                    )) : null,
+                    chipRow('Held by', suiteTabs(OWNER_CHOICES, st, 'owner', () => {
+                        st.view_lead = null;
+                        loadLeads();
+                    }, { label: 'Who holds it' })),
+                    chipRow('Lists', suiteViewsBar('lead', st, loadLeads, () => [
+                        { field: 'status', value: st.status },
+                        { field: 'source', value: st.source },
+                    ])),
+                );
+                loadLeadOptions();
+            } else if (st.tab === 'deals') {
+                line.push(deskSearchInput('Search deal names', (value) => {
+                    st.q = value;
+                    loadDeals();
+                }, st.q));
+                rows.push(
+                    chipRow('Standing', suiteTabs(DEAL_STATES, st, 'dstatus', () => {
+                        st.view_deal = null;
+                        loadDeals();
+                    }, { label: 'Which deals' })),
+                    pipelines.length > 1 ? chipRow('Pipeline', suiteTabs(
+                        [{ value: '', label: 'Every pipeline' }, ...pipelineChoices()], st, 'dpipeline', () => {
+                            st.view_deal = null;
+                            loadDeals();
+                        }, { label: 'Which pipeline' },
+                    )) : null,
+                    chipRow('Lists', suiteViewsBar('deal', st, loadDeals, () => [
+                        { field: 'status', value: st.dstatus },
+                        { field: 'pipeline_id', value: st.dpipeline },
+                    ])),
+                );
+            } else if (st.tab === 'activities') {
+                rows.push(
+                    chipRow('Standing', suiteTabs(ACTIVITY_STATES, st, 'astate', loadActivities, { label: 'Which follow-ups' })),
+                    chipRow('Kind', suiteTabs(
+                        [{ value: '', label: 'Any kind' }, ...SUITE_ACTIVITY_KINDS.map((kind) => ({ value: kind, label: humanLabel(kind) }))],
+                        st, 'akind', loadActivities, { label: 'What kind of work' },
+                    )),
+                    chipRow('Asked', h('span', { class: 'muted small' },
+                        'A follow-up is a promise to come back to a lead or a deal. Keeping it is written here; the money it leads to is counted in Books.')),
+                );
+            } else if (st.tab === 'forecast') {
+                line.push(
+                    deskDateStep(st, loadForecast),
+                    pipelines.length > 1 ? suiteTabs(
+                        [{ value: '', label: 'Every pipeline' }, ...pipelineChoices()], st, 'fpipeline', loadForecast, { label: 'Which pipeline' },
+                    ) : null,
+                    canWrite ? deskButton('Set the month’s number', () => miniGo(suiteCrmTargetFormView({ period: monthOf(st.periodDate) })), { icon: 'sell', primary: true }) : null,
+                );
+                rows.push(chipRow('Counted', h('span', { class: 'muted small' },
+                    'Banked money is already won; committed is as sure as the stage says; best case is counted at half. Nothing here counts revenue — that is what Books says.')));
+            } else if (st.tab === 'routing') {
+                st.subject = st.subject || 'lead';
+
+                line.push(
+                    deskSegmented([{ value: 'lead', label: 'Leads' }, { value: 'deal', label: 'Deals' }], st, 'subject', loadRouting, 'Leads or deals'),
+                    canWrite ? deskButton('Hand out the unowned ones', async () => {
+                        const done = await suiteApi('/suite/crm/assignment-rules/balance', { method: 'POST', body: { subject: st.subject } });
+
+                        toast(done.assigned
+                            ? `${done.assigned} placed with a name, ${done.skipped} left for a person.`
+                            : 'Nothing could be placed — no rule speaks for them, or every pool is full.');
+                        loadRouting();
+                    }, { icon: 'route', primary: true }) : null,
+                    canWrite ? deskButton('Write a rule', () => miniGo(suiteCrmRuleFormView({ subject: st.subject })), { icon: 'plus' }) : null,
+                );
+                rows.push(chipRow('Tried', h('span', { class: 'muted small' },
+                    'A rule speaks at capture and when the button is pressed. It never re-hands-out a record a person named an owner for.')));
+            } else if (st.tab === 'gates') {
+                line.push(canWrite
+                    ? deskButton('Guard a stage', () => miniGo(suiteCrmGateFormView()), { icon: 'lock', primary: true })
+                    : null);
+                rows.push(chipRow('Asked', h('span', { class: 'muted small' },
+                    'A gate is asked on the move itself, so a card dragged onto a stage is refused with the reason named — the deal form reads it back too, before anyone is refused.')));
+            } else if (st.tab === 'reports') {
+                // Choosing a report changes the knobs beside it, so the chooser
+                // redraws the bar before it asks the server for the lines.
+                const onReport = () => {
+                    drawControls();
+                    drawReport();
+                };
+                const def = REPORT_CHOICES.find((entry) => entry.value === st.report) || REPORT_CHOICES[0];
+
+                line.push(h('span', { class: 'desk-filter-row-label' }, 'Report'), suiteTabs(REPORT_CHOICES, st, 'report', onReport, { label: 'Which report' }));
+
+                if (def.controls === 'range') line.push(...periodControls(onReport));
+                else if (pipelines.length > 1) {
+                    line.push(suiteTabs(
+                        [{ value: '', label: 'Every pipeline' }, ...pipelineChoices()], st, 'rpipeline', onReport, { label: 'Which pipeline' },
+                    ));
+                }
+            }
+
+            const extras = rows.length ? (filtersToggle(rows) || []) : [];
+
+            filters.replaceChildren(...line.filter(Boolean), ...extras.filter(Boolean));
+        };
+
+        /* ------------------------------------------------------------------
+         * The rows. Every part reads the same way: a line saying what the
+         * table below it is a picture of, then the table.
+         * ------------------------------------------------------------------ */
+
+        const loadLeads = () => suiteLoad(work, view, async () => {
+            const kept = st.view_lead
+                ? { view: st.view_lead }
+                : { status: st.status || 'workable', source: st.source || undefined, owner: st.owner || undefined };
+            const result = await suiteApi('/suite/crm/leads', {
+                query: { ...kept, q: st.q || undefined, per_page: 100 },
+            });
+            const counts = result.meta?.counts || {};
+
+            const rows = (result.data || []).map((lead) => ({
+                onclick: () => miniGo({
+                    name: 'suite-lead', title: lead.name, subtitle: humanLabel(lead.status), params: { id: lead.id },
+                }),
+                cells: [
+                    deskPerson(lead.name, [lead.number, lead.company].filter(Boolean).join(' · ')),
+                    deskCell(humanLabel(lead.source)),
+                    deskCell(String(lead.score || 0), { align: 'right' }),
+                    deskCell(lead.rating ? `${lead.rating} of 5` : null),
+                    deskCell(lead.industry),
+                    deskCell([lead.city, lead.state, lead.country].filter(Boolean).join(' · ')),
+                    deskMoney(lead.value, lead.currency || currency),
+                    deskCell(lead.owner?.name, { sub: lead.owner ? humanLabel(lead.owner.role) : null }),
+                    deskCell(shortDate(lead.created_at)),
+                    h('td', {}, statusPill(lead.status), lead.is_converted ? pill('In Books', 'blue') : null),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${result.meta?.total ?? rows.length} lead(s) in this list — `,
+                    h('span', { class: 'muted small' },
+                        `${s.leads?.new || 0} new and ${s.leads?.converted || 0} converted of ${s.leads?.total || 0} on the board`
+                        + ` (${s.leads?.conversion_rate || 0}%).`
+                        + (counts.trashed ? ` ${counts.trashed} in the bin.` : '')),
+                ], flags),
+                deskTable(LEAD_COLUMNS, rows, { empty: 'No lead matches this filter.' }),
+            ];
         }, 'No lead matches this filter.');
 
-        const loadDeals = () => suiteLoad(list, view, async () => {
-            const kept = st.view_deal ? { view: st.view_deal } : { status: st.status || undefined };
-            const result = await suiteApi('/suite/crm/deals', { query: { ...kept, q: st.q || undefined, per_page: 30 } });
-            return (result.data || []).map(dealRow);
-        }, 'Nothing is in the pipeline yet.');
+        const loadDeals = () => suiteLoad(work, view, async () => {
+            const kept = st.view_deal
+                ? { view: st.view_deal }
+                : { status: st.dstatus || 'open', pipeline_id: st.dpipeline || undefined };
+            const result = await suiteApi('/suite/crm/deals', {
+                query: { ...kept, q: st.q || undefined, per_page: 100 },
+            });
 
-        const loadActivities = () => suiteLoad(list, view, async () => {
-            const result = await suiteApi('/suite/crm/activities', { query: { state: st.status || undefined, per_page: 30 } });
-            return (result.data || []).map(activityRow);
+            const rows = (result.data || []).map((deal) => ({
+                onclick: () => miniGo({
+                    name: 'suite-deal', title: deal.name, subtitle: deal.stage?.name || '', params: { id: deal.id },
+                }),
+                cells: [
+                    deskCell(deal.name, { sub: deal.lead?.name ? `from ${deal.lead.name}` : null, strong: true }),
+                    deskPerson(deal.party?.name || 'No contact', deal.party ? humanLabel(deal.party.kind) : null),
+                    deskCell(deal.stage?.name, { sub: deal.stage ? `${deal.stage.probability}% sure` : null }),
+                    deskMoney(deal.amount, deal.currency || currency),
+                    deskMoney(deal.weighted_amount, deal.currency || currency),
+                    deskCell(deal.expected_close_on ? shortDate(deal.expected_close_on) : null),
+                    deskCell(deal.owner?.name, { sub: deal.owner ? humanLabel(deal.owner.role) : null }),
+                    deskCell(deal.document?.number, { sub: deal.document ? `${money(deal.document.balance, deal.currency || currency)} still owed` : null }),
+                    h('td', {}, statusPill(deal.status), deal.lost_reason ? pill(humanLabel(deal.lost_reason), 'red') : null),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${result.meta?.total ?? rows.length} deal(s) in this list — `,
+                    h('span', { class: 'muted small' },
+                        `${s.deals?.open || 0} open across the pipeline worth ${money(s.deals?.open_amount || 0, currency)},`
+                        + ` weighted to ${money(s.deals?.weighted_amount || 0, currency)}, ${money(s.deals?.won_amount || 0, currency)} won.`),
+                ], flags),
+                deskTable(DEAL_COLUMNS, rows, { empty: 'Nothing is in the pipeline under this filter.' }),
+            ];
+        }, 'Nothing is in the pipeline under this filter.');
+
+        const loadActivities = () => suiteLoad(work, view, async () => {
+            const result = await suiteApi('/suite/crm/activities', {
+                query: { state: st.astate || 'open', kind: st.akind || undefined, per_page: 100 },
+            });
+
+            const rows = (result.data || []).map((activity) => ({
+                onclick: canWrite ? () => miniGo({
+                    name: 'suite-activity', title: activity.title, subtitle: humanLabel(activity.kind), params: { id: activity.id },
+                }) : null,
+                cells: [
+                    deskCell(activity.title, { strong: true }),
+                    deskCell(humanLabel(activity.kind)),
+                    deskCell(activity.due_at ? whenLabel(activity.due_at) : null),
+                    deskCell(activity.deal?.name || activity.lead?.name, {
+                        sub: activity.deal ? 'a deal' : (activity.lead ? 'a lead' : null),
+                    }),
+                    deskCell(activity.assignee?.name, { sub: activity.assignee ? humanLabel(activity.assignee.role) : null }),
+                    deskCell(activity.done_at ? whenLabel(activity.done_at) : null),
+                    h('td', {}, activity.done_at
+                        ? pill('Kept', 'green')
+                        : (activity.is_overdue ? pill('Overdue', 'red') : pill('Due', 'orange'))),
+                    deskActions([
+                        canWrite && activity.done_at
+                            ? deskButton('Reopen', async () => {
+                                await suiteApi(`/suite/crm/activities/${activity.id}/reopen`, { method: 'POST' });
+                                toast('The promise is due again.');
+                                loadActivities();
+                            })
+                            : null,
+                        canWrite && !activity.done_at
+                            ? deskButton('Keep it', async () => {
+                                await suiteApi(`/suite/crm/activities/${activity.id}/complete`, { method: 'POST' });
+                                toast('Noted as kept.');
+                                loadActivities();
+                            }, { primary: true })
+                            : null,
+                    ]),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${result.meta?.total ?? rows.length} follow-up(s) in this list — `,
+                    h('span', { class: 'muted small' },
+                        `${follow.scheduled || 0} scheduled, ${follow.overdue || 0} overdue, ${follow.due_within_3_days || 0} due within three days.`),
+                ], flags),
+                deskTable(ACTIVITY_COLUMNS, rows, { empty: 'Nothing scheduled — every promise kept.' }),
+            ];
         }, 'Nothing scheduled — every promise kept.');
 
         /* The month read forward: what is banked, what the stages say is nearly
          * certain, and the number the owner wrote on the board for it. */
-        const loadForecast = () => suiteLoad(list, view, async () => {
-            const query = { owners: 1 };
-            if (st.period) query.period = `${st.period}-01`;
-            if (st.pipeline) query.pipeline_id = st.pipeline;
-
-            const body = await suiteApi('/suite/crm/forecast', { query });
-            const coin = body.currency || suiteCurrency();
+        const loadForecast = () => suiteLoad(work, view, async () => {
+            const period = monthOf(st.periodDate);
+            const body = await suiteApi('/suite/crm/forecast', {
+                query: { owners: 1, period: `${period}-01`, pipeline_id: st.fpipeline || undefined },
+            });
+            const coin = body.currency || currency;
             const b = body.buckets || {};
             const d = body.deals || {};
             const openAll = (b.open_in_period || 0) + (b.outside || 0) + (b.unscheduled || 0);
 
-            const rows = [statStrip([
-                ['Banked', money(body.won || 0, coin)],
-                ['Expected', money(body.expected || 0, coin)],
-                ['Optimistic', money(body.optimistic || 0, coin)],
-                ['Weighted', money(body.weighted || 0, coin)],
-                ['Target', body.target ? money(body.target, coin) : 'Not set'],
-                ['Attainment', body.attainment == null ? '—' : `${body.attainment}%`],
-            ])];
+            const bucketRows = [
+                {
+                    cells: [
+                        deskCell('Banked', { sub: 'Closed as won in the month', strong: true }),
+                        deskMoney(body.won || 0, coin),
+                        deskCell(null),
+                        deskCell('Counted whole — it has already happened'),
+                    ],
+                },
+                {
+                    cells: [
+                        deskCell(`Committed — ${body.committed_at}% sure or surer`, { strong: true }),
+                        deskMoney(b.committed || 0, coin),
+                        deskCell(String(d.committed || 0)),
+                        deskCell('Counted whole in the expected line'),
+                    ],
+                },
+                {
+                    cells: [
+                        deskCell(`Best case — ${body.best_case_at} to ${Number(body.committed_at) - 1}%`, { strong: true }),
+                        deskMoney(b.best_case || 0, coin),
+                        deskCell(String(d.best_case || 0)),
+                        deskCell('Counted at half, and whole only in the optimistic line'),
+                    ],
+                },
+                {
+                    cells: [
+                        deskCell('Still early', { strong: true }),
+                        deskMoney(b.pending || 0, coin),
+                        deskCell(String(d.pending || 0)),
+                        deskCell('Only in the optimistic line'),
+                    ],
+                },
+                {
+                    cells: [
+                        deskCell('No close date set', { strong: true }),
+                        deskMoney(b.unscheduled || 0, coin),
+                        deskCell(String(d.unscheduled || 0)),
+                        deskCell('A month cannot be forecast against it'),
+                    ],
+                },
+                {
+                    cells: [
+                        deskCell('Expected in another month', { strong: true }),
+                        deskMoney(b.outside || 0, coin),
+                        deskCell(null),
+                        deskCell('Open, but asked for elsewhere'),
+                    ],
+                },
+            ];
 
-            rows.push(h('p', { class: 'suite-report-head' },
-                h('span', {}, `Where ${shortDate(body.from)} stands`),
-                h('span', { class: 'muted small' }, `${d.open || 0} deal(s) open · ${d.in_period || 0} expected in the month`),
-            ));
-            rows.push(suiteLine(`Committed — ${body.committed_at}% sure or surer`, money(b.committed || 0, coin), `${d.committed || 0} deal(s), counted whole`));
-            rows.push(suiteLine(`Best case — ${body.best_case_at} to ${body.committed_at - 1}%`, money(b.best_case || 0, coin), `${d.best_case || 0} deal(s), counted at half`));
-            rows.push(suiteLine('Still early', money(b.pending || 0, coin), `${d.pending || 0} deal(s), only in the optimistic line`));
-            rows.push(suiteLine('No close date set', money(b.unscheduled || 0, coin), `${d.unscheduled || 0} deal(s) nobody has placed in a month`));
-            rows.push(suiteLine('Expected in another month', money(b.outside || 0, coin)));
-            rows.push(suiteLine('Everything open', money(openAll, coin), `${money(b.open_in_period || 0, coin)} of it asked for this month`));
-
-            if (body.target) {
-                rows.push(h('div', { class: 'suite-note' }, h('p', {}, body.gap
-                    ? `Expected money is ${money(body.gap, coin)} short of the ${money(body.target, coin)} the month was set at.`
-                    : `Expected money reaches the ${money(body.target, coin)} the month was set at.`)));
-            }
-
-            const seats = body.owners || [];
-
-            if (seats.length) {
-                rows.push(h('p', { class: 'suite-report-head' },
-                    h('span', {}, 'Seat by seat'),
-                    canWrite ? suiteActionButton('Set a target', () => miniGo(suiteCrmTargetFormView({ period: st.period })), 'btn-secondary') : null,
-                ));
-
-                seats.forEach((seat) => {
-                    if (!seat.open_deals && !seat.won && !seat.target) return;
-
-                    rows.push(h('div', { class: 'svc-card' },
-                        h('div', { class: 'svc-body' },
-                            h('strong', {}, seat.name),
-                            h('p', { class: 'muted small' }, `${humanLabel(seat.role)} · ${seat.open_deals} open (${money(seat.open_amount, coin)})`
-                                + `${seat.in_period ? ` · ${seat.in_period} in the month` : ''}`
-                                + `${seat.unscheduled ? ` · ${seat.unscheduled} undated` : ''}`),
-                            h('p', { class: 'muted small' }, `Banked ${money(seat.won, coin)} · committed ${money(seat.committed, coin)} · expected ${money(seat.expected, coin)}`),
-                        ),
-                        h('div', { class: 'chip-row' },
-                            seat.target
-                                ? pill(`${money(seat.expected, coin)} of ${money(seat.target, coin)} · ${seat.attainment}%`,
-                                    seat.attainment >= 100 ? 'green' : (seat.attainment >= 70 ? 'orange' : 'red'))
-                                : pill('No target for the month'),
-                            canWrite ? suiteActionButton(seat.target ? 'Change target' : 'Set target',
-                                () => miniGo(suiteCrmTargetFormView({ period: st.period, member: seat })), 'btn-secondary') : null,
-                        ),
-                    ));
-                });
-            }
+            const seats = (body.owners || []).filter((seat) => seat.open_deals || seat.won || seat.target);
+            const seatRows = seats.map((seat) => ({
+                cells: [
+                    deskPerson(seat.name, humanLabel(seat.role)),
+                    deskCell(String(seat.open_deals)),
+                    deskMoney(seat.open_amount, coin),
+                    deskMoney(seat.expected, coin),
+                    deskMoney(seat.committed, coin),
+                    deskMoney(seat.won, coin),
+                    deskCell(String(seat.unscheduled)),
+                    seat.target ? deskMoney(seat.target, coin) : deskCell('None set', { align: 'right' }),
+                    h('td', {}, seat.attainment == null
+                        ? pill('No target for the month')
+                        : pill(`${seat.attainment}%`, seat.attainment >= 100 ? 'green' : (seat.attainment >= 70 ? 'orange' : 'red'))),
+                    deskActions([canWrite ? deskButton(seat.target ? 'Change' : 'Set target',
+                        () => miniGo(suiteCrmTargetFormView({ period, member: { member_id: seat.member_id } }))) : null]),
+                ],
+            }));
 
             const targets = body.targets || [];
-
-            if (targets.length) {
-                rows.push(h('p', { class: 'suite-report-head' }, h('span', {}, 'Every target still on the board')));
-
-                targets.forEach((target) => rows.push(h('div', { class: 'suite-line-row' },
-                    h('span', {}, `${target.for_everyone ? 'Everyone' : (target.member || `Seat ${target.member_id}`)} · ${shortDate(target.period)} · ${money(target.amount, target.currency || coin)}`),
-                    target.note ? h('span', { class: 'muted small' }, target.note) : null,
-                    canWrite ? suiteActionButton('Clear it', async () => {
+            const targetRows = targets.map((target) => ({
+                cells: [
+                    deskCell(target.for_everyone ? 'Everyone together' : (target.member || `Seat ${target.member_id}`), { strong: true }),
+                    deskCell(shortDate(target.period)),
+                    deskMoney(target.amount, target.currency || coin),
+                    deskCell(target.note),
+                    deskActions([canWrite ? deskButton('Clear it', async () => {
                         if (!window.confirm('Take this month’s target off the board? The forecast keeps working; only the number it is read against goes.')) return;
+
                         await suiteApi(`/suite/crm/forecast/targets/${target.id}`, { method: 'DELETE' });
                         toast('The target is off the board.');
                         loadForecast();
-                    }) : null,
-                )));
-            }
+                    }) : null]),
+                ],
+            }));
 
-            return rows;
+            const short = body.gap ? money(body.gap, coin) : null;
+            const outFlags = short
+                ? [...flags, { text: `${short} short of the month’s number`, bad: true }]
+                : flags;
+
+            return [
+                deskCaption([
+                    `${monthLabel(period)} — `,
+                    h('span', { class: 'muted small' },
+                        `expected ${money(body.expected || 0, coin)} of a ${body.target ? money(body.target, coin) : 'unset'} target`
+                        + `${body.attainment == null ? '' : ` (${body.attainment}%)`}, optimistic ${money(body.optimistic || 0, coin)},`
+                        + ` weighted ${money(body.weighted || 0, coin)} across ${d.open || 0} open deal(s).`),
+                ], outFlags),
+                deskTable(BUCKET_COLUMNS, bucketRows, {
+                    title: 'The month, bucket by bucket',
+                    meta: `${d.in_period || 0} deal(s) asked for in ${monthLabel(period)}`,
+                    empty: 'No deal is open, so there is nothing to forecast yet.',
+                    foot: [
+                        deskCell('Everything open'),
+                        deskMoney(openAll, coin),
+                        deskCell(String(d.open || 0)),
+                        deskCell(`${money(b.open_in_period || 0, coin)} of it asked for this month`, { plain: true }),
+                    ],
+                }),
+                seatRows.length
+                    ? deskTable(SEAT_COLUMNS, seatRows, {
+                        title: 'Seat by seat',
+                        meta: `${seats.length} seat(s) holding work`,
+                        empty: 'Nobody is holding a deal yet.',
+                        foot: [
+                            deskCell('All seats'),
+                            deskCell(String(seats.reduce((sum, seat) => sum + (seat.open_deals || 0), 0))),
+                            deskMoney(seats.reduce((sum, seat) => sum + (seat.open_amount || 0), 0), coin),
+                            deskMoney(seats.reduce((sum, seat) => sum + (seat.expected || 0), 0), coin),
+                            deskMoney(seats.reduce((sum, seat) => sum + (seat.committed || 0), 0), coin),
+                            deskMoney(seats.reduce((sum, seat) => sum + (seat.won || 0), 0), coin),
+                            deskCell(String(seats.reduce((sum, seat) => sum + (seat.unscheduled || 0), 0))),
+                            deskMoney(seats.reduce((sum, seat) => sum + (seat.target || 0), 0), coin),
+                            deskCell(null),
+                            deskCell(null),
+                        ],
+                    })
+                    : null,
+                targetRows.length
+                    ? deskTable(TARGET_COLUMNS, targetRows, {
+                        title: 'Every target still on the board',
+                        meta: `${targets.length} written`,
+                        empty: 'No month has a number written against it.',
+                    })
+                    : null,
+            ].filter(Boolean);
         }, 'No deal is open, so there is nothing to forecast yet.');
 
-        const ruleSentence = (rule) => {
-            const wanted = rule.match_field
-                ? `a ${rule.subject}'s ${humanLabel(rule.match_field)} ${
-                    rule.match_operator === 'is_not' ? 'is not'
-                        : (rule.match_operator === 'is_empty' ? 'is blank' : 'is')} ${rule.match_operator === 'is_empty' ? '' : `“${rule.match_value}”`}`.trimEnd()
-                : 'anything at all arrives';
-            const how = rule.strategy === 'least_loaded' ? 'hand it to whoever is holding the least' : 'hand it out in turn';
-            const pool = (rule.members || []).map((member) => member.name || `Seat ${member.id}`);
+        const ruleCondition = (rule) => {
+            if (!rule.match_field || rule.match_operator === 'any') return 'Anything at all';
 
-            return `When ${wanted}, ${how}${rule.max_open ? `, nobody past ${rule.max_open} open at a time` : ''} — ${
-                pool.length === 1 ? `${pool[0]} alone` : `between ${pool.join(', ')}`}.`;
+            if (rule.match_operator === 'is_empty') return `${humanLabel(rule.match_field)} is blank`;
+
+            const verb = rule.match_operator === 'is_not' ? 'is not' : 'is';
+
+            return `${humanLabel(rule.match_field)} ${verb} “${rule.match_value}”`;
         };
 
         /* Who the next lead belongs to, decided once instead of at every capture. */
-        const loadRouting = () => suiteLoad(list, view, async () => {
+        const loadRouting = () => suiteLoad(work, view, async () => {
             const subject = st.subject || 'lead';
             const body = await suiteApi('/suite/crm/assignment-rules', { query: { subject } });
             const rules = body.rules || [];
-            const rows = [h('p', { class: 'muted small' }, body.unowned
-                ? `${body.unowned} ${subject}${body.unowned === 1 ? '' : 's'} waiting with nobody's name on them.`
-                : `Every workable ${subject} already has a name on it.`)];
+            const seats = body.seats || [];
 
-            rows.push(h('p', { class: 'suite-report-head' }, h('span', {}, 'What each seat is holding')));
+            const ruleRows = rules.map((rule, index) => ({
+                cells: [
+                    deskCell(`${index + 1}. ${rule.name}`, { strong: true }),
+                    deskCell(ruleCondition(rule)),
+                    deskCell(rule.strategy === 'least_loaded' ? 'Whoever holds the least' : 'In turn'),
+                    deskCell((rule.members || []).map((member) => member.name || `Seat ${member.id}`).join(', ') || 'Nobody named'),
+                    deskCell(rule.max_open ? String(rule.max_open) : null),
+                    deskCell(rule.assigned_count ? `${rule.assigned_count} record(s)` : 'Never had to decide', {
+                        sub: rule.last_assigned_at ? shortDate(rule.last_assigned_at.slice(0, 10)) : null,
+                    }),
+                    h('td', {}, statusPill(rule.is_active ? 'active' : 'draft')),
+                    deskActions([
+                        canWrite ? deskButton(rule.is_active ? 'Stop' : 'Start', async () => {
+                            await suiteApi(`/suite/crm/assignment-rules/${rule.id}`, { method: 'PATCH', body: { is_active: !rule.is_active } });
+                            toast(rule.is_active ? 'The rule sits out now.' : 'The rule speaks again.');
+                            loadRouting();
+                        }) : null,
+                        canWrite ? deskButton('Edit', () => miniGo(suiteCrmRuleFormView({ subject, id: rule.id }))) : null,
+                        canWrite ? deskOverflow([
+                            canWrite && rules.length > 1 ? { label: 'Earlier', run: () => moveRule(rule, rules, -1) } : null,
+                            canWrite && rules.length > 1 ? { label: 'Later', run: () => moveRule(rule, rules, 1) } : null,
+                            canWrite ? {
+                                label: 'Take it off',
+                                run: async () => {
+                                    if (!window.confirm(`Take ${rule.name} off the list? The records it already dealt out keep the names they have.`)) return;
 
-            (body.seats || []).forEach((seat) => rows.push(suiteLine(
-                `${seat.name} · ${humanLabel(seat.role)}`,
-                `${seat.holding} held`,
-                seat.holding === 0 ? 'Free to take the next one' : null,
-            )));
+                                    await suiteApi(`/suite/crm/assignment-rules/${rule.id}`, { method: 'DELETE' });
+                                    toast('The rule is gone; what it handed out stayed.');
+                                    loadRouting();
+                                },
+                            } : null,
+                        ]) : null,
+                    ]),
+                ],
+            }));
 
-            rows.push(h('p', { class: 'suite-report-head' },
-                h('span', {}, `Rules, tried in order (${rules.length})`),
-                canWrite ? suiteActionButton('Write a rule', () => miniGo(suiteCrmRuleFormView({ subject })), 'btn-secondary') : null,
-            ));
+            const seatRows = seats.map((seat) => ({
+                cells: [
+                    deskPerson(seat.name, humanLabel(seat.role)),
+                    deskCell(String(seat.holding), { align: 'right' }),
+                    deskCell(seat.holding === 0 ? 'Free to take the next one' : null),
+                ],
+            }));
 
-            if (!rules.length) {
-                rows.push(h('p', { class: 'muted small' },
-                    'Nothing is dealt out yet, so a lead keeps whoever typed it in.'));
-            }
-
-            rules.forEach((rule, index) => rows.push(h('div', { class: 'svc-card' },
-                h('div', { class: 'svc-body' },
-                    h('strong', {}, `${index + 1}. ${rule.name}`),
-                    h('p', { class: 'muted small' }, ruleSentence(rule)),
-                    h('p', { class: 'muted small' }, rule.assigned_count
-                        ? `${rule.assigned_count} record(s) handed out${rule.last_assigned_at ? ` · last ${shortDate(rule.last_assigned_at.slice(0, 10))}` : ''}`
-                        : 'Has never had to decide anything.'),
-                ),
-                h('div', { class: 'chip-row' },
-                    statusPill(rule.is_active ? 'active' : 'draft'),
-                    canWrite ? suiteActionButton(rule.is_active ? 'Stop' : 'Start', async () => {
-                        await suiteApi(`/suite/crm/assignment-rules/${rule.id}`, { method: 'PATCH', body: { is_active: !rule.is_active } });
-                        toast(rule.is_active ? 'The rule sits out now.' : 'The rule speaks again.');
-                        loadRouting();
-                    }) : null,
-                    canWrite && rules.length > 1 ? suiteActionButton('Earlier', () => moveRule(rule, rules, -1), 'btn-secondary') : null,
-                    canWrite && rules.length > 1 ? suiteActionButton('Later', () => moveRule(rule, rules, 1), 'btn-secondary') : null,
-                    canWrite ? suiteActionButton('Edit', () => miniGo(suiteCrmRuleFormView({ subject, id: rule.id })), 'btn-secondary') : null,
-                    canWrite ? suiteActionButton('Take it off', async () => {
-                        if (!window.confirm(`Take ${rule.name} off the list? The records it already dealt out keep the names they have.`)) return;
-                        await suiteApi(`/suite/crm/assignment-rules/${rule.id}`, { method: 'DELETE' });
-                        toast('The rule is gone; what it handed out stayed.');
-                        loadRouting();
-                    }) : null,
-                ),
-            )));
-
-            return rows;
+            return [
+                deskCaption([
+                    `${rules.length} rule(s) for ${subject}s, tried in order — `,
+                    h('span', { class: 'muted small' }, body.unowned
+                        ? `${body.unowned} ${subject}${body.unowned === 1 ? '' : 's'} waiting with nobody's name on them.`
+                        : `Every workable ${subject} already has a name on it.`),
+                ], body.unowned ? [...flags, { text: `${body.unowned} ${subject}(s) unowned` }] : flags),
+                deskTable(RULE_COLUMNS, ruleRows, {
+                    title: 'Rules',
+                    meta: canWrite ? 'A new rule speaks from the next record onwards' : null,
+                    empty: 'Nothing is dealt out yet, so a lead keeps whoever typed it in.',
+                }),
+                deskTable(SEAT_LOAD_COLUMNS, seatRows, {
+                    title: 'What each seat is holding',
+                    empty: 'No seat in this workspace may hold a record.',
+                    foot: [
+                        deskCell(`${seats.length} seat(s)`),
+                        deskCell(String(seats.reduce((sum, seat) => sum + (seat.holding || 0), 0)), { align: 'right' }),
+                        deskCell(body.unowned ? `${body.unowned} still without a name` : 'Nothing left unowned', { plain: true }),
+                    ],
+                }),
+            ];
         }, 'No rule deals records out yet.');
 
         /* What a stage demands before a deal is allowed to stand in it. */
-        const loadGates = () => suiteLoad(list, view, async () => {
+        const loadGates = () => suiteLoad(work, view, async () => {
             const body = await suiteApi('/suite/crm/stage-gates');
             const byStage = new Map((body.gates || []).map((gate) => [gate.stage_id, gate]));
-            const rows = [h('p', { class: 'muted small' },
-                'A gate is asked on the move itself, so a card dragged across the board is refused with the reason named — the deal form reads it back, too, before anyone is refused.')];
+
+            const rows = [];
 
             (body.pipelines || []).forEach((pipeline) => {
-                rows.push(h('p', { class: 'suite-report-head' }, h('span', {}, pipeline.name)));
-
                 (pipeline.stages || []).forEach((stage) => {
                     const gate = byStage.get(stage.id);
 
-                    if (!gate) {
-                        rows.push(h('div', { class: 'suite-line-row' },
-                            h('span', {}, `${stage.name}${stage.is_won ? ' · won' : (stage.is_lost ? ' · lost' : ` · ${stage.probability}%`)}`),
-                            h('span', { class: 'muted small' }, 'Nothing is asked'),
-                            canWrite ? suiteActionButton('Set what it demands',
-                                () => miniGo(suiteCrmGateFormView({ pipeline_id: pipeline.id, stage_id: stage.id }))) : null,
-                        ));
-                        return;
-                    }
+                    rows.push({
+                        cells: [
+                            deskCell(pipeline.name, { sub: pipeline.is_default ? 'The default board' : null }),
+                            deskCell(stage.name, {
+                                sub: stage.is_won ? 'Where a deal is won' : (stage.is_lost ? 'Where a deal is given up' : null),
+                                strong: true,
+                            }),
+                            deskCell(`${stage.probability}%`),
+                            deskCell((gate?.required_labels || []).join(', ')),
+                            gate?.min_amount ? deskMoney(gate.min_amount, gate.currency || currency) : deskCell(null),
+                            deskCell(gate ? ((gate.allowed_roles || []).map(humanLabel).join(' / ') || 'Anyone who works the board') : null),
+                            deskCell(gate?.note, { sub: gate?.allowed_from_names?.length ? `only from ${gate.allowed_from_names.join(' / ')}` : null }),
+                            deskActions([
+                                canWrite && gate ? deskButton('Change', () => miniGo(suiteCrmGateFormView({ id: gate.id }))) : null,
+                                canWrite && gate ? deskButton('Take it off', async () => {
+                                    if (!window.confirm(`Stop asking anything before a deal enters ${stage.name}? Sellers will be able to move freely into it.`)) return;
 
-                    const asks = gateDemand(gate);
-
-                    rows.push(h('div', { class: 'svc-card' },
-                        h('div', { class: 'svc-body' },
-                            h('strong', {}, `Before a deal enters ${stage.name}`),
-                            h('p', { class: 'muted small' }, `The stage asks for ${asks}.`),
-                            gate.note ? h('p', { class: 'muted small' }, gate.note) : null,
-                        ),
-                        h('div', { class: 'chip-row' },
-                            canWrite ? suiteActionButton('Change', () => miniGo(suiteCrmGateFormView({ id: gate.id })), 'btn-secondary') : null,
-                            canWrite ? suiteActionButton('Take it off', async () => {
-                                if (!window.confirm(`Stop asking anything before a deal enters ${stage.name}? Sellers will be able to move freely into it.`)) return;
-                                await suiteApi(`/suite/crm/stage-gates/${gate.id}`, { method: 'DELETE' });
-                                toast('The stage asks nothing now.');
-                                loadGates();
-                            }) : null,
-                        ),
-                    ));
+                                    await suiteApi(`/suite/crm/stage-gates/${gate.id}`, { method: 'DELETE' });
+                                    toast('The stage asks nothing now.');
+                                    loadGates();
+                                }) : null,
+                                canWrite && !gate ? deskButton('Set what it demands',
+                                    () => miniGo(suiteCrmGateFormView({ pipeline_id: pipeline.id, stage_id: stage.id })), { primary: true }) : null,
+                            ]),
+                        ],
+                    });
                 });
             });
 
-            return rows;
+            const guarded = (body.gates || []).length;
+
+            return [
+                deskCaption([
+                    `${rows.length} stage(s) across ${(body.pipelines || []).length} pipeline(s) — `,
+                    h('span', { class: 'muted small' }, `${guarded} ask for something before a deal may stand on them; the rest let a card through.`),
+                ], flags),
+                deskTable(GATE_COLUMNS, rows, { empty: 'No pipeline has stages to guard yet.' }),
+            ];
         }, 'No pipeline has stages to guard yet.');
 
         /* The copies a list grew, gathered into sets and folded back into one. */
-        const loadCopies = () => suiteLoad(list, view, async () => {
+        const loadCopies = () => suiteLoad(work, view, async () => {
             const body = await suiteApi('/suite/crm/leads/duplicates');
             const groups = body.groups || [];
 
-            if (!groups.length) {
-                return [h('div', { class: 'suite-note' }, h('p', {},
-                    'Nothing on the list repeats itself — no two leads share an email, a phone number or a name at the same company.'))];
-            }
+            const rows = groups.map((group) => {
+                const keeper = group.leads.find((lead) => lead.id === group.keep_id) || group.leads[0];
+                const copies = group.leads.filter((lead) => lead.id !== keeper.id);
+                const batch = copies.slice(0, 10);
 
-            return [
-                h('p', { class: 'muted small' },
-                    `${body.leads} duplicate lead(s) in ${body.sets} set(s). Folding never deletes: the copies are filed as duplicates of the lead you keep, and their calls, deals, tags and answers come across.`),
-                ...groups.map((group) => {
-                    const keeper = group.leads.find((lead) => lead.id === group.keep_id) || group.leads[0];
-                    const copies = group.leads.filter((lead) => lead.id !== keeper.id);
-                    const batch = copies.slice(0, 9);
-
-                    return h('div', { class: 'svc-card' },
-                        h('div', { class: 'svc-body' },
-                            h('strong', {}, `Keep ${keeper.name}${keeper.company ? ` · ${keeper.company}` : ''}`),
-                            h('p', { class: 'muted small' }, `Matched on ${group.matched_by.join(' and ')}.`),
-                            h('p', { class: 'muted small' }, `${keeper.number} is the oldest of the set (${shortDate(group.oldest_on)})${keeper.owner ? ` and sits with ${keeper.owner}` : ''}.`),
-                            h('div', { class: 'suite-lines' }, copies.map((copy) => h('div', { class: 'suite-line' },
-                                h('span', {}, `${copy.number} · ${copy.name}${copy.company ? ` · ${copy.company}` : ''}`),
-                                h('strong', {}, humanLabel(copy.status)),
-                                h('span', { class: 'muted small' }, copy.owner || 'Nobody has claimed it'),
-                            ))),
-                            copies.length > batch.length
-                                ? h('p', { class: 'muted small' }, `One fold takes nine copies: ${copies.length - batch.length} wait for a second pass.`)
+                return {
+                    cells: [
+                        deskPerson(keeper.name, [keeper.number, keeper.company].filter(Boolean).join(' · ')),
+                        deskCell(group.matched_by.join(', ')),
+                        deskCell(String(copies.length)),
+                        deskCell(shortDate(group.oldest_on)),
+                        deskMoney(keeper.value || 0, currency),
+                        deskCell(copies.map((copy) => copy.name).join(', '), {
+                            sub: copies.length > batch.length
+                                ? `one fold takes ten; ${copies.length - batch.length} wait for a second pass`
                                 : null,
-                        ),
-                        h('div', { class: 'chip-row' },
-                            suiteActionButton('Open the keeper', () => miniGo({
+                        }),
+                        deskActions([
+                            deskButton('Open the keeper', () => miniGo({
                                 name: 'suite-lead', title: keeper.name, subtitle: humanLabel(keeper.status), params: { id: keeper.id },
-                            }), 'btn-secondary'),
-                            canWrite ? suiteActionButton(`Fold ${batch.length} in`, async () => {
+                            })),
+                            canWrite ? deskButton(`Fold ${batch.length} in`, async () => {
                                 if (!window.confirm(`Keep ${keeper.name} and file ${batch.length} copy/copies as duplicates of it — ${batch.map((copy) => copy.name).join(', ')}? Nothing is deleted; their work moves to ${keeper.name}.`)) return;
 
                                 const done = await suiteApi(`/suite/crm/leads/${keeper.id}/merge`, {
@@ -11923,12 +15050,208 @@
                                     + (done.moved?.activities ? ` · ${done.moved.activities} call(s) came across` : '')
                                     + '.');
                                 loadCopies();
-                            }, 'btn-primary') : null,
-                        ),
-                    );
+                            }, { primary: true }) : null,
+                        ]),
+                    ],
+                };
+            });
+
+            return [
+                deskCaption([
+                    `${body.leads || 0} duplicate lead(s) in ${body.sets || 0} set(s) — `,
+                    h('span', { class: 'muted small' },
+                        'folding never deletes: the copies are filed as duplicates of the lead you keep, and their calls, deals, tags and answers come across.'),
+                ], rows.length ? [...flags, { text: `${body.sets} set(s) to fold` }] : flags),
+                deskTable(COPY_COLUMNS, rows, {
+                    empty: 'Nothing on the list repeats itself — no two leads share an email, a phone number or a name at the same company.',
                 }),
             ];
         }, 'The lead list holds no copies.');
+
+        // The window report groups open money by stage id, so the ids are read
+        // back as the names the board actually uses.
+        const stageBreakdown = async (lines, coin) => {
+            if (!lines.length) return [];
+
+            if (!st.stageNames) {
+                st.stageNames = await suiteApi('/suite/crm/pipelines')
+                    .then((result) => new Map((result.data || result.pipelines || [])
+                        .flatMap((pipeline) => (pipeline.stages || []).map((stage) => [String(stage.id), stage.name]))))
+                    .catch(() => new Map());
+            }
+
+            return lines.map((line) => ({
+                cells: [
+                    deskCell(st.stageNames.get(String(line.key)) || `Stage ${line.key}`, { strong: true }),
+                    deskCell(String(line.count), { align: 'right' }),
+                    deskMoney(line.amount, coin),
+                ],
+            }));
+        };
+
+        /* ------------------------------------------------------------------
+         * A report is one dense table with its total under the rows. Revenue is
+         * not counted here: a won deal bills through Books, and only Books says
+         * whether that money was earned.
+         * ------------------------------------------------------------------ */
+
+        const deskReport = async () => {
+            if (st.report === 'summary') {
+                const period = deskPeriod(st);
+                const body = await suiteApi('/suite/crm/reports/summary', { query: period });
+                const sum = body.summary || {};
+                const coin = sum.currency || currency;
+                const l = sum.leads || {};
+                const d = sum.deals || {};
+                const a = sum.activities || {};
+
+                const rows = [
+                    {
+                        cells: [
+                            deskCell('Leads taken in', { strong: true }),
+                            deskCell(String(l.in_window || 0), { align: 'right' }),
+                            deskCell(null),
+                            deskCell(`${l.total || 0} on the board overall, ${l.conversion_rate || 0}% of them became customers`),
+                        ],
+                    },
+                    {
+                        cells: [
+                            deskCell('Leads worth working', { strong: true }),
+                            deskCell(String(l.new || 0), { align: 'right' }),
+                            deskCell(null),
+                            deskCell(`${l.qualified || 0} qualified, ${l.converted || 0} converted`),
+                        ],
+                    },
+                    {
+                        cells: [
+                            deskCell('Deals open now', { strong: true }),
+                            deskCell(String(d.open || 0), { align: 'right' }),
+                            deskMoney(d.open_amount, coin),
+                            deskCell(`weighted to ${money(d.weighted_amount || 0, coin)} by the odds on each stage`),
+                        ],
+                    },
+                    {
+                        cells: [
+                            deskCell('Deals won in the window', { strong: true }),
+                            deskCell(String(d.won || 0), { align: 'right' }),
+                            deskMoney(d.won_amount, coin),
+                            deskCell('each one billed through Books, not counted as revenue here'),
+                        ],
+                    },
+                    {
+                        cells: [
+                            deskCell('Deals lost in the window', { strong: true }),
+                            deskCell(String(d.lost || 0), { align: 'right' }),
+                            deskCell(null),
+                            deskCell('given up, and open again only if a person reopens it'),
+                        ],
+                    },
+                    {
+                        cells: [
+                            deskCell('Follow-ups outstanding', { strong: true }),
+                            deskCell(String(a.outstanding || 0), { align: 'right' }),
+                            deskCell(null),
+                            deskCell(`${a.overdue || 0} past their hour`),
+                        ],
+                    },
+                    {
+                        cells: [
+                            deskCell('Follow-ups kept in the window', { strong: true }),
+                            deskCell(String(a.done_in_window || 0), { align: 'right' }),
+                            deskCell(null),
+                            deskCell('the work that was promised and done'),
+                        ],
+                    },
+                ];
+
+                const sourceRows = (l.by_source || []).map((line) => ({
+                    cells: [
+                        deskCell(humanLabel(line.key), { strong: true }),
+                        deskCell(String(line.count), { align: 'right' }),
+                        deskMoney(line.amount, coin),
+                    ],
+                }));
+
+                const stageRows = await stageBreakdown(d.by_stage || [], coin);
+
+                return [
+                    deskCaption([
+                        `The window ${deskPeriodLabel(period)} — `,
+                        h('span', { class: 'muted small' },
+                            `${l.in_window || 0} lead(s) came in, ${d.won || 0} deal(s) closed for ${money(d.won_amount || 0, coin)},`
+                            + ` ${a.outstanding || 0} promise(s) still owed.`),
+                    ], flags),
+                    deskTable(WINDOW_COLUMNS, rows, {
+                        title: 'What came in and what went out',
+                        meta: `${sum.from} → ${sum.to}`,
+                        empty: 'Nothing has happened in this window.',
+                    }),
+                    deskTable(BREAKDOWN_COLUMNS, sourceRows, {
+                        title: 'Leads by where they came from',
+                        meta: `${sourceRows.length} source(s)`,
+                        empty: 'No lead carries a source.',
+                    }),
+                    deskTable(BREAKDOWN_COLUMNS, stageRows, {
+                        title: 'Open money by stage',
+                        meta: `${stageRows.length} stage(s)`,
+                        empty: 'No open deal sits on a stage yet.',
+                    }),
+                    h('p', { class: 'desk-note' },
+                        'Money won here is a deal closed; whether it was earned, billed and paid is what Books says.'),
+                ];
+            }
+
+            const body = await suiteApi('/suite/crm/reports/funnel', {
+                query: st.rpipeline ? { pipeline_id: st.rpipeline } : {},
+            });
+            const f = body.funnel || {};
+            const t = f.totals || {};
+            const coin = f.currency || currency;
+
+            const rows = (f.stages || []).map((stage) => ({
+                cells: [
+                    deskCell(stage.name, {
+                        sub: stage.is_won ? 'Where a deal is won' : (stage.is_lost ? 'Where a deal is given up' : `Position ${stage.position}`),
+                        strong: true,
+                    }),
+                    deskCell(`${stage.probability}%`),
+                    deskCell(String(stage.deals), { align: 'right' }),
+                    deskMoney(stage.amount, coin),
+                    deskMoney(stage.weighted, coin),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${f.pipeline?.name || 'The pipeline'} — `,
+                    h('span', { class: 'muted small' },
+                        `${t.open_deals || 0} open (${money(t.open_amount || 0, coin)}), weighted to ${money(t.weighted_amount || 0, coin)};`
+                        + ` ${t.won_deals || 0} won at ${t.win_rate || 0}% of the deals that have been decided.`),
+                ], (t.lost_amount || 0) > (t.won_amount || 0) ? [...flags, { text: `${money(t.lost_amount, coin)} given up against ${money(t.won_amount || 0, coin)} won` }] : flags),
+                deskTable(STAGE_COLUMNS, rows, {
+                    title: 'The funnel',
+                    meta: `${rows.length} stage(s), read in order`,
+                    empty: 'No stage has been set, so nothing is in the funnel.',
+                    foot: [
+                        deskCell('Everything open'),
+                        deskCell(`${t.win_rate || 0}% won`, { plain: true }),
+                        deskCell(String(t.open_deals || 0), { align: 'right' }),
+                        deskMoney(t.open_amount || 0, coin),
+                        deskMoney(t.weighted_amount || 0, coin),
+                    ],
+                }),
+                deskTable(BREAKDOWN_COLUMNS, [
+                    { cells: [deskCell('Won deals', { strong: true }), deskCell(String(t.won_deals || 0), { align: 'right' }), deskMoney(t.won_amount || 0, coin)] },
+                    { cells: [deskCell('Lost deals', { strong: true }), deskCell(String(t.lost_deals || 0), { align: 'right' }), deskMoney(t.lost_amount || 0, coin)] },
+                ], {
+                    title: 'How the decided ones ended',
+                    meta: `${(t.won_deals || 0) + (t.lost_deals || 0)} settled`,
+                    empty: 'Nothing has been decided yet.',
+                }),
+                h('p', { class: 'desk-note' },
+                    'A stage’s odds are what the merchant set on it, so restating a stage moves this table without anyone restating a target.'),
+            ];
+        };
 
         const moveRule = async (rule, rules, offset) => {
             const ordered = rules.map((row) => row.id);
@@ -11946,36 +15269,7 @@
             loadRouting();
         };
 
-        const statusOptions = () => {
-            if (st.tab === 'leads') {
-                return [
-                    { value: 'new', label: 'New' },
-                    { value: 'contacted', label: 'Contacted' },
-                    { value: 'qualified', label: 'Qualified' },
-                    { value: 'converted', label: 'Converted' },
-                    { value: 'all', label: 'All' },
-                ];
-            }
-            if (st.tab === 'deals') {
-                return [
-                    { value: 'open', label: 'Open' },
-                    { value: 'won', label: 'Won' },
-                    { value: 'lost', label: 'Lost' },
-                    { value: 'all', label: 'All' },
-                ];
-            }
-
-            if (st.tab === 'forecast' || st.tab === 'routing' || st.tab === 'gates' || st.tab === 'copies') {
-                return [];
-            }
-
-            return [
-                { value: 'open', label: 'To do' },
-                { value: 'overdue', label: 'Overdue' },
-                { value: 'done', label: 'Done' },
-                { value: 'all', label: 'All' },
-            ];
-        };
+        const drawReport = () => suiteLoad(work, view, deskReport, 'No report lines yet.');
 
         const reload = () => {
             if (st.tab === 'leads') return loadLeads();
@@ -11984,126 +15278,17 @@
             if (st.tab === 'forecast') return loadForecast();
             if (st.tab === 'routing') return loadRouting();
             if (st.tab === 'gates') return loadGates();
+            if (st.tab === 'copies') return loadCopies();
 
-            return loadCopies();
+            return drawReport();
         };
 
-        // Only a tab switch picks a fresh default status; redrawing the controls
-        // after a chip is clicked must keep the chip the visitor just chose.
-        const resetStatus = () => {
-            st.status = st.tab === 'leads' ? 'new' : 'open';
-        };
+        const main = h('div', { class: 'suite-desk-main' },
+            head,
+            h('div', { class: 'suite-desk-tabs' }, tabRow),
+            h('div', { class: 'suite-desk-body' }, filters, work));
 
-        const drawControls = () => {
-            if (st.tab === 'forecast') {
-                const paint = (pipelines) => {
-                    const period = h('input', {
-                        class: 'mini-input',
-                        type: 'month',
-                        value: st.period || new Date().toISOString().slice(0, 7),
-                    });
-                    period.addEventListener('change', () => {
-                        st.period = period.value;
-                        loadForecast();
-                    });
-
-                    controls.replaceChildren(
-                        h('div', { class: 'suite-line-row' },
-                            miniField('Which month?', period),
-                            miniField('Which pipeline?', suiteFieldInput({
-                                type: 'select',
-                                placeholder: 'Every pipeline',
-                                value: st.pipeline || '',
-                                options: pipelines.map((row) => ({ value: row.id, label: row.name })),
-                            }, (value) => {
-                                st.pipeline = value;
-                                loadForecast();
-                            })),
-                        ),
-                        canWrite ? h('div', { class: 'chip-row' },
-                            suiteActionButton('Set the month’s target', () => miniGo(suiteCrmTargetFormView({ period: st.period })), 'btn-primary')) : null,
-                    );
-                };
-
-                if (st.pipelines) {
-                    paint(st.pipelines);
-                    return;
-                }
-
-                suiteApi('/suite/crm/pipelines')
-                    .then((result) => {
-                        st.pipelines = (result.data || result.pipelines || []).map((row) => ({ id: row.id, name: row.name }));
-                        paint(st.pipelines);
-                    })
-                    .catch(() => paint([]));
-
-                return;
-            }
-
-            if (st.tab === 'routing') {
-                st.subject = st.subject || 'lead';
-
-                controls.replaceChildren(
-                    suiteTabs([{ value: 'lead', label: 'Leads' }, { value: 'deal', label: 'Deals' }], st, 'subject', loadRouting, { label: 'Leads or deals' }),
-                    canWrite ? h('div', { class: 'chip-row' },
-                        suiteActionButton('Hand out the unowned ones', async () => {
-                            const done = await suiteApi('/suite/crm/assignment-rules/balance', { method: 'POST', body: { subject: st.subject } });
-
-                            toast(done.assigned
-                                ? `${done.assigned} placed with a name, ${done.skipped} left for a person.`
-                                : 'Nothing could be placed — no rule speaks for them, or every pool is full.');
-                            loadRouting();
-                        }, 'btn-primary'),
-                        suiteActionButton('Write a rule', () => miniGo(suiteCrmRuleFormView({ subject: st.subject })))) : null,
-                    h('p', { class: 'muted small' },
-                        'A rule speaks at capture and when the button is pressed. It never re-hands-out a record a person named an owner for.'),
-                );
-                return;
-            }
-
-            if (st.tab === 'gates') {
-                controls.replaceChildren(canWrite ? h('div', { class: 'chip-row' },
-                    suiteActionButton('Guard a stage', () => miniGo(suiteCrmGateFormView()), 'btn-primary')) : null);
-                return;
-            }
-
-            if (st.tab === 'copies') {
-                controls.replaceChildren();
-                return;
-            }
-
-            controls.replaceChildren(
-                suiteTabs(statusOptions(), st, 'status', () => {
-                    // Touching a chip is a fresh, ad-hoc filter: the kept list
-                    // it would otherwise stack onto is dropped.
-                    st.view_lead = null;
-                    st.view_deal = null;
-                    drawControls();
-                    reload();
-                }),
-                suiteSearch('Search names, companies or notes', (value) => {
-                    st.q = value;
-                    reload();
-                }),
-                st.tab === 'activities' ? null : suiteViewsBar(st.tab === 'leads' ? 'lead' : 'deal', st, reload, () => [
-                    { field: 'status', value: st.status },
-                ]),
-            );
-        };
-
-        tabBar.append(suiteTabs([
-            { value: 'leads', label: 'Leads' },
-            { value: 'deals', label: 'Deals' },
-            { value: 'activities', label: 'Follow-ups' },
-            { value: 'forecast', label: 'Forecast' },
-            { value: 'routing', label: 'Assignment' },
-            { value: 'gates', label: 'Stage gates' },
-            { value: 'copies', label: 'Copies' },
-        ], st, 'tab', () => {
-            resetStatus();
-            drawControls();
-            reload();
-        }, { nav: true, label: 'Parts of CRM', panel: list }));
+        const root = h('div', { class: `suite-desk${storage.get(DESK_RAIL_KEY) === '1' ? ' is-rail' : ''}` }, menu.el, main);
 
         drawControls();
         await reload();
@@ -12778,7 +15963,7 @@
         const load = () => suiteLoad(list, view, async () => {
             const kept = st.view_ticket ? { view: st.view_ticket } : { status: st.status || undefined, priority: st.priority || undefined };
             const result = await suiteApi('/suite/desk/tickets', {
-                query: { ...kept, q: st.q || undefined, per_page: 30 },
+                query: { ...kept, q: st.q || undefined, per_page: 100 },
             });
 
             return (result.data || []).map((ticket) => ticketRow(ticket, canWrite));
@@ -13057,7 +16242,7 @@
                     status: st.status || undefined,
                     category_id: st.category || undefined,
                     q: st.q || undefined,
-                    per_page: 30,
+                    per_page: 100,
                 },
             });
 
@@ -13487,7 +16672,7 @@
                 suiteApi('/suite/gold-pos/stock/movements', {
                     query: {
                         branch_id: st.branch || undefined, kind: st.kind || undefined, q: st.q || undefined,
-                        per_page: 30, unit: unitValue,
+                        per_page: 100, unit: unitValue,
                     },
                 }),
             ]);
@@ -13620,7 +16805,7 @@
 
         const loadPawns = () => suiteLoad(list, view, async () => {
             const result = await suiteApi('/suite/gold-pos/pawns', {
-                query: { status: st.pawnStatus || 'live', branch_id: st.branch || undefined, q: st.q || undefined, per_page: 30, unit: unitValue },
+                query: { status: st.pawnStatus || 'live', branch_id: st.branch || undefined, q: st.q || undefined, per_page: 100, unit: unitValue },
             });
             const totals = result.meta?.totals || {};
 
@@ -13644,7 +16829,7 @@
             const result = await suiteApi('/suite/gold-pos/lots', {
                 query: {
                     status: st.lotStatus || 'in_stock', kind: st.kind || undefined, branch_id: st.branch || undefined,
-                    q: st.q || undefined, per_page: 30, unit: unitValue,
+                    q: st.q || undefined, per_page: 100, unit: unitValue,
                 },
             });
 
@@ -15140,7 +18325,7 @@
                     h('span', { class: 'muted small' },
                         `${suiteAppInfo(rule.app)?.name || rule.app_label || ''} · ${suiteSubjectLabel(rule.subject_type)} · ${suiteTriggerLabel(rule.trigger)}`)), 'is-title'),
                 suiteCell(conditions.length ? conditions.join('  ·  ') : 'every one of them'),
-                suiteCell(actions.length ? actions.map((line, index) => h('span', { class: 'suite-rule-step-line' }, `${index + 1}. ${line}`)) : '—'),
+                suiteCell(actions.length ? h('div', {}, ...actions.map((line, index) => h('span', { class: 'suite-rule-step-line' }, `${index + 1}. ${line}`))) : '—'),
                 suiteCell(h('div', { class: 'suite-cell-main' },
                     h('strong', {}, runs ? `${runs} time${runs === 1 ? '' : 's'}` : 'not yet'),
                     h('span', { class: 'muted small' }, rule.last_run_at ? shortDate(rule.last_run_at) : 'never run')), 'is-num'),
@@ -16056,10 +19241,9 @@
                 break;
             case 'books':
                 miniGo({
-                    name: 'digital-store',
+                    name: 'books-home',
                     title: 'Books',
-                    subtitle: 'PDF and EPUB books from Atutu sellers',
-                    params: { type: 'ebook' },
+                    subtitle: 'Read anywhere — PDF and EPUB from Atutu sellers',
                 });
                 break;
             case 'bus-guide':
@@ -16096,6 +19280,9 @@
             case 'go':
                 miniGo(goHomeView());
                 break;
+            case 'resell':
+                miniGo(resellHomeView());
+                break;
             case 'trade':
                 miniGo({ name: 'trade', title: 'Trade', subtitle: 'Buy and sell wholesale and retail offers' });
                 break;
@@ -16125,6 +19312,9 @@
                 break;
             case 'shorts':
                 miniGo(shortsView(app.params || {}));
+                break;
+            case 'games':
+                miniGo(gamesView(app.params || {}));
                 break;
             case 'stays':
                 miniGo({ name: 'stays', title: 'Stays', subtitle: 'Hotels, resorts and homestays' });
@@ -16212,7 +19402,7 @@
         const statusLine = status?.label
             ? h('span', { class: `status tone-${status.tone || 'neutral'}` }, status.label)
             : null;
-        return h('button', {
+        const tile = h('button', {
             class: 'app-tile',
             type: 'button',
             title: status?.label ? `${app.name} — ${status.label}` : (app.description || app.name),
@@ -16222,6 +19412,56 @@
             h('span', { class: 'name' }, app.name),
             statusLine,
         );
+        const pinned = isFavApp(app.slug);
+        const star = h('button', {
+            class: `tile-star${pinned ? ' is-on' : ''}`,
+            type: 'button',
+            dataset: { slug: String(app.slug), name: app.name },
+            'aria-pressed': pinned ? 'true' : 'false',
+            'aria-label': `${pinned ? 'Unpin' : 'Pin'} ${app.name}`,
+            title: `${pinned ? 'Unpin' : 'Pin'} ${app.name}`,
+            onclick: (event) => {
+                event.stopPropagation();
+                toggleFavApp(app.slug);
+                paintTileStars(app.slug);
+                refreshFavouritesSection();
+            },
+        });
+        star.innerHTML = ICONS.star;
+        return h('span', { class: 'app-tile-wrap' }, tile, star);
+    }
+
+    // The same service can sit in two rows at once, so every copy is repainted.
+    function paintTileStars(slug) {
+        const on = isFavApp(slug);
+        document.querySelectorAll(`.tile-star[data-slug="${CSS.escape(String(slug))}"]`).forEach((btn) => {
+            btn.classList.toggle('is-on', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.setAttribute('aria-label', `${on ? 'Unpin' : 'Pin'} ${btn.dataset.name}`);
+            btn.title = `${on ? 'Unpin' : 'Pin'} ${btn.dataset.name}`;
+        });
+    }
+
+    function favApps() {
+        return favAppSlugs().map((slug) => mini.appsBySlug?.get(slug)).filter(Boolean);
+    }
+
+    function favouritesSection() {
+        return h('section', { class: 'mini-section home-favs', hidden: !favApps().length },
+            h('div', { class: 'mini-section-head' },
+                h('div', {},
+                    h('h3', {}, 'Pinned by you'),
+                    h('p', { class: 'mini-lead' }, 'Star any service to keep it one tap away.'),
+                ),
+            ),
+            h('div', { class: 'mini-hscroll' }, ...favApps().map(miniAppTile)),
+        );
+    }
+
+    // Re-draws only the pinned row, so starring a tile never reloads the dashboard.
+    function refreshFavouritesSection() {
+        const current = els.miniappsBody.querySelector('.home-favs');
+        if (current) current.replaceWith(favouritesSection());
     }
 
     function miniAppMatches(app, query, intents) {
@@ -16251,6 +19491,7 @@
         const banner = await fetchServedAdBanner();
         const wrap = h('div', { class: 'mini-wrap' });
         const appBySlug = new Map(apps.map((app) => [app.slug, app]));
+        mini.appsBySlug = appBySlug;
         const intents = MINI_HOME_INTENTS
             .map((intent) => ({
                 ...intent,
@@ -16370,6 +19611,7 @@
             )
             : null;
         if (recentSection) wrap.append(recentSection);
+        wrap.append(favouritesSection());
 
         const intentGrid = h('div', { class: 'intent-grid' });
         intents.forEach((intent) => {
@@ -16416,7 +19658,10 @@
         function visibleApps() {
             if (home.q) return apps.filter((app) => miniAppMatches(app, home.q, intents));
             if (home.intent !== 'all') return intents.find((intent) => intent.key === home.intent)?.apps || [];
-            return apps;
+            const pinned = favAppSlugs();
+            if (!pinned.length) return apps;
+            const rank = new Map(pinned.map((slug, index) => [slug, index]));
+            return [...apps].sort((a, b) => (rank.has(a.slug) ? rank.get(a.slug) : 1e3) - (rank.has(b.slug) ? rank.get(b.slug) : 1e3));
         }
 
         function renderHomeGrid() {
@@ -23381,11 +26626,16 @@
                             type: 'button',
                             onclick: () => audioEl?.play().catch(() => {}),
                         }, svgIcon('play'), 'Listen') : null,
+                        product.type === 'ebook' && access.can_read ? h('button', {
+                            class: 'btn btn-primary btn-inline',
+                            type: 'button',
+                            onclick: () => openBookReader(product),
+                        }, svgIcon('menu_book'), 'Read now') : null,
                         access.download_url ? h('button', {
                             class: 'btn btn-secondary btn-inline',
                             type: 'button',
                             onclick: () => openDigitalFile(access, product, product.type === 'music'),
-                        }, svgIcon(product.type === 'ebook' ? 'menu_book' : 'download'), product.type === 'ebook' ? 'Open book' : 'Download') : null,
+                        }, svgIcon('download'), product.type === 'ebook' ? 'Keep file' : 'Download') : null,
                     ),
                     audioEl,
                 )
@@ -24013,6 +27263,7 @@
                     use_wallet: useWallet.checked,
                     coupon_code: couponInput.value.trim() || undefined,
                     points_redeemed: points > 0 ? points : undefined,
+                    reseller_token: resellerToken() || undefined,
                 };
 
                 if (isPickup) {
@@ -27022,6 +30273,8 @@
         publicServices: '#B45309',  // brown — public services
         income: '#B7791F',          // dark gold — income
         go: '#9D174D',              // berry — work and sales in motion
+        resell: '#4A044E',          // plum — selling for other shops
+        games: '#12B886',           // jade — the games shelf
         flightRadar: '#0C4A6E',     // deep sky — flight radar
         awards: '#EAB308',          // gold — awards
         suite: '#1D4ED8',           // royal blue — business suite
@@ -47920,6 +51173,701 @@
     }
 
     /* ------------------------------------------------------------------ *
+     * Games — the shelf of Myanmar-made games, and the door to each maker
+     *
+     * Atutu owns none of the bytes here. The shelf describes a game, Play opens the
+     * maker's own address through POST /games/{slug}/play — the card never carries the
+     * address, so a cached shelf cannot leak it — and that request is also the receipt
+     * a later score claim is checked against. A number a member types stays a claim
+     * until somebody at Atutu has read it, which is why the board and the claim form
+     * say so instead of pretending the score arrived on its own.
+     * ------------------------------------------------------------------ */
+
+    const GAME_CLAIM_STATES = {
+        pending: { label: 'Waiting to be read', tone: 'orange' },
+        verified: { label: 'Counted', tone: 'green' },
+        rejected: { label: 'Not counted', tone: 'gray' },
+    };
+
+    function gamesView(params = {}) {
+        return {
+            name: 'games',
+            title: 'Games',
+            subtitle: 'Myanmar-made games, played at the maker',
+            params: { genre: params.genre || 'all', rail: params.rail || '' },
+        };
+    }
+
+    function gameDetailView(game) {
+        const card = (game && game.game) || game || {};
+
+        return {
+            name: 'game-detail',
+            title: card.name || 'Game',
+            subtitle: card.publisher || 'Games',
+            params: { slug: card.slug || (game && game.slug) || (game && game.game_slug) },
+        };
+    }
+
+    function gameScoresView(params = {}) {
+        return {
+            name: 'game-scores',
+            title: 'My scores',
+            subtitle: 'Claims you have filed on games',
+            params: { ...params },
+        };
+    }
+
+    function gamesCount(value) {
+        const n = Number(value) || 0;
+        if (n >= 1000000) return `${(n / 1000000).toFixed(n >= 10000000 ? 0 : 1)}M`;
+        if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k`;
+        return String(n);
+    }
+
+    // The same counts print in several places; one helper keeps the singular honest.
+    function gamesNoun(value, singular, plural = `${singular}s`) {
+        return `${gamesCount(value)} ${Number(value) === 1 ? singular : plural}`;
+    }
+
+    function gamesMeta(icon, text) {
+        return text ? h('span', {}, svgIcon(icon), text) : null;
+    }
+
+    function gamesFigure(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return '—';
+        return n.toLocaleString([], { maximumFractionDigits: 3 });
+    }
+
+    function gamesClaimPill(status) {
+        const meta = GAME_CLAIM_STATES[status] || { label: 'Filed', tone: 'gray' };
+        return pill(meta.label, meta.tone);
+    }
+
+    /**
+     * The shelf card deliberately carries no playback address. The door is opened by a
+     * POST that writes the play row, so a members-only or guest view of the same shelf
+     * cannot hand out a link the API has not just agreed to.
+     */
+    function gameCard(game, onclick = null) {
+        return svcCard({
+            thumb: svcThumb(game.cover_image_url, 'games', MODULE_COLORS.games),
+            title: game.name || 'Game',
+            subtitle: [game.tagline, game.publisher].filter(Boolean).join(' · '),
+            price: Number(game.playing_now) > 0
+                ? h('span', { class: 'games-playing' }, svgIcon('users'), `${gamesCount(game.playing_now)} playing`)
+                : null,
+            priceSub: Number(game.plays_count) > 0 ? h('span', { class: 'muted small' }, gamesNoun(game.plays_count, 'opening')) : null,
+            badges: [
+                game.kind === 'physical'
+                    ? pill('Played off a screen', 'gray')
+                    : (game.can_play ? pill(game.genre_label || 'Game', 'blue') : pill('No door yet', 'orange')),
+                game.is_featured ? pill('Featured', 'orange') : null,
+                game.has_board ? pill(game.board_label || 'Scoreboard', 'purple') : null,
+            ],
+            meta: [
+                gamesMeta('smartphone', game.platform_line),
+                gamesMeta('group', game.is_multiplayer ? 'You can play it together' : 'One player'),
+                gamesMeta('globe', game.kind === 'physical' ? 'Rules written here' : null),
+            ],
+            onclick: onclick || (() => miniGo(gameDetailView(game))),
+        });
+    }
+
+    function gamesRow(list) {
+        return h('div', { class: 'games-stack' }, ...list.map((game) => gameCard(game)));
+    }
+
+    /**
+     * Open the door: count the play, then leave for the maker's own page.
+     *
+     * The tab is opened on the click, before the request, because a popup raised after
+     * an await is the one browsers block — and a blocked popup is the difference between
+     * a Play button and a button that only looks like one.
+     */
+    async function openGameDoor(game, st) {
+        const tab = window.open('', '_blank', 'noopener');
+
+        st.busy = true;
+
+        try {
+            const result = (await api(`/games/${encodeURIComponent(game.slug)}/play`, { method: 'POST', body: {} }))?.data || null;
+
+            if (!result || !result.url) {
+                if (tab) tab.close();
+                st.door = result || null;
+                return result;
+            }
+
+            if (tab) {
+                tab.opener = null;
+                tab.location.href = result.url;
+                result.blocked = false;
+            } else {
+                result.blocked = true;
+            }
+
+            st.door = result;
+            return result;
+        } catch (error) {
+            if (tab) tab.close();
+            throw error;
+        } finally {
+            st.busy = false;
+        }
+    }
+
+    function gamesDoorPanel(game, st) {
+        const playing = Number(st.door?.playing_now ?? game.playing_now) || 0;
+
+        if (game.kind === 'physical') {
+            return h('div', { class: 'games-door is-rules' },
+                h('h3', {}, 'No browser version exists'),
+                h('p', {}, 'This one is played with feet, knees and a circle of people, not on a screen. What Atutu carries is the rules and the story — find a lawn and you are playing it.'),
+                Number(game.plays_count) > 0
+                    ? h('p', { class: 'muted small' }, `${gamesNoun(game.plays_count, 'opening')} recorded from write-ups like this one`)
+                    : null,
+            );
+        }
+
+        const playButton = h('button', {
+            class: 'btn btn-primary btn-inline',
+            type: 'button',
+            disabled: st.busy || !game.can_play,
+            onclick: () => openGameDoor(game, st)
+                .then(() => renderMini())
+                .catch((error) => toast(error?.message || 'The door would not open just now.', 'error')),
+        }, svgIcon('play'), st.busy ? 'Opening…' : `Play ${game.name}`);
+
+        const panel = h('div', { class: `games-door${game.can_play ? '' : ' is-closed'}` },
+            h('div', { class: 'games-door-head' },
+                h('div', {},
+                    h('h3', {}, game.can_play ? 'Play on the maker’s page' : 'No address published yet'),
+                    h('p', { class: 'muted small' }, game.can_play
+                        ? (st.door?.host
+                            ? `Opened ${gamesNoun(st.door?.plays_count ?? game.plays_count, 'time')} from this shelf · ${playing} in the last few minutes`
+                            : 'Atutu links out and keeps nothing of the game. Your play is counted once, here.')
+                        : 'The shelf has the write-up but no verified address to send you to. Nothing here is a broken button.'),
+                ),
+                game.can_play ? playButton : null,
+            ),
+        );
+
+        if (st.door?.blocked && st.door.url) {
+            panel.append(h('a', {
+                class: 'btn btn-secondary btn-inline',
+                href: st.door.url,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+            }, svgIcon('navigation'), `Continue to ${st.door.host || 'the maker'}`));
+        }
+
+        if (st.door?.note) {
+            panel.append(h('p', { class: 'games-door-note' }, svgIcon('info'), st.door.note));
+        }
+
+        if (game.attribution) {
+            panel.append(h('p', { class: 'games-credit' },
+                svgIcon('info'),
+                h('span', {}, game.attribution),
+            ));
+        }
+
+        if (game.terms_url) {
+            panel.append(h('a', {
+                class: 'link-btn',
+                href: game.terms_url,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+            }, 'Read the maker’s terms'));
+        }
+
+        return panel;
+    }
+
+    function gamesFact(label, value) {
+        return value ? h('div', { class: 'games-fact' },
+            h('span', { class: 'muted small' }, label),
+            h('strong', {}, value),
+        ) : null;
+    }
+
+    function gamesFacts(game) {
+        return h('div', { class: 'games-facts' },
+            gamesFact('Maker', game.publisher),
+            gamesFact('Runs on', game.platform_line),
+            gamesFact('Languages', game.language_line),
+            gamesFact('Controls', game.controls),
+            gamesFact('First released', game.released_year),
+            gamesFact('Made in', game.origin_country === 'MM' ? 'Myanmar' : game.origin_country),
+            gamesFact('Ages', game.age_rating),
+            gamesFact('Players', game.is_multiplayer ? 'Together' : 'Alone'),
+            gamesFact('Scoreboard', game.has_board
+                ? `${game.board_label} — ${game.higher_is_better === false ? 'a smaller number wins' : 'a bigger number wins'}`
+                : 'None'),
+        );
+    }
+
+    function gamesBoard(board, label) {
+        if (!board?.length) {
+            return h('p', { class: 'games-board-empty' },
+                `Nobody has a verified ${label || 'score'} on this board yet. The first line here is written by whoever plays it.`);
+        }
+
+        return h('div', { class: 'games-board' }, ...board.map((row) => h('div', {
+            class: `games-board-row${row.rank <= 3 ? ' is-podium' : ''}`,
+        },
+            h('span', { class: 'games-board-rank' }, String(row.rank)),
+            h('span', { class: 'games-board-name' }, row.name),
+            h('span', { class: 'games-board-score' }, row.best_text),
+            h('span', { class: 'muted small' }, row.claims > 1 ? `${row.claims} claims` : listTime(row.scored_at)),
+        )));
+    }
+
+    function gamesClaimForm(game, st) {
+        if (!game.has_board) return null;
+
+        if (!state.token) {
+            return h('div', { class: 'games-claim is-guest' },
+                h('h3', {}, 'Keep your score'),
+                h('p', { class: 'muted' }, 'Sign in and your best verified number follows you onto this board and your own profile.'),
+            );
+        }
+
+        if (!game.can_play) {
+            return h('div', { class: 'games-claim is-closed' },
+                h('h3', {}, 'No claims until the door is open'),
+                h('p', { class: 'muted' }, 'A score is only ever read against a game you could actually play, so this page shows the board without a claim form.'),
+            );
+        }
+
+        const metric = game.score_metric || 'score';
+
+        const form = st.claimForm || (st.claimForm = h('form', {
+            class: 'games-claim',
+            onsubmit: async (event) => {
+                event.preventDefault();
+
+                const fields = new FormData(form);
+                const body = {
+                    value: Number(fields.get('value')) || 0,
+                    display: String(fields.get('display') || '').trim() || undefined,
+                    evidence_url: String(fields.get('evidence_url') || '').trim() || undefined,
+                    note: String(fields.get('note') || '').trim() || undefined,
+                };
+
+                if (!body.value) {
+                    toast('A score needs a number in it.', 'error');
+                    return;
+                }
+
+                const submit = form.querySelector('button[type="submit"]');
+                if (submit) submit.disabled = true;
+
+                try {
+                    const result = (await api(`/games/${encodeURIComponent(game.slug)}/scores`, { method: 'POST', body }))?.data || null;
+                    toast(result?.message || 'Claimed. A reviewer reads it before it reaches the board.');
+                    st.claim = result;
+                    st.claimForm = null;
+                    renderMini();
+                } catch (error) {
+                    toast(error.message, 'error');
+                    if (submit) submit.disabled = false;
+                }
+            },
+        },
+            h('h3', {}, `Claim your best ${game.board_label || metric}`),
+            h('p', { class: 'muted small' }, 'This is a claim, not a result. Somebody at Atutu opens the game, reads what you filed and only then does it move.'),
+            miniField(metric ? `Your score in ${metric}` : 'Your score', h('input', {
+                class: 'input',
+                type: 'number',
+                name: 'value',
+                min: '0',
+                step: '0.001',
+                placeholder: '0',
+                required: true,
+            })),
+            miniField('How it reads on the board', h('input', {
+                class: 'input',
+                type: 'text',
+                name: 'display',
+                maxlength: '120',
+                placeholder: 'e.g. 42.5 km on the Circle Line',
+            })),
+            miniField('A link that shows it', h('input', {
+                class: 'input',
+                type: 'url',
+                name: 'evidence_url',
+                maxlength: '500',
+                placeholder: 'https:// — a share page or a posted screenshot',
+            })),
+            miniField('What you did', h('textarea', {
+                class: 'input',
+                name: 'note',
+                rows: '2',
+                maxlength: '200',
+                placeholder: 'Route, level, round — anything a reader can check.',
+            })),
+            h('div', { class: 'games-claim-actions' },
+                h('button', { class: 'btn btn-primary', type: 'submit' }, 'File the claim'),
+                h('span', { class: 'muted small' }, 'Open the game through Atutu first — a number with no play behind it cannot be read.'),
+            ),
+        ));
+
+        if (st.claim) {
+            return h('div', { class: 'games-claim is-filed' },
+                h('h3', {}, 'Filed and waiting'),
+                h('p', {}, `${st.claim.line || gamesFigure(st.claim.value)} is in the queue.`),
+                h('p', { class: 'muted small' }, st.claim.quota
+                    ? `${st.claim.quota.left} of ${st.claim.quota.limit} claims left today.`
+                    : 'A reviewer reads it before it reaches the board.'),
+                form,
+            );
+        }
+
+        return form;
+    }
+
+    function gamesClaimRow(claim, onclick = null) {
+        return h('button', {
+            class: 'games-claim-row',
+            type: 'button',
+            onclick: onclick || (claim.game_slug ? () => miniGo(gameDetailView({ slug: claim.game_slug, name: claim.game_name })) : null),
+        },
+            h('span', { class: 'games-claim-score' }, claim.line || gamesFigure(claim.value)),
+            h('span', { class: 'games-claim-game' }, claim.game_name || 'Game'),
+            gamesClaimPill(claim.status),
+            h('span', { class: 'muted small' }, listTime(claim.claimed_at)),
+        );
+    }
+
+    async function buildGamesHub(view) {
+        const st = view.state || (view.state = { genre: view.params?.genre || 'all' });
+        const root = h('div', { class: 'mini-wrap games-hub' });
+
+        let data;
+        try {
+            data = (await api('/games', { query: { genre: st.genre, limit: 24 } }))?.data || {};
+        } catch (error) {
+            root.append(miniError(error.message, () => renderMini()));
+            return root;
+        }
+
+        const featured = data.featured || [];
+        const played = data.most_played || [];
+        const fresh = data.new || [];
+        const heritage = data.heritage || [];
+        const resume = data.resume || [];
+        const claims = data.my_claims || [];
+        const totals = data.totals || {};
+        const heads = played.reduce((sum, game) => sum + (Number(game.playing_now) || 0), 0);
+
+        root.append(moduleHero({
+            icon: 'games',
+            colors: MODULE_COLORS.games,
+            eyebrow: heads ? `${gamesCount(heads)} player${heads === 1 ? '' : 's'} mid-game right now` : 'Made in Myanmar, played at the maker',
+            title: 'Games',
+            body: 'Games built here, on one shelf with their own addresses. Open one and you go to the person who made it — what Atutu keeps is the write-up, the door and the scoreboard.',
+            actions: [
+                featured.length ? h('button', {
+                    class: 'btn btn-light',
+                    type: 'button',
+                    onclick: () => miniGo(gameDetailView(featured[0])),
+                }, svgIcon('play'), `Play ${featured[0].name}`) : null,
+                h('button', {
+                    class: 'btn btn-light',
+                    type: 'button',
+                    onclick: () => miniGo(gameScoresView()),
+                }, svgIcon('trophy'), 'My scores'),
+            ].filter(Boolean),
+        }));
+
+        const genres = data.genres || [];
+        let chipRow = null;
+        if (genres.length) {
+            const chips = [{ key: 'all', label: 'All games' }, ...genres].map((genre) => {
+                const active = st.genre === genre.key;
+
+                return h('button', {
+                    class: `chip-btn${active ? ' active' : ''}`,
+                    type: 'button',
+                    'aria-pressed': active ? 'true' : 'false',
+                    onclick: () => {
+                        st.genre = genre.key;
+                        renderMini();
+                    },
+                }, genre.label);
+            });
+
+            chipRow = h('div', { class: 'chip-row', role: 'group', 'aria-label': 'Filter games by kind' }, ...chips);
+
+            root.append(h('div', { class: 'games-filters' },
+                chipRow,
+                h('span', { class: 'muted small' }, `${gamesCount(totals.games || 0)} on the shelf · ${gamesNoun(totals.plays || 0, 'opening')}`),
+            ));
+        }
+
+        if (claims.length) {
+            root.append(miniSection('Your claims',
+                h('div', { class: 'games-claims' }, ...claims.slice(0, 4).map((claim) => gamesClaimRow(claim))),
+                () => miniGo(gameScoresView()),
+            ));
+        }
+
+        const rail = (key, title, list, body = null) => {
+            if (!list.length) return;
+            root.append(h('section', { class: 'mini-section', dataset: { rail: key } },
+                h('div', { class: 'mini-section-head' },
+                    h('h3', {}, title),
+                    h('span', { class: 'muted small' }, String(list.length)),
+                ),
+                body ? h('p', { class: 'muted small' }, body) : null,
+                gamesRow(list),
+            ));
+        };
+
+        rail('resume', 'Back to it', resume, 'You opened these in the last week.');
+        rail('featured', 'Picked this week', featured);
+        rail('most_played', 'Most openings', played);
+        if (st.genre === 'all') rail('new', 'New on the shelf', fresh.filter((game) => !featured.some((one) => one.id === game.id)));
+        rail('heritage', 'Played off a screen', heritage, 'These are on the shelf because the rules are worth keeping, not because a browser runs them.');
+
+        if (![...featured, ...played, ...fresh, ...heritage].length) {
+            root.append(miniState({
+                icon: 'games',
+                title: st.genre === 'all' ? 'The shelf is empty for now' : 'Nothing filed under that yet',
+                body: 'A game is added one maker at a time, once their own page and terms have been read. The rest of Atutu is one tap away.',
+                actionLabel: st.genre === 'all' ? 'Open the launcher' : 'Show all games',
+                action: () => {
+                    if (st.genre !== 'all') {
+                        st.genre = 'all';
+                        renderMini();
+                        return;
+                    }
+                    miniGo(gamesView());
+                },
+            }));
+        }
+
+        root.append(h('p', { class: 'games-note' },
+            svgIcon('info'),
+            'Every game here belongs to the person who made it, and every one of them runs on their own page. What Atutu keeps is the shelf, the door and a scoreboard worth arguing about.',
+        ));
+
+        const afterRender = [];
+
+        if (chipRow && st.genre !== 'all') {
+            afterRender.push(() => {
+                const active = chipRow.querySelector('[aria-pressed="true"]');
+                if (!active) return;
+                chipRow.scrollLeft += active.getBoundingClientRect().left
+                    - chipRow.getBoundingClientRect().left
+                    - (chipRow.clientWidth - active.clientWidth) / 2;
+            });
+        }
+
+        const focus = ['resume', 'featured', 'most_played', 'new', 'heritage'].includes(view.params?.rail) ? view.params.rail : null;
+        if (focus) {
+            afterRender.push(() => {
+                const section = root.querySelector(`[data-rail="${focus}"]`);
+                if (!section) return;
+                section.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                section.classList.add('rail-focus');
+                setTimeout(() => section.classList.remove('rail-focus'), 1800);
+            });
+        }
+
+        if (afterRender.length) mini.afterRender = () => afterRender.forEach((step) => step());
+
+        return root;
+    }
+
+    /**
+     * A jump that carries only the number — an older notification, a Go action — has to
+     * find the row on the shelf first, because the game page is addressed by its name.
+     */
+    async function gamesSlugFor(wanted) {
+        const key = String(wanted ?? '');
+        if (!key) return null;
+        if (!/^\d+$/.test(key)) return key;
+
+        const data = (await api('/games', { query: { limit: 40 } }))?.data || {};
+
+        for (const list of [data.resume, data.featured, data.new, data.most_played, data.heritage]) {
+            const hit = (list || []).find((game) => String(game.id) === key);
+            if (hit) return hit.slug;
+        }
+
+        return null;
+    }
+
+    async function buildGameDetail(view) {
+        const st = view.state || (view.state = { door: null, busy: false, claim: null });
+        const root = h('div', { class: 'mini-wrap games-hub' });
+        const wanted = view.params?.slug || view.params?.game_slug || view.params?.game_id || view.params?.id;
+
+        let detail = null;
+        try {
+            const slug = await gamesSlugFor(wanted);
+            detail = slug ? (await api(`/games/${encodeURIComponent(slug)}`))?.data || null : null;
+        } catch (error) {
+            root.append(miniError(error.message, () => renderMini()));
+            return root;
+        }
+
+        if (!detail) {
+            root.append(miniState({
+                icon: 'games',
+                title: 'This game is not on the shelf',
+                body: 'It was archived, or the link was mistyped. The rest of the shelf is one tap away.',
+                actionLabel: 'Browse games',
+                action: () => miniGo(gamesView()),
+            }));
+            return root;
+        }
+
+        view.title = detail.name;
+        view.subtitle = detail.publisher || 'Games';
+        els.miniappsTitle.textContent = view.title;
+        els.miniappsSubtitle.textContent = view.subtitle;
+
+        root.append(moduleHero({
+            icon: 'games',
+            colors: MODULE_COLORS.games,
+            eyebrow: [detail.kind_label, detail.publisher].filter(Boolean).join(' · '),
+            title: detail.name,
+            tagline: detail.name_myanmar || null,
+            body: detail.tagline || null,
+        }));
+
+        root.append(gamesDoorPanel(detail, st));
+
+        const copy = [];
+        if (detail.description) copy.push(h('p', { class: 'games-copy' }, detail.description));
+        if (detail.description_myanmar) copy.push(h('p', { class: 'games-copy is-my' }, detail.description_myanmar));
+        if (copy.length) {
+            root.append(miniSection(detail.kind === 'physical' ? 'How it is played' : 'What it is', h('div', { class: 'games-text' }, ...copy)));
+        }
+
+        root.append(miniSection('The small print', gamesFacts(detail)));
+
+        if (detail.has_board) {
+            root.append(h('section', { class: 'mini-section', dataset: { rail: 'board' } },
+                h('div', { class: 'mini-section-head' },
+                    h('h3', {}, detail.board_label || 'The board'),
+                    h('button', { class: 'link-btn', type: 'button', onclick: () => renderMini() }, 'Refresh'),
+                ),
+                detail.my_best?.line
+                    ? h('p', { class: 'games-mine' },
+                        svgIcon('user'),
+                        h('span', {}, `Your verified best: ${detail.my_best.line}`))
+                    : h('p', { class: 'muted small' }, 'Nothing of yours has been verified on this board yet.'),
+                gamesBoard(detail.board, detail.board_label),
+            ));
+            root.append(gamesClaimForm(detail, st));
+        }
+
+        const mine = (detail.my_claims || []).filter((claim) => claim.status !== 'verified');
+        if (mine.length) {
+            root.append(miniSection('Your claims on this game', h('div', { class: 'games-claims' }, ...mine.map((claim) => gamesClaimRow(claim, () => renderMini())))));
+        }
+
+        if (detail.last_opened_at) {
+            root.append(h('p', { class: 'muted small games-opened' },
+                svgIcon('clock'),
+                `You last opened this ${listTime(detail.last_opened_at)}.`));
+        }
+
+        return root;
+    }
+
+    async function buildGameScores() {
+        const root = h('div', { class: 'mini-wrap games-hub' });
+
+        if (!state.token) {
+            root.append(miniState({
+                icon: 'games',
+                title: 'Sign in to see your claims',
+                body: 'A score belongs to the account that filed it, so the queue lives behind a sign-in.',
+                actionLabel: 'Sign in',
+                action: () => showAuth('phone'),
+            }));
+            return root;
+        }
+
+        let data;
+        try {
+            data = (await api('/games/scores/mine'))?.data || {};
+        } catch (error) {
+            root.append(miniError(error.message, () => renderMini()));
+            return root;
+        }
+
+        const claims = data.claims || [];
+        const quota = data.quota || { limit: 0, used: 0, left: 0 };
+        const waiting = claims.filter((claim) => claim.status === 'pending');
+        const counted = claims.filter((claim) => claim.status === 'verified');
+        const refused = claims.filter((claim) => claim.status === 'rejected');
+
+        root.append(moduleHero({
+            icon: 'games',
+            colors: MODULE_COLORS.games,
+            eyebrow: `${gamesCount(counted.length)} counted · ${gamesCount(waiting.length)} waiting`,
+            title: 'My scores',
+            body: 'Every number you filed, what a reviewer decided, and what it paid. A claim only reaches a board after a person has read it.',
+        }));
+
+        root.append(h('div', { class: 'games-quota' },
+            h('span', {}, quota.limit > 0
+                ? `${quota.left} of ${quota.limit} claims left today`
+                : 'No daily limit on this account'),
+            h('span', { class: 'muted small' }, `${gamesNoun(claims.length, 'claim')} in total`),
+        ));
+
+        // What a claim has to say for itself: first what the reader wrote back, then
+        // whether money moved, then the words the member filed it with.
+        const claimNote = (claim) => {
+            if (claim.review_note) return `Reviewer: ${claim.review_note}`;
+            if (claim.status === 'verified' && Number(claim.reward_points) > 0) {
+                return `${gamesNoun(claim.reward_points, 'point')} paid on this claim`;
+            }
+            return claim.note ? `You wrote: ${claim.note}` : null;
+        };
+
+        const group = (title, list, note) => {
+            if (!list.length) return;
+            root.append(miniSection(title, h('div', {
+                class: 'games-claims',
+            },
+                ...list.flatMap((claim) => {
+                    const said = claimNote(claim);
+                    return said
+                        ? [gamesClaimRow(claim), h('p', { class: 'games-claim-note muted small' }, said)]
+                        : [gamesClaimRow(claim)];
+                }),
+                note ? h('p', { class: 'games-claims-note muted small' }, note) : null,
+            )));
+        };
+
+        group('Waiting for a reviewer', waiting, 'The oldest is read first. A note on your claim is what makes it quick.');
+        group('On the boards', counted, 'A verified number sits on the board; points appear only where a reviewer set them.');
+        group('Not counted', refused, 'A refusal carries the reason the reviewer wrote.');
+
+        if (!claims.length) {
+            root.append(miniState({
+                icon: 'games',
+                title: 'No claims yet',
+                body: 'Play something on the shelf, then file the number you are proud of. It stays a claim until a person reads it.',
+                actionLabel: 'Browse games',
+                action: () => miniGo(gamesView()),
+            }));
+        }
+
+        return root;
+    }
+
+    /* ------------------------------------------------------------------ *
      * Shorts — the vertical clip feed
      * ------------------------------------------------------------------ */
 
@@ -56170,6 +60118,7 @@
                 ? h('span', { class: 'price-mini-price' }, money(card.price, card.currency))
                 : h('span', { class: 'price-mini-price muted' }, 'No price'),
             card.price != null ? priceChangeBadge(card.change_percent) : null,
+            card.updated_on ? h('span', { class: 'price-mini-when' }, relativeTime(card.updated_on)) : null,
         );
     }
 
@@ -60293,7 +64242,7 @@
                         service: filters.service,
                         q: filters.q.trim(),
                         page: filters.page,
-                        per_page: 20,
+                        per_page: 100,
                     },
                 });
                 const items = result?.data || [];
@@ -60543,6 +64492,9 @@
 
     async function buildDigitalStore(view) {
         const type = view.params?.type === 'ebook' ? 'ebook' : 'music';
+        // Books outgrew the shared storefront, so an ebook link opens the library-shaped
+        // screen instead of a product grid with the wrong rails.
+        if (type === 'ebook') return buildBooksHome(view);
         const meta = DIGITAL_TYPES[type];
         const st = view.state || (view.state = {
             items: [],
@@ -60741,6 +64693,10 @@
 
     async function buildLibrary() {
         const rows = (await api('/shop/library'))?.data || [];
+        // A bookmark is one read for the whole shelf, not one request per owned title.
+        const marks = new Map(((rows.some((row) => row.product?.type === 'ebook')
+            ? await api('/books/progress').catch(() => null)
+            : null)?.data || []).map((row) => [Number(row.product_id), row]));
         const root = h('div', { class: 'mini-wrap' });
         let filter = 'all';
 
@@ -60794,7 +64750,7 @@
                 h('button', {
                     class: 'btn btn-hero-ghost btn-inline',
                     type: 'button',
-                    onclick: () => miniGo({ name: 'digital-store', title: 'Books', subtitle: DIGITAL_TYPES.ebook.heroBody, params: { type: 'ebook' } }),
+                    onclick: () => miniGo({ name: 'books-home', title: 'Books', subtitle: 'Read anywhere' }),
                 }, svgIcon('menu_book'), 'Books'),
             ],
         }));
@@ -60845,25 +64801,37 @@
                 const meta = digitalMeta(product.type);
                 const file = access?.file || product.digital || {};
                 const isMusic = product.type === 'music';
+                const isBook = product.type === 'ebook';
+                const mark = isBook ? marks.get(Number(product.id)) : null;
+                const reading = mark && !mark.completed;
                 return svcCard({
                     thumb: svcThumb(product.image_url, meta.icon, meta.colors),
-                    title: product.name,
+                    title: isBook ? bookTitle(product).en : product.name,
                     subtitle: [
                         meta.label,
-                        productByline(product),
+                        isBook ? bookByline(product) : productByline(product),
                         file.format ? String(file.format).toUpperCase() : null,
                         isMusic ? formatDuration(file.duration_seconds) : formatBytes(file.size),
                     ].filter(Boolean).join(' · '),
-                    badges: [pill('Owned', 'green'), ...digitalBadges(product).slice(1)],
-                    meta: access?.expires_at
-                        ? [`Access link refreshes until ${shortDate(access.expires_at)}`]
-                        : [],
-                    onclick: () => miniGo({
-                        name: 'product',
-                        title: product.name,
-                        subtitle: meta.label,
-                        params: { id: product.id, initial: product },
-                    }),
+                    badges: [
+                        pill(mark?.completed ? 'Finished' : 'Owned', 'green'),
+                        ...digitalBadges(product).slice(1),
+                    ],
+                    meta: [
+                        reading ? progressBar(mark.percent) : null,
+                        reading ? `Page ${mark.page}${mark.page_count ? ` of ${mark.page_count}` : ''} · ${mark.percent}%` : null,
+                        access?.expires_at
+                            ? `Access link refreshes until ${shortDate(access.expires_at)}`
+                            : null,
+                    ].filter(Boolean),
+                    onclick: isBook
+                        ? () => openBook(product)
+                        : () => miniGo({
+                            name: 'product',
+                            title: product.name,
+                            subtitle: meta.label,
+                            params: { id: product.id, initial: product },
+                        }),
                     footer: h('div', { class: 'library-actions' },
                         isMusic && access?.can_stream
                             ? h('button', {
@@ -60872,12 +64840,19 @@
                                 onclick: () => play(product, access),
                             }, svgIcon('play'), 'Listen')
                             : null,
+                        isBook && access?.can_read
+                            ? h('button', {
+                                class: 'btn btn-primary btn-inline',
+                                type: 'button',
+                                onclick: () => openBookReader(product, mark?.page),
+                            }, svgIcon('menu_book'), reading ? `Resume page ${mark.page}` : 'Read')
+                            : null,
                         access?.download_url
                             ? h('button', {
                                 class: 'btn btn-secondary btn-inline',
                                 type: 'button',
                                 onclick: () => openDigitalFile(access, product, isMusic),
-                            }, svgIcon(isMusic ? 'download' : 'menu_book'), isMusic ? 'Download' : 'Open book')
+                            }, svgIcon(isMusic ? 'download' : 'file'), isMusic ? 'Download' : 'Keep file')
                             : null,
                     ),
                 });
@@ -60887,6 +64862,1202 @@
         drawChips();
         drawList();
         return root;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Books — the shelved storefront, the author directory and the reader
+     * ------------------------------------------------------------------ */
+
+    const BOOKS_GRID_LIMIT = 12;
+    const READER_ZOOMS = [75, 100, 125, 150, 200];
+
+    // A book keeps both languages in the one name column, Myanmar first, so a shelf
+    // label needs no second table; the screens split it back apart to show English on
+    // top and the original title underneath.
+    function splitBilingual(value) {
+        const raw = String(value || '').trim();
+        const at = raw.lastIndexOf(' / ');
+        return at > 0
+            ? { my: raw.slice(0, at).trim(), en: raw.slice(at + 3).trim() }
+            : { my: '', en: raw };
+    }
+
+    function bookTitle(product) {
+        const parts = splitBilingual(product?.name);
+        return { en: parts.en || 'Untitled', my: parts.my };
+    }
+
+    function bookAbout(product) {
+        const raw = String(product?.description || '').trim();
+        const at = raw.indexOf('\n\n');
+        return at > 0 ? { my: raw.slice(0, at).trim(), en: raw.slice(at + 2).trim() } : { my: '', en: raw };
+    }
+
+    function bookByline(product) {
+        return product?.author || productByline(product) || product?.vendor?.name || 'Atutu Books';
+    }
+
+    function bookFormat(product) {
+        return String(product?.digital?.format || '').toLowerCase() === 'epub' ? 'epub' : 'pdf';
+    }
+
+    function bookPrice(product) {
+        return Number(product?.effective_price ?? product?.price) || 0;
+    }
+
+    function booksLabel(primary, secondary) {
+        return h('span', { class: 'books-bilingual' },
+            h('span', { class: 'books-bilingual-en' }, primary),
+            secondary ? h('span', { class: 'books-bilingual-my' }, secondary) : null,
+        );
+    }
+
+    function openBook(product) {
+        miniGo({
+            name: 'book',
+            title: bookTitle(product).en,
+            subtitle: bookByline(product),
+            params: { id: product.id, initial: product },
+        });
+    }
+
+    function openBookReader(product, page = null) {
+        miniGo({
+            name: 'book-reader',
+            title: bookTitle(product).en,
+            subtitle: bookByline(product),
+            params: { id: product.id, ...(page ? { page: String(page) } : {}) },
+        });
+    }
+
+    function openBookShelf(shelf) {
+        miniGo({
+            name: 'books-shelf',
+            title: splitBilingual(shelf?.name).en || 'Shelf',
+            subtitle: shelf?.blurb || 'Atutu Books shelf',
+            params: { slug: shelf?.slug },
+        });
+    }
+
+    function bookCard(product, options = {}) {
+        const { en, my } = bookTitle(product);
+        const cover = h('span', {
+            class: 'product-thumb book-cover',
+            style: { background: gradient(productColors(product.id)) },
+        }, svgIcon('menu_book'));
+        const url = resolveUrl(product.image_url);
+        if (url) {
+            const img = h('img', { src: url, alt: '', loading: 'lazy' });
+            img.addEventListener('error', () => img.remove());
+            cover.append(img);
+        }
+
+        const price = bookPrice(product);
+        const pages = Number(product.pages) || 0;
+        const percent = Math.max(0, Math.min(100, Number(options.progress?.percent) || 0));
+        const open = () => (options.onOpen ? options.onOpen() : openBook(product));
+
+        cover.append(h('span', { class: `book-flag${price > 0 ? ' book-flag-dim' : ''}` },
+            price > 0 ? bookFormat(product).toUpperCase() : 'Free'));
+
+        return h('article', {
+            class: `product-card book-card${options.progress ? ' book-card-resume' : ''}`,
+            role: 'button',
+            tabindex: '0',
+            onclick: open,
+            onkeydown: (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    open();
+                }
+            },
+        },
+            cover,
+            h('span', { class: 'product-body' },
+                h('span', { class: 'product-name' }, en),
+                my ? h('span', { class: 'book-my' }, my) : null,
+                h('span', { class: 'product-byline' }, bookByline(product)),
+                h('span', { class: 'book-facts' },
+                    pages ? h('span', {}, `${pages} pages`) : null,
+                    options.progress ? h('span', {}, `page ${Number(options.progress.page) || 1}`) : null,
+                ),
+                options.progress ? progressBar(percent) : null,
+                h('span', { class: 'product-price-row' },
+                    h('span', { class: 'product-price' }, price > 0 ? money(price, product.currency) : 'Free'),
+                ),
+            ),
+        );
+    }
+
+    function bookRail(products, options = {}) {
+        return h('div', { class: 'mini-hscroll' }, ...products.map((entry) => {
+            const card = options.resume
+                ? bookCard(entry.product, {
+                    progress: entry.progress,
+                    onOpen: () => openBookReader(entry.product, entry.progress?.page),
+                })
+                : bookCard(entry);
+            card.style.flex = `0 0 ${options.size || '136px'}`;
+            return card;
+        }));
+    }
+
+    function bookAuthorCard(author) {
+        const initial = String(author.author_name || '?').trim().charAt(0).toUpperCase();
+        return svcCard({
+            thumb: h('span', { class: 'svc-thumb book-author-avatar' }, initial),
+            title: author.author_name,
+            subtitle: `${author.books} book${Number(author.books) === 1 ? '' : 's'} on Atutu Books`,
+            onclick: () => miniGo({
+                name: 'books-author',
+                title: author.author_name,
+                subtitle: `${author.books} book${Number(author.books) === 1 ? '' : 's'}`,
+                params: { author: author.slug || author.author_name },
+            }),
+        });
+    }
+
+    async function buildBooksHome(view) {
+        const st = view.state || (view.state = {
+            home: null,
+            items: [],
+            hasMore: false,
+            loading: true,
+            error: null,
+            q: '',
+            category: view.params?.category || '',
+            sort: 'newest',
+            format: '',
+            free: false,
+            page: 1,
+            seq: 0,
+        });
+
+        const root = h('div', { class: 'mini-wrap books-page' });
+
+        root.append(moduleHero({
+            icon: 'menu_book',
+            colors: MODULE_COLORS.books,
+            eyebrow: 'Atutu Books',
+            title: 'Read anywhere',
+            body: 'Buy a book once, then read it here or keep the file for the journey.',
+            tagline: 'စာအုပ်တစ်ခါဝယ်ပါ — အွန်လိုင်းတွင်လည်းကောင်း၊ အော့ဖ်လိုင်းတွင်လည်းကောင်း ဖတ်နိုင်ပါသည်။',
+            actions: [
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'library', title: 'My library', subtitle: 'Your music and books' }),
+                }, svgIcon('bookmark'), 'My library'),
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'books-authors', title: 'Authors', subtitle: 'Who writes for Atutu Books' }),
+                }, svgIcon('users'), 'Authors'),
+                h('button', {
+                    class: 'btn btn-hero-ghost btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo(authorStudioView()),
+                }, svgIcon('sell'), 'Publish'),
+                h('button', {
+                    class: 'btn btn-hero-ghost btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({
+                        name: 'digital-store',
+                        title: 'Music',
+                        subtitle: DIGITAL_TYPES.music.heroBody,
+                        params: { type: 'music' },
+                    }),
+                }, svgIcon('music_note'), 'Music'),
+                priceShortcutButton({ label: 'Prices', context: { category: 'digital' }, variant: 'hero-ghost' }),
+            ],
+        }));
+
+        const rails = h('div', { class: 'books-rails' });
+        root.append(rails);
+
+        const drawRails = () => {
+            const home = st.home || {};
+            const stats = home.stats || {};
+            const nodes = [];
+
+            if (stats.books) {
+                nodes.push(statStrip([
+                    ['Books', stats.books],
+                    ['Free to read', stats.free],
+                    ['Authors', stats.authors],
+                    ['Publishers', stats.publishers],
+                ]));
+            }
+
+            const resume = (home.continue_reading || []).filter((row) => row.product && !row.progress?.completed);
+            if (resume.length) {
+                nodes.push(miniSection(
+                    booksLabel('Continue reading', 'ဆက်ဖတ်ရန်'),
+                    bookRail(resume, { resume: true }),
+                    () => miniGo({ name: 'library', title: 'My library', subtitle: 'Your music and books' }),
+                ));
+            }
+
+            for (const shelf of home.shelves || []) {
+                if (!(shelf.items || []).length) continue;
+                nodes.push(miniSection(
+                    booksLabel(shelf.name, shelf.name_my),
+                    bookRail(shelf.items),
+                    () => openBookShelf(shelf),
+                ));
+            }
+
+            const recent = home.recently_viewed || [];
+            if (recent.length) {
+                nodes.push(miniSection(
+                    booksLabel('Recently viewed', 'မကြာသေးမီက ကြည့်ခဲ့သည်များ'),
+                    bookRail(recent),
+                    async () => {
+                        try {
+                            await api('/books/recent', { method: 'DELETE' });
+                            st.home = null;
+                            loadRails();
+                            toast('Your reading trail is cleared.');
+                        } catch (error) {
+                            toast(error.message, 'error');
+                        }
+                    },
+                    'Clear',
+                ));
+            }
+
+            rails.replaceChildren(...nodes);
+        };
+
+        const loadRails = async () => {
+            rails.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            try {
+                const home = await api('/books/home');
+                if (mini.stack[mini.stack.length - 1] !== view) return;
+                st.home = home;
+                st.categories = home.categories || [];
+                drawChips();
+                drawRails();
+            } catch (error) {
+                if (mini.stack[mini.stack.length - 1] !== view) return;
+                rails.replaceChildren(miniState({
+                    icon: 'info',
+                    title: 'The shelves are not answering',
+                    body: error.message,
+                    actionLabel: 'Retry',
+                    action: loadRails,
+                }));
+            }
+        };
+
+        const search = h('input', {
+            type: 'search',
+            placeholder: 'Search a title, author or publisher',
+            value: st.q,
+            'aria-label': 'Search books',
+        });
+        root.append(h('div', { class: 'mini-toolbar' },
+            h('label', { class: 'mini-search' }, svgIcon('search'), search, voiceSearchInput(search)),
+        ));
+
+        const chipRow = h('div', { class: 'chip-row' });
+        const sortSelect = h('select', { class: 'mini-select', 'aria-label': 'Sort books' },
+            h('option', { value: 'newest' }, 'Newest first'),
+            h('option', { value: 'read' }, 'Most read'),
+            h('option', { value: 'rating' }, 'Top rated'),
+            h('option', { value: 'price_asc' }, 'Price: low to high'),
+            h('option', { value: 'price_desc' }, 'Price: high to low'),
+            h('option', { value: 'size_asc' }, 'Smallest file'),
+            h('option', { value: 'size_desc' }, 'Biggest file'),
+            h('option', { value: 'name' }, 'Title A–Z'),
+        );
+        sortSelect.value = st.sort;
+        const formatSelect = h('select', { class: 'mini-select', 'aria-label': 'File format' },
+            h('option', { value: '' }, 'Any format'),
+            h('option', { value: 'pdf' }, 'PDF only'),
+            h('option', { value: 'epub' }, 'EPUB only'),
+        );
+        formatSelect.value = st.format;
+
+        const freeChip = h('button', { class: 'chip-btn', type: 'button' }, 'Free only');
+        const syncFreeChip = () => freeChip.classList.toggle('active', st.free);
+        freeChip.addEventListener('click', () => {
+            st.free = !st.free;
+            syncFreeChip();
+            loadGrid(true);
+        });
+
+        sortSelect.addEventListener('change', () => {
+            st.sort = sortSelect.value;
+            loadGrid(true);
+        });
+        formatSelect.addEventListener('change', () => {
+            st.format = formatSelect.value;
+            loadGrid(true);
+        });
+        root.append(chipRow, h('div', { class: 'mini-filter-row' }, sortSelect, formatSelect, freeChip));
+
+        const grid = h('div', { class: 'product-grid' });
+        const more = h('div', { class: 'mini-more' });
+        root.append(h('section', { class: 'mini-section' },
+            h('div', { class: 'mini-section-head' }, h('h3', {}, booksLabel('All books', 'စာအုပ်အားလုံး'))),
+            grid,
+            more,
+        ));
+
+        const drawChips = () => {
+            const categories = [{ slug: '', name: 'All', my: 'အားလုံး' }, ...(st.categories || [])];
+            chipRow.replaceChildren(...categories.map((category) => {
+                const active = (st.category || '') === category.slug;
+                const button = h('button', {
+                    class: `chip-btn${active ? ' active' : ''}`,
+                    type: 'button',
+                    onclick: () => {
+                        st.category = category.slug || null;
+                        drawChips();
+                        loadGrid(true);
+                    },
+                }, category.books ? `${category.name} (${category.books})` : category.name);
+                if (category.slug === '') button.prepend(svgIcon('menu_book'));
+                return button;
+            }));
+        };
+
+        const drawGrid = () => {
+            if (st.loading && !st.items.length) {
+                grid.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                more.replaceChildren();
+                return;
+            }
+            if (st.error && !st.items.length) {
+                grid.replaceChildren(miniState({
+                    icon: 'info',
+                    title: 'Could not load the catalogue',
+                    body: st.error,
+                    actionLabel: 'Retry',
+                    action: () => loadGrid(true),
+                }));
+                more.replaceChildren();
+                return;
+            }
+            if (!st.items.length) {
+                grid.replaceChildren(miniState({
+                    icon: 'search',
+                    title: 'No books match this',
+                    body: 'Try another genre, drop the free-only filter, or search a different title.',
+                }));
+                more.replaceChildren();
+                return;
+            }
+            grid.replaceChildren(...st.items.map((product) => bookCard(product)));
+            more.replaceChildren(...(st.hasMore
+                ? [h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: () => loadGrid(false) }, 'Load more')]
+                : []));
+        };
+
+        const loadGrid = async (reset) => {
+            if (!reset && (!st.hasMore || st.loading)) return;
+            const seq = ++st.seq;
+            st.loading = true;
+            if (reset) {
+                st.error = null;
+                st.page = 1;
+                drawGrid();
+            }
+            try {
+                const page = await api('/shop/products', {
+                    query: {
+                        type: 'ebook',
+                        category: st.category || undefined,
+                        q: st.q || undefined,
+                        sort: st.sort !== 'newest' ? st.sort : undefined,
+                        format: st.format || undefined,
+                        free: st.free ? 1 : undefined,
+                        page: st.page,
+                        limit: BOOKS_GRID_LIMIT,
+                    },
+                });
+                if (seq !== st.seq || mini.stack[mini.stack.length - 1] !== view) return;
+                const fresh = page?.data || [];
+                const known = new Set(st.items.map((item) => item.id));
+                st.items = reset ? fresh : [...st.items, ...fresh.filter((item) => !known.has(item.id))];
+                st.hasMore = Boolean(page?.has_more);
+                st.page += 1;
+                st.loading = false;
+                drawGrid();
+            } catch (error) {
+                if (seq !== st.seq) return;
+                st.loading = false;
+                st.error = error.message;
+                drawGrid();
+            }
+        };
+
+        let timer = null;
+        search.addEventListener('input', () => {
+            st.q = search.value.trim();
+            clearTimeout(timer);
+            timer = setTimeout(() => loadGrid(true), 350);
+        });
+        mini.cleanup = () => {
+            clearTimeout(timer);
+            st.seq += 1;
+        };
+
+        syncFreeChip();
+        drawChips();
+        drawGrid();
+        loadRails();
+        await loadGrid(true);
+        return root;
+    }
+
+    async function buildBooksShelf(view) {
+        const st = view.state || (view.state = {
+            meta: null,
+            items: [],
+            hasMore: false,
+            loading: true,
+            error: null,
+            page: 1,
+            seq: 0,
+        });
+
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const head = h('div', { class: 'books-shelf-head' });
+        const grid = h('div', { class: 'product-grid' });
+        const more = h('div', { class: 'mini-more' });
+        root.append(head, grid, more);
+
+        const draw = () => {
+            const meta = st.meta || {};
+            head.replaceChildren(
+                h('h2', {}, booksLabel(meta.name || 'Shelf', meta.name_my)),
+                meta.blurb ? h('p', { class: 'muted' }, meta.blurb) : null,
+                h('span', { class: 'books-shelf-count' }, `${st.items.length} book${st.items.length === 1 ? '' : 's'}${st.hasMore ? '+' : ''}`),
+            );
+
+            if (st.loading && !st.items.length) {
+                grid.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                more.replaceChildren();
+                return;
+            }
+            if (st.error && !st.items.length) {
+                grid.replaceChildren(miniState({
+                    icon: 'info',
+                    title: 'This shelf is empty right now',
+                    body: st.error,
+                    actionLabel: 'Back to Books',
+                    action: () => miniBackTo({ name: 'books-home', title: 'Books', subtitle: 'Read anywhere' }),
+                }));
+                more.replaceChildren();
+                return;
+            }
+            grid.replaceChildren(...st.items.map((product) => bookCard(product)));
+            more.replaceChildren(...(st.hasMore
+                ? [h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: () => load(false) }, 'Load more')]
+                : []));
+        };
+
+        const load = async (reset) => {
+            if (!reset && (!st.hasMore || st.loading)) return;
+            const seq = ++st.seq;
+            st.loading = true;
+            if (reset) {
+                st.error = null;
+                st.page = 1;
+            }
+            try {
+                const page = await api(`/books/shelves/${view.params?.slug}`, {
+                    query: { page: st.page, limit: 24 },
+                });
+                if (seq !== st.seq || mini.stack[mini.stack.length - 1] !== view) return;
+                st.meta = page?.shelf || st.meta;
+                const fresh = page?.data || [];
+                const known = new Set(st.items.map((item) => item.id));
+                st.items = reset ? fresh : [...st.items, ...fresh.filter((item) => !known.has(item.id))];
+                st.hasMore = Boolean(page?.has_more);
+                st.page += 1;
+                st.loading = false;
+                draw();
+            } catch (error) {
+                if (seq !== st.seq) return;
+                st.loading = false;
+                st.error = error.message;
+                draw();
+            }
+        };
+
+        await load(true);
+        return root;
+    }
+
+    async function buildBooksAuthors(view) {
+        const st = view.state || (view.state = {
+            items: [],
+            hasMore: false,
+            loading: true,
+            error: null,
+            q: '',
+            offset: 0,
+            total: 0,
+            seq: 0,
+        });
+
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const search = h('input', { type: 'search', placeholder: 'Search an author', value: st.q, 'aria-label': 'Search authors' });
+        root.append(h('div', { class: 'mini-toolbar' },
+            h('label', { class: 'mini-search' }, svgIcon('search'), search, voiceSearchInput(search)),
+        ));
+
+        const list = h('div', { class: 'svc-list' });
+        const more = h('div', { class: 'mini-more' });
+        root.append(list, more);
+
+        const draw = () => {
+            if (st.loading && !st.items.length) {
+                list.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                more.replaceChildren();
+                return;
+            }
+            if (st.error && !st.items.length) {
+                list.replaceChildren(miniState({
+                    icon: 'info',
+                    title: 'Could not load the authors',
+                    body: st.error,
+                    actionLabel: 'Retry',
+                    action: () => load(true),
+                }));
+                more.replaceChildren();
+                return;
+            }
+            if (!st.items.length) {
+                list.replaceChildren(miniState({
+                    icon: 'users',
+                    title: 'No author by that name',
+                    body: 'Try fewer letters — the directory matches the pen name on the cover.',
+                }));
+                more.replaceChildren();
+                return;
+            }
+            list.replaceChildren(...st.items.map(bookAuthorCard));
+            more.replaceChildren(...(st.hasMore
+                ? [h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: () => load(false) }, 'Load more')]
+                : []));
+        };
+
+        const load = async (reset) => {
+            if (!reset && (!st.hasMore || st.loading)) return;
+            const seq = ++st.seq;
+            st.loading = true;
+            if (reset) {
+                st.error = null;
+                st.offset = 0;
+                draw();
+            }
+            try {
+                const page = await api('/books/authors', {
+                    query: { q: st.q || undefined, limit: 30, offset: st.offset },
+                });
+                if (seq !== st.seq || mini.stack[mini.stack.length - 1] !== view) return;
+                const fresh = page?.data || [];
+                st.items = reset ? fresh : [...st.items, ...fresh];
+                st.total = Number(page?.total) || st.total;
+                st.hasMore = Boolean(page?.has_more) && !st.q;
+                st.offset += fresh.length;
+                st.loading = false;
+                draw();
+            } catch (error) {
+                if (seq !== st.seq) return;
+                st.loading = false;
+                st.error = error.message;
+                draw();
+            }
+        };
+
+        let timer = null;
+        search.addEventListener('input', () => {
+            st.q = search.value.trim();
+            clearTimeout(timer);
+            timer = setTimeout(() => load(true), 300);
+        });
+        mini.cleanup = () => {
+            clearTimeout(timer);
+            st.seq += 1;
+        };
+
+        await load(true);
+        return root;
+    }
+
+    async function buildBooksAuthor(view) {
+        const root = h('div', { class: 'mini-wrap books-page' });
+        let data = null;
+        try {
+            data = await api(`/books/authors/${view.params?.author}`);
+        } catch (error) {
+            root.append(miniState({
+                icon: 'info',
+                title: 'Could not open this author',
+                body: error.message,
+                actionLabel: 'All authors',
+                action: () => miniGo({ name: 'books-authors', title: 'Authors', subtitle: 'Who writes for Atutu Books' }, { replace: true }),
+            }));
+            return root;
+        }
+
+        const author = data?.author || {};
+        const books = data?.data || [];
+        const latest = books.find((product) => product.image_url) || books[0] || null;
+
+        root.append(detailHero({
+            image: latest?.image_url || null,
+            icon: 'users',
+            colors: MODULE_COLORS.books,
+            eyebrow: 'Atutu Books author',
+            title: author.author_name || 'Author',
+            subtitle: `${author.books || books.length} book${(author.books || books.length) === 1 ? '' : 's'} on Atutu Books`,
+            badges: [pill('Author', 'orange')],
+            meta: books[0]?.category?.name ? [`Writes in ${books[0].category.name}`] : [],
+        }));
+
+        root.append(miniSection(
+            booksLabel('Books by this author', 'ရေးသားချက်များ'),
+            h('div', { class: 'product-grid' }, ...books.map((product) => bookCard(product))),
+        ));
+
+        root.append(h('div', { class: 'mini-actions' },
+            h('button', {
+                class: 'btn btn-secondary btn-inline',
+                type: 'button',
+                onclick: () => miniGo({ name: 'books-home', title: 'Books', subtitle: 'Read anywhere' }, { replace: true }),
+            }, svgIcon('menu_book'), 'Back to Books'),
+        ));
+
+        return root;
+    }
+
+    async function buildBookDetail(view) {
+        const root = h('div', { class: 'mini-wrap detail-wrap' });
+        const id = view.params?.id;
+
+        if (!id) {
+            root.append(miniState({ icon: 'menu_book', title: 'Which book?', body: 'Open a title from the shelves to read it here.' }));
+            return root;
+        }
+
+        let data = null;
+        try {
+            data = await api(`/books/${id}`);
+        } catch (error) {
+            root.append(miniState({
+                icon: 'info',
+                title: 'Could not open this book',
+                body: error.message,
+                actionLabel: 'Back to Books',
+                action: () => miniBackTo({ name: 'books-home', title: 'Books', subtitle: 'Read anywhere' }),
+            }));
+            return root;
+        }
+
+        const product = data?.product || view.params?.initial || {};
+        const book = data?.book || {};
+        const access = data?.access || {};
+        const progress = data?.progress || null;
+        const { en, my } = bookTitle(product);
+        const about = bookAbout(product);
+        const price = bookPrice(product);
+        const free = Boolean(book.free) || price <= 0;
+        const owned = Boolean(access.owned);
+        const format = bookFormat(product);
+        const file = access.file || product.digital || {};
+        const percent = Math.max(0, Math.min(100, Number(progress?.percent) || 0));
+
+        const previewBody = h('div', { class: 'book-preview-body' });
+        const previewPanel = h('section', { class: 'book-preview', hidden: true },
+            h('div', { class: 'book-preview-head' },
+                h('strong', {}, 'Sample'),
+                h('span', { class: 'muted small' }, 'The first pages, free to read'),
+                h('button', {
+                    class: 'icon-btn',
+                    type: 'button',
+                    'aria-label': 'Close sample',
+                    onclick: () => {
+                        previewPanel.hidden = true;
+                        previewBody.replaceChildren();
+                    },
+                }, svgIcon('close')),
+            ),
+            previewBody,
+        );
+
+        const openSample = async () => {
+            previewPanel.hidden = false;
+            previewBody.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            try {
+                const sample = data?.sample_url
+                    ? { url: data.sample_url }
+                    : await api(`/books/${id}/sample`);
+                const frame = h('iframe', {
+                    class: 'book-preview-frame',
+                    src: `${resolveUrl(sample.url)}#navpanes=0`,
+                    title: `${en} sample`,
+                });
+                previewBody.replaceChildren(frame);
+                previewPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } catch (error) {
+                previewBody.replaceChildren(miniState({
+                    icon: 'info',
+                    title: 'The sample is not available',
+                    body: error.message,
+                }));
+            }
+        };
+
+        const actions = h('div', { class: 'book-actions' });
+        const drawActions = () => {
+            const buttons = [];
+
+            if (owned) {
+                buttons.push(h('button', {
+                    class: 'btn btn-primary btn-inline',
+                    type: 'button',
+                    onclick: () => openBookReader(product, progress?.page),
+                }, svgIcon('menu_book'), progress?.page && !progress.completed ? `Resume page ${progress.page}` : 'Read now'));
+            } else if (free) {
+                buttons.push(h('button', {
+                    class: 'btn btn-primary btn-inline',
+                    type: 'button',
+                    onclick: async (event) => {
+                        event.target.disabled = true;
+                        try {
+                            await api(`/books/${id}/claim`, { method: 'POST' });
+                            toast(`${en} is in your library.`);
+                            renderMini();
+                        } catch (error) {
+                            toast(error.message, 'error');
+                            event.target.disabled = false;
+                        }
+                    },
+                }, svgIcon('bookmark'), 'Claim free copy'));
+            } else {
+                buttons.push(h('button', {
+                    class: 'btn btn-primary btn-inline',
+                    type: 'button',
+                    onclick: async (event) => {
+                        event.target.disabled = true;
+                        try {
+                            mini.cart = await api('/shop/cart', { method: 'POST', body: { product_id: product.id, quantity: 1 } });
+                            updateMiniCartBadge();
+                            miniGo({ name: 'cart', title: 'Cart', subtitle: 'Review and checkout' });
+                        } catch (error) {
+                            toast(error.message, 'error');
+                            event.target.disabled = false;
+                        }
+                    },
+                }, svgIcon('cart'), `Buy ${money(price, product.currency)}`));
+            }
+
+            if (!owned && data?.sample_url) {
+                buttons.push(h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: openSample,
+                }, svgIcon('search'), 'Read a sample'));
+            }
+            if (owned && access.download_url) {
+                buttons.push(h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => openDigitalFile(access, product, true),
+                }, svgIcon('download'), 'Download'));
+            }
+            buttons.push(h('button', {
+                class: 'btn btn-ghost btn-inline',
+                type: 'button',
+                onclick: () => shareText(`${en}${my ? ` (${my})` : ''} by ${bookByline(product)} — read it on Atutu Books.`, 'Atutu Books'),
+            }, svgIcon('share'), 'Share'));
+
+            actions.replaceChildren(...buttons.filter(Boolean));
+        };
+
+        drawActions();
+
+        root.append(detailHero({
+            image: product.image_url || null,
+            icon: 'menu_book',
+            colors: MODULE_COLORS.books,
+            eyebrow: product.category?.name || 'Books',
+            title: en,
+            subtitle: my || bookByline(product),
+            badges: [
+                pill(format.toUpperCase(), 'gray'),
+                free ? pill('Free', 'green') : null,
+                owned ? pill(access.granted ? 'Claimed' : 'In your library', 'green') : null,
+                book.pages ? pill(`${book.pages} pages`, 'gray') : null,
+                data?.sample_url && !owned ? pill('Sample', 'blue') : null,
+            ],
+            price: owned || free ? null : money(price, product.currency),
+            meta: [
+                bookByline(product),
+                product.publisher?.name || null,
+                format === 'epub' ? 'EPUB — opens in your reader app' : 'PDF — reads inside Atutu',
+                file.size ? formatBytes(file.size) : null,
+                product.release_date ? `Published ${shortDate(product.release_date)}` : null,
+            ].filter(Boolean).map((line) => h('span', {}, line)),
+        }));
+
+        root.append(actions);
+        root.append(previewPanel);
+
+        if (progress && !progress.completed) {
+            root.append(detailSection(booksLabel('Where you left off', 'ရပ်ခဲ့သောနေရာ'),
+                h('p', { class: 'muted small' }, `Page ${progress.page}${progress.page_count ? ` of ${progress.page_count}` : ''} · ${percent}%`),
+                progressBar(percent),
+            ));
+        } else if (progress?.completed) {
+            root.append(detailSection(booksLabel('Finished', 'ပြီးဆုံးပြီး'),
+                h('p', { class: 'muted small' }, 'You read this one to the end. Opening it again starts from the last page.'),
+                progressBar(100),
+            ));
+        }
+
+        if (about.en || about.my) {
+            root.append(detailSection(booksLabel('About this book', 'စာအုပ်အကြောင်း'),
+                about.en ? detailText(about.en) : null,
+                about.my ? h('p', { class: 'books-my-block' }, about.my) : null,
+            ));
+        }
+
+        const details = [
+            `Format: ${format.toUpperCase()}`,
+            book.pages ? `Extent: ${book.pages} pages` : null,
+            book.language ? `Language: ${book.language === 'my' ? 'Myanmar (မြန်မာ) with an English title' : book.language}` : 'Language: Myanmar',
+            file.size ? `File: ${formatBytes(file.size)}` : null,
+            product.publisher?.name ? `Publisher: ${product.publisher.name}` : null,
+            product.vendor?.name ? `Sold by: ${product.vendor.name}` : 'Sold by: Atutu Books',
+            product.release_date ? `Published: ${shortDate(product.release_date)}` : null,
+        ].filter(Boolean);
+        root.append(detailSection(booksLabel('Book details', 'အသေးစိတ်'), detailList(details)));
+
+        if (owned && access.expires_at) {
+            root.append(detailText(`Your copy stays in My library; the download link refreshes until ${shortDate(access.expires_at)}.`));
+        }
+
+        const shelves = (data?.shelves || []).filter((shelf) => shelf.slug);
+        if (shelves.length) {
+            root.append(miniSection(booksLabel('On these shelves', 'စာအုပ်တိုက်ထဲ'),
+                h('div', { class: 'chip-row' }, ...shelves.map((shelf) => h('button', {
+                    class: 'chip-btn',
+                    type: 'button',
+                    onclick: () => openBookShelf(shelf),
+                }, splitBilingual(shelf.name).en || shelf.name))),
+            ));
+        }
+
+        const author = book.author || product.author;
+        if (author) {
+            root.append(h('div', { class: 'mini-actions' },
+                h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({
+                        name: 'books-author',
+                        title: author,
+                        subtitle: 'Author page',
+                        params: { author: encodeURIComponent(author) },
+                    }),
+                }, svgIcon('users'), `More about ${author}`),
+            ));
+        }
+
+        const byAuthor = (data?.more_from_author || []).filter((row) => Number(row.id) !== Number(product.id));
+        if (byAuthor.length) {
+            root.append(miniSection(booksLabel(`More by ${author || 'this author'}`, 'အခြားစာအုပ်များ'), bookRail(byAuthor)));
+        }
+
+        const related = (data?.related || []).filter((row) => Number(row.id) !== Number(product.id));
+        if (related.length) {
+            root.append(miniSection(booksLabel('Readers also open', 'တခြားစာအုပ်များ'), bookRail(related)));
+        }
+
+        root.append(h('div', { class: 'mini-actions' },
+            h('button', {
+                class: 'btn btn-ghost btn-inline',
+                type: 'button',
+                onclick: () => miniGo({ name: 'product', title: en, subtitle: 'Listing and reviews', params: { id: product.id, initial: product } }),
+            }, svgIcon('star'), 'Reviews and seller details'),
+        ));
+
+        return root;
+    }
+
+    async function buildBookReader(view) {
+        const root = h('div', { class: 'mini-wrap' });
+        const id = view.params?.id;
+
+        let data = null;
+        try {
+            data = await api(`/books/${id}`);
+        } catch (error) {
+            root.append(miniState({
+                icon: 'info',
+                title: 'Could not open the reader',
+                body: error.message,
+                actionLabel: 'Retry',
+                action: () => renderMini(),
+            }));
+            return root;
+        }
+
+        const product = data?.product || {};
+        const book = data?.book || {};
+        const access = data?.access || {};
+        const progress = data?.progress || null;
+        const { en } = bookTitle(product);
+        const fileUrl = resolveUrl(access.download_url);
+
+        if (!access.can_read || !fileUrl) {
+            root.append(miniState({
+                icon: 'lock',
+                title: 'This book is not yours yet',
+                body: access.is_free
+                    ? 'Claim your free copy and it opens right here.'
+                    : 'Buy it once and it stays in My library, ready to open on any device you sign in on.',
+                actionLabel: 'Open the book page',
+                action: () => miniGo({ name: 'book', title: en, subtitle: bookByline(product), params: { id: product.id } }, { replace: true }),
+            }));
+            return root;
+        }
+
+        if (bookFormat(product) === 'epub') {
+            root.append(miniState({
+                icon: 'menu_book',
+                title: `${en} is an EPUB`,
+                body: 'Atutu opens PDFs inside the app. An EPUB reads best in your own reader — download it, or open it in a reader app you already have.',
+                actionLabel: 'Download the EPUB',
+                action: () => openDigitalFile(access, product, true),
+            }));
+            root.append(h('div', { class: 'mini-actions' },
+                h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => window.open(fileUrl, '_blank', 'noopener'),
+                }, svgIcon('download'), 'Open in a new tab'),
+            ));
+            return root;
+        }
+
+        let total = Number(book.pages) || Number(progress?.page_count) || 0;
+        let page = Math.max(1, Number(view.params?.page || progress?.page || 1));
+        let zoomIndex = READER_ZOOMS.indexOf(100);
+        if (zoomIndex < 0) zoomIndex = 1;
+
+        const frame = h('iframe', { class: 'reader-frame', title: `${en} — ${bookByline(product)}` });
+        const stage = h('div', { class: 'reader-stage' }, frame);
+        const counter = h('span', { class: 'reader-count' });
+        const pageInput = h('input', {
+            class: 'reader-jump',
+            type: 'number',
+            min: '1',
+            step: '1',
+            value: String(page),
+            'aria-label': 'Jump to page',
+        });
+        const zoomLabel = h('span', { class: 'reader-zoom' });
+        const savedLabel = h('span', { class: 'reader-saved' }, progress?.page
+            ? `Bookmark restored at page ${progress.page}`
+            : 'Your place is saved as you go');
+        const bar = h('div', { class: 'reader-progress' }, progressBar(0));
+        const fsButton = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Full screen' }, svgIcon('fullscreen'));
+
+        const zoom = () => READER_ZOOMS[zoomIndex] || 100;
+
+        const syncChrome = () => {
+            counter.textContent = total > 0 ? `${page} / ${total}` : String(page);
+            pageInput.value = String(page);
+            if (total > 0) pageInput.max = String(total);
+            else pageInput.removeAttribute('max');
+            zoomLabel.textContent = `${zoom()}%`;
+            bar.replaceChildren(progressBar(percentOf(page, total)));
+            fsButton.replaceChildren(svgIcon(document.fullscreenElement ? 'fullscreen_exit' : 'fullscreen'));
+        };
+
+        const paint = () => {
+            frame.setAttribute('src', `${fileUrl}#page=${page}&zoom=${zoom()}%&navpanes=0`);
+            syncChrome();
+        };
+
+        let saveTimer = null;
+        const save = () => {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                api(`/books/${id}/progress`, {
+                    method: 'PUT',
+                    body: { page, ...(total > 0 ? { page_count: total } : {}) },
+                }).then((result) => {
+                    const saved = result?.progress || {};
+                    total = Number(saved.page_count) || total;
+                    savedLabel.textContent = `Bookmark saved · page ${saved.page} of ${saved.page_count || total} · ${saved.percent}%`;
+                }).catch(() => {
+                    savedLabel.textContent = 'Could not save your bookmark on this device.';
+                });
+            }, 500);
+        };
+
+        const go = (next) => {
+            const last = total > 0 ? total : Infinity;
+            const clamped = Math.min(Math.max(1, next), last);
+            if (clamped === page) return;
+            page = clamped;
+            paint();
+            save();
+        };
+
+        const stepZoom = (delta) => {
+            zoomIndex = Math.min(READER_ZOOMS.length - 1, Math.max(0, zoomIndex + delta));
+            paint();
+        };
+
+        const toggleFullscreen = () => {
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+                return;
+            }
+            const request = stage.requestFullscreen || stage.webkitRequestFullscreen;
+            if (!request) {
+                toast('Full screen is not available in this browser.', 'error');
+                return;
+            }
+            try {
+                Promise.resolve(request.call(stage)).catch(() => toast('Could not go full screen.', 'error'));
+            } catch {}
+        };
+
+        const onFullscreenChange = () => syncChrome();
+        const keys = (event) => {
+            if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+            if (event.key === 'ArrowRight' || event.key === 'PageDown') go(page + 1);
+            else if (event.key === 'ArrowLeft' || event.key === 'PageUp') go(page - 1);
+            else if (event.key === '+' || event.key === '=') stepZoom(1);
+            else if (event.key === '-') stepZoom(-1);
+            else return;
+            event.preventDefault();
+        };
+
+        document.addEventListener('fullscreenchange', onFullscreenChange);
+        document.addEventListener('keydown', keys);
+
+        const previousCleanup = mini.cleanup;
+        mini.cleanup = () => {
+            document.removeEventListener('fullscreenchange', onFullscreenChange);
+            document.removeEventListener('keydown', keys);
+            clearTimeout(saveTimer);
+            if (previousCleanup) {
+                try {
+                    previousCleanup();
+                } catch {}
+            }
+        };
+
+        pageInput.addEventListener('change', () => go(Number(pageInput.value) || 1));
+        pageInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                go(Number(pageInput.value) || 1);
+            }
+        });
+
+        root.append(h('section', { class: 'reader' },
+            h('header', { class: 'reader-bar' },
+                h('button', {
+                    class: 'icon-btn',
+                    type: 'button',
+                    'aria-label': 'Close the reader',
+                    onclick: () => {
+                        save();
+                        miniBack();
+                    },
+                }, svgIcon('close')),
+                h('div', { class: 'reader-title' },
+                    h('strong', {}, en),
+                    h('span', { class: 'muted small' }, bookByline(product)),
+                ),
+                h('div', { class: 'reader-nav' },
+                    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Previous page', onclick: () => go(page - 1) }, svgIcon('chevron_left')),
+                    pageInput,
+                    counter,
+                    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Next page', onclick: () => go(page + 1) }, svgIcon('chevron')),
+                ),
+                h('div', { class: 'reader-tools' },
+                    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Zoom out', onclick: () => stepZoom(-1) }, svgIcon('minus')),
+                    zoomLabel,
+                    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Zoom in', onclick: () => stepZoom(1) }, svgIcon('plus')),
+                    fsButton,
+                ),
+            ),
+            stage,
+            h('footer', { class: 'reader-foot' },
+                bar,
+                savedLabel,
+                h('div', { class: 'reader-foot-actions' },
+                    h('button', {
+                        class: 'btn btn-ghost btn-inline',
+                        type: 'button',
+                        onclick: () => window.open(fileUrl, '_blank', 'noopener'),
+                    }, svgIcon('download'), 'Open original'),
+                    h('button', {
+                        class: 'btn btn-ghost btn-inline',
+                        type: 'button',
+                        onclick: () => openDigitalFile(access, product, true),
+                    }, svgIcon('file'), 'Download'),
+                ),
+            ),
+        ));
+
+        paint();
+
+        // The listed extent is what a seller claims; the file is what a reader actually
+        // turns, so the small demo PDFs are measured before the page controls promise a
+        // number that is not there.
+        if (fileSizeOf(access) && fileSizeOf(access) < 8 * 1024 * 1024) {
+            pdfPageCount(fileUrl).then((count) => {
+                if (!count || count === total) return;
+                total = count;
+                if (page > total) {
+                    page = total;
+                    paint();
+                }
+                syncChrome();
+            });
+        }
+
+        return root;
+    }
+
+    function fileSizeOf(access) {
+        const size = Number(access?.file?.size);
+        return Number.isFinite(size) && size > 0 ? size : null;
+    }
+
+    async function pdfPageCount(url) {
+        try {
+            const response = await fetch(url);
+            if (!response.ok) return null;
+            const text = new TextDecoder('latin1').decode(await response.arrayBuffer());
+            let pages = 0;
+            for (const match of text.matchAll(/\/Count\s+(\d+)/g)) {
+                pages = Math.max(pages, Number(match[1]) || 0);
+            }
+            return pages > 0 ? pages : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function percentOf(page, total) {
+        if (!total || total <= 0) return 0;
+        return Math.max(0, Math.min(100, Math.floor(Number(page) / total * 100)));
     }
 
     /* ------------------------------------------------------------------ *
@@ -67818,6 +72989,7 @@
 
     function bindEvents() {
         setupOfflineBanner();
+        watchShellHistory();
         els.phoneForm.addEventListener('submit', (event) => {
             event.preventDefault();
             if (authMode === 'email') {
@@ -67921,6 +73093,72 @@
         els.searchInput.addEventListener('input', () => {
             state.filter = els.searchInput.value;
             renderConversations();
+            runSidebarSearch();
+            renderSearchSuggest();
+        });
+        els.searchInput.addEventListener('focus', renderSearchSuggest);
+        els.searchInput.addEventListener('blur', () => window.setTimeout(renderSearchSuggest, 120));
+        els.searchInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                if (state.filter) {
+                    event.stopPropagation();
+                    els.searchInput.value = '';
+                    state.filter = '';
+                    renderConversations();
+                } else {
+                    els.searchInput.blur();
+                }
+                return;
+            }
+            if (event.key !== 'Enter') return;
+            const term = state.filter.trim();
+            if (!term) return;
+            event.preventDefault();
+            rememberSearchTerm(term);
+            const firstApp = searchAppMatches(term)[0];
+            const firstGroup = (SIDEBAR_SEARCH.data?.groups || [])[0];
+            const firstItem = firstGroup && (firstGroup.items || [])[0];
+            if (firstItem) {
+                openDiscoverItem(firstItem);
+            } else if (firstApp) {
+                openMiniApp(firstApp);
+            } else {
+                openDiscover(term);
+            }
+            renderSearchSuggest();
+        });
+
+        if (els.sidebarRailBtn) els.sidebarRailBtn.addEventListener('click', toggleSidebarRail);
+        if (els.sidebarResizer) {
+            els.sidebarResizer.addEventListener('pointerdown', startSidebarResize);
+            els.sidebarResizer.addEventListener('keydown', onSidebarResizerKeydown);
+            els.sidebarResizer.addEventListener('dblclick', () => setSidebarWidth(SIDEBAR_MIN_W));
+        }
+        // Restore the width before the shell is ever shown, so a saved width
+        // does not land as a jump on first paint.
+        applySidebarWidth();
+        window.addEventListener('resize', () => applySidebarWidth());
+        if (els.themePrefRow) {
+            $$('.theme-pick', els.themePrefRow).forEach((button) => {
+                button.addEventListener('click', () => setThemePreference(button.dataset.themePref));
+            });
+        }
+        if (els.sidebarRailToggle) {
+            els.sidebarRailToggle.addEventListener('change', () => {
+                // Same rule as the rail button: a choice made in settings outranks
+                // the fold a desk asked for.
+                state.suiteRail = false;
+                state.sidebarRail = els.sidebarRailToggle.checked;
+                applySidebarRail();
+            });
+        }
+        window.addEventListener('keydown', (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                if (els.mainView.hidden) return;
+                event.preventDefault();
+                els.searchInput.focus();
+                els.searchInput.select();
+            }
         });
 
         els.chatBack.addEventListener('click', closeChat);
@@ -68115,14 +73353,24 @@
 
         els.shell = $('#main-view');
         els.sidebar = $('#sidebar');
+        els.sidebarResizer = $('#sidebar-resizer');
         els.myAvatarBtn = $('#my-avatar-btn');
         els.meName = $('#me-name');
         els.meUsername = $('#me-username');
         els.meLine = $('#me-line');
         els.logoutBtn = $('#logout-btn');
         els.themeBtn = $('#theme-btn');
+        els.sidebarRailBtn = $('#sidebar-rail-btn');
         els.newChatBtn = $('#new-chat-btn');
         els.searchInput = $('#search-input');
+        els.searchSuggest = $('#search-suggest');
+        els.searchKbd = $('#search-kbd');
+        els.chatFilters = $('#chat-filters');
+        els.railDynamic = $('#rail-dynamic');
+        els.recentRail = $('#recent-apps-rail');
+        els.recentRailList = $('#recent-apps-list');
+        els.themePrefRow = $('#theme-pref-row');
+        els.sidebarRailToggle = $('#sidebar-rail-toggle');
         els.convList = $('#conv-list');
         els.connDot = $('#conn-dot');
         els.notifBtn = $('#notif-btn');
@@ -71363,8 +76611,10 @@
 
     const INCOME_STREAM_ICONS = {
         work: 'work',
+        gig: 'handyman',
         crew: 'users',
         business: 'storefront',
+        resell: 'sell',
         creator: 'sparkles',
         services: 'handshake',
         rewards: 'gift',
@@ -71583,6 +76833,12 @@
             case 'seller-hub':
                 miniGo(sellerHubView());
                 break;
+            case 'resell':
+                miniGo(resellHomeView());
+                break;
+            case 'gigs':
+                miniGo(gigBoardView());
+                break;
             case 'music-studio':
                 openMusicStudio();
                 break;
@@ -71633,6 +76889,14 @@
         'job-create': () => miniGo({ name: 'job-create', title: 'Post a job', subtitle: 'Reach candidates on Atutu' }),
         'delivery-partner': () => miniGo({ name: 'delivery-partner', title: 'Courier partner', subtitle: 'Deliver parcels with your business' }),
         'wallet-withdraw': () => miniGo(walletSubView('wallet-withdraw', 'Withdraw', 'Cash out to a payment method')),
+        'resell': () => miniGo(resellHomeView()),
+        'resell-catalogue': () => miniGo(resellCatalogueView()),
+        'resell-earnings': () => miniGo(resellEarningsView()),
+        'resell-programs': () => miniGo(resellProgramsView()),
+        'gigs': () => miniGo(gigBoardView()),
+        'gig-board': () => miniGo(gigBoardView()),
+        'gig-post': () => miniGo(gigPostView()),
+        'gig-mine': () => miniGo(gigMineView()),
         income: () => openIncome(),
     };
 
@@ -71722,6 +76986,959 @@
             root.append(miniSection('Ways to earn',
                 h('div', { class: 'income-opportunities' }, ...streams.map((stream) => incomeOpportunityCard(stream, currency)))));
         }
+
+        return root;
+    }
+
+    /* Resell — a member shares a product they rate and keeps a cut that the
+     * shop pays out of its own share. The token survives the visit in local
+     * storage so a buyer who signs in first still arrives attributed. */
+
+    const RESELL_TOKEN_KEY = 'atutu.reseller.token';
+
+    function resellerToken() {
+        try {
+            return localStorage.getItem(RESELL_TOKEN_KEY) || '';
+        } catch (error) {
+            return '';
+        }
+    }
+
+    function rememberResellerToken(token) {
+        try {
+            if (token) localStorage.setItem(RESELL_TOKEN_KEY, String(token));
+            else localStorage.removeItem(RESELL_TOKEN_KEY);
+        } catch (error) {
+            // A private window that refuses storage simply buys unattributed.
+        }
+    }
+
+    function resellHomeView() {
+        return { name: 'resell', title: 'Resell', subtitle: 'Products you sell for other shops' };
+    }
+
+    function resellCatalogueView(params = {}) {
+        return { name: 'resell-catalogue', title: 'Find products', subtitle: 'Share them, earn a cut', params };
+    }
+
+    function resellEarningsView(params = {}) {
+        return { name: 'resell-earnings', title: 'Commissions', subtitle: 'What your shares have paid', params };
+    }
+
+    function resellProgramsView(params = {}) {
+        return { name: 'resell-programs', title: 'Let others sell', subtitle: 'Pay members who bring you sales', params };
+    }
+
+    function resellShareView(params = {}) {
+        return { name: 'resell-share', title: 'Shared with you', subtitle: 'A product a member recommends', params };
+    }
+
+    function resellPayoutPill(status) {
+        const tones = { paid: 'green', pending: 'orange', reversed: 'red', voided: 'gray' };
+        return pill(humanLabel(status), tones[status] || 'gray');
+    }
+
+    async function resellCopyLink(link) {
+        await shareText(`${link.url}\n${link.product?.name || 'On Atutu'}`, link.product?.name || 'On Atutu');
+    }
+
+    function resellLinkCard(link, currency, onChanged) {
+        const paused = link.status !== 'active';
+
+        return svcCard({
+            thumb: svcThumb(link.product?.image, 'sell', MODULE_COLORS.resell),
+            title: link.product?.name || 'Product',
+            subtitle: link.shop?.name ? `for ${link.shop.name}` : null,
+            price: `${Math.round(Number(link.commission_bps || 0) / 100)}%`,
+            priceSub: link.product?.price != null ? money(link.product.price) : null,
+            badges: [
+                pill(`${Number(link.clicks) || 0} click${Number(link.clicks) === 1 ? '' : 's'}`, 'gray'),
+                pill(`${Number(link.sales) || 0} sale${Number(link.sales) === 1 ? '' : 's'}`, link.sales ? 'green' : 'gray'),
+                paused ? pill('Paused', 'orange') : null,
+                link.program_status && link.program_status !== 'active' ? pill(humanLabel(link.program_status), 'red') : null,
+            ].filter(Boolean),
+            footer: h('div', { class: 'chip-row' },
+                h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => resellCopyLink(link),
+                }, svgIcon('share'), 'Share link'),
+                h('button', {
+                    class: 'btn btn-ghost btn-inline',
+                    type: 'button',
+                    onclick: async () => {
+                        try {
+                            await api(`/reseller/links/${link.id}`, { method: 'POST', body: { resume: paused } });
+                            toast(paused ? 'Link is live again.' : 'Link paused.');
+                            onChanged();
+                        } catch (error) {
+                            toast(error?.message || 'Could not update the link.', 'error');
+                        }
+                    },
+                }, paused ? 'Resume' : 'Pause'),
+            ),
+        });
+    }
+
+    async function buildResell() {
+        const result = await api('/reseller/overview');
+        const data = result?.data || {};
+        const currency = data.currency || 'ATT';
+        const links = Array.isArray(data.links) ? data.links : [];
+        const earnings = Array.isArray(data.earnings) ? data.earnings : [];
+        const clicks = links.reduce((sum, link) => sum + (Number(link.clicks) || 0), 0);
+        const sales = links.reduce((sum, link) => sum + (Number(link.sales) || 0), 0);
+
+        const root = h('div', { class: 'mini-wrap resell-hub' });
+        const redraw = () => renderMini();
+
+        root.append(moduleHero({
+            icon: 'sell',
+            colors: MODULE_COLORS.resell,
+            eyebrow: 'Resell',
+            title: data.active_links
+                ? `${data.active_links} product${data.active_links === 1 ? '' : 's'} you sell`
+                : 'Sell products you rate',
+            body: 'Share a link, a friend buys, the shop pays you a cut out of its own share. Nothing to stock, nothing to ship.',
+            actions: [
+                h('button', { class: 'btn btn-inline', type: 'button', onclick: () => miniGo(resellCatalogueView()) }, svgIcon('search'), 'Find products'),
+                h('button', { class: 'btn btn-hero-ghost btn-inline', type: 'button', onclick: () => miniGo(resellProgramsView()) }, svgIcon('storefront'), 'For my shop'),
+            ],
+        }));
+
+        root.append(h('div', { class: 'wallet-metrics' },
+            walletMetric('This month', money(data.earned_month || 0, currency), `${Number(data.active_links) || 0} live link${Number(data.active_links) === 1 ? '' : 's'}`),
+            walletMetric('All time', money(data.earned_total || 0, currency), 'Commission paid to your wallet'),
+            walletMetric('Waiting for us', money(data.held_amount || 0, currency), `${Number(data.held_count) || 0} over the ${money(data.cap || 0, currency)} monthly cap`),
+            walletMetric('Your reach', `${clicks}`, `${sales} sale${sales === 1 ? '' : 's'} from those clicks`),
+        ));
+
+        if (data.held_count > 0) {
+            root.append(h('div', { class: 'mini-note' },
+                svgIcon('info'),
+                h('span', {}, 'A commission is larger than your monthly cap, so it waits for a person at Atutu to check it. You will be told either way.'),
+            ));
+        }
+
+        root.append(miniSection('My shelf',
+            links.length
+                ? h('div', { class: 'svc-list' }, ...links.map((link) => resellLinkCard(link, currency, redraw)))
+                : miniState({
+                    icon: 'sell',
+                    title: 'Nothing on your shelf yet',
+                    body: 'Pick a product you would recommend anyway. The shop sets the cut; you just share the link.',
+                    actionLabel: 'Find products to sell',
+                    action: () => miniGo(resellCatalogueView()),
+                }),
+            () => miniGo(resellCatalogueView())));
+
+        if (earnings.length) {
+            root.append(miniSection('Latest commissions',
+                h('div', { class: 'svc-list' }, ...earnings.slice(0, 5).map((earning) => svcCard({
+                    thumb: svcThumb(null, 'wallet', MODULE_COLORS.resell),
+                    title: `${money(earning.amount, earning.currency || currency)} · ${earning.product || 'Sale'}`,
+                    subtitle: [earning.order_number, earning.held_note].filter(Boolean).join(' · ') || null,
+                    badges: [resellPayoutPill(earning.status), earning.rate_bps ? pill(`${Math.round(earning.rate_bps / 100)}%`, 'gray') : null].filter(Boolean),
+                    price: earning.paid_at ? shortDate(earning.paid_at) : (earning.created_at ? shortDate(earning.created_at) : null),
+                }))),
+                () => miniGo(resellEarningsView())));
+        }
+
+        const token = resellerToken();
+
+        if (token) {
+            root.append(miniSection('A link you opened',
+                h('p', { class: 'muted small' }, 'You arrived here through somebody’s share link. It stays attached until you finish a purchase.'),
+                h('div', { class: 'chip-row' },
+                    h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: () => miniGo(resellShareView({ id: token })) }, 'See that product'),
+                    h('button', {
+                        class: 'btn btn-ghost btn-inline',
+                        type: 'button',
+                        onclick: () => { rememberResellerToken(''); redraw(); },
+                    }, 'Detach'),
+                )));
+        }
+
+        return root;
+    }
+
+    async function buildResellCatalogue(view) {
+        const st = view.state || (view.state = { q: view.params?.q || '', busy: false });
+
+        const result = await api('/reseller/catalogue', { query: { q: st.q || undefined, limit: 30 } });
+        const rows = Array.isArray(result?.data) ? result.data : [];
+
+        const root = h('div', { class: 'mini-wrap resell-catalogue' });
+
+        const search = h('input', {
+            class: 'mini-input',
+            type: 'search',
+            value: st.q,
+            placeholder: 'Search products or a shop',
+            'aria-label': 'Search the reseller catalogue',
+        });
+
+        search.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            st.q = search.value.trim();
+            renderMini();
+        });
+
+        root.append(h('div', { class: 'mini-search-row' },
+            search,
+            h('button', {
+                class: 'btn btn-primary btn-inline',
+                type: 'button',
+                onclick: () => { st.q = search.value.trim(); renderMini(); },
+            }, 'Search'),
+        ));
+
+        const join = async (program) => {
+            if (st.busy) return;
+            st.busy = true;
+            try {
+                const link = (await api(`/reseller/programs/${program.id}/join`, { method: 'POST', body: { channel: 'link' } }))?.data;
+                toast('Added to your shelf. Share the link and the cut is yours.');
+                if (link?.uuid) {
+                    await shareText(`${location.origin}${BASE_PATH}/web/?resell=${link.uuid}\n${program.pitch || ''}`.trim(), program.product?.name || 'On Atutu');
+                }
+                renderMini();
+            } catch (error) {
+                toast(error?.message || 'Could not add this product.', 'error');
+            } finally {
+                st.busy = false;
+            }
+        };
+
+        root.append(miniSection(rows.length ? `${rows.length} product${rows.length === 1 ? '' : 's'} to sell` : 'Reseller catalogue',
+            rows.length
+                ? h('div', { class: 'svc-list' }, ...rows.map((row) => svcCard({
+                    thumb: svcThumb(row.product?.image, 'sell', MODULE_COLORS.resell),
+                    title: row.product?.name || 'Product',
+                    subtitle: row.shop?.name || null,
+                    price: row.commission_label,
+                    priceSub: row.per_sale ? `${money(row.per_sale, row.currency)} a sale` : null,
+                    badges: [
+                        pill(money(row.product?.price || 0, row.currency), 'gray'),
+                        pill(`${Number(row.resellers) || 0} selling`, 'gray'),
+                        row.my_link ? pill(row.my_link.status === 'active' ? 'On your shelf' : humanLabel(row.my_link.status), row.my_link.status === 'active' ? 'green' : 'orange') : null,
+                    ].filter(Boolean),
+                    footer: row.my_link?.url
+                        ? h('div', { class: 'chip-row' },
+                            h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: () => shareText(`${row.my_link.url}\n${row.pitch || ''}`.trim(), row.product?.name) }, svgIcon('share'), 'Share'),
+                            h('button', {
+                                class: 'btn btn-ghost btn-inline',
+                                type: 'button',
+                                onclick: () => copyText(row.my_link.url, 'Share link copied.'),
+                            }, 'Copy'),
+                        )
+                        : h('button', { class: 'btn btn-primary btn-inline', type: 'button', onclick: () => join(row) }, 'Sell this'),
+                })))
+                : miniState({
+                    icon: 'search',
+                    title: 'No products open to resellers yet',
+                    body: 'Shops join when they want somebody else to bring the sale. Try a broader search, or ask a shop you buy from to open one.',
+                    actionLabel: 'Browse the shop',
+                    action: () => miniGo(shopHomeView()),
+                })));
+
+        return root;
+    }
+
+    async function buildResellEarnings(view) {
+        const st = view.state || (view.state = { filter: view.params?.status || 'all' });
+
+        const data = (await api('/reseller/overview'))?.data || {};
+        const currency = data.currency || 'ATT';
+        const all = Array.isArray(data.earnings) ? data.earnings : [];
+        const rows = st.filter === 'all' ? all : all.filter((earning) => earning.status === st.filter);
+
+        const root = h('div', { class: 'mini-wrap resell-earnings' });
+
+        root.append(tabRow([
+            { value: 'all', label: `All ${all.length}` },
+            { value: 'paid', label: 'Paid' },
+            { value: 'pending', label: `Waiting${data.held_count ? ` ${data.held_count}` : ''}` },
+            { value: 'reversed', label: 'Reversed' },
+        ], st.filter, (filter) => {
+            st.filter = filter;
+            renderMini();
+        }));
+
+        root.append(h('div', { class: 'wallet-metrics' },
+            walletMetric('This month', money(data.earned_month || 0, currency), 'Paid into your wallet'),
+            walletMetric('Waiting', money(data.held_amount || 0, currency), `${Number(data.held_count) || 0} held over the cap`),
+        ));
+
+        root.append(miniSection(rows.length ? `${rows.length} commission${rows.length === 1 ? '' : 's'}` : 'Commissions',
+            rows.length
+                ? h('div', { class: 'svc-list' }, ...rows.map((earning) => svcCard({
+                    thumb: svcThumb(null, earning.status === 'paid' ? 'check' : 'clock', MODULE_COLORS.resell),
+                    title: money(earning.amount, earning.currency || currency),
+                    subtitle: `${earning.product || 'Sale'}${earning.order_number ? ` · ${earning.order_number}` : ''}`,
+                    badges: [resellPayoutPill(earning.status), earning.rate_bps ? pill(`${Math.round(earning.rate_bps / 100)}%`, 'gray') : null].filter(Boolean),
+                    meta: [earning.held_note, earning.paid_at ? `Paid ${shortDate(earning.paid_at)}` : (earning.created_at ? `${relativeTime(earning.created_at)}` : null)].filter(Boolean),
+                })))
+                : miniState({
+                    icon: 'sell',
+                    title: 'Nothing here yet',
+                    body: 'A commission appears the moment a sale made through one of your links is paid.',
+                    actionLabel: 'Find products',
+                    action: () => miniGo(resellCatalogueView()),
+                })));
+
+        root.append(h('div', { class: 'chip-row' },
+            h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: () => miniGo(walletSubView('wallet-withdraw', 'Withdraw', 'Cash out to a payment method')) }, 'Cash out'),
+            h('button', { class: 'btn btn-ghost btn-inline', type: 'button', onclick: () => miniGo(resellHomeView()) }, 'My shelf'),
+        ));
+
+        return root;
+    }
+
+    async function buildResellPrograms(view) {
+        const st = view.state || (view.state = { error: null, busy: false });
+
+        const shop = await api('/vendor/products', { query: { limit: 50 } }).catch(() => null);
+        const products = Array.isArray(shop?.data) ? shop.data : [];
+        const result = await api('/vendor/reseller').catch((error) => {
+            st.error = error?.status === 403 ? 'Only a shop on Atutu can pay resellers.' : error?.message;
+            return null;
+        });
+        const config = result?.data || {};
+        const programs = Array.isArray(config.programs) ? config.programs : [];
+
+        const root = h('div', { class: 'mini-wrap resell-programs' });
+
+        if (st.error && !result) {
+            root.append(miniState({
+                icon: 'storefront',
+                title: 'Open a shop first',
+                body: st.error,
+                actionLabel: 'Seller hub',
+                action: () => miniGo(sellerHubView()),
+            }));
+            return root;
+        }
+
+        root.append(moduleHero({
+            icon: 'handshake',
+            colors: MODULE_COLORS.resell,
+            eyebrow: 'For shops',
+            title: 'Pay members who bring you sales',
+            body: `You choose the cut — between ${Math.round((config.min_bps || 0) / 100)}% and ${Math.round((config.max_bps || 0) / 100)}% of what you would have kept. Atutu only releases it once the buyer has paid.`,
+        }));
+
+        const product = selectOptions(products.map((item) => ({ value: String(item.id), label: `${item.name} · ${money(item.price, item.currency)}` })), 'Choose a product', '');
+        const rate = h('input', { class: 'mini-input', type: 'number', min: '1', max: '99', step: '1', value: String(((config.default_bps || 1000) / 100).toFixed(0)) });
+        const pitch = h('input', { class: 'mini-input', type: 'text', maxlength: '280', placeholder: 'Why you would hand a friend to this product' });
+        const error = formErrorNode();
+
+        const form = h('form', {
+            class: 'wallet-form',
+            onsubmit: async (event) => {
+                event.preventDefault();
+                if (st.busy) return;
+                error.textContent = '';
+                st.busy = true;
+                try {
+                    await api('/vendor/reseller', {
+                        method: 'POST',
+                        body: {
+                            product_id: Number(product.value) || undefined,
+                            commission_bps: Math.round((Number(rate.value) || 0) * 100),
+                            pitch: pitch.value.trim() || undefined,
+                        },
+                    });
+                    toast('The programme is in the queue.');
+                    renderMini();
+                } catch (formError) {
+                    error.textContent = formError?.message || 'Could not open the programme.';
+                } finally {
+                    st.busy = false;
+                }
+            },
+        },
+            h('label', {}, 'Product', product),
+            h('label', {}, 'Your cut, per sale (%)', rate),
+            h('label', {}, 'Pitch (optional)', pitch),
+            error,
+            h('button', { class: 'btn btn-primary', type: 'submit' }, 'Open to resellers'),
+        );
+
+        root.append(miniSection('Offer a product', form));
+
+        root.append(miniSection(programs.length ? `Your programmes · ${programs.length}` : 'Your programmes',
+            programs.length
+                ? h('div', { class: 'svc-list' }, ...programs.map((program) => svcCard({
+                    thumb: svcThumb(program.product?.image, 'sell', MODULE_COLORS.resell),
+                    title: program.product?.name || 'Product',
+                    subtitle: program.pitch || null,
+                    price: program.commission_label,
+                    priceSub: program.paid_total ? `${money(program.paid_total, config.currency || 'ATT')} paid out` : null,
+                    badges: [
+                        statusPill(program.status),
+                        pill(`${Number(program.resellers) || 0} seller${Number(program.resellers) === 1 ? '' : 's'}`, 'gray'),
+                        pill(`${Number(program.clicks) || 0} click${Number(program.clicks) === 1 ? '' : 's'}`, 'gray'),
+                        pill(`${Number(program.sales) || 0} sale${Number(program.sales) === 1 ? '' : 's'}`, program.sales ? 'green' : 'gray'),
+                    ],
+                    meta: program.review_note ? [program.review_note] : [],
+                    footer: h('button', {
+                        class: 'btn btn-ghost btn-inline',
+                        type: 'button',
+                        onclick: async () => {
+                            const closing = program.status === 'active';
+                            try {
+                                await api(`/vendor/reseller/${program.id}/${closing ? 'close' : 'reopen'}`, { method: 'POST' });
+                                toast(closing ? 'Paused — sellers cannot earn on it until you reopen.' : 'Open again.');
+                                renderMini();
+                            } catch (actionError) {
+                                toast(actionError?.message || 'Could not update the programme.', 'error');
+                            }
+                        },
+                    }, program.status === 'active' ? 'Pause' : (program.status === 'paused' ? 'Reopen' : 'Submit again')),
+                })))
+                : h('p', { class: 'muted small' }, 'Nothing is open to resellers yet.')));
+
+        return root;
+    }
+
+    async function buildResellShare(view) {
+        const token = view.params?.id || view.params?.token || resellerToken();
+
+        if (!token) {
+            return h('div', { class: 'mini-wrap' }, miniState({
+                icon: 'sell',
+                title: 'This link has expired',
+                body: 'Ask the person who shared it to send it again.',
+                actionLabel: 'Find products to sell',
+                action: () => miniGo(resellCatalogueView()),
+            }));
+        }
+
+        rememberResellerToken(token);
+
+        const data = (await api(`/reseller/links/${token}`))?.data || {};
+        const product = data.product || {};
+        const currency = data.product?.currency || 'MMK';
+
+        const root = h('div', { class: 'mini-wrap resell-share' });
+
+        root.append(mediaCard({
+            image: product.image,
+            icon: 'sell',
+            colors: MODULE_COLORS.resell,
+            title: product.name || 'A product on Atutu',
+            subtitle: data.shop?.name ? `From ${data.shop.name}` : null,
+            price: product.price != null ? money(product.price, currency) : null,
+            badge: data.commission_label ? pill(data.commission_label, 'green') : null,
+        }));
+
+        if (data.pitch) {
+            root.append(h('div', { class: 'mini-note' }, svgIcon('info'), h('span', {}, data.pitch)));
+        }
+
+        root.append(miniSection('Why you are here',
+            h('p', { class: 'muted small' },
+                `You opened a link shared by an Atutu member. Buying through it pays them ${data.commission_label || 'a cut'} out of the shop's own share — your price stays exactly the same.`,
+            ),
+            h('div', { class: 'chip-row' },
+                product.orderable === false
+                    ? pill('Not on sale right now', 'orange')
+                    : h('button', {
+                        class: 'btn btn-primary btn-inline',
+                        type: 'button',
+                        onclick: () => miniGo({ name: 'product', title: product.name || 'Product', subtitle: 'Atutu shop', params: { id: product.id } }),
+                    }, 'Buy it'),
+                h('button', {
+                    class: 'btn btn-ghost btn-inline',
+                    type: 'button',
+                    onclick: () => { rememberResellerToken(''); renderMini(); },
+                }, 'Buy without the link'),
+            )));
+
+        root.append(miniSection('Want the same cut?',
+            h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: () => miniGo(resellHomeView()) }, svgIcon('sell'), 'Open my reseller shelf')));
+
+        return root;
+    }
+
+    const GIG_CATEGORIES = [
+        { value: 'load_carry', label: 'Load & carry' },
+        { value: 'cleaning', label: 'Cleaning' },
+        { value: 'shop_help', label: 'Shop help' },
+        { value: 'farm', label: 'Farm work' },
+        { value: 'event', label: 'Event crew' },
+        { value: 'delivery', label: 'Delivery help' },
+        { value: 'repair', label: 'Repair help' },
+        { value: 'other', label: 'Something else' },
+    ];
+
+    const GIG_UNITS = {
+        job: 'the job',
+        hour: 'an hour',
+        day: 'a day',
+    };
+
+    function gigCategoryLabel(value) {
+        return optionLabel(GIG_CATEGORIES, value, 'Day work');
+    }
+
+    function gigBoardView(params = {}) {
+        return { name: 'gig-board', title: 'Gigs', subtitle: 'Day work with the wage held up front', params };
+    }
+
+    function gigDetailView(params) {
+        return { name: 'gig-detail', title: 'The job', subtitle: 'What it pays and who is on it', params };
+    }
+
+    function gigPostView(params = {}) {
+        return { name: 'gig-post', title: 'Post day work', subtitle: 'Fund the wage, then choose who turns up', params };
+    }
+
+    function gigMineView(params = {}) {
+        return { name: 'gig-mine', title: 'My gigs', subtitle: 'Jobs you posted, work you took', params };
+    }
+
+    function gigPayPill(status) {
+        const tones = {
+            submitted: 'gray',
+            accepted: 'blue',
+            done: 'orange',
+            released: 'green',
+            declined: 'red',
+            withdrawn: 'gray',
+        };
+        const labels = {
+            submitted: 'Waiting on you',
+            accepted: 'Working',
+            done: 'Finished — pay',
+            released: 'Paid',
+            declined: 'Not taken',
+            withdrawn: 'Pulled back',
+        };
+        return pill(labels[status] || humanLabel(status), tones[status] || 'gray');
+    }
+
+    function gigWhen(row) {
+        const day = String(row?.duty_on || '').slice(0, 10);
+        if (!day) return null;
+        const today = new Date();
+        const iso = (offset) => new Date(today.getTime() + offset * 86400000).toISOString().slice(0, 10);
+        if (day === iso(0)) return `Today${row.starts_at ? ` · ${row.starts_at}` : ''}`;
+        if (day === iso(1)) return `Tomorrow${row.starts_at ? ` · ${row.starts_at}` : ''}`;
+        return `${shortDate(day)}${row.starts_at ? ` · ${row.starts_at}` : ''}`;
+    }
+
+    function gigWage(row) {
+        if (!row?.wage_amount) return null;
+        return `${money(row.wage_amount, row.currency)} ${GIG_UNITS[row.wage_unit] || 'the job'}`;
+    }
+
+    async function buildGigBoard(view) {
+        const st = view.state || (view.state = { q: view.params?.q || '', category: view.params?.category || '', busy: false });
+
+        const result = await api('/gigs', { query: { q: st.q || undefined, category: st.category || undefined } }).catch((error) => {
+            view.error = error?.message;
+            return null;
+        });
+        const rows = Array.isArray(result?.data) ? result.data : [];
+
+        const root = h('div', { class: 'mini-wrap gig-board' });
+
+        root.append(moduleHero({
+            icon: 'work',
+            colors: MODULE_COLORS.jobs,
+            eyebrow: 'On the go',
+            title: 'Today’s work, paid from a hold',
+            body: 'The poster funds every wage before the job goes up, so the money is there whether you are paid by hand or in the app.',
+        }));
+
+        const search = h('input', {
+            class: 'mini-input',
+            type: 'search',
+            value: st.q,
+            placeholder: 'Search a job or an area',
+            'aria-label': 'Search the gig board',
+        });
+
+        search.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            st.q = search.value.trim();
+            renderMini();
+        });
+
+        root.append(h('div', { class: 'mini-search-row' },
+            search,
+            h('button', {
+                class: 'btn btn-primary btn-inline',
+                type: 'button',
+                onclick: () => { st.q = search.value.trim(); renderMini(); },
+            }, 'Search'),
+        ));
+
+        root.append(tabRow(
+            [{ value: '', label: 'All work' }, ...GIG_CATEGORIES],
+            st.category,
+            (value) => { st.category = value; renderMini(); },
+        ));
+
+        root.append(miniSection(`${rows.length} job${rows.length === 1 ? '' : 's'} on the board`,
+            rows.length
+                ? h('div', { class: 'svc-list' }, ...rows.map((row) => svcCard({
+                    thumb: svcThumb(null, 'handyman', MODULE_COLORS.jobs),
+                    title: row.title || 'Day work',
+                    subtitle: [gigCategoryLabel(row.category), row.area, gigWhen(row)].filter(Boolean).join(' · '),
+                    price: gigWage(row),
+                    priceSub: row.slots > 1 ? `${row.filled_slots}/${row.slots} places taken` : (row.filled_slots ? 'Filled' : null),
+                    badges: [
+                        row.my_application ? gigPayPill(row.my_application) : null,
+                        row.can_apply ? pill('Open', 'green') : pill('Closed', 'gray'),
+                    ].filter(Boolean),
+                    onclick: () => miniGo(gigDetailView({ id: row.id })),
+                })))
+                : miniState({
+                    icon: 'search',
+                    title: 'Nothing on the board nearby',
+                    body: view.error || 'New jobs appear the moment somebody funds them. Posting one takes a minute.',
+                    actionLabel: 'Post day work',
+                    action: () => miniGo(gigPostView()),
+                }),
+        ));
+
+        root.append(h('div', { class: 'chip-row' },
+            h('button', { class: 'btn btn-primary', type: 'button', onclick: () => miniGo(gigPostView()) }, svgIcon('work'), 'Pay someone for a job'),
+            h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => miniGo(gigMineView()) }, 'My gigs'),
+        ));
+
+        return root;
+    }
+
+    async function buildGigPost(view) {
+        const st = view.state || (view.state = { busy: false });
+
+        const root = h('div', { class: 'mini-wrap gig-post' });
+
+        const title = h('input', { class: 'mini-input', type: 'text', maxlength: '160', required: true, placeholder: 'Shift 30 bags of cement off a truck' });
+        const description = h('textarea', { class: 'mini-input', rows: '3', maxlength: '2000', placeholder: 'What the day looks like, what to bring' });
+        const category = selectOptions(GIG_CATEGORIES.map((item) => ({ value: item.value, label: item.label })), gigCategoryLabel('load_carry'), 'load_carry');
+        const area = h('input', { class: 'mini-input', type: 'text', maxlength: '160', placeholder: 'Bahan, near the market' });
+        const wage = h('input', { class: 'mini-input', type: 'number', min: '1', step: '1', required: true, value: '4000' });
+        const unit = selectOptions([
+            { value: 'job', label: 'For the whole job' },
+            { value: 'hour', label: 'Per hour' },
+            { value: 'day', label: 'Per day' },
+        ], 'For the whole job', 'job');
+        const slots = h('input', { class: 'mini-input', type: 'number', min: '1', max: '5', step: '1', value: '1' });
+        const duty = h('input', { class: 'mini-input', type: 'date', required: true, value: new Date(Date.now() + 86400000).toISOString().slice(0, 10) });
+        const starts = h('input', { class: 'mini-input', type: 'time', value: '08:00' });
+        const error = formErrorNode();
+
+        const total = () => (Number(wage.value) || 0) * Math.max(1, Number(slots.value) || 1);
+        const hold = h('strong', {}, money(total(), 'ATT'));
+        const recount = () => { hold.textContent = money(total(), 'ATT'); };
+
+        [wage, slots].forEach((input) => input.addEventListener('input', recount));
+
+        const form = h('form', {
+            class: 'wallet-form',
+            onsubmit: async (event) => {
+                event.preventDefault();
+                if (st.busy) return;
+                error.textContent = '';
+                st.busy = true;
+                try {
+                    const created = (await api('/gigs', {
+                        method: 'POST',
+                        body: {
+                            title: title.value.trim(),
+                            description: description.value.trim() || undefined,
+                            category: category.value,
+                            area: area.value.trim() || undefined,
+                            wage_amount: Number(wage.value) || 0,
+                            wage_unit: unit.value,
+                            slots: Math.max(1, Number(slots.value) || 1),
+                            duty_on: duty.value,
+                            starts_at: starts.value || undefined,
+                        },
+                    }))?.data;
+
+                    toast('The job is up and the wage is held.');
+                    if (created?.id) miniGo(gigDetailView({ id: created.id }));
+                    else renderMini();
+                } catch (formError) {
+                    error.textContent = formError?.message || 'Could not post the job.';
+                } finally {
+                    st.busy = false;
+                }
+            },
+        },
+            h('label', {}, 'What needs doing', title),
+            h('label', {}, 'The day (optional)', description),
+            h('label', {}, 'Kind of work', category),
+            h('label', {}, 'Where', area),
+            h('label', {}, 'Wage each person is paid', wage),
+            h('label', {}, 'The wage is', unit),
+            h('label', {}, 'How many people', slots),
+            h('label', {}, 'Which day', duty),
+            h('label', {}, 'Start time (optional)', starts),
+            h('p', { class: 'mini-note' }, 'Held from your wallet the moment you post: ', hold, '. Anything you do not pay out comes straight back.'),
+            error,
+            h('button', { class: 'btn btn-primary', type: 'submit' }, 'Fund it and post'),
+        );
+
+        root.append(moduleHero({
+            icon: 'handyman',
+            colors: MODULE_COLORS.jobs,
+            eyebrow: 'Pay for a job',
+            title: 'Put a day’s work on the board',
+            body: 'Name the wage once. Members see the money is already held, which is why they turn up.',
+        }));
+
+        root.append(miniSection('The job', form));
+
+        return root;
+    }
+
+    async function buildGigMine(view) {
+        const st = view.state || (view.state = { tab: view.params?.tab || 'open' });
+
+        const result = await api('/gigs/mine').catch((error) => {
+            view.error = error?.message;
+            return null;
+        });
+
+        const data = result?.data || { posted: [], taken: [], earned: {} };
+        const earned = data.earned || {};
+
+        const root = h('div', { class: 'mini-wrap gig-mine' });
+
+        root.append(miniSection('From the board', h('div', { class: 'wallet-metrics' },
+            walletMetric('Paid to you', money(earned.earned_total || 0, earned.currency || 'ATT'), `${earned.paid_count || 0} finished job${earned.paid_count === 1 ? '' : 's'}`, 'good'),
+            walletMetric('This month', money(earned.earned_month || 0, earned.currency || 'ATT'), 'Gig wages in your wallet'),
+            walletMetric('Waiting on a pay', money(earned.awaiting_release || 0, earned.currency || 'ATT'), `${earned.awaiting_count || 0} job${earned.awaiting_count === 1 ? '' : 's'}`, earned.awaiting_count ? 'warn' : ''),
+            walletMetric('Jobs you posted', String((data.posted || []).length), 'Across every status'),
+        )));
+
+        root.append(tabRow([
+            { value: 'open', label: 'Work I took' },
+            { value: 'posted', label: 'Jobs I paid for' },
+        ], st.tab, (value) => { st.tab = value; renderMini(); }));
+
+        if (st.tab === 'open') {
+            const rows = data.taken || [];
+            root.append(miniSection(rows.length ? `Your work · ${rows.length}` : 'Work you asked for',
+                rows.length
+                    ? h('div', { class: 'svc-list' }, ...rows.map((row) => svcCard({
+                        thumb: svcThumb(null, 'work', MODULE_COLORS.jobs),
+                        title: row.gig?.title || 'A job',
+                        subtitle: [gigCategoryLabel(row.gig?.category), gigWhen(row.gig)].filter(Boolean).join(' · '),
+                        price: row.payout_amount ? money(row.payout_amount, row.currency || earned.currency) : null,
+                        badges: [gigPayPill(row.status)],
+                        onclick: () => row.gig?.id && miniGo(gigDetailView({ id: row.gig.id })),
+                    })))
+                    : miniState({
+                        icon: 'search',
+                        title: 'You have not taken a job yet',
+                        body: view.error || 'Pick a gig whose wage is already held and ask for it.',
+                        actionLabel: 'Open the board',
+                        action: () => miniGo(gigBoardView()),
+                    })));
+        } else {
+            const rows = data.posted || [];
+            root.append(miniSection(rows.length ? `Your jobs · ${rows.length}` : 'Jobs you posted',
+                rows.length
+                    ? h('div', { class: 'svc-list' }, ...rows.map((row) => svcCard({
+                        thumb: svcThumb(null, 'handyman', MODULE_COLORS.jobs),
+                        title: row.title || 'Day work',
+                        subtitle: [gigWhen(row), row.area].filter(Boolean).join(' · '),
+                        price: money(row.wage_amount, row.currency) ,
+                        priceSub: `${row.filled_slots}/${row.slots} filled · ${money(row.held_amount || 0, row.currency)} still held`,
+                        badges: [
+                            statusPill(row.status),
+                            row.payable_count ? pill(`${row.payable_count} to pay`, 'orange') : null,
+                            row.pending_count ? pill(`${row.pending_count} asking`, 'blue') : null,
+                        ].filter(Boolean),
+                        onclick: () => miniGo(gigDetailView({ id: row.id })),
+                    })))
+                    : miniState({
+                        icon: 'work',
+                        title: 'No jobs posted',
+                        body: 'Somebody nearby is looking for a day’s work.',
+                        actionLabel: 'Post day work',
+                        action: () => miniGo(gigPostView()),
+                    })));
+        }
+
+        return root;
+    }
+
+    async function buildGigDetail(view) {
+        const st = view.state || (view.state = { busy: false });
+
+        const gig = await api(`/gigs/${view.params?.id}`).catch((error) => {
+            view.error = error?.message;
+            return null;
+        })?.then((body) => body?.data);
+
+        const root = h('div', { class: 'mini-wrap gig-detail' });
+
+        if (!gig) {
+            root.append(miniState({
+                icon: 'info',
+                title: 'That job is not here',
+                body: view.error || 'It may have been filled or taken down.',
+                actionLabel: 'Back to the board',
+                action: () => miniGo(gigBoardView()),
+            }));
+            return root;
+        }
+
+        const mine = gig.my_application;
+        const isPoster = Boolean(gig.poster?.is_me);
+
+        const run = async (path, body, message) => {
+            if (st.busy) return;
+            st.busy = true;
+            try {
+                await api(path, { method: 'POST', body: body || {} });
+                toast(message);
+                renderMini();
+            } catch (error) {
+                toast(error?.message || 'Could not do that yet.', 'error');
+            } finally {
+                st.busy = false;
+            }
+        };
+
+        root.append(moduleHero({
+            icon: 'work',
+            colors: MODULE_COLORS.jobs,
+            eyebrow: gigCategoryLabel(gig.category),
+            title: gig.title || 'Day work',
+            body: [gigWhen(gig), gig.area, `${gig.filled_slots}/${gig.slots} filled`].filter(Boolean).join(' · '),
+        }));
+
+        root.append(miniSection('What it pays', h('div', { class: 'wallet-metrics' },
+            walletMetric('Each person', money(gig.wage_amount, gig.currency), GIG_UNITS[gig.wage_unit] ? `for ${GIG_UNITS[gig.wage_unit]}` : null, 'good'),
+            walletMetric('Held in escrow', money(gig.held_amount || 0, gig.currency), 'Pays out as work is confirmed'),
+            isPoster ? walletMetric('Already paid', money(gig.released_amount || 0, gig.currency), `${money(gig.refunded_amount || 0, gig.currency)} returned`) : walletMetric('Posted by', gig.poster?.name || 'A member', gig.poster?.username ? `@${gig.poster.username}` : null),
+        )));
+
+        if (gig.description) {
+            root.append(miniSection('The day', h('p', { class: 'mini-copy' }, gig.description)));
+        }
+
+        if (isPoster) {
+            if (gig.status === 'open' || gig.status === 'working') {
+                root.append(h('div', { class: 'chip-row' },
+                    h('button', {
+                        class: 'btn btn-secondary btn-inline',
+                        type: 'button',
+                        onclick: () => run(`/gigs/${gig.id}/cancel`, { reason: 'No longer needed.' }, 'The job is closed and the unused wage is back in your wallet.'),
+                    }, 'Cancel and refund'),
+                ));
+            }
+
+            const asked = (gig.applications || []).filter((row) => row.status === 'submitted');
+            const working = (gig.applications || []).filter((row) => row.status !== 'submitted');
+
+            root.append(miniSection(asked.length ? `Asking for the job · ${asked.length}` : 'Nobody has asked yet',
+                asked.length
+                    ? h('div', { class: 'svc-list' }, ...asked.map((row) => svcCard({
+                        thumb: svcThumb(null, 'handyman', MODULE_COLORS.jobs),
+                        title: row.worker?.name || 'A member',
+                        subtitle: row.message || 'No message',
+                        price: money(row.gig?.wage_amount || gig.wage_amount, gig.currency),
+                        footer: h('div', { class: 'chip-row' },
+                            h('button', {
+                                class: 'btn btn-primary btn-inline',
+                                type: 'button',
+                                disabled: !row.can_accept,
+                                onclick: () => run(`/gig-applications/${row.id}/accept`, null, `${row.worker?.name || 'They'} have the job.`),
+                            }, 'Give them the job'),
+                            h('button', {
+                                class: 'btn btn-ghost btn-inline',
+                                type: 'button',
+                                onclick: () => run(`/gig-applications/${row.id}/decline`, null, 'Request declined.'),
+                            }, 'Decline'),
+                        ),
+                    })))
+                    : miniState({ icon: 'info', title: 'No requests yet', body: 'Members nearby see this job on the board.' })));
+
+            root.append(miniSection('On the job',
+                working.length
+                    ? h('div', { class: 'svc-list' }, ...working.map((row) => svcCard({
+                        thumb: svcThumb(null, 'work', MODULE_COLORS.jobs),
+                        title: row.worker?.name || 'A member',
+                        subtitle: row.released_at ? `Paid ${relativeTime(row.released_at)}` : (row.work_done_at ? `Finished ${relativeTime(row.work_done_at)}` : 'Working'),
+                        price: money(row.payout_amount || gig.wage_amount, gig.currency),
+                        badges: [gigPayPill(row.status)],
+                        footer: h('div', { class: 'chip-row' }, ...[
+                            row.can_release ? h('button', {
+                                class: 'btn btn-primary btn-inline',
+                                type: 'button',
+                                onclick: () => run(`/gig-applications/${row.id}/release`, null, 'Wage paid from the hold.'),
+                            }, 'Pay the wage') : null,
+                            row.status === 'released' ? h('button', {
+                                class: 'btn btn-secondary btn-inline',
+                                type: 'button',
+                                onclick: async () => {
+                                    const stars = window.prompt('How was the work? 1 to 5', '5');
+                                    if (!stars) return;
+                                    await run(`/gig-applications/${row.id}/rate`, { rating: Math.max(1, Math.min(5, Number(stars) || 5)) }, 'Rating saved.');
+                                },
+                            }, svgIcon('star'), 'Rate') : null,
+                        ].filter(Boolean)),
+                    })))
+                    : miniState({ icon: 'clock', title: 'Nobody on it yet', body: 'Accept a request and they get a wallet-promise wage.' })));
+
+            return root;
+        }
+
+        const actions = h('div', { class: 'chip-row' });
+
+        if (!mine) {
+            actions.append(h('button', {
+                class: 'btn btn-primary',
+                type: 'button',
+                disabled: !gig.can_apply,
+                onclick: async () => {
+                    const message = window.prompt('Tell the poster why you can do it (optional)', '');
+                    await run(`/gigs/${gig.id}/apply`, { message: message || undefined }, 'Asked. The poster answers soon.');
+                },
+            }, svgIcon('send'), 'Ask for this job'));
+        } else if (mine.can_mark_done) {
+            actions.append(h('button', {
+                class: 'btn btn-primary',
+                type: 'button',
+                onclick: () => run(`/gig-applications/${mine.id}/done`, null, 'Marked done. The poster now releases your wage.'),
+            }, 'I finished the work'));
+        } else if (mine.status === 'released') {
+            actions.append(h('button', {
+                class: 'btn btn-secondary',
+                type: 'button',
+                onclick: () => miniGo(walletSubView('wallet-withdraw', 'Withdraw', 'Cash out to a payment method')),
+            }, svgIcon('wallet'), 'Cash the wage out'));
+        }
+
+        if (mine?.can_withdraw) {
+            actions.append(h('button', {
+                class: 'btn btn-ghost',
+                type: 'button',
+                onclick: () => run(`/gig-applications/${mine.id}/withdraw`, null, 'Request pulled back.'),
+            }, 'Withdraw'));
+        }
+
+        if (actions.childNodes.length) {
+            root.append(miniSection(mine ? gigPayPill(mine.status) ? 'Where you stand' : 'You' : 'Take this job', actions));
+        }
+
+        root.append(h('div', { class: 'chip-row' },
+            h('button', { class: 'btn btn-ghost btn-inline', type: 'button', onclick: () => miniGo(gigBoardView()) }, 'More gigs'),
+            h('button', { class: 'btn btn-ghost btn-inline', type: 'button', onclick: () => miniGo(gigMineView()) }, 'My gigs'),
+        ));
 
         return root;
     }
@@ -72285,8 +78502,8 @@
         setupInstallPrompt();
         initAnalytics().catch(() => {});
 
-        const storedTheme = storage.get(THEME_KEY);
-        applyTheme(storedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+        applyTheme(resolveTheme(themePreference()));
+        watchSystemTheme();
 
         state.realtime = new Realtime({
             onEvent: onRealtimeEvent,

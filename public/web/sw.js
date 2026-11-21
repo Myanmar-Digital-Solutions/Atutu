@@ -1,5 +1,5 @@
 /* Atutu service worker — app shell plus read-only public catalogue cache. */
-const SHELL_CACHE = 'atutu-shell-v151';
+const SHELL_CACHE = 'atutu-shell-v176';
 const API_CACHE = 'atutu-api-v1';
 const PUBLIC_API_PATHS = /\/api\/v1\/(weather|public-services|markets|market|prices|currencies|donation-campaigns|stays|events|dining|cinema|tours|wellness|mingalarpar\/market|job-shares\/)/;
 const SHELL_ASSETS = [
@@ -8,10 +8,10 @@ const SHELL_ASSETS = [
     './boot-guard.js?v=20261120-bootguard',
     './vendor/leaflet/leaflet.css?v=1.9.4',
     './vendor/leaflet/leaflet.js?v=1.9.4',
-    './styles.css?v=20261121-app-menu',
+    './styles.css?v=20261121-crm-desk',
     './hire.css?v=20261107-earnings',
     './qrcode.js?v=20261107-moments',
-    './app.js?v=20261121-app-menu',
+    './app.js?v=20261121-crm-desk',
     './icons/icon-192.png',
     './icons/icon-512.png',
     './icons/icon-maskable-192.png',
@@ -144,8 +144,10 @@ async function networkFirst(request) {
         return response;
     } catch (error) {
         const cached = await cache.match('./index.html') || await cache.match('./');
-        if (cached) return cached;
-        throw error;
+        // A rejected respondWith promise shows in the page console as an
+        // uncaught error; an errored response is the same signal the browser
+        // gives with no service worker installed.
+        return cached || Response.error();
     }
 }
 
@@ -157,8 +159,7 @@ async function networkFirstAsset(request) {
         return response;
     } catch (error) {
         const cached = await cache.match(request);
-        if (cached) return cached;
-        throw error;
+        return cached || Response.error();
     }
 }
 
