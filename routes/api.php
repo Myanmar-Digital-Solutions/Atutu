@@ -2237,6 +2237,12 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
     Route::get('mini-apps', [MiniAppController::class, 'index']);
     Route::get('mini-apps/status', [MiniAppController::class, 'status']);
 
+    // Which apps this member keeps opening, kept on the server so the launcher
+    // row survives them changing phone.
+    Route::get('mini-apps/recent', [MiniAppController::class, 'recent']);
+    Route::post('mini-apps/{app}/launch', [MiniAppController::class, 'launch'])
+        ->where('app', '[a-z0-9-]+');
+
     // The interop kernel: what the mini apps declare, what they may ask of each
     // other, and the one door a phone uses to ask.
     Route::get('mini-apps/manifest', [MiniAppPlatformController::class, 'manifest']);

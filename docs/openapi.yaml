@@ -2014,6 +2014,48 @@ paths:
         '200': { $ref: '#/components/responses/Ok' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
+  /mini-apps/recent:
+    get:
+      operationId: getMiniAppRecent
+      tags: [MiniApps]
+      summary: The mini apps this member opens most recently
+      description: >
+        Launcher tiles in the order the member actually launched them, which is
+        the cross-device answer the web client previously kept in one browser's
+        local storage. Apps withdrawn from the launcher are filtered out by the
+        registry rather than returned as tiles the client cannot open, so a
+        member with no recorded launch simply gets an empty list.
+      parameters:
+        - in: query
+          name: limit
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 12, default: 6 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /mini-apps/{app}/launch:
+    post:
+      operationId: postMiniAppLaunch
+      tags: [MiniApps]
+      summary: Record that the member opened one mini app
+      description: >
+        Rewrites the member's single row for that slug instead of appending, so a
+        member's history is bounded by the size of the registry rather than by the
+        age of the account. Only an active launcher tile is accepted; an unknown or
+        withdrawn slug is rejected so this endpoint cannot be used to seed a tile
+        the registry never published.
+      parameters:
+        - name: app
+          in: path
+          required: true
+          schema: { type: string, example: shop }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
   /mini-apps/manifest:
     get:
       operationId: getMiniAppManifest
