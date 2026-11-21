@@ -4,6 +4,7 @@ namespace App\Modules\MiniApps\Platform;
 
 use App\Modules\MiniApps\Support\Manifest\ManifestRegistry;
 use App\Modules\MiniApps\Support\Manifest\MiniAppSearch;
+use App\Modules\Shared\Support\SearchText;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -27,7 +28,8 @@ class CrossAppSearchService
      */
     public function search(string $term, array $apps = [], ?int $perApp = null): array
     {
-        $term = trim($term);
+        $term = SearchText::normalize($term);
+        $likes = SearchText::likes($term);
         $perApp = max(1, min(20, $perApp ?? (int) config('atutu.platform.search_per_app', 5)));
         $groups = [];
 
@@ -43,7 +45,7 @@ class CrossAppSearchService
             }
 
             foreach ($manifest->searches() as $search) {
-                $items = $this->query($slug, $search, $term, $perApp);
+                $items = $this->query($slug, $search, $likes, $perApp);
 
                 if ($items === []) {
                     continue;
@@ -69,15 +71,18 @@ class CrossAppSearchService
     }
 
     /**
+     * @param  list<string>  $likes
      * @return list<array<string, mixed>>
      */
-    private function query(string $slug, MiniAppSearch $search, string $term, int $limit): array
+    private function query(string $slug, MiniAppSearch $search, array $likes, int $limit): array
     {
         try {
             $records = $search->query()
-                ->where(function ($query) use ($search, $term): void {
+                ->where(function ($query) use ($search, $likes): void {
                     foreach ($search->columns as $column) {
-                        $query->orWhere($column, 'like', '%'.$term.'%');
+                        foreach ($likes as $like) {
+                            $query->orWhere($column, 'like', $like);
+                        }
                     }
                 })
                 ->limit($limit)

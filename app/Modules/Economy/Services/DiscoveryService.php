@@ -10,6 +10,7 @@ use App\Modules\Jobs\Models\JobTeam;
 use App\Modules\Learning\Models\Course;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use App\Modules\MiniApps\Models\Business;
+use App\Modules\Shared\Support\SearchText;
 use App\Modules\Shop\Models\Product;
 use App\Modules\Shop\Models\Vendor;
 use App\Modules\Shop\Services\ShopCatalogService;
@@ -646,7 +647,7 @@ class DiscoveryService
 
     private function like(string $term): string
     {
-        return '%'.addcslashes($term, '%_\\').'%';
+        return SearchText::like($term);
     }
 
     private function label(?string $value): string
