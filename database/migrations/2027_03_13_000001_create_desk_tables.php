@@ -16,13 +16,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('desk_tickets')) {
+        if (Schema::connection('business')->hasTable('desk_tickets')) {
             return;
         }
 
-        Schema::create('desk_tickets', function (Blueprint $table): void {
+        Schema::connection('business')->create('desk_tickets', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('number', 20);
             $table->foreignId('party_id')->constrained('accounting_parties')->restrictOnDelete();
             $table->string('subject', 200);
@@ -30,8 +30,8 @@ return new class extends Migration
             $table->string('status', 20)->default('open');
             $table->string('priority', 20)->default('medium');
             $table->string('channel', 20)->default('web');
-            $table->foreignId('assignee_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
-            $table->foreignId('created_by')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('assignee_member_id')->nullable();
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->dateTime('due_at')->nullable();
             $table->dateTime('first_response_at')->nullable();
             $table->dateTime('resolved_at')->nullable();
@@ -45,25 +45,28 @@ return new class extends Migration
             $table->index(['workspace_id', 'due_at']);
             $table->index(['workspace_id', 'assignee_member_id']);
             $table->index('party_id');
+            $table->index('created_by');
+            $table->index('assignee_member_id');
         });
 
-        Schema::create('desk_threads', function (Blueprint $table): void {
+        Schema::connection('business')->create('desk_threads', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('ticket_id')->constrained('desk_tickets')->cascadeOnDelete();
             $table->string('kind', 20)->default('reply');
-            $table->foreignId('author_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('author_member_id')->nullable();
             $table->text('body');
             $table->timestamps();
 
             $table->index(['ticket_id', 'kind']);
             $table->index(['workspace_id', 'created_at']);
+            $table->index('author_member_id');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('desk_threads');
-        Schema::dropIfExists('desk_tickets');
+        Schema::connection('business')->dropIfExists('desk_threads');
+        Schema::connection('business')->dropIfExists('desk_tickets');
     }
 };

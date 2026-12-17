@@ -43,7 +43,7 @@ class CannedResponseController extends DeskController
             // should see, and a library is judged by the top of the list.
             ->orderByDesc('uses')
             ->orderBy('title')
-            ->paginate($this->perPage($request, 50));
+            ->paginate($this->perPage($request, 100));
 
         return response()->json($this->page(
             $rows,
@@ -112,6 +112,11 @@ class CannedResponseController extends DeskController
             'code' => ['nullable', 'string', 'max:24'],
             'kind' => ['nullable', 'string', 'in:'.implode(',', Thread::KINDS)],
             'body' => [$presence, 'string', 'min:1', 'max:10000'],
+        ], [
+            // A body of nothing but spaces arrives trimmed to null, and "must be a
+            // string" reads like a bug rather than an instruction.
+            'body.string' => 'Write the answer, up to 10000 characters.',
+            'body.min' => 'Write the answer, up to 10000 characters.',
         ]);
     }
 }

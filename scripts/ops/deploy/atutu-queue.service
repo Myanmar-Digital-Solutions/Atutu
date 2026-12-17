@@ -1,0 +1,44 @@
+# Atutu queue worker.
+#
+# Install:
+#   cp scripts/ops/deploy/atutu-queue.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now atutu-queue.service
+#   systemctl status atutu-queue.service --no-pager
+#
+# One worker drains the single 'default' queue that every dispatch in
+# app/Modules uses. When a backlog builds, start a second copy rather than
+# editing this file:
+#   cp /etc/systemd/system/atutu-queue.service /etc/systemd/system/atutu-queue@.service
+#   systemctl enable --now atutu-queue@2.service
+# and change ExecStart to end with --queue=default (the @ instance name only
+# matters to systemd).
+#
+# max-time recycles the child every hour, which is what keeps a long-running
+# worker from holding memory leaked by a bad job. The graceful exit path needs
+# pcntl (apt install php8.4-pcntl); without it SIGTERM is a plain kill.
+
+[Unit]
+Description=Atutu queue worker (redis)
+Documentation=file:/var/www/atutu/docs/deploy.md
+After=network-online.target mariadb.service redis-server.service
+Wants=network-online.target redis-server.service
+
+[Service]
+Type=simple
+User=atutu
+Group=www-data
+WorkingDirectory=/var/www/atutu
+ExecStart=/usr/bin/php8.4 artisan queue:work redis --sleep=3 --tries=3 --backoff=5 --max-time=3600
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=120
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/www/atutu/storage /var/www/atutu/bootstrap/cache
+
+[Install]
+WantedBy=multi-user.target

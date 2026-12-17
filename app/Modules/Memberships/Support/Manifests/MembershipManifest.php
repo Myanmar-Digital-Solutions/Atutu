@@ -27,7 +27,7 @@ final class MembershipManifest extends AbstractMiniAppModule
 
     protected string $icon = 'workspace_premium';
 
-    protected string $color = '#6D28D9';
+    protected string $color = '#A16207';
 
     protected int $position = 11;
 

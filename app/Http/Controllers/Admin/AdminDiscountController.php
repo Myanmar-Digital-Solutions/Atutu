@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminDiscountController extends Controller
 {
@@ -45,7 +46,7 @@ class AdminDiscountController extends Controller
             ->when($sort === 'oldest', fn (Builder $q) => $q->orderBy('id'))
             ->when($sort === 'expiring', fn (Builder $q) => $q->orderBy('ends_at'))
             ->when($sort === 'priority', fn (Builder $q) => $q->orderByDesc('priority')->orderByDesc('id'))
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -79,7 +80,7 @@ class AdminDiscountController extends Controller
         ));
     }
 
-    public function exportList(Request $request, AuditLogger $audit): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function exportList(Request $request, AuditLogger $audit): StreamedResponse
     {
         $search = trim((string) $request->query('q'));
         $status = (string) $request->query('status', 'all');

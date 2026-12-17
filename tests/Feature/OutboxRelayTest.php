@@ -58,7 +58,7 @@ class OutboxRelayTest extends TestCase
             'event' => 'order.paid',
             'status' => OutboxEvent::STATUS_PENDING,
         ]);
-        $this->assertSame(0, DB::table('webhook_deliveries')->count());
+        $this->assertSame(0, DB::connection('business')->table('webhook_deliveries')->count());
         Http::assertNothingSent();
 
         // The relay comes back (restart) and drains the durable row.
@@ -67,7 +67,7 @@ class OutboxRelayTest extends TestCase
         $this->assertDatabaseHas('webhook_deliveries', [
             'event' => 'order.paid',
             'status' => 'delivered',
-        ]);
+        ], 'business');
         $this->assertDatabaseHas('outbox_events', [
             'event' => 'order.paid',
             'status' => OutboxEvent::STATUS_PUBLISHED,
@@ -87,7 +87,7 @@ class OutboxRelayTest extends TestCase
         $this->assertDatabaseHas('webhook_deliveries', [
             'event' => 'order.paid',
             'status' => 'delivered',
-        ]);
+        ], 'business');
         $this->assertDatabaseHas('outbox_events', [
             'event' => 'order.paid',
             'status' => OutboxEvent::STATUS_PUBLISHED,
@@ -105,7 +105,7 @@ class OutboxRelayTest extends TestCase
         $this->assertDatabaseHas('webhook_deliveries', [
             'event' => 'order.paid',
             'status' => 'delivered',
-        ]);
+        ], 'business');
         $this->assertSame(0, OutboxEvent::query()->count());
     }
 
@@ -122,14 +122,14 @@ class OutboxRelayTest extends TestCase
             'event' => 'user.registered',
             'status' => OutboxEvent::STATUS_PENDING,
         ]);
-        $this->assertSame(0, DB::table('webhook_deliveries')->count());
+        $this->assertSame(0, DB::connection('business')->table('webhook_deliveries')->count());
 
         $this->artisan('outbox:relay')->assertExitCode(0);
 
         $this->assertDatabaseHas('webhook_deliveries', [
             'event' => 'user.registered',
             'status' => 'delivered',
-        ]);
+        ], 'business');
     }
 
     public function test_recording_rolls_back_with_the_business_transaction(): void

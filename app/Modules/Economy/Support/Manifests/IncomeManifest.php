@@ -25,7 +25,7 @@ final class IncomeManifest extends AbstractMiniAppModule
 
     protected string $icon = 'trending_up';
 
-    protected string $color = '#B7791F';
+    protected string $color = '#059669';
 
     protected int $position = 17;
 

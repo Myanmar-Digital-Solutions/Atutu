@@ -30,7 +30,7 @@ final class ResellManifest extends AbstractMiniAppModule
 
     protected string $icon = 'sell';
 
-    protected string $color = '#4A044E';
+    protected string $color = '#C2410C';
 
     protected int $position = 46;
 

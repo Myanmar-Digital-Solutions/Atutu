@@ -22,7 +22,7 @@ final class MindfulnessManifest extends AbstractMiniAppModule
 
     protected string $icon = 'self_improvement';
 
-    protected string $color = '#4D7C0F';
+    protected string $color = '#8B5CF6';
 
     protected int $position = 22;
 

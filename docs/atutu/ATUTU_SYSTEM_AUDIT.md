@@ -48,7 +48,7 @@ The most urgent production blockers are security and payments:
 | Layer | Observed |
 | --- | --- |
 | Language / framework | PHP; Laravel 12.70.2 |
-| Local PHP | 8.2.12 (CLI, ZTS VC++ 2019); `composer.json` requires `^8.3` |
+| Local PHP | 8.2.12 (CLI, ZTS VC++ 2019) at audit time; `composer.json` requires `^8.3`. Re-measured 2026-11-23: `php` on `PATH` is 8.4.27 and `C:\xampp\php\php.exe` is 8.5.12, so nothing here runs 8.2 any more (TD-39) |
 | Database | MariaDB (XAMPP), 176 tables |
 | API auth | Laravel Sanctum personal access tokens, 12 h expiry |
 | Web auth | Laravel session guard (admin, merchant) |
@@ -105,8 +105,14 @@ queue pruning, model pruning.
 - Baseline: **816 passed / 1 failed / 817 total**, 7,667 assertions, 683.56 s.
 - The only failure was documentation coverage: `ApiDocsTest` reported 52 `/api/v1` routes
   missing from `docs/openapi.yaml` (48 Trade routes, 4 vendor product image/variant routes).
-- **Phase 1 update:** the contract gap is closed (`ApiDocsTest` green), a MariaDB lane exists
-  (`phpunit.mysql.xml`), and `.github/workflows/ci.yml` runs both lanes.
+- **Phase 1 update:** the contract gap was reported closed (`ApiDocsTest` green), a MariaDB lane
+  exists (`phpunit.mysql.xml`), and `.github/workflows/ci.yml` runs both lanes.
+- **2026-11-23 re-check:** that update was ahead of the tree. There was no `ci.yml`, the OpenAPI
+  gate was red again on an undocumented route, the lane could not run against both connections
+  without rebuilding the live suite schema, and the reproducibility gate could never pass. All
+  four are fixed now — with the caveat that the workflow file still cannot execute here (no git
+  remote), so `scripts/ci/run-all.sh` is the gate that has actually been observed green. See
+  `PROGRESS.md` → "Gate lane record".
 - Tests use SQLite `:memory:` and apply all migrations. **SQLite-only testing cannot catch
   MariaDB-specific issues** (index-name limits, generated columns, CHECK constraints, lock
   behaviour), and it cannot detect schema drift in the real database.

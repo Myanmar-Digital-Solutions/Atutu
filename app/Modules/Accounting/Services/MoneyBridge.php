@@ -46,6 +46,7 @@ class MoneyBridge
         'award_earning' => [ChartOfAccounts::WALLET, ChartOfAccounts::REVENUE],
         'pointbid_sale' => [ChartOfAccounts::WALLET, ChartOfAccounts::REVENUE],
         'found_lost_reward_paid' => [ChartOfAccounts::WALLET, ChartOfAccounts::REVENUE],
+        'legal_fee_paid' => [ChartOfAccounts::WALLET, ChartOfAccounts::REVENUE],
         // Money handed back to a customer.
         'vendor_reversal' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
         'reseller_reversal' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
@@ -90,6 +91,7 @@ class MoneyBridge
         'business_account' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
         'business_addon' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
         'business_proration' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
+        'suite_plan' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
         'seller_registration' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
         'donation' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
         // The same money changing pockets, which never touches profit.

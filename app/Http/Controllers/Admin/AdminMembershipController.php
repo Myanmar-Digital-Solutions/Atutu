@@ -106,7 +106,7 @@ class AdminMembershipController extends Controller
             ->when($sort === 'price', fn (Builder $q) => $q->orderByDesc('price'))
             ->when($sort === 'members', fn (Builder $q) => $q->orderByDesc('current_subscriptions_count'))
             ->when($sort === 'position', fn (Builder $q) => $q->ordered())
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -174,7 +174,7 @@ class AdminMembershipController extends Controller
         $subscriptions = $plan->subscriptions()
             ->with('user')
             ->latest('id')
-            ->paginate(25);
+            ->paginate(100);
 
         $current = $plan->subscriptions()->current()->get();
 
@@ -382,7 +382,7 @@ class AdminMembershipController extends Controller
             ->when($sort === 'paid', fn (Builder $q) => $q->orderByDesc('price_paid'))
             ->when($sort === 'ending', fn (Builder $q) => $q->orderBy('ends_at'))
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -455,7 +455,7 @@ class AdminMembershipController extends Controller
         $planFilter = (int) $request->query('plan', 0);
 
         $subscriptions = $this->renewalQuery($window, $planFilter)
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $cancelling = MembershipSubscription::query()

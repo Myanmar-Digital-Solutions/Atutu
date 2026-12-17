@@ -18,6 +18,9 @@ class JobCandidateProfileTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** Smallest body finfo still reports as application/pdf. */
+    private const MINIMAL_PDF = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n";
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -145,8 +148,11 @@ class JobCandidateProfileTest extends TestCase
 
         Sanctum::actingAs($member);
 
+        // Real bytes matter: the serve route sniffs the body, and a zero-byte
+        // fake would answer application/x-empty rather than the PDF the member
+        // actually uploaded.
         $this->post('/api/v1/jobs/profile/resume', [
-            'resume' => UploadedFile::fake()->create('cv.pdf', 12, 'application/pdf'),
+            'resume' => UploadedFile::fake()->createWithContent('cv.pdf', self::MINIMAL_PDF),
         ])->assertOk();
 
         $url = (string) $this->getJson('/api/v1/jobs/profile/resume')->assertOk()->json('data.url');

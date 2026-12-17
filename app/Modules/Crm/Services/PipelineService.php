@@ -6,8 +6,8 @@ use App\Modules\Crm\Models\Deal;
 use App\Modules\Crm\Models\Pipeline;
 use App\Modules\Crm\Models\Stage;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -119,7 +119,7 @@ class PipelineService
         // A route keyed by hand still has to be able to end, or a deal never closes.
         $hasExit = collect($template)->contains(static fn (array $row): bool => $row[2] || $row[3]);
 
-        $pipeline = DB::transaction(function () use ($workspace, $name, $attributes, $template, $hasExit): Pipeline {
+        $pipeline = BusinessSchema::transaction(function () use ($workspace, $name, $attributes, $template, $hasExit): Pipeline {
             $created = Pipeline::query()->create([
                 'workspace_id' => $workspace->id,
                 'name' => $name,
@@ -211,7 +211,7 @@ class PipelineService
             ]);
         }
 
-        DB::transaction(function () use ($workspace, $pipeline): void {
+        BusinessSchema::transaction(function () use ($workspace, $pipeline): void {
             $wasDefault = (bool) $pipeline->is_default;
             $pipeline->delete();
 
@@ -248,7 +248,7 @@ class PipelineService
             ]);
         }
 
-        return DB::transaction(function () use ($pipeline, $name, $probability, $after): Stage {
+        return BusinessSchema::transaction(function () use ($pipeline, $name, $probability, $after): Stage {
             $exit = $pipeline->stages()->where('is_won', false)->where('is_lost', false)->count() + 1;
 
             $position = $after > 0
@@ -327,7 +327,7 @@ class PipelineService
             throw ValidationException::withMessages(['stage' => ['A pipeline must keep a stage that means the deal was lost.']]);
         }
 
-        DB::transaction(function () use ($stage, $pipeline): void {
+        BusinessSchema::transaction(function () use ($stage, $pipeline): void {
             $next = Deal::query()->where('stage_id', $stage->id)->exists() ? $this->fallbackStage($pipeline, $stage) : null;
 
             if ($next !== null) {
@@ -375,7 +375,7 @@ class PipelineService
             $positions[$id] = $index + 1;
         }
 
-        DB::transaction(function () use ($pipeline, $positions): void {
+        BusinessSchema::transaction(function () use ($pipeline, $positions): void {
             $this->place($pipeline, $positions);
         });
 

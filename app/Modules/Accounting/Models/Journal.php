@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Models;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -30,6 +31,10 @@ class Journal extends Model
 
     public const SOURCE_CREDIT_NOTE = 'credit_note';
 
+    public const SOURCE_DEBIT_NOTE = 'debit_note';
+
+    public const SOURCE_EXPENSE = 'expense';
+
     public const SOURCE_WALLET = 'wallet';
 
     public const SOURCE_BANK = 'bank';
@@ -44,11 +49,15 @@ class Journal extends Model
         self::SOURCE_BILL,
         self::SOURCE_PAYMENT,
         self::SOURCE_CREDIT_NOTE,
+        self::SOURCE_DEBIT_NOTE,
+        self::SOURCE_EXPENSE,
         self::SOURCE_WALLET,
         self::SOURCE_BANK,
         self::SOURCE_OPENING,
         self::SOURCE_GOLD,
     ];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'accounting_journals';
 

@@ -4,7 +4,7 @@ namespace App\Modules\Accounting\Services;
 
 use App\Modules\Accounting\Models\Account;
 use App\Modules\Suite\Models\SuiteWorkspace;
-use Illuminate\Support\Facades\DB;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -105,7 +105,7 @@ class ChartOfAccounts
             return $existing;
         }
 
-        DB::transaction(function () use ($workspace, $existing): void {
+        BusinessSchema::transaction(function () use ($workspace, $existing): void {
             $currency = $workspace->currencyCode();
 
             foreach (self::TEMPLATE as [$code, $name, $type, $subtype, $isSystem]) {

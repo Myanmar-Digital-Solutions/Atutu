@@ -2,6 +2,12 @@
 # Rebuilds the schema from migrations in a scratch database and compares it
 # with the committed baseline. Fails on any drift.
 #
+# Two schemas are rebuilt, never one: the platform half lives on the default
+# connection and 46 migrations build the suite half on the second `business`
+# connection. A migration run follows both, so pinning only the first would
+# replay the suite migrations into the live workspace schema. The run records
+# the platform half; the suite half has no baseline yet.
+#
 # Usage: scripts/ci/verify-migrations.sh
 set -euo pipefail
 
@@ -26,9 +32,11 @@ DB_PORT="$(env_value DB_PORT 3306)"
 DB_USERNAME="$(env_value DB_USERNAME root)"
 DB_PASSWORD="$(env_value DB_PASSWORD '')"
 DB_DATABASE="$(env_value DB_DATABASE atutu)"
+BUSINESS_DATABASE="$(env_value DB_BUSINESS_DATABASE "$DB_DATABASE")"
 MYSQL_BIN="${MYSQL_BIN:-mysql}"
 
 SCRATCH="${DB_DATABASE}_schema_verify"
+SCRATCH_BUSINESS="${BUSINESS_DATABASE}_schema_verify"
 
 mysql_run() {
     MYSQL_PWD="$DB_PASSWORD" "$MYSQL_BIN" \
@@ -36,7 +44,7 @@ mysql_run() {
 }
 
 cleanup() {
-    mysql_run -e "DROP DATABASE IF EXISTS \`$SCRATCH\`;" || true
+    mysql_run -e "DROP DATABASE IF EXISTS \`$SCRATCH\`; DROP DATABASE IF EXISTS \`$SCRATCH_BUSINESS\`;" || true
 }
 trap cleanup EXIT
 
@@ -47,10 +55,16 @@ fi
 
 mysql_run -e "DROP DATABASE IF EXISTS \`$SCRATCH\`; CREATE DATABASE \`$SCRATCH\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
-cd "$ROOT"
-DB_DATABASE="$SCRATCH" php artisan migrate --force --no-interaction
+# A checkout without DB_BUSINESS_DATABASE keeps both halves in one schema, so
+# the second scratch is only built when the two names differ.
+if [ "$SCRATCH_BUSINESS" != "$SCRATCH" ]; then
+    mysql_run -e "DROP DATABASE IF EXISTS \`$SCRATCH_BUSINESS\`; CREATE DATABASE \`$SCRATCH_BUSINESS\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+fi
 
-if DB_DATABASE="$SCRATCH" php artisan schema:baseline --check; then
+cd "$ROOT"
+DB_DATABASE="$SCRATCH" DB_BUSINESS_DATABASE="$SCRATCH_BUSINESS" php artisan migrate --force --no-interaction
+
+if DB_DATABASE="$SCRATCH" DB_BUSINESS_DATABASE="$SCRATCH_BUSINESS" php artisan schema:baseline --check; then
     echo "Migration reproducibility PASSED"
 else
     echo "Migration reproducibility FAILED: rebuilt schema differs from the baseline" >&2

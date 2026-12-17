@@ -122,7 +122,7 @@ class AdminDonationController extends Controller
         }
 
         $campaigns = $this->campaignQuery($request, $search, $state, $sort)
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -170,7 +170,7 @@ class AdminDonationController extends Controller
                 });
             })
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $completed = Donation::query()->where('status', Donation::STATUS_COMPLETED);
@@ -217,7 +217,7 @@ class AdminDonationController extends Controller
             ->when($status !== 'all', fn (Builder $query) => $query->where('status', $status))
             ->when($campaignId > 0, fn (Builder $query) => $query->where('donation_campaign_id', $campaignId))
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -267,7 +267,7 @@ class AdminDonationController extends Controller
             })
             ->groupBy('user_id')
             ->orderByDesc('total_amount')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $raised = (int) Donation::query()
@@ -416,7 +416,7 @@ class AdminDonationController extends Controller
                 });
             })
             ->latest('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $updates = $campaign->updates()

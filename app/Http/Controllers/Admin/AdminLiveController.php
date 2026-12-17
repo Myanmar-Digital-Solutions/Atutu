@@ -55,7 +55,7 @@ class AdminLiveController extends Controller
                     ->orWhere('contestant_b', 'like', "%{$search}%")
                     ->orWhere('competition', 'like', "%{$search}%")))
             ->orderBy('starts_at')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.live.index', [

@@ -17,10 +17,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('accounting_accounts')) {
-            Schema::create('accounting_accounts', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_accounts')) {
+            Schema::connection('business')->create('accounting_accounts', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('code', 16);
                 $table->string('name', 160);
                 $table->string('type', 20);
@@ -39,10 +39,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('accounting_journals')) {
-            Schema::create('accounting_journals', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_journals')) {
+            Schema::connection('business')->create('accounting_journals', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->date('posted_on');
                 $table->string('reference', 60)->nullable();
                 $table->string('memo', 255)->nullable();
@@ -50,18 +50,19 @@ return new class extends Migration
                 $table->string('source', 30)->default('manual');
                 $table->string('source_key', 80)->nullable();
                 $table->foreignId('reverses_journal_id')->nullable()->constrained('accounting_journals')->nullOnDelete();
-                $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('created_by')->nullable();
                 $table->timestamp('posted_at')->nullable();
                 $table->timestamps();
 
                 $table->index(['workspace_id', 'posted_on']);
                 $table->index(['workspace_id', 'status']);
                 $table->unique(['workspace_id', 'source', 'source_key'], 'accounting_journals_ws_source_key_unique');
+                $table->index('created_by');
             });
         }
 
-        if (! Schema::hasTable('accounting_journal_lines')) {
-            Schema::create('accounting_journal_lines', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_journal_lines')) {
+            Schema::connection('business')->create('accounting_journal_lines', function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('journal_id')->constrained('accounting_journals')->cascadeOnDelete();
                 $table->foreignId('account_id')->constrained('accounting_accounts')->restrictOnDelete();
@@ -79,8 +80,8 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('accounting_journal_lines');
-        Schema::dropIfExists('accounting_journals');
-        Schema::dropIfExists('accounting_accounts');
+        Schema::connection('business')->dropIfExists('accounting_journal_lines');
+        Schema::connection('business')->dropIfExists('accounting_journals');
+        Schema::connection('business')->dropIfExists('accounting_accounts');
     }
 };

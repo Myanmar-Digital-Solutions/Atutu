@@ -68,6 +68,10 @@ class AttachmentService
         $path = $file->store($this->prefix($workspace, $token, $subjectId), $this->disk());
         $this->queueMediaScan($this->disk(), $path);
 
+        // The sniffed type describes the bytes; the browser's claim does not. It is
+        // stored so a badge or a Content-Type is drawn from the family that was checked.
+        $mime = (string) $file->getMimeType() ?: (string) $file->getClientMimeType();
+
         try {
             $attachment = Attachment::query()->create([
                 'workspace_id' => $workspace->id,
@@ -76,8 +80,8 @@ class AttachmentService
                 'disk' => $this->disk(),
                 'path' => $path,
                 'name' => mb_substr($this->displayName($file), 0, 180),
-                'kind' => Attachment::kindFor($file->getClientMimeType()),
-                'mime' => mb_substr((string) $file->getClientMimeType(), 0, 120),
+                'kind' => Attachment::kindFor($mime),
+                'mime' => mb_substr($mime, 0, 120),
                 'size' => (int) max(0, $file->getSize()),
                 'uploaded_by_member_id' => $actor->id,
             ]);

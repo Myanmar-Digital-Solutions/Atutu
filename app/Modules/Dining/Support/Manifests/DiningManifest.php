@@ -21,7 +21,7 @@ final class DiningManifest extends AbstractMiniAppModule
 
     protected string $icon = 'restaurant';
 
-    protected string $color = '#D9480F';
+    protected string $color = '#B45309';
 
     protected int $position = 26;
 

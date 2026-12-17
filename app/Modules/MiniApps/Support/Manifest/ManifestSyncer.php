@@ -114,6 +114,9 @@ class ManifestSyncer
             'position' => $manifest->position(),
             'module' => $manifest->module(),
             'version' => $manifest->version(),
+            'delivery' => $manifest->delivery(),
+            'downloadable' => $manifest->isDownloadable(),
+            'min_host_version' => $manifest->minHostVersion(),
             'capabilities' => [
                 'provides' => $manifest->provides(),
                 'consumes' => $manifest->consumes(),

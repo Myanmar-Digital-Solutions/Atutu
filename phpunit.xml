@@ -27,16 +27,24 @@
         <!-- Keep posting free in tests so fixtures do not need funded wallets. -->
         <env name="ATUTU_HIRE_ME_POSTING_FEE" value="0"/>
         <env name="ATUTU_HIRE_ME_POSTING_REFUND_MINUTES" value="0"/>
+        <!-- Suite fixtures hold no subscription; SuiteBillingTest switches the paywall on. -->
+        <env name="ATUTU_SUITE_REQUIRE_PAID_PLAN" value="false"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <!-- Keep integration drivers hermetic; tests that need another driver override it explicitly. -->
         <env name="SMS_DRIVER" value="log"/>
         <env name="PUSH_DRIVER" value="log"/>
+        <!-- A keys directory the suite never creates, so browser push stays a no-op even
+             after "php artisan web-push:keys" has written the real pair on this machine. -->
+        <env name="WEB_PUSH_KEYS_PATH" value="storage/app/testing-web-push"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
+        <!-- 39 migrations write to the business connection; pointing it at the .env
+             file database makes every test re-run them into the same schema. -->
+        <env name="DB_BUSINESS_DATABASE" value=":memory:"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

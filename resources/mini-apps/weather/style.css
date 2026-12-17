@@ -1,0 +1,160 @@
+:root {
+  --brand: #0284C7;
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --ink: #0F172A;
+  --muted: #64748B;
+  --line: #E2E8F0;
+  --danger: #DC2626;
+  --warning: #D97706;
+  --watch: #2563EB;
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B1220;
+    --card: #131C2C;
+    --ink: #E8EEF7;
+    --muted: #94A3B8;
+    --line: #24314A;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, "Segoe UI", Roboto, "Noto Sans Myanmar", "Myanmar Text", sans-serif;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -16px 12px;
+  padding: calc(12px + var(--safe-top)) 16px 12px;
+  background: linear-gradient(180deg, var(--brand), #0369A1);
+  color: #fff;
+}
+
+.top__city { display: block; font-size: 17px; font-weight: 650; }
+.top__updated { display: block; font-size: 11px; opacity: .8; }
+.top__now { text-align: right; }
+.top__temp { font-size: 30px; font-weight: 700; letter-spacing: -1px; }
+.top__cond { display: block; font-size: 12px; opacity: .9; }
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.panel__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.panel__count {
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+.empty { margin: 4px 0; color: var(--muted); }
+.empty__sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+.alert {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--watch);
+  border-radius: 10px;
+  padding: 11px 12px;
+  margin-bottom: 9px;
+}
+.alert:last-child { margin-bottom: 0; }
+.alert--warning { border-left-color: var(--warning); }
+.alert--danger { border-left-color: var(--danger); }
+
+.alert__head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.alert__hazard {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 650;
+}
+.alert__severity { margin-left: auto; font-size: 11px; text-transform: uppercase; color: var(--muted); }
+.alert__title { margin: 0; font-size: 15px; font-weight: 640; }
+.alert__title-my { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.alert__body { margin: 6px 0 0; font-size: 13.5px; }
+.alert__facts { margin: 7px 0 0; font-size: 12px; color: var(--muted); }
+
+.alert__advice { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; }
+.alert__advice li { margin-bottom: 2px; }
+
+.days { display: flex; gap: 8px; overflow-x: auto; }
+.day {
+  flex: 1 0 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 6px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.day__label { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+.day__icon { font-size: 20px; }
+.day__high { font-size: 14px; font-weight: 650; }
+.day__low { font-size: 12px; color: var(--muted); }
+.day__rain { font-size: 11px; color: var(--brand); }
+
+.cities { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.chip {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip--on { border-color: var(--brand); background: var(--brand); color: #fff; }
+
+.btn {
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 620;
+  cursor: pointer;
+}
+.btn:active { transform: translateY(1px); }
+
+.note { margin: 10px 2px 0; font-size: 11.5px; color: var(--muted); }

@@ -48,7 +48,7 @@ class AdminRestaurantController extends Controller
             default => null,
         };
 
-        $rows = $query->orderByDesc('id')->paginate(20)->withQueryString();
+        $rows = $query->orderByDesc('id')->paginate(100)->withQueryString();
 
         $stats = [
             'restaurants' => $restaurants->query()->count(),

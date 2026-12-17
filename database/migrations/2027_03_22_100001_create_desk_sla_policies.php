@@ -22,14 +22,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('desk_tickets')) {
+        if (! Schema::connection('business')->hasTable('desk_tickets')) {
             return;
         }
 
-        if (! Schema::hasTable('desk_sla_policies')) {
-            Schema::create('desk_sla_policies', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('desk_sla_policies')) {
+            Schema::connection('business')->create('desk_sla_policies', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('name', 120);
                 $table->string('status', 20)->default('active');
                 $table->unsignedInteger('position')->default(0);
@@ -53,11 +53,12 @@ return new class extends Migration
                 $table->json('pause_statuses')->nullable();
 
                 $table->string('escalate_priority', 20)->nullable();
-                $table->foreignId('escalate_to_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+                $table->unsignedBigInteger('escalate_to_member_id')->nullable();
 
                 $table->timestamps();
 
                 $table->index(['workspace_id', 'status']);
+                $table->index('escalate_to_member_id');
             });
         }
 
@@ -86,16 +87,16 @@ return new class extends Migration
         ];
 
         foreach ($columns as $column => $define) {
-            if (Schema::hasColumn('desk_tickets', $column)) {
+            if (Schema::connection('business')->hasColumn('desk_tickets', $column)) {
                 continue;
             }
 
-            Schema::table('desk_tickets', function (Blueprint $table) use ($define): void {
+            Schema::connection('business')->table('desk_tickets', function (Blueprint $table) use ($define): void {
                 $define($table);
             });
         }
 
-        Schema::table('desk_tickets', function (Blueprint $table): void {
+        Schema::connection('business')->table('desk_tickets', function (Blueprint $table): void {
             $table->index(['workspace_id', 'first_response_due_at'], 'desk_tickets_ws_fr_due_index');
             $table->index(['workspace_id', 'resolution_due_at'], 'desk_tickets_ws_res_due_index');
         });
@@ -103,11 +104,11 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (! Schema::hasTable('desk_tickets')) {
+        if (! Schema::connection('business')->hasTable('desk_tickets')) {
             return;
         }
 
-        Schema::table('desk_tickets', function (Blueprint $table): void {
+        Schema::connection('business')->table('desk_tickets', function (Blueprint $table): void {
             $table->dropIndex('desk_tickets_ws_fr_due_index');
             $table->dropIndex('desk_tickets_ws_res_due_index');
         });
@@ -123,15 +124,15 @@ return new class extends Migration
 
         $present = array_values(array_filter(
             $columns,
-            static fn (string $column): bool => Schema::hasColumn('desk_tickets', $column),
+            static fn (string $column): bool => Schema::connection('business')->hasColumn('desk_tickets', $column),
         ));
 
         if ($present !== []) {
-            Schema::table('desk_tickets', function (Blueprint $table) use ($present): void {
+            Schema::connection('business')->table('desk_tickets', function (Blueprint $table) use ($present): void {
                 $table->dropColumn($present);
             });
         }
 
-        Schema::dropIfExists('desk_sla_policies');
+        Schema::connection('business')->dropIfExists('desk_sla_policies');
     }
 };

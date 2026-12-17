@@ -2,6 +2,7 @@
 
 namespace App\Modules\Invoices\Support;
 
+use App\Modules\Shared\Support\SimplePdf;
 use Carbon\CarbonImmutable;
 
 class InvoicePdf

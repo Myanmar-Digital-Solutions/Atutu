@@ -5,13 +5,17 @@ namespace App\Modules\Subscriptions\Services;
 use App\Modules\Subscriptions\Models\SuiteSubscription;
 use App\Modules\Subscriptions\Models\UsageRecord;
 use App\Modules\Suite\Models\SuiteWorkspace;
-use Illuminate\Support\Facades\DB;
+use App\Modules\Suite\Support\BusinessSchema;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 /**
- * What a workspace's current subscription lets it do, and how much it has used.
+ * What a workspace's paying subscription lets it do, and how much it has used.
  *
- * Plan features are read from the active subscription's plan; add-on apps from the
- * subscription items. Meters (`usage_records`) are upserted per period with a row
+ * Plan features are read from the licensed subscription's plan; add-on apps from the
+ * subscription items. A row whose period ran out, was cancelled or failed renewal is
+ * not read at all, so an expired plan cannot leave a limit or an app unlocked behind
+ * it. Meters (`usage_records`) are upserted per period with a row
  * lock, so two concurrent requests counting the same meter both stick.
  */
 class EntitlementService
@@ -21,9 +25,25 @@ class EntitlementService
         return SuiteSubscription::query()
             ->with(['plan.features', 'items'])
             ->where('workspace_id', $workspace->id)
-            ->active()
+            ->licensed()
             ->latest('id')
             ->first();
+    }
+
+    /**
+     * Every subscription the workspace has ever held, newest first: the bill page
+     * shows what was bought, not only what is paying right now.
+     *
+     * @return Collection<int, SuiteSubscription>
+     */
+    public function history(SuiteWorkspace $workspace, int $limit = 12): Collection
+    {
+        return SuiteSubscription::query()
+            ->with(['plan', 'items'])
+            ->where('workspace_id', $workspace->id)
+            ->latest('id')
+            ->limit(max(1, $limit))
+            ->get();
     }
 
     /**
@@ -57,7 +77,7 @@ class EntitlementService
     {
         [$start, $end] = $this->currentPeriod();
 
-        return DB::transaction(function () use ($workspace, $app, $key, $quantity, $start, $end): UsageRecord {
+        return BusinessSchema::transaction(function () use ($workspace, $app, $key, $quantity, $start, $end): UsageRecord {
             $record = UsageRecord::query()
                 ->where('workspace_id', $workspace->id)
                 ->where('app', $app)
@@ -113,7 +133,7 @@ class EntitlementService
     }
 
     /**
-     * @return array{0: \Carbon\CarbonInterface, 1: \Carbon\CarbonInterface}
+     * @return array{0: CarbonInterface, 1: CarbonInterface}
      */
     private function currentPeriod(): array
     {

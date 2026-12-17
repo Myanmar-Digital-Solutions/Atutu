@@ -3,6 +3,8 @@
 namespace App\Modules\Workflow\Console\Commands;
 
 use App\Modules\Workflow\Models\ScheduledTask;
+use Carbon\CarbonImmutable;
+use Cron\CronExpression;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Throwable;
@@ -49,11 +51,12 @@ class DispatchScheduledTasks extends Command
     {
         $command = trim((string) $task->command);
 
+        // Slot the next run from now, not from the missed slot: a host that was off
+        // for a week would otherwise leave next_run_at in the past and the task would
+        // fire on every tick until it caught up.
         $task->forceFill([
             'last_run_at' => now(),
-            'next_run_at' => $task->next_run_at !== null
-                ? $task->next_run_at->add($this->interval($task))
-                : now()->add($this->interval($task)),
+            'next_run_at' => $this->nextRunAt($task),
         ])->save();
 
         if ($command === '') {
@@ -70,6 +73,34 @@ class DispatchScheduledTasks extends Command
 
             report($exception);
         }
+    }
+
+    /**
+     * The next slot for a task, honouring its cron expression when one is set.
+     *
+     * The schema has always accepted a cron_expression but the dispatcher treated
+     * `cron` as "daily"; that made a stored "0 * * * *" quietly wrong. A malformed
+     * expression falls back to the interval so a bad row cannot stop the task.
+     */
+    private function nextRunAt(ScheduledTask $task): CarbonImmutable
+    {
+        $now = CarbonImmutable::now($task->timezone ?: null);
+
+        if ($task->frequency === ScheduledTask::FREQUENCY_CRON) {
+            $expression = trim((string) $task->cron_expression);
+
+            if ($expression !== '') {
+                try {
+                    return CarbonImmutable::instance(
+                        CronExpression::factory($expression)->getNextRunDate($now),
+                    );
+                } catch (Throwable) {
+                    // fall through to the interval
+                }
+            }
+        }
+
+        return $now->add($this->interval($task));
     }
 
     private function interval(ScheduledTask $task): \DateInterval

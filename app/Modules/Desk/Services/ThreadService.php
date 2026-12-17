@@ -6,7 +6,7 @@ use App\Modules\Desk\Models\Thread;
 use App\Modules\Desk\Models\Ticket;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
-use Illuminate\Support\Facades\DB;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -37,7 +37,7 @@ class ThreadService
             throw ValidationException::withMessages(['ticket' => ['That ticket is closed. Reopen it first.']]);
         }
 
-        return DB::transaction(function () use ($workspace, $ticket, $kind, $body, $author): Thread {
+        return BusinessSchema::transaction(function () use ($workspace, $ticket, $kind, $body, $author): Thread {
             $thread = Thread::query()->create([
                 'workspace_id' => $workspace->id,
                 'ticket_id' => $ticket->id,

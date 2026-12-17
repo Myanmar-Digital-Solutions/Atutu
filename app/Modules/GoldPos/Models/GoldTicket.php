@@ -6,6 +6,7 @@ use App\Modules\Accounting\Models\Journal;
 use App\Modules\Accounting\Models\Party;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -57,6 +58,8 @@ class GoldTicket extends Model
 
     /** 'credit' is the counter letting a trusted customer settle later, in either direction. */
     public const PAYMENT_METHODS = ['cash', 'bank', 'wallet', 'card', 'credit'];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'gold_pos_tickets';
 

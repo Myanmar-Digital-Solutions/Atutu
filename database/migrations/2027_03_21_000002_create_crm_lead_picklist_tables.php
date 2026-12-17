@@ -23,14 +23,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('crm_leads')) {
+        if (! Schema::connection('business')->hasTable('crm_leads')) {
             return;
         }
 
-        if (! Schema::hasTable('crm_lead_statuses')) {
-            Schema::create('crm_lead_statuses', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('crm_lead_statuses')) {
+            Schema::connection('business')->create('crm_lead_statuses', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('key', 40);
                 $table->string('label', 80);
                 $table->smallInteger('position')->default(0);
@@ -45,10 +45,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('crm_lead_sources')) {
-            Schema::create('crm_lead_sources', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('crm_lead_sources')) {
+            Schema::connection('business')->create('crm_lead_sources', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('key', 40);
                 $table->string('label', 80);
                 $table->smallInteger('position')->default(0);
@@ -64,7 +64,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('crm_lead_sources');
-        Schema::dropIfExists('crm_lead_statuses');
+        Schema::connection('business')->dropIfExists('crm_lead_sources');
+        Schema::connection('business')->dropIfExists('crm_lead_statuses');
     }
 };

@@ -6,6 +6,8 @@ use App\Modules\MiniApps\Contracts\MiniAppModule;
 use App\Modules\MiniApps\Contracts\MiniAppStatusProvider;
 use App\Modules\MiniApps\Platform\CapabilityRegistry;
 use App\Modules\MiniApps\Platform\ClassLocator;
+use App\Modules\MiniApps\Support\Bundle\BundleTier;
+use App\Modules\MiniApps\Support\Bundle\BundleVersion;
 use App\Modules\MiniApps\Support\MiniAppIconSet;
 
 /**
@@ -235,9 +237,11 @@ class ManifestRegistry
             }
 
             $problems = array_merge($problems, $this->capabilityProblems($manifest));
+            $problems = array_merge($problems, $this->eventProblems($manifest));
             $problems = array_merge($problems, $this->linkProblems($manifest));
             $problems = array_merge($problems, $this->notificationProblems($manifest));
             $problems = array_merge($problems, $this->searchProblems($manifest));
+            $problems = array_merge($problems, $this->deliveryProblems($manifest));
 
             $status = $manifest->statusClass();
 
@@ -282,6 +286,71 @@ class ManifestRegistry
         foreach ([$manifest->provides(), $manifest->consumes()] as $list) {
             if (count($list) !== count(array_unique($list))) {
                 $problems[] = "Mini app [{$slug}] declares the same capability twice.";
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * A tier is a promise about the phone: `native` means the screen is already there,
+     * `sdui` and `web` mean it has to be fetched. Marking a compiled app downloadable
+     * would put a tile on the launcher with no bundle behind it, and an unparseable host
+     * floor would silently offer the app to builds that cannot draw it.
+     *
+     * @return list<string>
+     */
+    private function deliveryProblems(MiniAppModule $manifest): array
+    {
+        $problems = [];
+        $slug = $manifest->slug();
+        $tier = $manifest->delivery();
+
+        if (! BundleTier::isKnown($tier)) {
+            $problems[] = "Mini app [{$slug}] delivery [{$tier}] is not one of ".implode(', ', BundleTier::ALL).'.';
+        }
+
+        if ($manifest->isDownloadable() && ! BundleTier::isRemote($tier)) {
+            $problems[] = "Mini app [{$slug}] is downloadable but delivery [{$tier}] has no bundle to download.";
+        }
+
+        $floor = $manifest->minHostVersion();
+
+        if ($floor !== null && ! BundleVersion::isValid($floor)) {
+            $problems[] = "Mini app [{$slug}] min_host_version [{$floor}] is not a version like 1.2.0.";
+        }
+
+        if ($floor !== null && ! $manifest->isDownloadable()) {
+            $problems[] = "Mini app [{$slug}] sets min_host_version but nothing is downloaded, so nothing can check it.";
+        }
+
+        return $problems;
+    }
+
+    /**
+     * A fact nobody subscribes to is still worth publishing — the webhook relay and
+     * the event log read it — but a fact that is not namespaced to its own app, or
+     * that two apps claim, silently splits the graph.
+     *
+     * @return list<string>
+     */
+    private function eventProblems(MiniAppModule $manifest): array
+    {
+        $problems = [];
+        $slug = $manifest->slug();
+        $facts = $manifest->publishes();
+
+        if (count($facts) !== count(array_unique($facts))) {
+            $problems[] = "Mini app [{$slug}] publishes the same fact twice.";
+        }
+
+        foreach ($facts as $fact) {
+            if (! str_starts_with($fact, $slug.'.')) {
+                $problems[] = "Mini app [{$slug}] publishes [{$fact}] which is not namespaced to it.";
+            }
+
+            if (! preg_match('/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9_]*){1,3}$/', $fact)) {
+                $problems[] = "Mini app [{$slug}] publishes [{$fact}] with an invalid fact name.";
             }
         }
 

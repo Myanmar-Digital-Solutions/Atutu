@@ -3,6 +3,7 @@
 namespace App\Modules\MiniApps\Http\Resources;
 
 use App\Modules\MiniApps\Models\MiniApp;
+use App\Modules\MiniApps\Support\Bundle\BundleTier;
 use App\Modules\MiniApps\Support\MiniAppPalette;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,6 +29,16 @@ class MiniAppResource extends JsonResource
             'color' => $theme['color'],
             'gradient' => $theme['gradient'],
             'position' => $this->position,
+
+            /*
+             * How the tile's screens reach the phone. A launcher that has to fetch a bundle
+             * needs this on the same request as the tile, otherwise every download starts
+             * with a second round trip to find out whether a download is even possible.
+             */
+            'delivery' => BundleTier::normalize($this->delivery),
+            'downloadable' => $this->isDownloadable(),
+            'version' => $this->version,
+            'min_host_version' => $this->min_host_version,
         ];
     }
 }

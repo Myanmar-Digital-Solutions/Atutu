@@ -1,10 +1,10 @@
 # STATE
 
-Last updated: 2026-11-21
+Last updated: 2026-11-24
 
 ## Project
 
-**Atutu** — Laravel 12 (PHP 8.3 required; the local XAMPP CLI is 8.2.12) mobile super-app backend + admin panel, running on XAMPP (`C:\xampp\htdocs\Atutu`).
+**Atutu** — Laravel 12 (PHP `^8.3`; the CLI here is 8.4.27, XAMPP's own 8.5.12) mobile super-app backend + admin panel, running on XAMPP (`C:\xampp\htdocs\Atutu`).
 Code is organized as `app/Modules/<Module>` (Auth, Chat, Calls, Wallet, Payments, Commerce, Jobs, HireMe, Marketplace, Taxi, Learning, Savings, Mingalarpar, Rewards, Ads, Trade, ...). Feature tests live in `tests/Feature` and run on SQLite `:memory:`.
 
 Two tracks are active: **BusinessAccounts v2 enhancement** (landed; migration Ran on local MariaDB) and **Trade v2** (runtime landed: `2026_11_21_000001_create_trade_v2_tables` is Ran). HireMe v2 is implemented and stable. **Jobs v2** (saved/alerts, paid renew-repost-feature, ATS-lite, discovery) is landed; migration `2026_12_14_000001_enhance_job_board` is Ran. **Jobs v3** — LinkedIn parity (company pages + follow, Easy Apply with candidate profile and screening questions, faceted discovery with recommendations and saved searches, recruiter pipeline) — is landed; migrations `2027_01_16_000001`–`2027_01_16_000003` are Ran.
@@ -24,21 +24,207 @@ existing data.
   (`2026_12_09_000001`) and ledger `currency` / `reverses_transaction_id` /
   unique `(entry_group, wallet_id, type)` added (`2026_12_09_000002`). Both are applied to the
   local MariaDB; `SUM(wallets.balance)` is still zero.
-- **Schema authority:** `docs/atutu/schema-baseline/schema.sql` (187 tables) is committed.
-  `scripts/ci/verify-migrations.sh` rebuilds from migrations in a scratch database and passes
-  with zero drift; `ledger:verify` confirms the ledger invariants.
+- **Schema authority:** `docs/atutu/schema-baseline/schema.sql` (471 tables — 370 on the platform
+  connection, 101 on `business`), regenerated on 2026-11-23 from a scratch rebuild; the copy in
+  `HEAD` recorded 359. `scripts/ci/verify-migrations.sh` rebuilds **both**
+  scratch schemas from migrations and passes with zero drift; `ledger:verify` confirms the ledger
+  invariants and `identity:check-key` the blind-index key. The gate had been blind since
+  `business:split`: `schema:baseline` dumped the default connection only, so the 21 suite tables
+  created on `business` were missing from the snapshot and no rebuild could ever match it. The
+  **live** databases were brought up to that same set on 2026-11-23 (6 migrations; `migrate:status`
+  now reports nothing pending) after full dumps into `storage/app/premigrate-2026-11-23/`.
 - **Backup proof:** `scripts/ops/backup-database.sh` + `scripts/ops/restore-drill.sh` restore
   into a throwaway database and verify table count, users and zero-sum balances (PASSED).
 - **Contract gate:** `ApiDocsTest` is green; all `/api/v1` routes are documented.
-- **CI:** `.github/workflows/ci.yml` runs SQLite tests, the MariaDB lane (`phpunit.mysql.xml`),
-  migration reproducibility, the destructive-migration guard and Pint on the Phase 1 paths.
+- **CI:** `.github/workflows/ci.yml` — the file Phase 1 recorded as shipped but that was never in
+  the tree — runs five jobs: Pint on the enforced paths, the destructive-migration guard, the
+  applied-migration immutability guard (TD-41) and migration reproducibility, the OpenAPI
+  contract, the SQLite suite and the MariaDB lane. The
+  repository has no remote, so `scripts/ci/run-all.sh` runs the same gates here
+  (`--full`, `--mysql`, `--rebuild`, or `--everything`).
+- **MariaDB lane:** runnable for the first time. `phpunit.mysql.xml` pinned `DB_DATABASE` to a
+  scratch schema but let the second `business` connection fall through to `.env`, so a lane run
+  replayed 46 migrations into the live `atutu_business` schema; and `migrate:fresh` resets only
+  the default connection, so both scratch schemas must start empty
+  (`scripts/ci/reset-mysql-test-databases.sh`, called by CI and `run-all.sh`). Running it found
+  defects SQLite cannot see — see `docs/atutu/PROGRESS.md`.
 
-Known gaps: PHP 8.3 is not installed locally (CI uses 8.3); PHPStan is not wired yet; Pint is
-enforced only on Phase 1 paths because older files predate the style rule. This repository is
-being developed concurrently, so the OpenAPI and schema gates must be re-run after external
-changes.
+Known gaps: PHPStan is not wired; Pint is enforced only on paths that are already clean. The
+MariaDB lane measured 2,625 passed / 5 failed / 2 skipped on 2026-11-23, down from 61 failures on
+the first runnable pass — and **none of the five left are MySQL-only**: the same five fail on the
+SQLite lane, inside three features other agents were editing at the time. The live schemas are now
+**current**: after `mysqldump` backups of `atutu` (42 MB) and `atutu_business` (190 KB) into
+`storage/app/premigrate-2026-11-23/`, the 5 pending migrations plus a new `award_votes` rescope ran
+on 2026-11-23, so the G2G order CHECK accepts `g2g_agreement`, `crm_stages.position` is a real
+`int unsigned` and the long `subject_type` widths exist in production. `schema:baseline --check`
+against live still reports 62 index *names* that differ from a fresh rebuild (same columns, FK
+backing indexes) — see TD-37 — and TD-41 now gates the practice that caused it: editing a migration
+that already ran. This repository is being developed concurrently, so the OpenAPI and schema gates
+must be re-run after external changes.
 
 ## What Has Been Done
+
+- **Suite Guide — a helper that answers only from this build** (2026-11-22): the
+  question a workspace asks before it buys anything is "how do I do X here?", and
+  every honest answer to it is already in the code — a route, a permission key, a
+  service that counts. New `app/Modules/Assistant` answers from those and from
+  nothing else: no model, no network call, no API key, no translation layer, so
+  an answer cannot drift from the screen it describes and cannot leak further than
+  the seat that asked.
+  Catalogue: `Support/HelpCatalog` holds 46 entries (42 tasks, 4 definitions) in
+  seven groups with Myanmar aliases, and `Support/GuideSearch` ranks a question
+  against them through `SearchText`, so Unicode and Zawgyi reach the same entry.
+  `MIN_SCORE` is deliberately above a single shared word — "help" or
+  "i want to change my password" match nothing rather than something plausible.
+  `Services/LiveAnswers` keeps 11 data intents ("how many are on leave today") and
+  reads each figure from the same controller method the screen uses, so help and
+  UI show one number; a *how do I* phrasing is vetoed out of the numeric intents
+  and left to the catalogue. Definitions quote the predicate the counting code
+  publishes (`LeaveService::approvedOn()`, `AttendanceService::day()`,
+  `LeaveService::countingRule()/balanceRule()`, `DocumentService::totalsRule()`)
+  instead of restating it.
+  Doors: `Support/GuideLink` resolves every destination through the platform's own
+  authorities — `SuiteAvailability::state()`, `SuiteAccess::allows()`,
+  `PermissionResolver::permits()` and `SuitePages` — and returns a link only when
+  the asking seat would really get through. Otherwise it returns one of
+  `permission_needed` / `role_needed` / `plan_needed` / `subscription_needed` /
+  `app_closed` with the platform's own sentence and, where the seat can fix it, a
+  way out (`suite.members`, `suite.organization`, `suite.plans`); a viewer who
+  cannot fix it is told nothing more, and no route or button is ever invented.
+  Pages the suite promises but has not built are marked `screen_ready: false` and
+  the desk prints "Browser desk pending". Threads re-decide their doors when they
+  are read, not when they were written, so a permission lost yesterday does not
+  leave a live link in yesterday's transcript.
+  Surfaces: the desk at `GET /suite/helper` (`suite.web`, plus
+  `POST /suite/helper/ask` and `DELETE /suite/helper/thread`), a rail entry in
+  `resources/views/suite/layouts/app.blade.php`, Blade partials under
+  `resources/views/suite/helper/` and `.guide-*` styles in `public/suite.css`. It
+  is on `suite.web` with no `{app}` segment **on purpose** — that middleware only
+  runs the entitlement gate when it sees one, so a workspace that cannot afford
+  the apps can still read how to buy them. Persistence is per seat and per
+  workspace: `assistant_threads` + `assistant_turns` on the business schema
+  (`2027_04_12_000001_create_assistant_tables`, Ran on local MariaDB in batch 38;
+  run it on its own — `php artisan migrate` also holds
+  `2027_04_11_000001_add_price_list_to_accounting_documents` from other work).
+  The suite shell's icon rail gained the Guide entry, so `SuiteWebTest` counts
+  four chrome items (Dashboard, Guide, All apps, account) beside the apps.
+  Parity: `GET /api/v1/suite/assistant/topics` and
+  `POST /api/v1/suite/assistant/ask` call the same `AssistantService` and return
+  the same payload, documented in `docs/openapi.yaml`.
+  Tests: `HelpCatalogIntegrityTest` (10) fails the build when a destination names
+  an app, page, permission or route that no longer exists, when an answer is too
+  long for a phone, when a definition quotes a figure it does not own or when a
+  suggested prompt is one this build cannot answer; `GuideDeskTest` (13) and
+  `GuideApiTest` (9) cover the desk and the phone together — 32 passed / 1,346
+  assertions — including live-figure parity against `LeaveService`, cross-seat
+  thread invisibility, paywall reachability and `Http::assertNothingSent()`.
+  `CorePlatformIsolationTest` now scopes both new tables, and
+  `BusinessSchemaBoundaryTest` + `ApiDocsTest` stay green.
+
+- **AI — every provider's key in the backend config** (2026-11-21): the
+  Settings → Integrations console previously exposed one provider (Gemini) and
+  `AiManager` hard-coded it, so any other vendor meant editing `.env` and
+  restarting. New `app/Modules/Integrations/Ai/AiProviders` registry is the
+  single list of providers — `config/services.php` builds its `services.ai.*`
+  blocks from it, the settings schema builds one section per provider from it,
+  and `AiManager` picks the request dialect from it, so a provider cannot
+  appear in the console without a config block behind it. Eight providers are
+  live: Gemini, OpenAI, Anthropic, Groq, Mistral, DeepSeek, xAI and keyless
+  local Ollama. Groq/Mistral/DeepSeek/xAI/Ollama answer the OpenAI
+  chat-completions format and share `OpenAiChatClient`; `AnthropicClient` uses
+  the Messages API (`x-api-key`, `anthropic-version`, mandatory `max_tokens`);
+  `JsonExtractor` recovers a JSON payload from prose or fences once for all
+  three dialects. Keys stay in the encrypted `settings` store
+  (`enc:v1:` via `Crypt`), each provider under its own
+  `integrations.{provider}_api_key`, with the `{PREFIX}_API_KEY` environment
+  value as the fallback and blank meaning keep-current — so switching provider
+  never loses the other keys and nothing secret is written into a config file.
+  Gemini's live key remained `GEMINI_API_KEY` in `.env` (53 chars, unchanged);
+  nothing was copied into the database. Gateways follow: `HarvestAi` now asks
+  `AiProviders::isReady()` for the active driver instead of comparing to
+  `'gemini'`, `AiLayoutService` records the active provider's model, and the
+  Dhamma failure copy no longer names one vendor. Tests: `AiIntegrationTest`
+  13 passed / 71 assertions (all eight sections render, keys save separately
+  and encrypted, DeepSeek posts to `/chat/completions` with a bearer header,
+  Anthropic posts to `/messages`, Ollama is asked with no `Authorization`
+  header); `AiLayoutTest` + `DhammaAiTest` 20 passed / 107 assertions;
+  `AdminSettingsTest` 14 passed / 131 assertions. README and `.env.example`
+  updated.
+
+- **Resell — a share link that pays the member who brought the sale**
+  (2026-11-21): slice 2a of the "business on the go" program, so a member with
+  no shop, no stock and no delivery van can still earn from what they already
+  recommend. A shop opens one of its own products at a cut of its **own** share
+  (`200`–`4000` bps, default `1000`); a member takes a link, shares it, and the
+  buyer's total never moves — only who receives part of it.
+  Money path: `CheckoutService` resolves the token at order time and stores
+  `reseller_link_id`/`reseller_amount` on the order item out of `vendor_amount`,
+  after the platform fee is taken off the top. Settlement rides the one hook
+  every paid path already uses — `VendorEarningsService::creditForOrder()` /
+  `reverseForOrder()` — so wallet payment, gateway capture and the retry command
+  all pay resellers and none of them pay twice: earnings are unique on
+  `(order_item_id, user_id)`, credited to the wallet, then back-filled with the
+  `wallet_transaction_id`. Cancelling an order reverses the commission with a
+  `reseller_reversal` debit and restores every balance.
+  Guardrails, because this is a payout rail: a member cannot earn on their own
+  shop (`ValidationException`), a self-purchase resolves to no link, and
+  `ATUTU_RESELLER_MONTHLY_CAP` (250,000) turns an over-cap commission into a
+  `pending` row with a note and a notification instead of paying it — the cap is
+  a queue, not a ceiling, so an admin release pays it anyway and `released_by`
+  records whose call it was.
+  Server: migration `2027_03_26_000001_create_reseller_tables` (Ran on local
+  MariaDB, batch 29), `ResellerProgram`/`ResellerLink`/`ResellerEarning`,
+  `ResellerService` (open/update/close/reopen/review/join/pause/resume/
+  findByToken/recordClick/resolve/commissionFor/creditForOrder/reverseForOrder/
+  release/void/overview/catalogue/forVendor), `ResellerController` +
+  `VendorResellerController`, the `atutu.shop.reseller` config block and the ten
+  `/api/v1/reseller*` + `/api/v1/vendor/reseller*` routes already in
+  `docs/openapi.yaml`. `ResellManifest` (slug `resell`, icon `sell`, plum
+  `#4A044E`, position 46, financial) adds the launcher tile, `NotificationCategory`
+  routes `reseller.*` to the money inbox and `IncomeService` publishes `resell`
+  as an income stream with its own count of live links.
+  **Share URL fix:** the template defaulted to `{app_url}/r/{token}`, which
+  collides with the public restaurant page `GET /r/{slug}` — a UUID satisfies
+  `[a-z0-9-]+`, so a reseller link would have been read as a restaurant slug.
+  The default is now `{app_url}/web/?resell={token}`, the same query hand-off the
+  crew and job shares use, so no new web route was needed. `ATUTU_RESELLER_*`
+  keys are documented in `.env.example`.
+  Admin: `/admin/approvals` grows two tabs — **Reseller programmes** (a shop's
+  product waits for review, approve or send back with a reason) and **Held
+  commissions** (release or decline an over-cap cut, oldest first, with the
+  member, the sale and why it is held) — driven by four `dedupe`-protected POST
+  routes on the existing `AdminApprovalController`, which delegates the decision
+  to `ResellerService` and leaves the notification to it, then audits
+  `admin.reseller_*`. The overview panel and stat grid count both queues, so
+  money waiting on a person is visible without opening a tab.
+  PWA (`public/web/app.js`): `buildResell` (metrics, my shelf, latest
+  commissions, the link I opened), `buildResellCatalogue` (search, per-sale
+  figure, one tap to join and share), `buildResellEarnings` (paid/waiting/
+  reversed tabs and the cash-out door), `buildResellPrograms` (a shop opens a
+  product, pauses and reopens it) and `buildResellShare` (what a buyer lands
+  on). The token is stored from `?resell=` as soon as the bundle runs — before a
+  guest has a session to attach it to — and checkout sends it as
+  `reseller_token`; detaching is a button, not a cleared cache. Router,
+  `openMiniApp`, `GO_TARGETS`, `runIncomeAction`, `INCOME_STREAM_ICONS`,
+  `MODULE_PALETTE`, `MINI_SERVICE_MYANMAR`, `MINI_HOME_INTENTS` and
+  `notificationTargetView` all know `resell`. No cache bump was needed: the
+  shell tag moved to `atutu-shell-v155` / `?v=20261121-group-bubble` after this
+  code landed, so the served bundle already carries it.
+  `GoService` gains a **Sell for a cut** quick tile (screen `resell`) for every
+  member, deliberately not an action row: an over-cap commission waits on
+  Atutu, not on the member, so counting it as "things you must do" would be a
+  badge nobody can clear.
+  Tests: `ResellerCommissionTest` (16, incl. the admin console driving the whole
+  queue over HTTP) is green, `GoCockpitTest` (6) still passes, and
+  `--filter=Shop` (83 tests, 998 assertions) shows the carve-out did not disturb
+  vendor settlement.
+  **Left red on purpose:** `MiniAppManifestTest`, `MiniAppPlatformTest`,
+  `MiniAppWiringTest` and `MiniAppAccentTest` now report 54 registry apps where
+  this slice's assertions say 53, and `MODULE_PALETTE` has no `games` key. The
+  extra tile is the parallel `app/Modules/Games` mini app — its files, routes and
+  admin views were being written in this same tree while this slice ran — so its
+  author should move the launcher counts and client palette rather than have
+  this commit guess their label, colour and position.
 
 - **On the Go — one cockpit for a day of earning** (2026-11-20): members work
   across five apps in a day and had to open each to find out whether anything
@@ -264,6 +450,56 @@ changes.
   `goldPos` accent was `#B45309`, the same colour Public Services owns, and now
   uses antique gold `#8B6914`; `MiniAppAccentTest` passes again. `ApiDocsTest`
   and `MiniAppAccentTest` are green (14 tests, 255 assertions).
+  While syncing the new Shop reseller surface three integration bugs surfaced and
+  were fixed: `CheckoutService` and `VendorEarningsService` used a `$resellers`
+  property that was never injected (every order placement failed), the earnings
+  pass never called `ResellerService::creditForOrder()`, so commissions were
+  carved out of the shop payout but never paid, and `SuiteContext::putSettings()`
+  recursively merged settings, so zeroing the last restated gold-weight rung left
+  the old figure in place. `ResellerCommissionTest` (15) and
+  `SuiteAppSettingsTest` (9) now pass.
+
+- **Games, Desk answers and launcher wiring** (2026-11-21): the `games` manifest
+  (position 47, accent `#12B886`, `GET /api/v1/games*` documented) had shipped on
+  the server and in the client screen, but the launcher knew nothing about it:
+  `MODULE_PALETTE`, `MINI_APP_ICONS`, `MINI_SERVICE_MYANMAR` and
+  `MINI_HOME_INTENTS` had no `games` entry, so `MiniAppAccentTest`/`MiniAppWiringTest`
+  failed and the frozen 53-app contract still counted it out. All four maps now
+  carry `games`, the manifest/platform contract is 54 tiles, and the income
+  opportunity list is 7 with `resell` asserted. The Desk answer tests also exposed
+  two real bugs, both fixed: a whitespace-only body was trimmed to null and
+  answered "must be a string" instead of the service's "Write the answer…", and
+  `PATCH code: null` could not clear a shortcut because `??` read the stated null
+  as absent. `SuiteDeskAnswersTest` (7), `SuiteWebTest` (9, including the 500 on
+  the pending-app screen), the mini-app contract files and `IncomeUniverseTest`
+  were green (58 tests) when verified; the later `atutu_business` schema split
+  (below) re-runs the suite against a second connection. The client shell
+  cache was bumped for these edits to `atutu-shell-v160` /
+  `app.js?v=20261121-games`; later client work has since moved it on.
+
+- **Business schema split in flight** (2026-11-21, concurrent): `BusinessSchema`
+  routes 39 migrations and their models to a `business` connection
+  (`atutu_business`), provisioned by `BusinessSchemaConnector`. The code gate
+  `BusinessSchemaBoundaryTest` and the suite screens (`SuiteWebTest`,
+  `SuiteDeskAnswersTest`, `AdminSuiteConsoleTest`) currently fail while the split
+  is mid-landing: business tables are not present on the test connection yet and
+  several models still read their table off the default connection. New Awards
+  application routes (`/awards/applications/{application}/documents|support`,
+  `/awards/applications/evidence/{document}`, `/awards/my/recognitions`) are not
+  in `docs/openapi.yaml` yet. Re-run `ApiDocsTest`, `BusinessSchemaBoundaryTest`,
+  the suite web/desk tests and the full suite once the concurrent work settles.
+  Settled for the database and the suite screens: `php artisan business:split`
+  (new command) moves the 93 inventory tables, and their rows, off `atutu` onto
+  `atutu_business` — `CREATE TABLE ... LIKE` for the structure (no foreign keys),
+  `INSERT ... SELECT` for the rows, row counts checked before any platform copy is
+  dropped, and the 144 keys that crossed the boundary left behind while the 100
+  inside the business schema are re-declared; `--dry-run` prints the plan and
+  `--keep-source` stops before the drop. Two screens were 500ing for a second,
+  unrelated reason: `resources/views/suite/partials/icon.blade.php` typed its
+  closure `: array` while its catalogue returns strings, so every include threw a
+  TypeError. `BusinessSchemaBoundaryTest`, `SuiteWebTest`, `SuiteAppControlTest`,
+  `SuiteWorkspaceProfileTest` and `CorePlatformIsolationTest` are green together
+  (36 tests, 265 assertions), and `/suite` renders 200 from the new schema.
 
 - **Live sports hub** (2026-11-19): `app/Modules/Live` makes every match watchable
   without Atutu hosting a single frame. `LiveMatch` carries the fixture (ten sports
@@ -1995,6 +2231,8 @@ php artisan business-broadcasts:dispatch
 php artisan mingalarpar:market:maintain
 php artisan db:seed --class=MingalarparMarketSeeder
 php artisan test --filter MingalarparMarket
+php artisan test --filter "SuitePlanWebTest|SuiteBillingTest|SuiteWebTest|ApiDocsTest"
+./vendor/bin/phpunit --filter "Suite|Subscription|Wallet|Payment"
 ./vendor/bin/phpunit --filter "HireMeTest|AdminHireMeTest"
 ./vendor/bin/phpunit --filter "JobReferralTest|JobTeamTest|JobsTest|JobsEnhancementTest|AdminJobTest|ApiDocsTest"
 ./vendor/bin/phpunit --filter "JobCompanyPageTest|JobCandidateProfileTest|JobEasyApplyTest|JobDiscoveryTest|JobPipelineTest|AdminJobTest|ApiDocsTest"
@@ -2006,6 +2244,1175 @@ mysql -u root -e "CREATE DATABASE atutu_trade_schema_check"
 mysql -u root atutu_trade_schema_check < docs/trade/01-schema.sql
 mysql -u root -e "DROP DATABASE atutu_trade_schema_check"
 ```
+
+## Business Suite is a paid product (2026-11-21)
+
+**Why:** the suite was free to whoever opened a workspace — every app switched on
+with no licence behind it, and there was no way to buy one. A business tool that
+costs the platform money to run has to be the thing a plan pays for.
+
+**What gates now.** `SuiteAvailability` collapses two authorities into one answer
+per app: the tenant's own switch (`ApplicationRegistry`) and the platform's licence
+(`SuiteSubscription::covers()`, read from `suite_plan_features` and `addon_app`
+invoice items). A workspace with no paying subscription gets `open: false` with
+`locked_reason: unsubscribed`; an app its plan does not sell gets `plan`; an app the
+owner switched off gets `disabled`. Only a row in `suite_subscriptions` that is
+active and inside its period is a licence — a client flag never is. Trials stay
+closed behind `atutu.suite.trials_open_apps` because no trial has been offered yet.
+`atutu.suite.require_paid_plan` (env `ATUTU_SUITE_REQUIRE_PAID_PLAN`, default true)
+is the escape hatch for an Atutu that should not paywall; phpunit sets it false so
+the existing suite fixtures keep their meaning.
+
+**Buying.** `GET /api/v1/suite/plans` is public; subscribe/renew/cancel run through
+`SuiteSubscriptionService` and debit the signed-in person's wallet, raising a paid
+`SuiteBillingInvoice` as the commercial record. The debit reason
+`WalletTransaction::REASON_SUITE_PLAN` is wired into `REASON_ACCOUNTS` and
+`MoneyBridge::ROUTES`, so the ledger balances. Idempotent replay charges once.
+Billing routes sit on the seat check, not the app check: the bill must stay
+reachable while every app is locked, or the paywall sells nothing.
+
+**Both surfaces.** The browser launcher (`/suite/plans`, `resources/views/suite/
+plans.blade.php`) and the mini-app (`#/suite-plans` in `public/web/app.js`) render
+the same `status()` payload; a locked tile says what is missing and links to plans
+instead of answering 403. `AdminSuiteController::grantPlan/cancelPlan` puts a plan
+on a workspace without moving a wallet — the invoice is raised unpaid, which is what
+a pilot or an offline sale is worth — and audits `admin.suite_plan_granted` /
+`admin.suite_plan_cancelled`.
+
+**Tests.** `tests/Feature/SuiteBillingTest.php` (API checkout, 13 green),
+`tests/Feature/SuitePlanWebTest.php` (browser + console, 6 green). Gate:
+`php artisan test --filter "SuitePlanWebTest|SuiteBillingTest|SuiteWebTest|
+ApiDocsTest"`.
+
+**Consequences to expect.** Existing live workspaces lock until they subscribe or
+are granted a plan; re-run `php artisan db:seed --class=SuitePlanSeeder` on the
+local MariaDB so the catalogue has something to sell.
+
+## Web shell UI/UX pass (2026-11-21, client-only)
+
+Four slices in `public/web/` only — no route, controller, resource, migration or
+seed was touched. Pre-edit copies are in `.backup/uiux-20261121_071719/`.
+
+**Messenger sidebar** (`index.html`, `styles.css`, `app.js`)
+
+- Chat rows now carry a presence dot (`peer.last_seen_at` via the existing
+  `presence()`, 120s window) and a group glyph, so a group and a person read
+  differently without opening them; unread rows bold, `aria-label`/`aria-current`
+  describe name, unread count and group state. Zero dots is correct data, not a
+  bug — the seeded peers were last seen on 2026-11-19.
+- Filter chips (`All / Unread / Groups / Direct`) above the list, roving
+  `tabindex` + ArrowLeft/Right, persisted in `atutu.chatFilter`. Counts must add
+  up: Groups 3 + Direct 5 = All 8.
+- `Appearance` panel: light/dark/system preference (`atutu.themePref`, falls back
+  to the legacy `atutu.theme`) plus a "Compact sidebar" switch that collapses the
+  rail to 78px (`atutu.sidebarRail`, `#sidebar-rail-btn` ⇧ `Ctrl/Cmd+K` still
+  focuses search). The rail is a wide-screen affordance: `applySidebarRail()`
+  self-disables under `IS_MOBILE()` because collapsing the only pane on a phone
+  would hide every chat behind an icon.
+- Sidebar rail shortcuts (`#rail-dynamic`) list the apps the member pinned,
+  skipping the five fixed entries. Recents moved out of that row into their own
+  rail below it, so the same icon no longer sits twice in the sidebar.
+- `#recent-apps-rail` (under the quick-access row) is the member's own launch
+  history, read from `GET /mini-apps/recent` and written by `POST
+  /mini-apps/{slug}/launch` on every `openMiniApp()`, so the row survives a
+  second device, a private window or a cleared cache. The pill repaints before
+  the POST settles; `atutu.mini.recent` still feeds the home "Jump back in" row
+  until that slice is pointed at the same endpoints.
+
+**Unified search from the sidebar** (`app.js`)
+
+- One box answers chats (local filter), Mini Apps (cached `/mini-apps` registry +
+  `MINI_HOME_INTENTS` + Myanmar service names) and everything else through the
+  existing `GET /api/v1/discover` — the same endpoint and the same permission
+  checks the in-app Search screen uses, so no new API surface.
+- 320ms debounce with a sequence guard, loading/empty/error copy, recent-search
+  chips in a focus-only popover (`atutu.search.history`), `Enter` opens the first
+  result, `Escape` clears then blurs, and "Search everything for …" hands the term
+  to the full Discover screen.
+
+**URL-aware navigation** (`app.js`, `shellNav`)
+
+- The shell mirrors its own state into browser history. `syncShellHistory()` is
+  called from `renderMini()`, `selectConversation()`, `closeChat()` and
+  `closeMiniApps()`; forward/sibling moves `pushState`, back/truncate moves
+  `replaceState`, so the header chevron never adds a history step.
+- `popstate` replays the snapshot, so hardware Back steps out of a mini-app screen
+  exactly like the chevron, and a reload lands where the person left off
+  (verified: Restaurants screen and `?chat=229` both restored after a hard reload).
+- Query keys written: `chat=<id>`, `mini=<slug>`, `q=<term>` for Discover. All
+  other params are copied through untouched, so the existing share links
+  (`?restaurant=`, `?live=`, `?short=`, `?awards=`, `?category=`, `?nominee=`,
+  `?edition=`, `?game=`, `?resell=`, `?notif_target=`) keep working, and
+  `restoreShellFromHistory()` yields to any deep link that already opened a screen.
+- A bare `?mini=<name>` link restores screens that need no params and pulls the
+  header title/subtitle from the app registry; deeper screens need the history
+  entry a reload keeps.
+
+**Home and directory** (`app.js`, `styles.css`)
+
+- Every tile gained a pin (star) button — separate control, `aria-pressed`, not
+  nested in the tile button. Pinned apps drive a "Pinned by you" row on the home
+  dashboard, sort to the front of the directory's All tab, feed the rail
+  shortcuts, and persist in `atutu.favApps`. `paintTileStars()` repaints every
+  instance of the same slug, because one app can sit in two rows at once.
+- Today's Prices cards now show per-card freshness (`relativeTime(updated_on)`,
+  e.g. "2 days ago") next to the existing trend badge.
+- Verified by extraction: all 48 registry slugs have a real `openMiniApp()` case,
+  so nothing falls through to the placeholder view.
+
+**Cache discipline.** `index.html` and `sw.js` must carry the same `?v=` tag and
+`SHELL_CACHE` has to move with it (`atutu-shell-v176` / `?v=20261121-crm-desk`
+now); Apache marks `?v=` assets immutable, so a stale tag silently serves a stale
+bundle.
+
+**Verification limit.** The in-app browser surface reports a 0×0 hidden viewport,
+so pixel layout and the collapsed rail could only be proven structurally (class
+toggles, computed styles, forced `.is-rail`, storage keys) — no screenshot
+evidence. Console stayed clean throughout.
+
+## CRM adopted the suite desk (2026-11-21, client-only)
+
+`buildSuiteCrm` in [public/web/app.js](public/web/app.js) is now the same desk shape
+Books got: module menu, topbar with the workspace name and the health flags, an
+underline tab row, one filter card, and two-tier grouped tables with `tfoot` totals —
+the hero card / stat strip / `svcCard` grid is gone. Routes, APIs and the database are
+untouched, and the accent stays Atutu blue rather than the reference's red.
+
+- Eight parts live in the desk: Overview, Leads, Deals, Activities, Forecast,
+  Routing, Duplicates and a new Reports tab. Reports is the previously unused
+  `crm/reports/funnel` + `crm/reports/summary` pair, now wired to the funnel table
+  and the owner/lost-reason breakdowns.
+- Every number in a caption is a server aggregate (`*_count`, the money keys, the
+  forecast block) — nothing is counted off the current page, because CRM list
+  endpoints do not return the `meta.trail_balance` / `meta.totals` companions that
+  `BooksLedgerQuery` emits. Adding them is a backend task for the book-keeping apps,
+  not something the client can invent.
+- Assignment-rule conditions render `is` / `is not` / `is blank` and the "Anything at
+  all" catch-all — `any` was missing before, so those rules showed an empty `""`.
+  Duplicate folding now batches ten at a time, matching
+  `LeadDuplicateService::MAX_MERGE`.
+- **The web shell is not the mobile client.** `bootstrap/app.php` registers
+  `routes/api.php` twice: bare under `/api` (no envelope) and under `api/v1` with
+  `ApiEnvelope`, which only matches `api/v1*`. `API_BASE` is `${BASE_PATH}/api`, so
+  desk code reads payload keys at the top level and lists as `{data, meta}`. Probing
+  `/api/v1` and asserting `json('data.summary')` is what made a working endpoint look
+  broken — probe the surface the browser actually uses.
+- Checked structurally: the whole-file parse is clean; each desk primitive and
+  `desk-*` / `svc-*` class the CRM desk emits exists in the bundle and in
+  `styles.css` (`desk-work` is the one deliberate exception — it is unstyled in both
+  desks, and the container has no flex parent); all twenty `suiteApi()` paths and
+  methods resolve in `routes/api.php`; rendered keys are proven present by an
+  in-process Laravel check against `/api/...` (removed after use). The CRM suites
+  stay green at 33 tests / 895 assertions.
+- **Not visually confirmed.** The in-app browser still reports a 0×0 viewport, so the
+  desk was never seen rendered. The cache contract moved with it —
+  `?v=20261121-crm-desk` in `index.html` and `sw.js`, `SHELL_CACHE` at
+  `atutu-shell-v176` — because Apache marks `?v=` assets immutable and a stale tag
+  would have kept serving the pre-desk bundle. `curl -I` on the new tag answers
+  `max-age=31536000, immutable` over the current 3,604,725-byte `app.js`, so the
+  desk is what a returning member now downloads instead of the old shell.
+
+## Business schema split — integration hardening (2026-11-21)
+
+The suite now has two schemas: `atutu` (accounts, registry, plans) and `atutu_business`
+(workspace rows). `App\Modules\Suite\Support\BusinessSchema` owns the inventory and
+`BusinessSchemaBoundaryTest` is the gate; the following fixes came out of making every
+existing flow survive the split.
+
+- **Platform models say where they live.** `KeepsPlatformConnection` is applied to `User`,
+  `SuiteWorkspace`, `SuiteMember`, `SuitePlan`, `Permission`, `Payment` and
+  `MarketPriceItem`. Without it, a business model's `belongsTo(User::class)` inherited the
+  business connection and looked for `atutu_business.users`; the boundary test's relation
+  scan (1,400+ relations) now proves both sides.
+- **Tests transact both connections.** `tests/TestCase.php` sets
+  `protected $connectionsToTransact = [null, BusinessSchema::CONNECTION]`, because
+  `RefreshDatabase` only keeps an in-memory PDO alive for transacted connections — the
+  business schema was empty from the second test onward. A property, not a method: the
+  trait method takes precedence over a base-class override.
+- **Raw queries name the connection.** Services that use the query builder directly
+  (`DB::table`) route tenant tables through `DB::connection('business')`
+  (CRM duplicate/score, Help Center, Reports, Sequences). Validation rules use the
+  `business.table` notation (`Rule::unique/exists`), because `DatabaseRule` only prefixes
+  the connection for model class-strings. `SuiteSubjects::columns()` and
+  `WebhookDispatcher` ask `BusinessSchema::connectionFor()` / `CONNECTION` by name.
+- **Purchases transact across the line.** `BusinessSchema::transaction()` wraps a business
+  transaction around a platform one. The purchase paths in `SuiteSubscriptionService` use it;
+  so do 52 other writes across the suite apps — Accounting (21), CRM (8), People (6),
+  Suite (5), Gold POS (5), Desk (2) and Help Center / Organization / Workflow / Subscriptions
+  (1 each). Previously a short wallet rolled back the wallet movement on the platform
+  connection while the ACTIVE subscription row on the business connection stayed behind — so
+  a refused payment still opened the apps. Verified by `SuitePlanWebTest` ("a short wallet is
+  answered before anything is charged") and `SuiteBillingTest` ("a wallet that cannot pay
+  buys nothing"), and by the 286-test suite-app batch. The only remaining plain
+  `DB::transaction` calls in those modules are the two platform-only seat operations in
+  `WorkspaceService`, which touch only `suite_members` / `suite_workspaces`.
+- **OpenAPI** documents the awards application pipeline (apply, mine, meta, timeline,
+  withdraw, documents, support, evidence, recognitions, public certificate verify) and the
+  Books additions (item catalogue, master preview, price lists, document note/send/remind/
+  pdf/events, templates and their preview, budgets, the six trade and reconciliation
+  reports) plus `POST /suite/web-entry`. `ApiDocsTest` is green (5/5).
+- **Books inventory.** The five tables the concurrent Books work added
+  (`accounting_items`, `accounting_document_templates`, `accounting_document_events`,
+  `accounting_budgets`, `accounting_budget_lines`) are in `BusinessSchema::TABLES`, so the
+  boundary gate covers their migrations and models.
+- **Test assertions** that read tenant tables pass the connection argument
+  (`assertDatabaseHas(..., 'business')`), and `BusinessSchemaBoundaryTest` covers models,
+  inventory, migrations, relations and string SQL. All six checks pass.
+
+- **The move itself is a command.** `php artisan business:split` takes a checkout
+  that migrated before `DB_BUSINESS_DATABASE` was set: it clones each inventory
+  table onto the business schema, carries its rows, proves the counts, re-declares
+  the keys that stay inside the schema, drops the ones that pointed at platform
+  rows, and only then drops the platform copies. `--dry-run` and `--keep-source`
+  are there because the last step is the only irreversible one.
+
+Suite status after the 2026-11-22 fixes (full serial `php artisan test`: 2,589 passed,
+7 failed, 2 skipped, 28,136 assertions): the only remaining failures belong to concurrent,
+in-flight work outside the split —
+`AdminHarvestTest` (untracked Harvest module: missing `HarvestTargets` import, a test URL
+rejected by the new https rule, one pause case) and the Gig integration expectations in
+`GoCockpitTest` / `IncomeUniverseTest` (the services now return a `gig_poster` role and a
+`gig` opportunity; those two tests have not been updated to the new indices). The other two
+failures in that run were `ApiDocsTest` reporting `api/v1/prices/scan` missing; the block
+exists in `docs/openapi.yaml`, and the file passed 5/5 on an immediate re-run, so it was a
+transient read while another process was writing. ParseErrors seen in earlier runs were a
+transient half-saved `routes/web.php`; the MiniApp suites pass 31/31 once the file settles.
+On this checkout, treat those files as someone else's active work and re-run the suite
+after they finish.
+
+## Camera price scanner (2026-11-22)
+
+A member points the Atutu camera at a thing — a bunch of bananas, a bag of rice, a
+fuel pump — and gets that item's price with the information around it, not a chat
+answer. `POST /api/prices/scan` (signed in, `throttle:price-scan`) takes a photo or
+a typed name; `PriceScannerService` asks the configured AI provider only *what is in
+the picture*, matches those names against the `MarketPriceItem` master in both
+Unicode and Zawgyi spellings, and every number it returns comes from the quote feed
+through `MarketPriceService::cardsFor()`. A model that invents a kyat figure has no
+path to the member: it is never asked for one, none of its words are read as money,
+and the prompt says so out loud (`PriceScanTest` asserts that instruction travels
+with the photo). Each card carries unit, Myanmar name, today's min–max, shop count,
+change, source label, updated date, catalogue description and — for the top hit —
+the existing `RelatedContentService` "where to buy" block, so a scan reads as rich
+as the price detail screen. Vision capability is an opt-in interface
+(`AiVisionClient`), implemented by Gemini/Anthropic/OpenAI-dialect clients and
+`RetryingAiClient`/`AiManager`; when the provider cannot see, `engine: "unavailable"`
+comes back with a reason and the typed-name path keeps working.
+`ATUTU_MARKET_PRICES_SCAN_IMAGE_MAX_KB` defaults to 2048 because a 2.2 MB camera file
+timed the provider out at 30 s while a 199 KB rescan of the same picture answered in
+7 s; the web client therefore downscales to a 1280 px edge at JPEG 0.82 before upload.
+
+Client: `price-scan` mini view in `public/web/app.js` (rear-camera preview, capture,
+gallery pick, typed fallback, priced result card, tap-through to history/report),
+reaching it from the Market Prices hero and the `market-prices` manifest `scan`
+link; styles in `public/web/styles.css`; shell cache tag bumped to
+`?v=20261122-price-scan` in `index.html` and `sw.js` (verified served, not just on
+disk). Verified: `tests/Feature/PriceScanTest.php` 8 passed / 58 assertions, and
+`MarketPricesTest` + `AiIntegrationTest` + `ItemMasterLinkingTest` 43 passed. Not
+verified: no screenshot or camera run — this checkout has no camera device and the
+in-app browser viewport is unavailable, so the screen is proven structurally and by
+its data contract.
+
+## Platform consistency, fares and guard audit (2026-11-22)
+
+- **Launcher registry re-synced.** `mini-apps:discover` reported two drifts: `market-prices`
+  had gained the `scan` link (the price scanner) without its row being updated, and the
+  `legal` tile had a manifest but no row. `mini-apps:discover --sync` created the Legal tile
+  and refreshed 48 rows / 126 capability edges; the command now prints "The launcher registry
+  matches the manifests" (55 manifests, 49 tiles, 22 capabilities). The `mini_apps` rows are
+  a projection, so a deployment must run the same `--sync` after a manifest change.
+  `php artisan test --filter MiniApp` → 100 passed / 1,869 assertions.
+- **Bus Guide now carries a real fare.** All 141 active YBS routes had `fare = NULL`, so the
+  network summary and every journey leg showed no price (the view fell back to static copy).
+  `BusRoutesSeeder` now writes the standard YBS cash fare of 400 Ks per ride (350 Ks on a YPS
+  card, as the guide copy already states), the seeder was run, and `BusRouteTest` gained
+  `test_seeded_routes_carry_the_standard_ybs_fare`. Verified through the service:
+  `network()` returns `fare_min: 400, fare_max: 400` and a Sule–Dagon plan returns
+  `fare: 400`. Bus suites: 45 + 16 tests green; `MarketPricesTest` 24/24 green.
+- **Security guard audit.** Of 3,355 API routes (1,804 writes), every write route carries
+  `Authenticate`/`Signed`/`Throttle`; the 46 public writes (23 endpoints in both the legacy
+  and v1 groups) are OTP request/verify, public price quotes, view/play analytics, suite
+  portal token routes, and provider callbacks. The callbacks do not trust the path:
+  `HostedPaymentService::handleCallback()` verifies the gateway signature and the amount
+  before settling, `TradeESignatureService` checks an HMAC over the raw body with
+  `hash_equals`, and only `/admin/forgot-password` + `/admin/reset-password` are public
+  admin writes (by design).
+- **Automation registry.** `schedule:list` shows 68 commands; every command named in
+  `routes/console.php` exists in `artisan list` (no dangling schedules). 68 command classes
+  live under `app/Modules/*/Console/Commands`.
+- **Open data state.** Approved price quotes are current through 2026-11-19 (1,917 in the
+  last seven days) but none carry today's subject date; the feed is supplied by members,
+  admins and harvest, so no code invents a figure. Keep the quote feed running to keep the
+  Market Prices cards fresh. Locations data is healthy: 359 areas, 52,381 businesses, 141
+  bus lines with 1,075 stops across 43 townships.
+
+## Door scanner and the shared camera helper (2026-11-23)
+
+`public/web/app.js` had two camera screens and two copies of the same plumbing, and only
+one of them decoded anything: the wallet scanner hard-coded `formats: ['qr_code']` inside
+its own `startCamera`, while the price scanner captured stills. `startCodeScanner({ video,
+status, formats, hint, onCode })` is now the one implementation — secure-origin guard,
+rear-facing `getUserMedia`, `BarcodeDetector`, 500 ms poll, stream released *before*
+`onCode` runs — and the wallet screen calls it with `['qr_code']` unchanged: a pay code is
+a signed link or a wallet number, and no product barcode names a person.
+
+New: the **door** (`ticket-checkin`, reached from the Events hero). `GET
+/tickets/organizer/events` → pick the event → `GET /tickets/organizer/events/{id}` for
+`checked_in` / `tickets_sold` → scan or type a code into `POST
+/tickets/organizer/events/{id}/check-in`. The event comes first because a ticket code is
+only unique *inside* one event: `TicketSalesService::checkIn` looks it up beside the event
+it was handed. `doorTicketCode()` takes the `atutu://…/ticket/` wrapper a cinema pass
+prints off and upper-cases the rest, which is how the service matches it. Codes are `TK`
+plus 18 uppercase characters, so they also sit inside the endpoint's 40-character ceiling.
+
+`ticket-writes` throttles check-in to 10 a minute (`ATUTU_TICKET_WRITES_PER_MINUTE`), so a
+429 is deliberately not filed as "not admitted" — the pass may be perfectly valid and the
+usher has to scan it again — while a 422 from the service is recorded as refused. Nothing
+is stored on the device beyond the scan queue, which lives in `view.state` and resets when
+the screen is left; the authoritative count of who got in is the event stats.
+
+Buyer side: Events tickets were text codes only, so there was nothing to point a camera at.
+`buildTicketsMine` now draws a QR for each *valid* ticket with the existing `qrCodeNode()`
+(Cinema already did this), so the pass a member shows and the code an usher reads are the
+same string. No route, controller, migration or response shape changed.
+
+Verified: `tests/Feature/EventTicketingTest` 12 passed / 103 assertions, including a new
+`test_organizer_door_exposes_events_counts_and_scannable_codes` that pins the three shapes
+the door reads (event list, stats counters, `ticket_type.name` on check-in) and asserts the
+code pattern a camera must be able to hand over; `BookingsTest` 10 passed. `node --check`
+clean on `app.js` and `sw.js`; shell tag `?v=20261123-door-scan` in `index.html` and
+`SHELL_ASSETS`, `SHELL_CACHE` raised to `atutu-shell-v188`, and the served bundle compared
+byte-for-byte against disk with `cmp` rather than trusted. Not verified: no real camera run
+and no screenshot — this checkout has no camera device and the in-app browser viewport is
+unavailable, so the decode loop, the rear-facing constraint and whether a phone can focus
+on a 148 px on-screen QR are proven structurally and by their data contract only.
+
+## Launcher status performance (2026-11-23)
+
+- **The directory counters dominated `/mini-apps/status`.** `MiniAppStatusService::forUser()`
+  runs 49 tiles / 20 statuses = 78 queries; the whole call measured 760 ms cold and ~425 ms
+  warm. Two tiles were the cost: `RestaurantsManifest` (171 ms) and `BusinessesManifest`
+  (110 ms). Both count `businesses` with `deleted_at IS NULL`, which the original
+  `(is_active, category)` index does not carry, so MariaDB did a clustered-index lookup per
+  matched row. The clustered index is 17 MB and the local MariaDB buffer pool is 16 MB, so
+  those lookups fell out of memory.
+- **Fix: covering indexes, not caching.** `2027_05_06_000001_add_directory_count_indexes_to_businesses_table`
+  adds `(is_active, deleted_at)` and `(is_active, category, deleted_at)`; the same queries now
+  report `Using index` with no row lookups. Only this migration file was run
+  (`php artisan migrate --path=…`), not the pending shared set. After: restaurants 171 → 26 ms,
+  businesses 110 → 29 ms, full status 760 → 464 ms cold / 425 → 215 ms warm, query count
+  unchanged at 78. `php artisan test --filter MiniApp` → 100 passed / 1,869 assertions.
+- **`/prices/meta` was reading the whole quote history.** The home screen calls it next
+  to the launcher status. `MarketPriceService::latestMap()` fetched every approved quote
+  for the region (2,199 rows) and hydrated them, only to average the newest date and the
+  date before it; the stats block also ran `max(recorded_on)` without a leading `status`
+  index (~64 ms). Fixes: `latestMap()` now ranks dates per item
+  (`dense_rank() … partition by item_id`) and fetches only the top two; migration
+  `2027_05_06_000002_add_status_recorded_on_index_to_market_price_quotes_table` leads the
+  quote index with `status`. Equivalence checked against the old path with reflection:
+  identical keys and values for all 56 items. In-process `meta()` 566 → ~80–150 ms; the
+  route's remaining time is XAMPP/PHP bootstrap, which fluctuates with the other test
+  processes running on this machine. `php artisan test --filter MarketPrice` → 29 passed /
+  307 assertions.
+- **Shell ships uncompressed.** `public/.htaccess` has a `mod_deflate` block, but
+  `C:\xampp\apache\conf\httpd.conf` leaves `LoadModule deflate_module` and
+  `LoadModule filter_module` commented (lines 111/118), so the 3.7 MB `app.js` and 522 KB
+  `styles.css` go out raw. That is a shared XAMPP config change and was reported, not made.
+- Remaining duplication (1 query each): `Locations` and `Nearby` both resolve the device ping
+  through `LocationResolver::forUser()`; harmless but a candidate for a request-scoped
+  memo if the launcher is profiled again.
+
+## Award evidence uploads enforce the mime allowlist (2026-11-23)
+
+- **The gap.** Of the 22 upload sites, award evidence was the one without a type check.
+  `AwardApplicationController::addDocument()` validated only `file|max`, and the filing path
+  (`submit()` → `storeAll()` → `AwardApplicationService::store()`) skipped the size cap too.
+  Every file went to the private disk and `evidence()` served it back `inline` with the
+  browser-declared mime and `nosniff` — so an uploaded `.php`/`.html` was readable by whoever
+  the route authorised, under a declared type of its own choosing.
+- **The fix.** `UploadRules::evidence()` (images + documents, 8 MB) joins the TD-31 catalogue
+  and `UploadValidator` gains the `evidence` kind; `AwardApplicationMedia::store()` asserts it
+  before anything touches the disk, which covers both the filing and add-later routes in one
+  place. The stored `mime` is now the sniffed `getMimeType()` rather than
+  `getClientMimeType()`, so the value later used as `Content-Type` describes the bytes.
+  `addDocument()` also stopped reading a non-existent `…applications.max_kb` config key and
+  now uses the `evidence_max_kb` that config actually defines (it was silently falling back
+  to 10 MB against a published 8 MB).
+- **Serving.** Both readers — the member's `evidence()` and the admin console's
+  `AdminAwardApplicationsController::document()` — keep `nosniff` and render inline only for
+  images and PDFs; office files and zips download as attachments. Filenames go through
+  `HeaderUtils::makeDisposition`, so a crafted original name cannot break the header.
+  `php artisan test tests/Feature/AdminAwardsConsoleTest.php` → 18 passed / 103 assertions.
+- **Tests.** `AwardApplicationApiTest` gains two cases: a `.png`-named PHP upload is refused
+  before a row or file exists, and a zip evidence downloads as `attachment` with its sniffed
+  type. `php artisan test --filter Award` → 107 passed / 977 assertions.
+- **Same rule everywhere else.** `Suite\AttachmentService` already validated through
+  `UploadValidator`, but recorded the browser's declared mime, which drove the UI badge; it
+  now records the sniffed type with the declared one only as fallback. No other upload site
+  serves unvalidated bytes: the remaining `inline` responses (invoice PDFs, taxi invoice
+  PDFs) are generated documents, not uploads.
+
+## Scheduled automation audit (2026-11-23)
+
+- **`bookings:settle` could never run.** It is scheduled every ten minutes in
+  `routes/console.php`, but `bootstrap/app.php` never registered
+  `app/Modules/Bookings/Console/Commands`, so the command was absent from artisan and every
+  scheduler tick would fail with "command not found". It was the only module on disk whose
+  command directory was missing from `withCommands` (checked all 36 dirs against the list).
+  Registered; `php artisan bookings:settle --limit=1` now completes and settles stays.
+- **The suite's scheduled tasks had no runner.** `workflow:dispatch-scheduled-tasks` exists
+  and `scheduled_tasks.next_run_at` is written by nothing else, but the command was in no
+  schedule — so a due workspace task would wait forever. Now `everyMinute()->withoutOverlapping()`;
+  due rows are caught up from their own `next_run_at`, so a poll never shifts a task's slot.
+  Note for whoever adds the task-creation screen: the dispatcher runs the stored `command`
+  through `Artisan::call`, so that screen must allowlist commands rather than accept free text.
+- **`ledger:verify` was never run in production.** It asserts wallets net to zero, every
+  transaction belongs to an entry group and every group balances — the invariants that make
+  the ledger auditable — yet only `ledger:reconcile` was scheduled. Now daily at 03:10, after
+  the 03:00 reconcile; a broken ledger exits non-zero, which is the alarm. Local run: `ok`.
+- Not scheduled on purpose: `ledger:close` (operator picks the period), `business:split`
+  (one-off database move), `dictionary:import` / `places:import-yangon` / `ybs:import-stops`
+  (source imports), `mini-apps:discover` and `sim:*` (developer tools).
+- Environment, unchanged: neither `php artisan schedule:work` nor a queue worker runs on this
+  machine (`queue.default` is `sync`, so jobs execute inline). The schedule is correct on disk;
+  nothing fires until a runner is started.
+
+## Calls, realtime and video delivery (2026-11-24)
+
+- **The call path is complete.** `CallController` covers start (direct + group, busy checks
+  with row locks), accept, reject, signal, end and history; `CallExpiry` ends ringing calls
+  past `ringing_timeout` (scheduled `calls:expire-stale` every minute). Signaling rides
+  `CallSignal` on `private-user.{id}`; `routes/channels.php` lets a member authorise only
+  their own `user.{id}` channel. `php artisan test tests/Feature/CallTest.php` → 19 passed /
+  175 assertions (includes SDP line endings, targeted group signaling, idempotent end).
+- **Realtime was configured but not running.** `broadcasting.default` is `reverb`, the app
+  key equals `atutu.realtime.key`, and clients get it from `/api/app/config`. No process was
+  listening on :8080, so calls, live chat and message push could not work on this machine.
+  Started `php artisan reverb:start --host=127.0.0.1 --port=8080` (background, log at
+  `storage/logs/reverb-dev.log`). Verified: Pusher-protocol handshake returns
+  `pusher:connection_established`; `POST /api/broadcasting/auth` returns `auth` for the
+  caller's own channel and **403** for another member's; a server-side
+  `trigger('private-user.1', …)` through the PHP client is accepted. Bound to loopback on
+  purpose — phones on the LAN need `--host=0.0.0.0` plus a firewall rule, and HTTPS for
+  `getUserMedia` on any non-localhost origin.
+- **No TURN is configured** (`ATUTU_CALL_TURN_URL` empty, STUN defaults only). Same-network
+  or open-NAT peers connect; symmetric-NAT/mobile peers will not until a TURN URL and
+  credentials are set — `/api/app/config` already ships them to the client when present.
+- **Video files are seekable and authorised.** Shorts (`ShortController::media`) and Moments
+  (`streamMedia`) return `BinaryFileResponse` with `Accept-Ranges`, re-checking visibility on
+  every request; chat media goes out through the signed `storage.local` route (Range-capable,
+  `no-store`, CSP sandbox). Live feeds are gated per viewer: the schedule list never carries a
+  feed address, admin/harvest writes require `https://`, and the player only iframes https
+  URLs (YouTube is rewritten to `youtube-nocookie`).
+
+## Automation visibility and cron support (2026-11-24)
+
+- **`cron_expression` was stored but never read.** The workflow dispatcher treated
+  `frequency = cron` as daily, so a task saved as `*/15 * * * *` ran once a day. It now
+  computes the next slot with `Cron\CronExpression` (shipped with the framework) in the
+  task's own timezone, and a malformed expression falls back to the interval instead of
+  stranding the task. Next slots are computed from **now**, not from the missed slot — a
+  host that was off for days used to leave `next_run_at` in the past so the task replayed
+  on every minute tick. Covered by `tests/Feature/WorkflowScheduledTaskTest.php` (3
+  passed) for cron slots, missed-slot recovery and bad expressions.
+- **The admin health page now lists the automation.** `AdminSystemController::health()`
+  reads `Schedule::events()` and shows every registered command with its cron expression
+  and next run (computed with the same parser), sorted by next run. Labels are the artisan
+  command, not the PHP binary path. The page already showed the scheduler heartbeat; this
+  is the "what is the heartbeat running" half. `AdminSystemTest` now asserts the section
+  and a known command (`calls:expire-stale`) render.
+- **Nearby truncation kept the wrong rows.** `/api/nearby` caps the bounding-box query at
+  500 rows and filters exact distance in PHP; the query had no ordering, so in a dense
+  township the cap could drop the closest shop. It now orders by proximity
+  (`ABS(lat-?) + ABS(lng-?)`, portable) for distance sort and by rating/price/name for the
+  other sorts before the cap, and reports `truncated` when the cap was hit. The 8 nearby
+  tests still pass.
+
+## Private file URLs were dead on the wire (2026-11-24)
+
+- **Two served disks cannot share `/storage/{path}`.** `local` (private root) and
+  `miniapps` (bundles) both enable `serve`, so both register `/storage/{path}`; Laravel
+  keys matched routes by URI, the second registration replaced the first, and
+  `storage.local` disappeared from the name table. Every
+  `Storage::disk('local')->temporaryUrl()` then threw "Route [storage.local] not
+  defined" — and every caller swallows it: chat attachments came back `null`, ebook
+  previews logged a warning, digital `stream_url`/`download_url` were `null`
+  (`DigitalProductTest::buyer gets signed stream url…` was failing on `can_stream`).
+- **Fix:** the `miniapps` disk gets its own URL prefix
+  (`APP_URL/mini-app-bundles`), so both signed routes stay registered
+  (`Route::has('storage.local')` and `'storage.miniapps'` both true). Bundles are served
+  from the new prefix; nothing else referenced the old one.
+- **Verified end to end over HTTP:** a signed `local` URL answers
+  `Range: bytes=100-199` with `206`, `Content-Range: bytes 100-199/2048`,
+  `Accept-Ranges: bytes`, `nosniff` — downloads resume. A signed `miniapps` bundle URL
+  answers `200` under `/Atutu/public/mini-app-bundles/…`. Temp probe files were removed.
+  `DigitalProductTest` 5 passed, `MusicArtistTest`+`ChatTest` 20 passed.
+
+## Realtime liveness and background polling (2026-11-24)
+
+- **Half-open sockets now heal themselves.** The web client's `Realtime` class only
+  reconnected after a `close` event, and a socket that survives a Wi-Fi/cellular switch
+  stays `OPEN` in the browser while carrying nothing — calls and live events went silent
+  until a manual reload. The heartbeat now remembers the last server frame and forces a
+  close if none arrives for 70 s (Reverb answers every `pusher:ping` with `pusher:pong`,
+  verified against the running server: `connection_established` → `pong`), a handshake
+  that never finishes is closed after 15 s, and the `online` event does a clean
+  disconnect/connect so the socket matches the network it was opened on.
+- **Hidden tabs stop polling.** The chat fallback poll (every 12 s while the socket is
+  down), the taxi driver dashboard poll and the delivery tracking poll now skip while
+  `document.hidden`; the visibility handler already refreshes on return. The same handler
+  now calls `resumeIncomingCall()`, because the call that rang while the tab was hidden
+  would otherwise never be shown now that the poll pauses (taxi location pings already
+  skipped hidden tabs).
+- **Verification.** `node --check public/web/app.js` passes; Reverb `pusher:pong`
+  handshake probed from Node against `ws://127.0.0.1:8080`. Reverb is running locally as
+  a background dev process (`storage/logs/reverb-dev.log`), loopback-bound as before.
+
+## Directory caches invalidate themselves (2026-11-24)
+
+- **The Locations screen could not see admin edits.** `GET /api/areas` caches the whole
+  township directory (`atutu.miniapps.areas.v2`, 300 s) including per-area place and
+  restaurant counts. Only `ImportYangonPlaces` ever forgot it, so an area created, renamed,
+  hidden or deleted in the admin console — and any listing activated, hidden, moved or
+  soft-deleted — stayed wrong in the member Locations and Nearby screens for five minutes.
+  The key now lives on `Area::CACHE_KEY`; `Area` saves/deletes and `Business`
+  saves/deletes forget it, which covers the admin screens, vendor flows and the harvest
+  publisher alike. Covered by
+  `MiniAppsTest::test_the_area_directory_is_not_served_stale_after_a_listing_or_area_changes`.
+- **Typed Shop category lists had the same defect.** `GET /api/shop/categories?type=music`
+  caches under `…v2.music`, but every invalidation only forgot the base key, so the Music,
+  Ebook and Physical tabs kept stale counts after an admin category change.
+  `CatalogController::forgetCategories()` now drops the base key and all `Product::TYPES`
+  variants; the 14 admin/vendor call sites use it. Covered by
+  `BackendHardeningTest::test_type_filtered_category_lists_are_invalidated_with_the_base_cache`.
+- **Locations itself checks out end to end.** `buildLocations` reads `/areas`, groups by
+  city, sorts by distance/client counts, opens the area guide (`/businesses?area=…`), and
+  the manifest's status line names the nearest active area within 25 km via
+  `LocationResolver` + `GeoService`. Legal prices resolve through
+  `atutu.legal.currency` = `ATUTU_PRICE_CURRENCY` (MMK), matching every other MMK module.
+  Remaining duplication, unchanged: `Locations` and `Nearby` each resolve the device ping
+  once through `LocationResolver::forUser()`.
+
+
+
+- **The column.** `2027_05_07_000001_add_barcode_to_market_price_items` adds `barcode`
+  varchar(14) nullable + unique after `image_url`, guarded by `Schema::hasColumn`. Additive
+  only, so `check-destructive-migrations.php` reports nothing for it, and only that file was
+  run (`php artisan migrate --path=…`). The stored form is the GTIN-14 zero-padded digit
+  string, which is what makes the UPC-A `614141000012` and the EAN-13 `0614141000012` printed
+  on one pack resolve to one row. MariaDB answers `WHERE barcode = '…'` with `Impossible WHERE
+  noticed after reading const tables` — the unique index resolves the lookup at compile time.
+- **The rule.** `App\Modules\MarketPrices\Support\ItemBarcode` strips spaces and dashes,
+  accepts only 8, 12, 13 or 14 digits and verifies the mod-10 check digit; anything else is
+  `null`. A mis-read is refused rather than matched loosely, because the next code over is
+  usually a different real product and the member would be shown its price.
+- **The scan.** `PriceScannerService::scan()` takes `barcode`, checks it before the photo and
+  before any model, and resolves it through the master and `MarketPriceService::cardsFor()` —
+  `engine: 'barcode'`, `confidence` 1.0, and every number still from the quote feed. Three
+  misses say three different things: not a printable code, no catalogue row carries it, the
+  item is hidden; each returns `results: []` with a reason and the featured suggestions.
+  `PriceScanController` loosened `image`/`q` to `required_without_all` and deliberately does
+  not digit-pattern the field, so a QR payload read by mistake is answered with the reason
+  rather than a 422 on a camera screen.
+- **The panel.** The items form gained a Barcode box. `validateItem` stores the canonical form,
+  names the clashing item in the error message, and reads the field as *absent = leave alone,
+  blank = clear*. The CSV import and export were left alone: `image_url` is not part of that
+  round-trip either, and `updateOrCreate` without the key cannot wipe a stored code.
+- **The client.** `startCodeScanner` now filters its requested formats through
+  `BarcodeDetector.getSupportedFormats()` — an unsupported value throws at construction, which
+  would read as a dead camera. The price-scan screen gained **Scan barcode** with
+  `ean_13`/`ean_8`/`upc_a` (no `upc_e`: a camera reads its eight compressed digits exactly like
+  a real EAN-8 and the server cannot tell them apart), posts `{barcode}` and renders the same
+  priced card. Wallet and door screens keep their formats. Tag `?v=20261123-price-barcode-2`,
+  `SHELL_CACHE = atutu-shell-v190`; served `app.js` compared byte-for-byte with disk.
+- **Verified.** `php artisan test --filter 'PriceScan|MarketPrices|ItemBarcode|AdminMarketPriceBarcode|AdminPanelSmoke'`
+  → 52 passed / 832 assertions (6 new unit, 6 new admin, 5 new scanner cases). `ApiDocsTest`
+  → 5 passed with `/prices/scan` describing the new parameter.
+- **Not verified.** No live camera pass: the local shell is served over http://, where
+  `getUserMedia` is hidden, so the decode path is proven by the payload contract and the
+  rendered card, not by a scan. Nothing in the dev catalogue carries a code yet —
+  `market_price_items.barcode` is all NULL — so a demo needs an admin to type one first.
+- **Shared-lane note.** `phpunit.mysql.xml` errors on every `RefreshDatabase` test with
+  `Table 'webhook_deliveries' already exists` on the `business` connection of
+  `atutu_business_test`; untouched tests fail identically, so this work was verified on the
+  SQLite lane only. Not repaired here: dropping that database would destroy another
+  session's tables.
+
+## Public mutation attack surface re-verified (2026-11-25)
+
+- **Method.** `route:list --json` was filtered for POST/PUT/PATCH/DELETE routes with no
+  `Authenticate`, `signed`, or `can:` middleware. The first pass produced nothing usable because
+  Laravel reports middleware by FQCN (`Illuminate\Auth\Middleware\Authenticate:sanctum`), not the
+  `auth:sanctum` alias; the corrected matcher found 46 API paths (the `/api` and `/api/v1` mounts
+  count twice) and 33 web paths, each reviewed at its handler.
+- **API: nothing is open by accident.** The 46 public mutations are five intended families:
+  OTP/Firebase sign-in (`otp-request` = 5/min per IP plus 3/15 min per identity, `otp-verify` =
+  10/10 min per IP+identity); price quotes for stays/events/dining/cinema/tours/wellness (group
+  `throttle:booking-search`, handler validates and computes only — `StayCatalogController::quote` is
+  representative); device install/uninstall (validated payload, `throttle:api`); engagement counters
+  for shorts/live/games (per user-or-IP limiters, ledger dedupes); and provider callbacks. Callback
+  authentication is the payload itself: Wave verifies `hash_equals` over eleven signed fields and
+  refuses to verify at all when the gateway is disabled or its secret is blank; the generic
+  `/webhooks/{provider}` delegates to the same `verifyCallback` and settles idempotently under a row
+  lock; the trade e-sign callback HMACs the raw body with a configured secret and 403s while unset.
+  Existing tests already assert 401 on tampered Wave and generic-webhook signatures.
+- **Suite portal writes** carry no token by design: the workspace slug plus the workspace's own
+  public-door switch is the credential (`EnsureSuitePortal` 404s both for a missing shop and a closed
+  door), writes are budgeted 15/hour per IP+workspace with a 20/minute IP burst, and Desk and CRM
+  forms reject any request that fills the `company_website` honeypot. Help-article feedback is the
+  one write without the honeypot; it only increments a counter and shares the same write budget.
+- **Web: every non-admin mutation is behind a portal guard.** Merchant routes sit in
+  `middleware('merchant')` → `EnsureUserIsMingalarparMerchant`, partner routes in
+  `middleware('partner')` → `EnsureUserOwnsRestaurant`, and the only routes outside those guards are
+  the login/OTP/password-reset doors, each throttled (`admin-login` 5/min, `merchant-login`,
+  `partner-login`, `password-reset`). `PUT /storage/{path}` and `PUT /mini-app-bundles/{path}` come
+  from Laravel's own `ReceiveFile`: an unsigned request gets 404 in production, 403 locally, and a
+  valid one must also carry `?upload=1` plus a relative signature.
+- **No changes were needed.** This slice is evidence, not a patch: the sweep found no unthrottled or
+  unsigned public mutation, and nothing was loosened. The conditional-GET middleware was re-checked
+  for the same reason: `CachePublicResponse` sends `Vary: Authorization, Accept-Language,
+  X-Atutu-Country, X-Atutu-City` and downgrades a token-bearing response to `private`, so a
+  personalised catalogue entry cannot be replayed from a shared cache.
+
+## Mini-app delivery and browser push are documented (2026-11-25)
+
+- **The gap.** `ApiDocsTest` was red on seven operations that had shipped without spec entries:
+  `POST`/`DELETE /web-push/subscriptions` and the five mini-app delivery routes (`GET
+  /mini-apps/releases`, `GET /mini-apps/{app}/release`, `GET /mini-apps/{app}/ui`, `POST
+  /mini-apps/{app}/release/download`, `POST /mini-apps/{app}/installs`). The earlier note in this
+  file called the web-push pair GET/DELETE; the routes are actually POST and DELETE.
+- **What was written.** Each entry is taken from the handler, not invented: `releases` carries the
+  `channel`/`host`/`installed` query contract and the note that nothing there is publicly
+  cacheable; `{app}/ui` documents the 409 for a non-SDUI bundle and the manifest-only `link` rule;
+  `release/download` documents that bytes are never at a stable path and a 503 means the bundle
+  store could not sign; `installs` documents the `version`/`status` enum and the per-member row it
+  rewrites. The browser-subscription pair documents the move-on-re-register rule and that a
+  delete only touches the caller's own rows. A `ServiceUnavailable` response component was added
+  because the download door already returns 503 and the spec had no name for it.
+- **Verified.** `php artisan test tests/Feature/ApiDocsTest.php` → 5 passed / 20 assertions
+  (previously 2 failed). The same run proves every operation has a unique `operationId` and that
+  every `/api/v1` route method is now covered, so a future route added without a spec entry fails
+  the suite again.
+
+## Full-suite triage: one fixture defect, eight in-flight failures (2026-11-25)
+
+- **Run.** `php artisan test` on the SQLite lane (`:memory:`, `phpunit.xml`): 9 failed, 5 skipped,
+  2764 passed (30838 assertions) in 1382.64s.
+- **Ours, fixed.** `JobCandidateProfileTest::test_resume_link_serves_the_private_file_from_the_local_disk`
+  expected a PDF `Content-Type` from a file it uploaded, but
+  `UploadedFile::fake()->create('cv.pdf', 12, 'application/pdf')` writes zero bytes, and the serve
+  path takes its type from content sniffing (`FilesystemAdapter::response` → `mimeType($path)`),
+  so the response was `application/x-empty`. The production path is correct — the fixture was not —
+  so the test now uploads `createWithContent('cv.pdf', self::MINIMAL_PDF)` with a real minimal PDF
+  body. `php artisan test tests/Feature/JobCandidateProfileTest.php` → 6 passed / 94 assertions.
+- **Not ours, left untouched.** The other eight failures come from modules another session is
+  editing in this worktree (their files are untracked or freshly modified), and nothing here was
+  changed to appease them:
+  - `AdminHarvestTest` ×3 — `Tests\Feature\HarvestTargets` class missing, the Overpass source now
+    demands an https URL, and a rejected source is not deleted; Harvest is a new untracked module.
+  - `AdminNavigationSpeedTest` ×1 — the `Console` navigation section is left without an owner after
+    a nav regrouping by that session.
+  - `Assistant\GuideDeskTest` ×1 (a locked article link resolves to null) and
+    `Assistant\HelpCatalogIntegrityTest` ×1 (the create-invoice article points at an
+    accounting/parties page that has no screen); Assistant is untracked.
+  - `GoCockpitTest` ×1 (role list now includes `gig_poster`) and `IncomeUniverseTest` ×1 (eight
+    opportunities, test expects seven) — both follow the same session's new Gigs feature.
+  - These are in-progress code, not regressions from this slice; re-running after that work lands
+    is the right check, and the failures are recorded here so the next run's diff is readable.
+
+## Universal search reaches prices, bus lines and words (2026-11-25)
+
+- **The gap.** The mini-app kernel already exposed dictionary words, market price entries and YBS
+  routes as searchable entities through their manifests, but the one search box members actually
+  use (`/api/v1/discover`) knew nothing about them: typing `banana` found shops and listings but
+  never the price index, and `insein` found jobs but never the bus line that ends there.
+- **Backend.** `DiscoveryService` gained three types — `price`, `bus_route`, `word` — and one group,
+  `reference` ("Prices, routes & words"), so `group=reference` filters to exactly that shelf and
+  `meta.catalog` drives the chip row without a client list. Each type reuses the owning module's
+  scope: `MarketPriceItem::search`, `BusRoute::search` (JSON stop columns cast to text so the same
+  term matches on MariaDB and SQLite), and `DictionaryEntry::search`. Price rows are rendered
+  through `MarketPriceService::cardsFor`, so the amount in a search result is the published quote
+  for the default region rather than a second price lookup that could disagree. Bus fares are
+  returned in MMK.
+- **Web.** `DISCOVER_TYPE_META` gained `price`/`word`/`bus_route` cards, and `openDiscoverItem`
+  routes each to its real screen: `priceDetailView` by slug, and `dictionary-entry` /
+  `bus-route` by id with **no** partial `initial` payload, so those screens fetch the full record
+  (definition, neighbours, stops) instead of rendering a search hit as if it were the whole thing.
+  Placeholder, idle copy and the discover subtitle now mention prices and bus lines.
+- **Bug found on the way.** Every bus fare in the web shell was printed through
+  `money(value, 'A')` — six call sites, and `'A'` is not in `CURRENCY_SYMBOLS`, so fares rendered
+  as `300 A` instead of `Ks 300`. All six now use the default MMK formatter.
+- **Verified.** New `tests/Feature/DiscoveryReferenceTest.php` — catalog contract, a real seeded
+  price (`banana`), a created word and bus line, and the `reference` / `types` filters — 4 passed /
+  27 assertions. `IncomeUniverseTest` discovery assertions moved from five catalog groups to six
+  (both still pass). `ApiDocsTest` + `MarketPricesTest` → 29 passed / 296 assertions. The spec's
+  `/discover` entry carries the new summary, group enum and description. Shell cache moved to
+  `?v=20261125-discover-ref` / `atutu-shell-v202`.
+
+## Workspace automation is visible to operators (2026-11-25)
+
+- **The gap.** The admin health page listed only what the platform scheduler registers —
+  `calls:expire-stale` and friends — but the workspace tasks that ticker exists to run
+  (`scheduled_tasks`: app, cron/interval, `next_run_at`, `last_status`) never appeared, so a
+  dispatcher firing on time said nothing about whether a tenant's nightly task had last succeeded.
+- **What was added.** `AdminSystemController::workspaceAutomation()` reads the model's own
+  connection (the table lives on the business schema) behind a `hasTable` guard, orders by next
+  run, and passes id/name/app, workspace name, human schedule, next and last run, last status and
+  the paused flag to the view. The health page gained a "Workspace scheduled tasks" panel with a
+  status badge (green success / red failed / amber skipped / grey never), and an empty state that
+  names the dispatcher instead of pretending no automation exists.
+- **Verified.** `tests/Feature/AdminSystemTest.php` gained a test that seeds a workspace task with
+  `last_status=failed` and asserts the row, workspace, schedule and outcome render — 4 passed /
+  18 assertions for the class. No production behaviour outside the health page changed.
+
+## Price catalogue pages quote only the rows they return (2026-11-25)
+
+- **The cost.** `MarketPriceService::paginateItems` loaded every active item, then ran the
+  two-date quote window (`latestMap`) over that whole set, sorted cards in PHP and sliced the page
+  — so a 20-row page cost a quote aggregate over the entire catalogue. That is invisible at the
+  seeded size and wrong as the index grows.
+- **What changed.** The default (`featured`) and `name` orders depend only on catalogue columns,
+  so they now sort the items first, cut the page, and resolve quotes for just that page's ids
+  before building cards. `price_low`, `price_high`, `change` and `updated` stay on the
+  full-candidate path because their ordering is quote-derived and cannot be ranked from a slice.
+  Pagination output (`data`, `meta.total/page/limit/returned/has_more`) is unchanged.
+- **Verified.** `MarketPricesTest` + `PriceScanTest` → 40 passed / 402 assertions. A new test
+  asserts both orders return disjoint full pages with a stable total (and that `name` really is
+  natural case-insensitive order), so the optimisation cannot silently drop or repeat rows.
+
+## Request-time fan-outs write once, not once per recipient (2026-12-05)
+
+- **The cost.** Four features notified inside the request that caused the event by looping
+  `NotificationService::notify()` over a subscriber list — one insert, one unread count, one
+  broadcast and one integration event each: `MarketPriceService::notifyAlerts` (every subscriber
+  of an item, on every approved quote), `JobBoardService::notifyAlertSubscribers` (up to
+  `atutu.jobs.alert_limit`, default **200**, on every published job),
+  `JobCompanyService::notifyFollowers` (every follower who opted in, on the same publish) and
+  `CinemaTicketingService`, twice over — `cancelShowtime` closing the whole waitlist and
+  `notifyWaitlist` inviting up to 50 waiters when seats free up, both while a member waits on an
+  order cancellation. Price alerts were worse than
+  linear: they re-read **every approved quote ever recorded** for the item and region just to
+  compare the two newest dates, a second unbounded copy of work `latestMap` already does with a
+  two-date window.
+- **What changed.** `notifyAlerts` now takes its aggregate from `latestMap()` — the catalogue's own
+  windowed read — moves the "already notified / wrong direction / below threshold" guards into the
+  alert query, delivers with `notifyMany()` and stamps the matched alerts in one `update()`. The
+  three others collect their recipients and make the same single bulk call plus a single stamping;
+  the cinema branch now matches the reschedule path in the same file, which already used
+  `notifyMany`. Message text, alert caps, dedupe and the returned counts are unchanged, and the
+  quote/refund loops stayed per-row because each one is a different amount.
+- **The trade-off.** `notifyMany` is the platform's fan-out contract — inbox row, realtime banner
+  only under `REALTIME_FANOUT_LIMIT`, webhook outbox — and it has never sent mail. These four paths
+  therefore no longer post one SMTP conversation per subscriber when `ATUTU_NOTIFY_MAIL` is on;
+  every other broadcast in the app (business broadcasts, admin broadcasts, Trade, Tours, Shop) has
+  always behaved that way, and a per-subscriber mail loop inside a publish request is the failure
+  being removed, not a feature being dropped.
+- **Answered on the way.** Market Prices has no `Console` directory and `schedule:list` holds no
+  `prices:*` entry — that is correct, not a gap: alerting is event-driven at
+  `MarketPriceService.php:407/438/456` (report auto-approve, admin record, admin review), so there
+  is nothing for a ticker to poll. Video needed no change either; `ShortMedia::response()` already
+  returns a seekable `BinaryFileResponse`, which is why clips scrub.
+- **Verified.** `MarketPricesTest` → 26 passed / 304 assertions, including a new test that publishes
+  1000→1200 and asserts four watchers are reached by **one** `insert or ignore` statement, the
+  down-trending and 25%-threshold members stay un-stamped, and a repeat quote adds no rows.
+  Jobs filter (`Jobs*|Job*`) → 97 passed / 1281 assertions, incl. a cap test at
+  `alert_limit=3` against five subscribers. `CinemaModuleTest` → 11 passed / 235 assertions, with a
+  new test that `waiting`+`notified` close, `converted` is left alone and two rows land in one write.
+  Pint passes on all seven files touched; PHP lint clean.
+
+## Atutu Camera as a rail destination (2026-11-23)
+
+- **The entry.** `nav.miniapps-rail` in `public/web/index.html` now opens with `#camera-entry`
+  (graphite tint, new `camera` glyph) **before** `#miniapps-entry`. It is a destination of its own, not
+  an app inside Mini apps: `openAtutuCamera()` puts a single `{name:'atutu-camera', stage:'camera'}`
+  entry on the stack so the header cross ends the job, and a second tap on the lit icon closes the pane
+  instead of stacking another copy. `updatePaneEntries()` lights it on `mini.stage === 'camera'`, and
+  `'atutu-camera'` joined `MINI_NAV_PARAMLESS`, so a pasted `?mini=atutu-camera` opens the shutter.
+- **The screen.** One preview, four mode chips — Price photo / Product code / Pay QR / Ticket — each
+  feeding only its own symbologies, because the danger of one shared scanner is a product code posted
+  to the wallet resolver as if it named a person. Price photo deliberately takes no `qr_code`; Pay QR
+  takes QR only; Ticket mirrors the door screen's `qr_code`/`data_matrix`/`code_128`. One
+  `startCodeScanner` is kept per mode (they share the one `<video>`), and `mini.cleanup = stopPreview`
+  releases the camera on leaving, so the light never outlives the screen.
+- **It reads, it does not act.** No mode finishes its job here: a decoded value is handed to the
+  surface that already owns the confirm button. Three small params carry it — `wallet-scan` seeded with
+  `payload` (recipient resolved, amount still typed by the member), `ticket-checkin` with `code` typed
+  in and **Check in** left to the organiser, `price-scan` auto-running `code` or `q` once behind a
+  `st.handed` flag. A captured frame travels as the blob itself through a one-slot
+  `cameraShot` / `takeCameraShot(token)` holder: a blob cannot ride in `history.state`, and retaking it
+  would pay the price reader for the same photo twice. No route, endpoint or migration was added.
+- **Client tags.** `?v=20261123-atutu-camera` on `app.js` and `styles.css`, `SHELL_CACHE =
+  atutu-shell-v191`; both served assets fetched under the new tags and compared byte-for-byte with disk.
+- **Verified.** `node --check` clean; a wiring audit confirmed every mode field and glyph, the
+  `#camera-entry` → `els.cameraEntry` → handler → `updatePaneEntries` → dispatch-case chain and the
+  three hand-off reads. The embedded browser (0×0 viewport, no `BarcodeDetector`) shows the new button
+  hydrated with its SVG and the right `title`/`aria-label` in the served shell.
+- **Not verified.** No interactive pass of the screen: this browser holds no signed-in member session
+  and `openAtutuCamera()` stops at `state.me`, so chips, preview, capture and the hand-offs were
+  reviewed in code, not clicked. Nothing in the dev catalogue carries a barcode yet, so a price-by-code
+  demo still needs one typed in admin first.
+
+## Wallet QR gets a size and stays alive (2026-11-23)
+
+- **The defect.** `qrCodeNode()` painted an `<svg>` with only a `viewBox`, so its size came entirely
+  from CSS scoped to each host. `.mp-qr-card`, `.mp-coupon-qr`, `.cinema-pass-code` and
+  `.ticket-pass-qr` all carry such a rule; the wallet Receive card does not, and it was the only one
+  of the five surfaces that fell to the browser default — measured 150×150 once rasterised, i.e. 3.33
+  px per module, a code only a forgiving scanner reads off another phone. The helper now sizes itself
+  (`Math.max(4, Math.min(8, Math.floor(260 / total)))`), so every caller gets whole pixels per module:
+  the 78-character pay link renders 225×225 across 45 modules at 5 px each. CSS still wins where a
+  rule exists, so the four other screens did not move.
+- **The expiry is inside the signature.** `WalletPayCodeService::issue()` bakes `expires_at` into the
+  HMAC body (`config('atutu.wallet.pay_code_ttl')`, default 3600 s) and stores nothing, so a screen
+  left open at a counter kept showing a code that had already died, and all it said was "QR expires …".
+  `buildWalletReceive` now re-issues it: one 15 s poll renews 60 s before the deadline (10 % of the
+  lifetime when the TTL is short), a `visibilitychange` catch-up covers a throttled background tab,
+  `document.hidden` keeps a hidden screen quiet, an in-flight call is deduped, and a failed renew
+  states itself instead of leaving a dead code on screen. `mini.cleanup` clears both timer and
+  listener. **New QR** runs the same path — it used to rebuild the whole screen through `renderMini()`.
+- **No backend change.** Routes, payload format, TTL config and response shapes are untouched; the
+  signed code stays stateless, so a printed or static wallet QR is still impossible by design. The
+  browser-independent scan path and the https deep link were both offered and declined this round.
+- **Client tags.** `app.js?v=20261123-wallet-qr` in `index.html` and `SHELL_ASSETS`,
+  `SHELL_CACHE = atutu-shell-v192`. Served bytes checked against disk: `localhost/Atutu` is
+  byte-identical, while the `APP_URL` host `atutu.myanmanetwork.com` serves an **older deployment** of
+  the same file (2,209,123 against 3,841,822 bytes) — live client verification must use the localhost path.
+- **Verified.** `node --check` clean. `AtutuPayTest` + `WalletMiniAppTest` → 22 passed / 310
+  assertions. Decode proof: the shipped `qrCodeNode` source was lifted verbatim out of `app.js`, fed a
+  real 76-character `atutu://pay/` link issued through `WalletPayCodeService` in tinker, rasterised in
+  Chromium, and an independent decoder (jsQR, installed outside the checkout) returned the payload
+  exactly; the same raster matched the encoder matrix with 0 module mismatches, 0 non-uniform cells and
+  a clean 4-module quiet zone. Live proof: signed in as `+959100000002` (Su Su), Wallet → Receive
+  painted 225×225 / 45 modules / 5 px, and sampling **that screen's own** pixels and decoding them
+  gave `atutu://pay/djE6MTQ6…`, which `POST /wallet/qr/resolve` as `+959100000001` (Aung Aung)
+  accepted → Su Su, wallet `7187687669924517`, `is_self=false`. Shifting the page clock 59 min produced
+  exactly two more `GET /wallet/pay-code` calls (poll and visibility), the pattern repainted, and the
+  count stayed flat after that — no refresh loop.
+- **Not verified.** No camera run and no screenshot: this browser has no `BarcodeDetector` and its
+  viewport is 0×0, so geometry came from rasterised pixels rather than an image. Worth recording that
+  the A/B **decoded fine before the fix too** — the complaint was never a mis-encoded code, only that
+  the wallet screen gave the code no size of its own.
+- **QA surface learned.** The embedded browser can hold a member session: `POST
+  /api/v1/auth/otp/request` returns `debug_code` in `local` under the log SMS driver, and the issued
+  token goes into `localStorage['atutu.token']`. A served page's CSP blocks `fetch()` to a helper port
+  on localhost, so pull data out through `evaluate_script` rather than POSTing it somewhere.
+
+## Atutu Camera feels like a camera, and is the only camera (2026-11-23)
+
+- **Why this pass.** The shutter screen existed since the rail work the same day, but it opened onto
+  an empty black frame with one **Start camera** button, forgot which job the member was doing, had no
+  torch and no second lens, and every feature still carried its own private scanner. The brief was the
+  screen, not the data: routes, endpoints and response shapes were left alone.
+- **One decoder, two ways to read a frame.** `startCodeScanner()` is now the only camera code in the
+  shell — the wallet screen and the door desk call it instead of holding their own loops. When
+  `BarcodeDetector` exists it native-reads every 500 ms; when it does not (Firefox ships none, and
+  Chromium's Linux build ships no EAN reader) a frame is read by hand every 900 ms through **jsQR
+  1.4.0**, vendored at `public/web/vendor/jsqr/jsQR.min.js` (Apache-2.0, `LICENSE` beside it) and
+  injected only when a frame actually has to be read, because it is 131 KB. Frames cap at 720 px
+  (`QR_STILL_MAX_EDGE`) with `inversionAttempts: 'dontInvert'` — past that the member had moved the
+  phone before the read landed. The still path is handed in as `readStill: codeStillReader(formats)`,
+  which returns null for anything but QR: **a printed EAN has no client reader and never pretends to.**
+- **Bars, then the name.** A product code with no native decoder is worth one look at the frame, so
+  `POST /market-prices/scan` accepts `prefer: barcode` (enum, `PriceScanController`, documented in
+  `docs/openapi.yaml`). That one call asks the model for the digits under the bars *and* the item name;
+  the digits are accepted only through `ItemBarcode::normalize()` — printed length plus a mod-10 check
+  digit that agrees — and price the member's card when the catalogue carries that code. A mis-read is
+  refused, not approximated, and the name prices instead. One AI call, not two, and no number in the
+  reply is ever read as money: the invariant the module was built on is untouched.
+- **Feel.** The preview auto-starts only when `permissions.query({name:'camera'})` already says
+  `granted` — no surprise shutter-light on opening a screen. The last job survives a reopen
+  (`localStorage['atutu.camera.mode']`, device-local like the rail order), a read buzzes
+  (`padedVibrate([26])`, after the stream is released) and the reticle flashes green for 320 ms before
+  the hand-off, so a member in a noisy market stall knows the app heard them. Torch and flip appear
+  only when `getCapabilities().torch` / a second `enumerateDevices()` entry report them, the front
+  camera mirrors itself (`is-front`), and each mode keeps its own reticle (`data-shape="bar"` for the
+  printed code, square otherwise).
+- **The unknown-code guard.** Pay mode used to hand whatever it read to `wallet-scan`. `payCodeShape()`
+  now decides out loud, mirroring `walletIsSignedPayload()` so the two cannot drift: a signed
+  `atutu://pay` code, a 16-digit wallet number, a phone, a username go to the wallet; anything else
+  stays on the camera as a card that **shows the scanned text** — a seller's other payment app, a wifi
+  poster, a promo — with Copy, and a link offered as a link (`rel="noopener noreferrer nofollow"`,
+  never opened on its own). No money can move from this screen: the pay form is still the wallet's.
+- **One camera, everywhere.** Wallet "Scan QR" and "Scan a code instead" open `mode: 'pay'`, the Events
+  hero split into "Scan a pass" (`mode: 'ticket'`) and "Door desk" (the organiser desk kept its entry),
+  Market Prices opens `mode: 'price'` **with the region it was showing**, so a scan from the Yangon
+  list does not answer with Mandalay prices. `navUrlOf()` now writes `mode`/`region` (and `NAV_KEYS`
+  owns them) because a "scan my pass" link that opens whatever was scanned last is not a link; a mode
+  change keeps the same path, so it *replaces* history rather than adding a step Back has to undo. The
+  camera joins unified search (`ensureSearchApps()`, with Myanmar terms in `MINI_SERVICE_MYANMAR`) and
+  the "Jump back in" row. **Client-side on purpose:** `/mini-apps` returns every active registry row, so
+  a backend manifest would have made the camera a launcher tile and contradicted the rail decision —
+  `rememberMiniApp()` therefore skips the `POST /mini-apps/{slug}/launch` for `app.local` and the row
+  comes from this device's own history.
+- **Client tags.** `app.js` and `styles.css` at `?v=20261123-camera-pass`, `SHELL_CACHE =
+  atutu-shell-v194`, jsQR added to `SHELL_ASSETS`. No new route, no migration, no response-shape change.
+- **Verified.** `node --check` clean. A 170-check wiring audit (declarations once, every mode field and
+  glyph, symbology policy per mode, entry → dispatch → hand-off chain, class/icon existence in the CSS
+  and `ICONS`, tag equality with `index.html`) reports clean. Server lane: `PriceScan|ItemBarcode|
+  MarketPrice|Wallet|Ticket|EventTicketing|MiniApp|ApiDocs` → **271 passed / 3,616 assertions**, up from
+  the 22-passed subset after adding three `prefer` tests (a photo whose own code prices its item, digits
+  that do not add up priced by the item instead, a code the catalogue does not carry said out loud).
+  Served bytes `cmp`-identical to disk over the Apache path for `index.html`, `sw.js`, `app.js`
+  (3,866,244), `styles.css`, `vendor/jsqr/jsQR.min.js` — all served `max-age=31536000, immutable`, which
+  is why the tag has to move with the content. Live, signed in as Su Su in the embedded browser: rail →
+  camera renders four chips with Price photo active; chip taps rewrote the URL to `?mini=atutu-camera&mode=code`
+  then `&mode=ticket` with `history.length` unchanged (replace, as the contract wants) and
+  `atutu.camera.mode = ticket`; a `?mini=atutu-camera&mode=ticket` pasted link opened Ticket; **Start
+  camera** against a denied permission said "Camera access was refused. Enter the code by hand instead.",
+  kept the stage hidden and showed no torch or flip; a scanned wifi string stayed put and printed itself
+  in the rejected card; a web link got the link wording with `rel="noopener noreferrer nofollow"` and no
+  navigation; a wallet number handed off to `wallet-scan` with the code prefilled, the pay form still
+  hidden, and the honest answer "You cannot send money to yourself."; Ticket mode pushed
+  `ticket-checkin` with `code:"PASS-DEMO-0001"` and did not check anyone in; Market Prices pushed the
+  camera as `home→prices→atutu-camera` with `&mode=price&region=yangon` and `history.length` +1, and
+  Back returned to Market Prices with its URL; sidebar search found "Atutu Camera" for `ကင်မရာ`,
+  `scan a ticket` and `camera`; the launcher's "Jump back in" row leads with the camera. Vendored-decoder
+  proof in that same browser (which has no `BarcodeDetector`): an `atutu://pay/…` payload drawn through
+  the shipped `qrcode.js` at the 720 px cap decoded back **exactly** via `jsQR(..., {inversionAttempts:
+  'dontInvert'})` in 74 ms.
+- **Not verified.** No live viewfinder. `permissions.query({name:'camera'})` is `denied` in this
+  embedded browser, so `getUserMedia` never produced a track: the 500 ms native loop, the 900 ms
+  still-frame loop against real video, `applyConstraints({advanced:[{torch}]})`, the rear-facing
+  `ideal` constraint, `scanFrameBlob()` off a live frame, and the 320 ms lock beating a navigation are
+  proven structurally and by the decode round-trip above, not by a camera run. The viewport is 0×0, so
+  no layout was eyeballed either — geometry claims come from the DOM and computed classes. Worth
+  recording: `?mini=prices` does not restore cold (`prices` is not in `MINI_NAV_PARAMLESS`), which is
+  pre-existing and unchanged — the camera is simply the first *destination* screen that also carries a
+  job in its URL. And `walletIsSignedPayload()` counts any string containing `t=` as signed, so
+  `payCodeShape` calls a URL like `…/item=1` a code; that follows the resolver on purpose, because a
+  guard that is stricter than the server would block a real payment.
+- **QA surface learned.** `php artisan serve` on :8000 was gone mid-pass (another session), so all
+  client verification ran through `http://localhost/Atutu/public/web/index.html`. The embedded browser
+  was pinned to an old shell (`atutu-shell-v114`, `app.js?v=20261119-ybs-fare`) until `caches.delete()`
+  + `registration.unregister()`; a stale-cache shell is what makes finished work look unfinished.
+  `curl` on this box does not know `--no-store` — a failed request leaves the previous `/tmp` copy in
+  place and `cmp` then "passes" a stale file, so use `-H 'Cache-Control: no-cache'` and delete first.
+
+## Mini apps now tell each other things (2026-11-24)
+
+- **The event bus was dead code.** `PlatformEventBus` could deliver a fact, and
+  `MiniAppEventLog` could record a delivery, but no manifest declared a fact and no class
+  implemented `PlatformEventSubscriber` — so cross-app reactions all ran in-process inside
+  each module's own service. The declarable half now exists: `MiniAppModule::publishes()`
+  (default `[]` in `AbstractMiniAppModule`, shipped in the manifest payload) and
+  `ManifestRegistry::eventProblems()`, which refuses a fact published twice, a fact not
+  namespaced to its own slug, and a malformed fact name. `graph()` / `subscriptions()` /
+  `publishedFacts()` answer "who says what, who listens, and what is listened for but never
+  said" — currently 5 facts published, 4 answered, registry problems empty.
+- **Three publishers, at the moment the fact becomes true.** `TicketSalesService` emits
+  `events.ticket.purchased` / `events.ticket.cancelled`, `StayBookingService` emits
+  `stays.booking.confirmed` / `stays.booking.cancelled`, and `FulfillmentService::markPaid()`
+  emits `shop.order.paid` — chosen because it is the single choke point both paid paths run
+  through (`CheckoutService` wallet and gateway), and it carries no address: the mirrored
+  payload keeps ids, money, `fulfillment_type` and vendor ids only.
+- **Trip Alerts answers the booking facts.** Cinema, dining, hire, market and delivery
+  already opened a trip alert when you booked them; an event ticket or a hotel stay did not,
+  so the member had the journey and no reminder. `TripAlerts\Platform\TrackBookedTrips`
+  subscribes to all four booking facts — `trackSource()` on purchase/confirmation,
+  `cancelForSource()` on cancellation — and `trackSource()` is now public for exactly that
+  reason. `CONTEXT_EVENT`/`CONTEXT_STAY` and `SOURCE_EVENT_TICKET_ORDER`/`SOURCE_STAY` were
+  added to `TripAlert` vocabulary only; the columns are plain strings, so no migration.
+  Replay-safe: `openBookingAlert()` matches an active alert per (user, source, audience) and
+  refreshes its expiry instead of opening a second one.
+- **Every fact also reaches partners.** `PlatformEventBus::dispatch()` mirrors each fact into
+  `IntegrationEventBridge::event()`, which rides the existing `WebhookDispatcher` → transactional
+  `Outbox` path, so with `ATUTU_OUTBOX=true` the statement lands in `outbox_events` atomically
+  with the business write and the scheduled `outbox:relay` (every minute) drains it; with the
+  flag off, behaviour is unchanged best-effort. The five `ATUTU_OUTBOX*` keys are now in
+  `.env.example`. A fact nobody subscribes to is still relayed — `shop.order.paid` proves it:
+  an outbox row, zero `mini_app_event_logs`.
+- **Member-visible on the web shell.** `TRIP_ALERT_CONTEXTS` learned Events (icon `ticket`)
+  and Stays (icon `bed`), and `tripAlertSourceView()` learned where each side should jump:
+  `tickets-mine` for the attendee, `ticket-checkin` for the organizer scanning the door,
+  `stays-mine` for a stay. Shell cache bumped `atutu-shell-v194` → `v195` (`public/web/sw.js:2`).
+- **Evidence.** New `tests/Feature/PlatformEventWiringTest.php` → 7 passed / 75 assertions
+  (graph parity, both audiences alerted on purchase, close on cancel, replay keeps one alert,
+  outbox envelope, and every `TripAlert::CONTEXTS` value labelled in `app.js`).
+  `TripAlertTest`, `EventTicketingTest`, `BookingsTest`, `MiniAppWiringTest`,
+  `MiniAppManifestTest`, `MiniAppPlatformTest`, `MiniAppAccentTest`, `IntegrationEventsTest`,
+  `OutboxRelayTest`, `ApiDocsTest` → 87 passed / 1547 assertions, exit 0. No new routes, so the
+  OpenAPI contract is untouched. Shop batch (`ShopTest`, `ShopFulfillmentTest`,
+  `ShopPostPurchaseTest`, `DigitalProductTest`, `RestaurantTest`, `VendorShopTest`,
+  `BooksLibraryTest`) → 73 passed / 972 assertions, exit 0 — the `shop.order.paid` publish sits
+  inside `markPaid()`, which every one of those paid orders runs through.
+- **The client half is proved by contract, not by pixels.** The `app.js` guard asserts a label
+  and a jump target exist for every context the server can send; rendering the Trip Alerts
+  screen over a live booking needs an authenticated browser session, which this checkout does
+  not have. Nothing here was committed: the working tree also carries other in-flight work.
+- **Deliberately not wired.** No Rewards subscriber on `shop.order.paid` — `LoyaltyService::awardForOrder()`
+  already runs in checkout, so a listener would double-award. No auto-created Delivery row from a
+  paid order — `DeliveryService::create()` moves money and needs consent. Taxi, hire and delivery
+  keep tracking their own trips in process; publishing those facts would move a working path, not
+  close a gap.
+
+## Mini apps are delivered, not compiled (2026-11-24)
+
+- **Why.** Atutu is a super app that keeps growing, and every mini app added to the binary
+  makes the download bigger for everyone. The spine now lets a module ship from this server —
+  one compiled kernel, then `php artisan mini-app:release` per module, with no app build and no
+  store review in between.
+- **Three tiers, one kernel.** `native` stays compiled for the handful of modules that need
+  camera, bluetooth or a long session; `sdui` is a JSON page spec the app renders with its own
+  widgets; `web` is plain HTML/JS/CSS drawn in a sandboxed WebView. The tier lives on the
+  manifest (`protected string $delivery`), so a module can move between them without the
+  launcher knowing anything changed: `DictionaryManifest` → `sdui`, `WeatherManifest` → `web`.
+- **The pipeline.** `app/Modules/MiniApps/Support/Bundle/` holds `BundleManifest` (the
+  `atutu.json` at a bundle's root), `BundleValidator` (extension allow/block lists, per-file and
+  total size, entry-and-links must exist, remote-asset warnings), `BundleStore` (zip per
+  slug/channel/version on a private disk), `BundleSigner` (Ed25519 over the artifact bytes) and
+  `ReleasePublisher` (refuses a bundle the app manifest cannot vouch for). Commands:
+  `mini-app:keys`, `mini-app:release <slug> <dir> [--publish] [--rollout=10]`, `mini-app:releases`.
+- **Per-member rollout.** `GET /api/v1/mini-apps/releases` is one round trip for the whole shelf:
+  it takes `installed=slug:version,…` and answers with `state` = missing/installed/update, so
+  "check for updates" costs nothing per tile. A release is withheld from a host older than
+  `min_host_version` (`X-Host-Version`), from members outside the rollout bucket (`crc32` of
+  slug|user|release, so it is stable per member), and from everyone but staff when the channel is
+  not `stable`.
+- **Bytes are never on a stable path.** `POST /api/v1/mini-apps/{app}/release/download` hands back
+  a short-lived signed link (`config('atutu.platform.bundle_url_ttl')`, default 600 s) and the
+  artifact is verified twice on the phone: the sha256 stops a truncated transfer, the signature
+  stops a host that answered the link with other bytes. The verifying key ships inside the app
+  (`AppConfig.bundleVerifyKeys`, default id `44138dd34c30`) and appears in no API response — a
+  client that learned its trust anchor from the same API it downloads code from is redirected by
+  whoever answers that API.
+- **SDUI is served per screen, not per archive.** `GET /api/v1/mini-apps/{app}/ui?link=entry`
+  reads the page file out of the zip and answers inline; the link key is resolved only through the
+  manifest's own `links` table, so a caller cannot name a member of the archive. A `web` release
+  answers 409 there — its files reference each other and must arrive whole.
+- **The web runtime.** `lib/core/kernel/web/` assembles the page in Dart (entry HTML plus the
+  stylesheets and scripts it names, inlined) and installs `window.Atutu` before any bundle script
+  runs, so the bundle never has to decide what to do instead. `AtutuBridge` carries `request` and
+  `notify` on the phone's own authenticated client: a token never enters the page, a non-`GET`
+  needs the `network.write` capability, `notifications.send` needs the member's permission, and
+  only `about:` navigation is allowed in the frame.
+- **The launcher asks the kernel first.** `mini_apps_page.dart` now resolves a tile through
+  `ModuleKernel` — live spec, then the installed bundle, then the last cached spec, then the
+  compiled screen it already had. A first download is confirmed with its size before any bytes
+  move, tiles carry a download/update/failed dot, and a module the server never offered opens
+  exactly the page this binary shipped, which is how all 50 existing modules keep working.
+- **A shipped spec bug, found by the runtime test.** `dictionary/pages/entry.json` bound its
+  fields to `data…`, but `DictionaryController::show()` answers `{entry, related, neighbors}` with
+  no envelope, so the entry page rendered empty bindings. Fixed in the source and republished
+  (`sha256 2b1586f5…`); the Flutter fixture is byte-identical to the artifact now on disk, as are
+  `pages/home.json`, `pages/entry.json` and `weather-bundle.zip`.
+- **Evidence.** Backend: new `tests/Feature/MiniAppReleaseTest.php` → 13 passed / 73 assertions
+  (real weather artifact offered with the fields the kernel reads, `installed=` → state,
+  tampered artifact caught by `audit()`, undeclared capability never packed, draft/retired not
+  offered, rollout 0 reaches staff only, host floor, channel guessing, signed expiring download
+  link, 409 for a web bundle at `/ui`, `/ui` only answers published links, install report is one
+  row per member+app, catalog requires a session). Its disk is the real `miniapps` driver rooted
+  in a per-run folder, because `Storage::fake()` drops the `serve` flag that makes a local bundle
+  link signed. Flutter: `test/kernel/` → 65 passed (bundle pipeline 19, installer 8, kernel 14,
+  wiring 2, SDUI runtime 7, web bridge 15), and the whole suite is 264 passed with the existing
+  module tests untouched.
+- **Proved by contract, not by pixels.** No device was driven: what a real WebView does with the
+  assembled page — channel availability, `about:srcdoc` navigation, the notification permission
+  sheet — is asserted in Dart against the shipped bundle's bytes, not observed on glass. The
+  second proof module is **weather**, not grabit: `grabit` has no manifest of its own (it is the
+  client's compiled shell), so there was nothing for a bundle tier to describe.
+- **Nothing here is committed.** `resources/mini-apps/{dictionary,weather,market-prices}` are the
+  module sources, `storage/app/miniapps/releases/…` holds the artifacts, and `mini_app_releases`
+  carries the rows; both working trees also hold other in-flight work.
+
+### The release desk (2026-11-24)
+
+- **Why.** Shipping a bundle above meant SSH plus `php artisan mini-app:release`, and the console
+  had no view of the shelf at all — `AdminMiniAppsController` had no release action, and nothing in
+  `resources/views` or `public/web` referenced `mini_app_releases`. An operator could not tell a
+  draft from a live rollout, or a release whose key the app never pinned from one it trusts.
+- **Where.** `AdminMiniAppReleaseController` (new file, the registry controller was already 1.5k
+  lines) with `resources/views/admin/miniapps/releases.blade.php`, reached from a new **Releases**
+  tab in Mini apps. Routes sit in the existing admin group: `admin.miniapps.releases`
+  plus `publish` / `retire` / `rollout` / `channel` / `verify`, each mutating one wrapped in
+  `dedupe`. No app rebuild — the kernel already reads these columns.
+- **What a row answers.** Version, tier, entry page and link count, bytes, channel, rollout
+  percent, host floor, signing key id, sha256 prefix, whether the artifact is still on disk,
+  whether the pinned keys can verify it, installs per version with failures, and whether **this**
+  operator's app would be offered it right now. Two states that only ever showed up as a member's
+  complaint are now badges: `No manifest` (a published row nothing can open) and a
+  `Downloadable, never packed` panel (a manifest declaring a remote tier with no bundle behind it).
+- **The levers are the gates.** `Ship` runs `ReleasePublisher::audit()` first and refuses when the
+  bytes, hash or signature no longer match, so a broken bundle cannot be greenlit from a checkbox;
+  `Pull` retires without deleting the artifact, because a member who installed it keeps working.
+  Changing `channel` moves only the audience — the link is signed from the stored `artifact_path`,
+  which the tests assert stays put. Rollout is validated 0–100. Everything is written to
+  `audit_logs` as `admin.mini_app_release_*`.
+- **Host floor preview reads telemetry.** The "offered to you" column needs a build number, so the
+  desk uses the newest `mini_app_installs.host_version` (`?host=` overrides) instead of assuming the
+  newest release is reachable — a floor is exactly the case where that assumption is wrong.
+- **Small addition to the pipeline.** `BundleSigner::trustedKeyIds()` exposes the key ids derived
+  from `atutu.platform.release_verify_keys`, which is the server-side mirror of the ids compiled
+  into the app; the desk compares a release's `signing_key_id` against that list.
+- **Evidence.** `tests/Feature/AdminMiniAppReleaseDeskTest.php` → 13 passed / 63 assertions (desk
+  lists kernel fields and install counts, unpinned key and missing artifact flagged, a compiled
+  row listed without pretending it has bytes, ship gated on audit then blocked by tampering, pull
+  closes the shelf for members while the file survives,
+  rollout moves and rejects 150, channel switch keeps the signed download alive, verify both ways,
+  members get 403 and guests the admin login, unshipped app listed as awaiting). Re-ran
+  `MiniAppReleaseTest` (13), `AdminConsoleModulesTest` — extended with the desk rendering with zero
+  releases — and `AdminPanelSmokeTest`: green. Pint PASS on every touched file.
+- **Still on the CLI.** Packing is not a web upload: `mini-app:release <slug> <dir>` remains the
+  way a bundle appears here, deliberately — the desk moves releases it can verify rather than
+  accepting an upload it would have to re-validate from scratch. There is no bulk rollout, and a
+  double-clicked `Ship` collapses to one request via `dedupe`, which is why the tests issue one
+  action per request.
+
+## GrabIT moves bytes on the server (2026-11-24)
+
+- **What was missing.** `app/Modules/GrabIT` had resolvers, models and a config file, but nothing
+  that could hold a file: no engine, no member endpoints, no tile, no settings group, no console
+  entry. A paste could be read and nothing could be saved, which meant the module existed only as a
+  schema. It is now 36 files: `GrabEngine` (claim, stream to a part file, heartbeat, resume, finish,
+  park, sweep), seven controllers behind one gate, `GrabItManifest`, the admin group, two commands.
+- **The engine is time- and byte-bounded, not infinite.** `grabit:pump` runs every minute
+  (`--limit=2`, `withoutOverlapping(5)`) and each download is capped by `grabit.limits.pump_seconds`
+  and `pump_bytes`, so a tick cannot overrun itself and a 400 MB file arrives over several passes
+  from the offset the last one heartbeated. `grabit:sweep` runs hourly at :35 and is the only thing
+  that deletes: expired copies, part files no row points at, rows whose heartbeat went quiet, and
+  pastes that never finished resolving. Claiming is one guarded `UPDATE`, so two workers cannot write
+  one file.
+- **The member API is 18 authenticated ops plus one public door.** `/api/v1/grabit/{meta,search,prefs,links,grabs}`
+  and their actions, all inside the existing `auth:sanctum` + `token.ability:mobile` group and behind
+  a new `EnsureGrabitEnabled` gate that answers 404 rather than 403 when the platform is switched off,
+  so a disabled module is indistinguishable from an absent one. `GET /api/v1/grabit/thumb/{token}` is
+  the only route outside auth, deliberately: an `<img>` tag cannot carry a bearer token, and the
+  32-hex token is scoped to one link's frame. Named limiters `grabit-reads`, `grabit-search`,
+  `grabit-thumbs` keep a queue-poller from costing searches.
+- **A non-ranging host used to loop forever.** `plan()` always writes a bounded `end` when the size is
+  known, so `pull()` always asked for a Range; a CDN that answers 200-with-the-whole-file triggered
+  `giveUpRanges`, `restart` reset the row to zero bytes, and the next pass repeated it without ever
+  finishing or failing. Now a Range is only requested from a host known or assumed to honour one, an
+  offset is only carried across on such a host, and `Probe::rangeAnswer()` is tri-state (yes / no /
+  nobody has asked yet) because a cache cannot tell a stored `false` from a miss.
+- **`meta` was double-encoded, so the resolve facts were unreadable.** `ResolvedLink::linkColumns()`
+  and `grabColumns()` returned `json_encode([...])` for a column both models cast to `array`; Eloquent
+  then encoded the string again, `is_array($model->meta)` was never true, and a member lost the quality
+  ladder on the card and the re-resolve address on the job. Both now return arrays and let the cast own
+  the encoding. Caught by writing the test, not by running it.
+- **Preferences are wishes.** `GrabitPref` clamps twice: the request validator refuses a `slices` value
+  above `grabit.parallel.max_slices`, and the payload reports `concurrentAllowed()` / `slicesAllowed()`
+  against `grabit.quota.active_jobs`, so the screen is shown the number that will actually be used. The
+  platform caps in `config/grabit.php` are never a column a member can widen.
+- **Evidence.** New `tests/Feature/GrabitTest.php` → 27 passed / 264 assertions, with
+  `tests/Support/FakeGrabSource.php` and `FakeGrabByteStream.php` answering out of memory: SSRF wall
+  (loopback, metadata address, operator-blocked host), tenancy (every door 404s for another member),
+  quota, cancel/retry semantics, a byte-budget pass that resumes at exactly `bytes=262144-`, a host
+  that ignores Range and is remembered, park-then-fail on 429, retention clock, per-member fairness in
+  one pass, and the sweep tally. `2027_05_11_000001_create_grabit_tables` was applied to the dev
+  `atutu` database (it was the only pending migration) and both commands smoke-ran green with
+  `--json`; `route:list --path=grabit` shows all 18 ops on `/api` and `/api/v1` plus the admin desk.
+  `docs/openapi.yaml` gained 13 GrabIT path items and `ApiDocsTest` reports no GrabIT gap.
+- **Not verified.** No real host was contacted: every byte in the suite comes from a double, so the
+  curl layer, the YouTube/TikTok/Facebook/X ladders and the proxy path are proven by shape, not by a
+  download. GrabIT is a NATIVE (Flutter) tier module, so there is no web shell screen for it. The
+  MySQL lane remains unusable for `RefreshDatabase` here for the shared reason recorded above, so this
+  work is SQLite-lane verified against a MySQL-applied schema.
+- **Open, and deliberately untouched.** `config/grabit.php` still ships `youtube_api_key` defaulting to
+  the Android client key literal that the open-source extractors carry; it is env-overridable
+  (`ATUTU_GRABIT_YOUTUBE_KEY`) but should not be committed as a working default. The six-route
+  `ApiDocsTest` gap this note used to record is closed (see the 2026-11-25 docs section): the
+  undelivered paths were `web-push/subscriptions` POST and DELETE plus the five mini-app delivery
+  routes.
 
 ## Notes / Constraints
 

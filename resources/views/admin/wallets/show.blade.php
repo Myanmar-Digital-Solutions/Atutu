@@ -366,7 +366,7 @@
                 </thead>
                 <tbody>
                     @forelse ($transactions as $transaction)
-                        <tr>
+                        <tr data-record="{{ route('admin.records.show', ['wallet-transaction', $transaction->id]) }}">
                             <td class="cell-main">#{{ $transaction->id }}</td>
                             <td>
                                 <span class="badge {{ $transaction->type === 'credit' ? 'is-green' : 'is-red' }}">{{ ucfirst($transaction->type) }}</span>

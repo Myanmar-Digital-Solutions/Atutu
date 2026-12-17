@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "screen": "home",
+  "title": { "en": "Myanmar Dictionary", "my": "မြန်မာ-အင်္ဂလိပ် အဘိဓာန်" },
+  "refresh": { "endpoint": "dictionary", "params": { "limit": 40 } },
+  "search": {
+    "placeholder": { "en": "Search words", "my": "စကားလုံး ရှာဖွေရန်" },
+    "param": "q",
+    "debounce_ms": 250
+  },
+  "sections": [
+    {
+      "id": "word_of_day",
+      "component": "card",
+      "source": { "endpoint": "dictionary/meta", "path": "word_of_day" },
+      "title": "$data.word",
+      "subtitle": "$data.myanmar",
+      "body": "$data.definition",
+      "onTap": { "action": "open", "screen": "entry", "params": { "id": "$data.id", "term": "$data.word" } }
+    },
+    {
+      "id": "stats",
+      "component": "stat",
+      "source": { "endpoint": "dictionary/meta", "path": "stats" },
+      "items": [
+        { "label": { "en": "Entries", "my": "ဝေါဟာရ" }, "value": "$data.entries" },
+        { "label": { "en": "Illustrated", "my": "ပုံပါ" }, "value": "$data.illustrated" },
+        { "label": { "en": "Saved", "my": "သိမ်းထား" }, "value": "$data.favorites" }
+      ]
+    },
+    {
+      "id": "letters",
+      "component": "chips",
+      "source": { "endpoint": "dictionary/meta", "path": "alphabet.en" },
+      "item": { "label": "$item.letter", "value": "$item.letter", "badge": "$item.count" },
+      "onTap": { "action": "setParam", "param": "letter", "reload": "words" }
+    },
+    {
+      "id": "recent",
+      "component": "list",
+      "when": "$params.q == ''",
+      "source": { "endpoint": "dictionary/meta", "path": "recent" },
+      "title": { "en": "Recently viewed", "my": "မကြာသေးမီက" },
+      "item": {
+        "component": "tile",
+        "title": "$item.word",
+        "subtitle": "$item.definition",
+        "onTap": { "action": "open", "screen": "entry", "params": { "id": "$item.id", "term": "$item.word" } }
+      }
+    },
+    {
+      "id": "words",
+      "component": "list",
+      "source": { "endpoint": "dictionary", "params": { "limit": 40, "letter": "$params.letter", "q": "$params.q" }, "path": "data" },
+      "more": { "endpoint": "dictionary", "params": { "limit": 40, "letter": "$params.letter", "q": "$params.q", "page": "$page" }, "path": "data" },
+      "item": {
+        "component": "tile",
+        "title": "$item.word",
+        "subtitle": "$item.myanmar",
+        "trailing": "$item.part_of_speech",
+        "onTap": { "action": "open", "screen": "entry", "params": { "id": "$item.id", "term": "$item.word" } }
+      },
+      "empty": {
+        "title": { "en": "No words found", "my": "ဝေါဟာရ မတွေ့ပါ" },
+        "message": { "en": "Try another letter or search term." }
+      }
+    }
+  ]
+}

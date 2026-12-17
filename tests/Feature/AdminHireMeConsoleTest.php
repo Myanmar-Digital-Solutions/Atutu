@@ -9,6 +9,7 @@ use App\Modules\HireMe\Models\HireProfile;
 use App\Modules\HireMe\Models\HireRequestEvent;
 use App\Modules\HireMe\Models\HireReview;
 use App\Modules\HireMe\Models\HireServiceRequest;
+use App\Modules\HireMe\Services\HireConversationService;
 use App\Modules\Users\Models\User;
 use App\Modules\Wallet\Services\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -74,7 +75,7 @@ class AdminHireMeConsoleTest extends TestCase
 
         $this->offer = HireOffer::query()->create([
             'request_id' => $this->serviceRequest->id,
-            'conversation_id' => 1,
+            'conversation_id' => app(HireConversationService::class)->between($this->customer, $this->professional)->id,
             'created_by' => $this->customer->id,
             'offered_by' => HireOffer::OFFERED_BY_CUSTOMER,
             'professional_id' => $this->professional->id,

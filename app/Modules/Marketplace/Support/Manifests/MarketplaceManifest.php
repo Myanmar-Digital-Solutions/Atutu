@@ -24,7 +24,7 @@ final class MarketplaceManifest extends AbstractMiniAppModule
 
     protected string $icon = 'sell';
 
-    protected string $color = '#DB2777';
+    protected string $color = '#EA580C';
 
     protected int $position = 19;
 

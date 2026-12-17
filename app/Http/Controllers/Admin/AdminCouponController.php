@@ -56,7 +56,7 @@ class AdminCouponController extends Controller
             ->when($sort === 'used', fn (Builder $q) => $q->orderByDesc('used_count'))
             ->when($sort === 'expiring', fn (Builder $q) => $q->orderBy('ends_at'))
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -142,7 +142,7 @@ class AdminCouponController extends Controller
         $redemptions = $coupon->redemptions()
             ->with(['user', 'order'])
             ->latest('id')
-            ->paginate(25);
+            ->paginate(100);
 
         return view('admin.promotions.coupons.show', [
             'coupon' => $coupon,

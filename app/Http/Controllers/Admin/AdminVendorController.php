@@ -55,7 +55,7 @@ class AdminVendorController extends Controller
             ->when($sort === 'revenue', fn (Builder $q) => $q->orderByDesc('gross_sales'))
             ->when($sort === 'payout', fn (Builder $q) => $q->orderByDesc('pending_payout'))
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $totals = [
@@ -199,7 +199,7 @@ class AdminVendorController extends Controller
         $products = $vendor->products()
             ->with('category')
             ->orderByDesc('id')
-            ->paginate(15, ['*'], 'products_page');
+            ->paginate(100, ['*'], 'products_page');
 
         $orders = Order::query()
             ->whereHas('items', fn ($query) => $query->where('vendor_id', $vendor->id))

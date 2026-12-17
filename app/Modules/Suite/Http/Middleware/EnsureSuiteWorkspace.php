@@ -52,6 +52,12 @@ class EnsureSuiteWorkspace
 
         [$workspace, $member] = $resolved;
 
+        // A suspension is the platform's lock-out of one tenant, written from the
+        // operator console. It is checked before the app and the role because it
+        // outvotes both: no seat of a locked workspace opens anything, whatever
+        // plan it is on or whatever the person may normally do there.
+        abort_if($workspace->isSuspended(), 403, 'This workspace is suspended by Atutu, so its suite apps are closed. Its seats, records and plan are untouched — contact Atutu to have it reopened.');
+
         $this->context->set($workspace, $member);
 
         if ($app !== '') {

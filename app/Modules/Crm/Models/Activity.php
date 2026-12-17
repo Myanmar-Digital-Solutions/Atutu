@@ -4,6 +4,7 @@ namespace App\Modules\Crm\Models;
 
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteApps;
 use App\Modules\Suite\Support\SuiteSubjects;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,6 +43,8 @@ class Activity extends Model
         self::KIND_NOTE,
         self::KIND_EMAIL,
     ];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'crm_activities';
 

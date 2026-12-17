@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Modules\Applications\Models\ApplicationFavorite;
 use App\Modules\Applications\Models\OrganizationApplication;
+use App\Modules\Assistant\Models\AssistantThread;
+use App\Modules\Assistant\Models\AssistantTurn;
 use App\Modules\Authorization\Models\AccessPolicy;
 use App\Modules\Authorization\Models\Permission;
 use App\Modules\Authorization\Models\RolePermission;
@@ -115,6 +117,8 @@ class CorePlatformIsolationTest extends TestCase
             ImportJob::class => ['subject_type' => 'crm_lead', 'file_path' => 'imports/x.csv'],
             ScheduledTask::class => ['name' => 'Nightly report', 'frequency' => 'daily'],
             WebhookEndpoint::class => ['name' => 'Endpoint', 'url' => 'https://example.test/hook', 'secret_hash' => str_repeat('a', 64)],
+            AssistantThread::class => ['title' => 'How do I approve a leave request?'],
+            AssistantTurn::class => ['question' => 'How do I approve a leave request?', 'kind' => AssistantTurn::KIND_TASK],
         ];
 
         $rows = [];
@@ -159,16 +163,41 @@ class CorePlatformIsolationTest extends TestCase
     {
         $base = match ($model) {
             EmployeeProfile::class => ['user_id' => User::factory()->create()->id],
+            AttendanceRecord::class => ['employee_profile_id' => $this->profile($workspaceId)->id],
+            LeaveRequest::class => [
+                'employee_profile_id' => $this->profile($workspaceId)->id,
+                'leave_type_id' => LeaveType::query()->create([
+                    'name' => 'Sick leave', 'workspace_id' => $workspaceId,
+                ])->id,
+            ],
             ApplicationFavorite::class => ['user_id' => User::factory()->create()->id],
             UserPermission::class => [
                 'member_id' => $this->memberA->id,
                 'permission_id' => $this->permission->id,
             ],
             RolePermission::class => ['permission_id' => $this->permission->id],
+            // The guide keeps a transcript per seat, so a turn needs the thread it
+            // hangs on and the member it belongs to — neither of which the trait
+            // can fill in from a workspace_id.
+            AssistantThread::class => ['member_id' => $this->memberA->id],
+            AssistantTurn::class => [
+                'member_id' => $this->memberA->id,
+                'thread_id' => AssistantThread::query()->create([
+                    'workspace_id' => $workspaceId, 'member_id' => $this->memberA->id,
+                ])->id,
+            ],
             default => [],
         };
 
         return $model::query()->create($attributes + $base + ['workspace_id' => $workspaceId]);
+    }
+
+    private function profile(int $workspaceId): EmployeeProfile
+    {
+        return EmployeeProfile::query()->create([
+            'user_id' => User::factory()->create()->id,
+            'workspace_id' => $workspaceId,
+        ]);
     }
 
     private function makeRowInBoth(string $model, array $attributes): void

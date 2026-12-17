@@ -109,11 +109,17 @@ return [
         'video_enabled' => (bool) env('ATUTU_CALL_VIDEO_ENABLED', true),
         'ringing_timeout' => (int) env('ATUTU_CALL_RINGING_TIMEOUT', 90),
         'max_duration_minutes' => (int) env('ATUTU_CALL_MAX_DURATION', 0),
-        'stun_urls' => ['stun:stun.l.google.com:19302'],
-        'turn_url' => null,
-        'turn_username' => null,
-        'turn_password' => null,
-        'force_relay' => false,
+        /*
+         * Comma- or newline-separated so a TURN provider's UDP and TCP/TLS
+         * listeners can be offered together; the browser picks whichever
+         * transport survives the caller's firewall. Without TURN, peers behind
+         * symmetric NAT (most mobile networks) never connect.
+         */
+        'stun_urls' => env('ATUTU_CALL_STUN_URLS', 'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302'),
+        'turn_url' => env('ATUTU_CALL_TURN_URL'),
+        'turn_username' => env('ATUTU_CALL_TURN_USERNAME'),
+        'turn_password' => env('ATUTU_CALL_TURN_PASSWORD'),
+        'force_relay' => (bool) env('ATUTU_CALL_FORCE_RELAY', false),
         'recording_enabled' => false,
     ],
 
@@ -299,6 +305,39 @@ return [
             'rewards.award',
             'rewards.redeem',
         ],
+
+        /*
+         * Bundle delivery: the pieces that let a mini app arrive after the app
+         * was installed. A release is signed with Ed25519 and the verifying half
+         * ships inside the app, so a mirrored or rewritten artifact is refused.
+         */
+
+        // Private disk holding the zips, served only through expiring links.
+        'bundle_disk' => env('ATUTU_BUNDLE_DISK', 'miniapps'),
+
+        // 32-byte seed, as hex, or `@/full/path/to/file` to keep it out of env.
+        'release_signing_seed' => env('ATUTU_BUNDLE_SIGNING_SEED', ''),
+
+        // key_id => base64 public key. Additive so old releases verify after a rotation.
+        'release_verify_keys' => array_filter([
+            'default' => env('ATUTU_BUNDLE_VERIFY_KEY', ''),
+        ]),
+
+        // Lifetime of the signed download link handed to a phone.
+        'bundle_url_ttl' => (int) env('ATUTU_BUNDLE_URL_TTL', 600),
+
+        // Caps a bundle may not exceed, checked before anything is packed.
+        'bundle_max_bytes' => (int) env('ATUTU_BUNDLE_MAX_BYTES', 8_000_000),
+        'bundle_max_file_bytes' => (int) env('ATUTU_BUNDLE_MAX_FILE_BYTES', 2_000_000),
+        'bundle_max_files' => (int) env('ATUTU_BUNDLE_MAX_FILES', 400),
+
+        // Development only: publishing without a key means a phone cannot verify
+        // the bytes, so nothing but a local build should ever see such a release.
+        'allow_unsigned_bundles' => (bool) env('ATUTU_BUNDLE_ALLOW_UNSIGNED', false),
+
+        // Offer releases for apps that are not launcher tiles, such as a bundle
+        // another app opens as a screen. Off means a hidden app cannot be shipped.
+        'release_hidden_apps' => (bool) env('ATUTU_PLATFORM_RELEASE_HIDDEN', false),
     ],
 
     'shop' => [
@@ -384,7 +423,7 @@ return [
             'max_bps' => (int) env('ATUTU_RESELLER_MAX_BPS', 4000),
             'monthly_cap' => (int) env('ATUTU_RESELLER_MONTHLY_CAP', 250000),
             'require_approval' => (bool) env('ATUTU_RESELLER_REQUIRE_APPROVAL', true),
-            'share_url' => env('ATUTU_RESELLER_SHARE_URL', '{app_url}/r/{token}'),
+            'share_url' => env('ATUTU_RESELLER_SHARE_URL', '{app_url}/web/?resell={token}'),
         ],
     ],
 
@@ -489,11 +528,24 @@ return [
         ],
     ],
 
+    /*
+     * Legal practice. A client opens a matter with a lawyer and the retainer is
+     * escrowed from the client's wallet at opening. It is released to the lawyer
+     * when the matter reaches a final status, and refunded if it is withdrawn.
+     */
+    'legal' => [
+        'enabled' => (bool) env('ATUTU_LEGAL_ENABLED', true),
+        'currency' => env('ATUTU_PRICE_CURRENCY', 'MMK'),
+        'fee_min' => (int) env('ATUTU_LEGAL_FEE_MIN', 1000),
+        'fee_max' => (int) env('ATUTU_LEGAL_FEE_MAX', 10000000),
+        'max_open_matters' => (int) env('ATUTU_LEGAL_MAX_OPEN_MATTERS', 40),
+    ],
+
     'donations' => [
         'min_amount' => (int) env('ATUTU_DONATION_MIN', 500),
         'max_amount' => (int) env('ATUTU_DONATION_MAX', 5000000),
         'currency' => env('ATUTU_PRICE_CURRENCY', 'MMK'),
-        'list_limit' => (int) env('ATUTU_DONATION_LIST_LIMIT', 20),
+        'list_limit' => (int) env('ATUTU_DONATION_LIST_LIMIT', 100),
         'updates_limit' => 20,
         'leaderboard_limit' => 10,
         'receipt_prefix' => env('ATUTU_DONATION_RECEIPT_PREFIX', 'DON'),
@@ -530,7 +582,7 @@ return [
         'posting_fee' => (int) env('ATUTU_JOB_POSTING_FEE', 10000),
         'posting_days' => (int) env('ATUTU_JOB_POSTING_DAYS', 30),
         'max_posting_days' => (int) env('ATUTU_JOB_MAX_POSTING_DAYS', 90),
-        'list_limit' => (int) env('ATUTU_JOB_LIST_LIMIT', 30),
+        'list_limit' => (int) env('ATUTU_JOB_LIST_LIMIT', 100),
         /*
          * Owners may renew an (expired) posting, repost a copy, or buy a
          * featured boost. Each is charged from the employer wallet.
@@ -568,6 +620,27 @@ return [
             'currency' => env('ATUTU_JOB_TEAM_CURRENCY', env('ATUTU_PRICE_CURRENCY', 'MMK')),
         ],
         /*
+         * The micro-gig board is day labour, not recruitment: a stated wage, a
+         * date, whoever turns up. Wages are paid from the Atutu wallet, so the
+         * limits are in wallet units. The poster funds the whole wage bill into
+         * escrow up front, which is why a job can only run up to max_days_ahead
+         * and pay up to max_wage per slot.
+         *
+         * auto_release_days is the worker's protection: if the poster goes quiet
+         * after the work is marked done, the hold pays out on its own.
+         */
+        'gigs' => [
+            'enabled' => (bool) env('ATUTU_GIGS_ENABLED', true),
+            'require_approval' => (bool) env('ATUTU_GIGS_REQUIRE_APPROVAL', false),
+            'max_slots' => (int) env('ATUTU_GIGS_MAX_SLOTS', 5),
+            'min_wage' => (int) env('ATUTU_GIGS_MIN_WAGE', 500),
+            'max_wage' => (int) env('ATUTU_GIGS_MAX_WAGE', 250000),
+            'max_days_ahead' => (int) env('ATUTU_GIGS_MAX_DAYS_AHEAD', 30),
+            'list_limit' => (int) env('ATUTU_GIGS_LIST_LIMIT', 25),
+            'auto_release_days' => (int) env('ATUTU_GIGS_AUTO_RELEASE_DAYS', 3),
+            'expire_after_days' => (int) env('ATUTU_GIGS_EXPIRE_AFTER_DAYS', 7),
+        ],
+        /*
          * Company pages mirror LinkedIn: an employer entity with branding that
          * members can follow, so a posting shows a real company instead of a
          * typed-in name. Logos are public marketing images; follows can opt out
@@ -578,7 +651,7 @@ return [
             'media_url_ttl' => (int) env('ATUTU_JOB_COMPANY_URL_TTL', 21600),
             'max_specialties' => (int) env('ATUTU_JOB_COMPANY_MAX_SPECIALTIES', 8),
             'notify_followers' => (bool) env('ATUTU_JOB_COMPANY_NOTIFY_FOLLOWERS', true),
-            'list_limit' => (int) env('ATUTU_JOB_COMPANY_LIST_LIMIT', 20),
+            'list_limit' => (int) env('ATUTU_JOB_COMPANY_LIST_LIMIT', 100),
         ],
         /*
          * Easy apply sends the member's Atutu profile (and resume) instead of a
@@ -643,7 +716,7 @@ return [
          */
         'bidding_window_minutes' => (int) env('ATUTU_HIRE_ME_BIDDING_WINDOW', 120),
         'max_open_requests' => (int) env('ATUTU_HIRE_ME_MAX_OPEN_REQUESTS', 3),
-        'list_limit' => (int) env('ATUTU_HIRE_ME_LIST_LIMIT', 40),
+        'list_limit' => (int) env('ATUTU_HIRE_ME_LIST_LIMIT', 100),
         'max_radius_km' => (int) env('ATUTU_HIRE_ME_MAX_RADIUS_KM', 50),
         'max_service_radius_km' => (int) env('ATUTU_HIRE_ME_MAX_SERVICE_RADIUS_KM', 100),
         'review_window_days' => (int) env('ATUTU_HIRE_ME_REVIEW_WINDOW_DAYS', 30),
@@ -700,7 +773,7 @@ return [
          */
         'platform_fee_percent' => (int) env('ATUTU_LEARNING_FEE_PERCENT', 30),
         'max_price' => (int) env('ATUTU_LEARNING_MAX_PRICE', 10000000),
-        'list_limit' => (int) env('ATUTU_LEARNING_LIST_LIMIT', 30),
+        'list_limit' => (int) env('ATUTU_LEARNING_LIST_LIMIT', 100),
     ],
 
     'dictionary' => [
@@ -721,7 +794,7 @@ return [
          * Trade listings are free to publish. Buyers browse the B2B, B2C and
          * marketplace boards and contact sellers through inquiries.
          */
-        'list_limit' => (int) env('ATUTU_TRADE_LIST_LIMIT', 30),
+        'list_limit' => (int) env('ATUTU_TRADE_LIST_LIMIT', 100),
         'default_expiry_days' => (int) env('ATUTU_TRADE_DEFAULT_EXPIRY_DAYS', 30),
         'max_expiry_days' => (int) env('ATUTU_TRADE_MAX_EXPIRY_DAYS', 180),
         'max_images' => (int) env('ATUTU_TRADE_MAX_IMAGES', 8),
@@ -848,7 +921,7 @@ return [
          * Consumer classifieds: anyone can list new or used goods for free.
          * Listings expire so stale ads leave the board automatically.
          */
-        'list_limit' => (int) env('ATUTU_MARKETPLACE_LIST_LIMIT', 30),
+        'list_limit' => (int) env('ATUTU_MARKETPLACE_LIST_LIMIT', 100),
         'default_expiry_days' => (int) env('ATUTU_MARKETPLACE_DEFAULT_EXPIRY_DAYS', 30),
         'max_expiry_days' => (int) env('ATUTU_MARKETPLACE_MAX_EXPIRY_DAYS', 90),
         'max_active_listings' => (int) env('ATUTU_MARKETPLACE_MAX_ACTIVE', 50),
@@ -966,6 +1039,18 @@ return [
         'list_max_per_page' => 100,
 
         /*
+         * Licensing. The suite is a paid product: a workspace opens an app only
+         * while it holds a subscription that pays for it. Turning this off leaves
+         * the pre-licensing rule in place — a workspace with no subscription at all
+         * keeps every app open — which is what fixtures and a staged rollout need.
+         *
+         * A trial is a promise to pay, not money received, so it opens nothing until
+         * the platform decides to offer one.
+         */
+        'require_paid_plan' => (bool) env('ATUTU_SUITE_REQUIRE_PAID_PLAN', true),
+        'trials_open_apps' => (bool) env('ATUTU_SUITE_TRIALS_OPEN_APPS', false),
+
+        /*
          * The platform layer the suite apps share. A file, a tag, an added column
          * or a saved list is addressed by the subject it hangs off, so the limits
          * live here once rather than in each app.
@@ -983,6 +1068,20 @@ return [
 
         'custom_fields' => (int) env('ATUTU_SUITE_CUSTOM_FIELDS_MAX', 40),
         'tags' => (int) env('ATUTU_SUITE_TAGS_MAX', 300),
+
+        /*
+         * Books documents leaving the building. A template is only wording, so it
+         * is worth having a ceiling; mail is the part with a cost and a reputation
+         * attached, so it can be switched off without stopping the books themselves.
+         *
+         * Reminders are the one thing that reaches a customer unprompted, so they
+         * are off unless the operator says otherwise.
+         */
+        'documents' => [
+            'templates_max' => (int) env('ATUTU_SUITE_DOC_TEMPLATES_MAX', 20),
+            'mail_enabled' => (bool) env('ATUTU_SUITE_DOCUMENT_MAIL', true),
+            'reminders_enabled' => (bool) env('ATUTU_SUITE_DOCUMENT_REMINDERS', false),
+        ],
         'reports' => [
             'rows_ceiling' => (int) env('ATUTU_SUITE_REPORT_ROWS', 5_000),
             'export_ceiling' => (int) env('ATUTU_SUITE_REPORT_EXPORT_ROWS', 20_000),
@@ -1121,18 +1220,20 @@ return [
          * tile URL is rendered by the client; geocoding is proxied through
          * this API so keys and vendor terms never reach the browser.
          *
-         * CARTO serves OSM map data from a commercial CDN. The volunteer-run
-         * tile.openstreetmap.org server blocks clients that exceed its usage
-         * policy, so it is not a default an app may rely on.
+         * Every map surface draws OpenStreetMap tiles. tile.openstreetmap.org
+         * is the source; the CDN mirror of the same OSM data stays only as the
+         * client's fallback, because the volunteer server asks apps to stay
+         * under one request per second and blocks those that do not. Keep
+         * ATUTU_TAXI_GEOCODE_USER_AGENT set so the traffic is identifiable.
          */
         'map' => [
             'tile_url' => env(
                 'ATUTU_TAXI_MAP_TILE_URL',
-                'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             ),
             'tile_attribution' => env(
                 'ATUTU_TAXI_MAP_ATTRIBUTION',
-                '© OpenStreetMap contributors © CARTO',
+                '© OpenStreetMap contributors',
             ),
             'max_zoom' => (int) env('ATUTU_TAXI_MAP_MAX_ZOOM', 19),
             'default_lat' => (float) env('ATUTU_TAXI_MAP_DEFAULT_LAT', 16.8409),
@@ -1378,6 +1479,15 @@ return [
         'play_bonus_daily_cap' => max(0, (int) env('ATUTU_SHORTS_PLAY_BONUS_DAILY_CAP', 20000)),
     ],
 
+    /*
+     * GrabIT. The switch is the module kill cord; every number that decides how
+     * much a member may grab lives in config/grabit.php, where the admin
+     * settings group points at it.
+     */
+    'grabit' => [
+        'enabled' => (bool) env('ATUTU_GRABIT_ENABLED', true),
+    ],
+
     'wallet' => [
         'currency' => env('ATUTU_CURRENCY', 'ATT'),
         'transfer_min' => (int) env('ATUTU_WALLET_TRANSFER_MIN', 100),
@@ -1494,6 +1604,15 @@ return [
             'port' => (int) env('CLAMAV_PORT', 3310),
             'socket' => env('CLAMAV_SOCKET'),
             'timeout' => (int) env('CLAMAV_TIMEOUT', 10),
+        ],
+
+        /*
+         * Branding assets uploaded on the Theme settings screen: public because
+         * the logo, favicon and login background render for every visitor.
+         */
+        'theme' => [
+            'disk' => env('ATUTU_THEME_IMAGE_DISK', 'public'),
+            'max_kb' => (int) env('ATUTU_THEME_IMAGE_MAX_KB', 5120),
         ],
     ],
 
@@ -1696,6 +1815,58 @@ return [
             'enabled' => (bool) env('ATUTU_AWARDS_SUPPORTERS_ENABLED', true),
             'limit' => max(5, min(50, (int) env('ATUTU_AWARDS_SUPPORTERS_LIMIT', 20))),
         ],
+
+        /*
+         * Entries members file themselves, as opposed to the crowd's free-text suggestions.
+         *
+         * These limits exist so that every member meets the same door. `per_category` caps
+         * how many entries one member may hold against a single award, which stops the
+         * person with sixteen artists from filling a ten-slot shortlist before anybody else
+         * has been read. `per_day` caps filings, not decisions, so a reviewer's queue cannot
+         * be flooded by one afternoon of enthusiasm.
+         */
+        'applications' => [
+            'enabled' => (bool) env('ATUTU_AWARDS_APPLICATIONS_ENABLED', true),
+            'per_category' => max(1, (int) env('ATUTU_AWARDS_APP_LIMIT_PER_CATEGORY', 3)),
+            'per_edition' => max(1, (int) env('ATUTU_AWARDS_APP_LIMIT_PER_EDITION', 10)),
+            'per_day' => max(1, (int) env('ATUTU_AWARDS_APP_LIMIT_PER_DAY', 3)),
+            'supports_per_day' => max(1, (int) env('ATUTU_AWARDS_SUPPORTS_PER_DAY', 20)),
+            'list_limit' => max(5, (int) env('ATUTU_AWARDS_APP_LIST_LIMIT', 20)),
+            // Empty means "every mini-app on the launcher", which is what keeps a newly
+            // shipped app award-eligible without a deploy.
+            'verticals' => [],
+            'evidence_disk' => env('ATUTU_AWARDS_EVIDENCE_DISK', 'local'),
+            'evidence_max_kb' => max(1, (int) env('ATUTU_AWARDS_EVIDENCE_MAX_KB', 8192)),
+            'evidence_max_count' => max(1, min(20, (int) env('ATUTU_AWARDS_EVIDENCE_MAX_COUNT', 8))),
+        ],
+
+        /*
+         * The review desk. `sla_days` is a published promise to the member, not a hint: the
+         * queue screen sorts by it and the console refuses to hide a breach. Corrections get
+         * their own window, because a member who never answers should lapse rather than hold
+         * an entry open through the next season.
+         */
+        'review' => [
+            'sla_days' => max(1, (int) env('ATUTU_AWARDS_REVIEW_SLA_DAYS', 14)),
+            'corrections_days' => max(1, (int) env('ATUTU_AWARDS_REVIEW_CORRECTIONS_DAYS', 14)),
+            'queue_limit' => max(10, (int) env('ATUTU_AWARDS_REVIEW_QUEUE_LIMIT', 25)),
+            'auto_approve_eligible' => (bool) env('ATUTU_AWARDS_REVIEW_AUTO_APPROVE', false),
+        ],
+
+        // The minimum account age a filer must clear, in days, for any award at all.
+        'min_account_age_days' => max(0, (int) env('ATUTU_AWARDS_MIN_ACCOUNT_AGE_DAYS', 0)),
+
+        /*
+         * What an approved entry actually gets. Recognition is issued once per kind per
+         * entry by a database unique index, so re-running processing after a failure can
+         * never print a second certificate or pay a second bonus.
+         */
+        'recognition' => [
+            'certificates' => (bool) env('ATUTU_AWARDS_CERTIFICATES', true),
+            'participation_points' => max(0, (int) env('ATUTU_AWARDS_PARTICIPATION_POINTS', 0)),
+            'winner_points' => max(0, (int) env('ATUTU_AWARDS_WINNER_POINTS', 500)),
+            'badge' => (bool) env('ATUTU_AWARDS_BADGE', true),
+        ],
     ],
 
     'dining' => [
@@ -1814,6 +1985,7 @@ return [
         'delivery_location' => 180,
         'bills_lookup' => 30,
         'price_reports' => 10,
+        'price_scan' => (int) env('ATUTU_PRICE_SCAN_PER_MINUTE', 20),
         'trade_writes' => 60,
         'invoices_email' => 5,
         'booking_writes' => (int) env('ATUTU_BOOKING_WRITES_PER_MINUTE', 15),
@@ -1828,6 +2000,7 @@ return [
         'trip_alert_pings' => (int) env('ATUTU_TRIP_ALERT_PINGS_PER_MINUTE', 120),
         'awards_votes' => (int) env('ATUTU_AWARDS_VOTES_PER_MINUTE', 30),
         'awards_nominations' => (int) env('ATUTU_AWARDS_NOMINATIONS_PER_MINUTE', 10),
+        'awards_applications' => (int) env('ATUTU_AWARDS_APPLICATIONS_PER_MINUTE', 12),
         'shorts_writes' => (int) env('ATUTU_SHORTS_WRITES_PER_MINUTE', 10),
         'shorts_comments' => (int) env('ATUTU_SHORTS_COMMENTS_PER_MINUTE', 20),
         'shorts_views' => (int) env('ATUTU_SHORTS_VIEWS_PER_MINUTE', 120),
@@ -1839,6 +2012,17 @@ return [
         // lead form — are read by strangers and written to by even fewer of them.
         'suite_portal' => (int) env('ATUTU_SUITE_PORTAL_PER_MINUTE', 60),
         'suite_portal_writes' => (int) env('ATUTU_SUITE_PORTAL_WRITES_PER_HOUR', 15),
+        // Spending a hand-off ticket is a sign-in, and a sign-in is what a
+        // guesser is after — so it is counted per address, not per member.
+        'suite_entry' => (int) env('ATUTU_SUITE_ENTRY_PER_MINUTE', 20),
+        // Reading a stranger's page is the expensive thing GrabIT does: one paste
+        // is a fetch of a real web page, so the paste box is metered far tighter
+        // than the queue reads that only touch the database.
+        'grabit_reads' => (int) env('ATUTU_GRABIT_READS_PER_MINUTE', 20),
+        'grabit_search' => (int) env('ATUTU_GRABIT_SEARCH_PER_MINUTE', 20),
+        // Frames are the one GrabIT door a stranger's browser hits, and a results
+        // list asks for a dozen of them at once.
+        'grabit_thumbs' => (int) env('ATUTU_GRABIT_THUMBS_PER_MINUTE', 240),
     ],
 
     /*

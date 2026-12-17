@@ -9,6 +9,7 @@ use App\Modules\Shared\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminCallController extends Controller
 {
@@ -216,7 +217,7 @@ class AdminCallController extends Controller
         ));
     }
 
-    public function exportList(Request $request, AuditLogger $audit): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function exportList(Request $request, AuditLogger $audit): StreamedResponse
     {
         $segment = $this->resolveSegment((string) $request->query('segment', 'history'));
         $filters = $this->listFilters($request, $segment);
@@ -270,7 +271,7 @@ class AdminCallController extends Controller
 
         $calls = $this->filteredCalls($request, $segment, $filters)
             ->when($filters['sort'] === 'oldest', fn (Builder $query) => $query->orderBy('id'), fn (Builder $query) => $query->orderByDesc('id'))
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $exportQuery = array_merge($request->except('page'), ['segment' => $segment]);

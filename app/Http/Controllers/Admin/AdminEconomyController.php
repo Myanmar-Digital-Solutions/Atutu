@@ -35,7 +35,7 @@ class AdminEconomyController extends Controller
 
         $profiles = $this->filtered($filters)
             ->orderBy($column, $direction)
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         [$from, $to] = match ($period) {

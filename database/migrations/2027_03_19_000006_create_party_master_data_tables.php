@@ -18,10 +18,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('party_addresses')) {
-            Schema::create('party_addresses', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('party_addresses')) {
+            Schema::connection('business')->create('party_addresses', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->foreignId('party_id')->constrained('accounting_parties')->cascadeOnDelete();
                 $table->string('kind', 20)->default('other');
                 $table->string('line1', 200)->nullable();
@@ -37,10 +37,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('party_contact_channels')) {
-            Schema::create('party_contact_channels', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('party_contact_channels')) {
+            Schema::connection('business')->create('party_contact_channels', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->foreignId('party_id')->constrained('accounting_parties')->cascadeOnDelete();
                 $table->string('type', 20)->default('phone');
                 $table->string('value', 160);
@@ -52,10 +52,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('price_lists')) {
-            Schema::create('price_lists', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('price_lists')) {
+            Schema::connection('business')->create('price_lists', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('name', 120);
                 $table->string('currency', 3)->default('MMK');
                 $table->foreignId('party_id')->nullable()->constrained('accounting_parties')->nullOnDelete();
@@ -69,11 +69,11 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('price_list_items')) {
-            Schema::create('price_list_items', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('price_list_items')) {
+            Schema::connection('business')->create('price_list_items', function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('price_list_id')->constrained('price_lists')->cascadeOnDelete();
-                $table->foreignId('item_id')->nullable()->constrained('market_price_items')->nullOnDelete();
+                $table->unsignedBigInteger('item_id')->nullable();
                 $table->bigInteger('unit_amount')->default(0);
                 $table->unsignedInteger('min_quantity')->default(1);
                 $table->timestamps();
@@ -86,9 +86,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('price_list_items');
-        Schema::dropIfExists('price_lists');
-        Schema::dropIfExists('party_contact_channels');
-        Schema::dropIfExists('party_addresses');
+        Schema::connection('business')->dropIfExists('price_list_items');
+        Schema::connection('business')->dropIfExists('price_lists');
+        Schema::connection('business')->dropIfExists('party_contact_channels');
+        Schema::connection('business')->dropIfExists('party_addresses');
     }
 };

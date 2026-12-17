@@ -2,6 +2,7 @@
 
 namespace App\Modules\Workflow\Models;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +16,8 @@ class WorkflowStep extends Model
     public const TYPE_ACTION = 'action';
 
     public const TYPES = [self::TYPE_TRIGGER, self::TYPE_CONDITION, self::TYPE_ACTION];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'workflow_steps';
 

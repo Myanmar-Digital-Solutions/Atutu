@@ -6,6 +6,7 @@ use App\Modules\Accounting\Models\Document;
 use App\Modules\Accounting\Models\Party;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +32,8 @@ class Deal extends Model
         self::STATUS_WON,
         self::STATUS_LOST,
     ];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'crm_deals';
 

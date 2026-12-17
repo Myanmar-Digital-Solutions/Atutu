@@ -179,6 +179,30 @@ class PrivacyTest extends TestCase
             ->assertJsonValidationErrors('message_privacy');
     }
 
+    public function test_ringtone_style_is_stored_and_validated(): void
+    {
+        $me = User::factory()->create();
+
+        Sanctum::actingAs($me);
+
+        $this->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('ringtone_style', User::RINGTONE_CLASSIC);
+
+        $this->patchJson('/api/me', ['ringtone_style' => User::RINGTONE_MODERN])
+            ->assertOk()
+            ->assertJsonPath('ringtone_style', User::RINGTONE_MODERN);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $me->id,
+            'ringtone_style' => User::RINGTONE_MODERN,
+        ]);
+
+        $this->patchJson('/api/me', ['ringtone_style' => 'fax-machine'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('ringtone_style');
+    }
+
     public function test_public_profile_exposes_details_but_keeps_phone_and_settings_private(): void
     {
         $me = User::factory()->create();

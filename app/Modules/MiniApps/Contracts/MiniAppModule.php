@@ -38,6 +38,26 @@ interface MiniAppModule
     public function version(): string;
 
     /**
+     * How the app's screens reach the phone: `native` is compiled into the build, `sdui`
+     * is a JSON page spec the kernel renders, `web` is a bundle the kernel runs in a
+     * WebView. Dart compiles ahead of time, so only the last two can arrive after the
+     * app itself was shipped.
+     */
+    public function delivery(): string;
+
+    /**
+     * True when the app is fetched rather than installed, which is what lets its tile
+     * appear on the launcher before a single byte of it has been downloaded.
+     */
+    public function isDownloadable(): bool;
+
+    /**
+     * The oldest host build able to run this app, so a bundle can be published today and
+     * simply not offered to a member who has not updated the app yet.
+     */
+    public function minHostVersion(): ?string;
+
+    /**
      * Capabilities this mini app offers to the rest of the platform, e.g. `wallet.charge`.
      *
      * @return list<string>
@@ -50,6 +70,14 @@ interface MiniAppModule
      * @return list<string>
      */
     public function consumes(): array;
+
+    /**
+     * Facts this mini app tells the rest of the platform when they become true,
+     * e.g. `shop.order.paid`. Each one must be namespaced to this app's slug.
+     *
+     * @return list<string>
+     */
+    public function publishes(): array;
 
     /**
      * Named deep links, keyed by link name.

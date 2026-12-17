@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Modules\Shop\Models\Order;
-use App\Modules\Shop\Models\OrderItem;
 use App\Modules\Shop\Models\Product;
 use App\Modules\Shop\Models\ResellerEarning;
 use App\Modules\Shop\Models\ResellerLink;
@@ -11,16 +10,18 @@ use App\Modules\Shop\Models\ResellerProgram;
 use App\Modules\Shop\Models\Vendor;
 use App\Modules\Shop\Services\ResellerService;
 use App\Modules\Users\Models\User;
+use App\Modules\Wallet\Models\Wallet;
 use App\Modules\Wallet\Models\WalletTransaction;
 use App\Modules\Wallet\Services\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
  * The reseller money path: a share link carved out of the shop's own payout at
- * checkout, settled, held when it passes the cap and taken back when the order
- * dies. The buyer's total never moves — only who receives it.
+ * checkout, settled once, held when it passes the monthly cap and taken back
+ * when the order dies. The buyer's total never moves — only who receives it.
  */
 class ResellerCommissionTest extends TestCase
 {
@@ -33,14 +34,14 @@ class ResellerCommissionTest extends TestCase
         config(['atutu.shop.reseller.require_approval' => false]);
     }
 
-    private function shop(User $owner, int $commission = 0): Vendor
+    private function shop(User $owner): Vendor
     {
         return Vendor::query()->create([
             'user_id' => $owner->id,
             'name' => 'Lettaphet Tea',
             'slug' => 'lettaphet-'.uniqid(),
             'status' => Vendor::STATUS_ACTIVE,
-            'commission_rate' => $commission,
+            'commission_rate' => 0,
         ]);
     }
 
@@ -59,32 +60,26 @@ class ResellerCommissionTest extends TestCase
         ]);
     }
 
-    private function fundedUser(int $balance = 100000): User
+    private function buyer(int $balance): User
     {
         $user = User::factory()->create();
 
-        if ($balance > 0) {
-            app(WalletService::class)->credit(
-                $user,
-                $balance,
-                WalletTransaction::REASON_TOPUP,
-                null,
-                'Opening float',
-            );
-        }
+        app(WalletService::class)->credit($user, $balance, WalletTransaction::REASON_TOPUP);
 
         return $user;
     }
 
     private function balance(User $user): int
     {
-        return (int) app(WalletService::class)->wallet($user)->balance;
+        return (int) Wallet::query()->where('user_id', $user->id)->value('balance');
     }
 
-    /**
-     * @return array{0: Order, 1: OrderItem}
-     */
-    private function checkout(User $buyer, Product $product, ?string $token = null): array
+    private function program(Vendor $vendor, Product $product, int $bps = 1000): ResellerProgram
+    {
+        return app(ResellerService::class)->open($vendor, $product, $vendor->user, $bps, 'Share our tea');
+    }
+
+    private function checkout(User $buyer, Product $product, ?string $token = null): Order
     {
         Sanctum::actingAs($buyer);
 
@@ -93,63 +88,56 @@ class ResellerCommissionTest extends TestCase
             'quantity' => 1,
         ])->assertOk();
 
-        $this->postJson('/api/v1/orders', [
-            'fulfillment_type' => 'pickup',
+        $id = (int) $this->postJson('/api/v1/orders', [
+            'fulfillment_type' => Order::FULFILLMENT_PICKUP,
+            'contact_phone' => '09777777777',
             'use_wallet' => true,
             'reseller_token' => $token,
-        ])->assertCreated();
+        ])->assertCreated()->json('data.id');
 
-        $order = Order::query()->latest('id')->firstOrFail();
-
-        return [$order, $order->items()->firstOrFail()];
-    }
-
-    private function open(ResellerProgram|Vendor $vendor, Product $product, int $bps = 1000): ResellerProgram
-    {
-        $service = app(ResellerService::class);
-
-        return $vendor instanceof ResellerProgram
-            ? $vendor
-            : $service->open($vendor, $product, $vendor->user ?? User::query()->findOrFail($vendor->user_id), $bps, 'Share our tea');
+        return Order::query()->findOrFail($id);
     }
 
     public function test_a_share_link_carves_its_commission_out_of_the_shop_payout(): void
     {
         $owner = User::factory()->create();
         $reseller = User::factory()->create();
-        $buyer = $this->fundedUser(20000);
+        $buyer = $this->buyer(20000);
 
         $vendor = $this->shop($owner);
         $product = $this->product($vendor, 10000);
-        $program = $this->open($vendor, $product, 1000);
+        $program = $this->program($vendor, $product, 1000);
 
         $link = app(ResellerService::class)->join($program, $reseller);
 
-        $this->assertStringContainsString($link->uuid, $link->shareUrl());
+        $this->assertStringContainsString((string) $link->uuid, $link->shareUrl());
 
-        [$order, $item] = $this->checkout($buyer, $product, $link->uuid);
+        $order = $this->checkout($buyer, $product, (string) $link->uuid);
+        $item = $order->items()->firstOrFail();
 
+        $this->assertSame(10000, (int) $order->total);
         $this->assertSame(10000, (int) $item->line_total);
         $this->assertSame(0, (int) $item->commission_amount);
         $this->assertSame(9000, (int) $item->vendor_amount);
         $this->assertSame(1000, (int) $item->reseller_amount);
         $this->assertSame(1000, (int) $item->reseller_bps);
         $this->assertSame($link->id, (int) $item->reseller_link_id);
-        $this->assertSame(10000, (int) $order->total);
 
         $this->assertSame(9000, $this->balance($owner));
         $this->assertSame(1000, $this->balance($reseller));
-        $this->assertSame(19000, $this->balance($buyer));
+        $this->assertSame(10000, $this->balance($buyer));
 
         $earning = ResellerEarning::query()->where('order_item_id', $item->id)->firstOrFail();
 
         $this->assertSame(ResellerEarning::STATUS_PAID, $earning->status);
-        $this->assertSame($link->id, $earning->reseller_link_id);
-        $this->assertNotNull($earning->wallet_transaction_id);
+        $this->assertSame($link->id, (int) $earning->reseller_link_id);
+        $this->assertSame($program->id, (int) $earning->reseller_program_id);
         $this->assertSame(1000, (int) $earning->amount);
+        $this->assertNotNull($earning->wallet_transaction_id);
 
         $this->assertDatabaseHas('wallet_transactions', [
             'user_id' => $reseller->id,
+            'type' => WalletTransaction::TYPE_CREDIT,
             'reason' => WalletTransaction::REASON_RESELLER_EARNING,
             'amount' => 1000,
         ]);
@@ -159,26 +147,52 @@ class ResellerCommissionTest extends TestCase
             'type' => 'reseller.earning',
         ]);
 
-        $this->assertSame(1, $program->refresh()->sales_count);
+        $this->assertSame(1, (int) $program->refresh()->sales_count);
         $this->assertSame(1000, (int) $program->refresh()->paid_total);
-        $this->assertSame(1, $link->refresh()->sales_count);
+        $this->assertSame(1, (int) $link->refresh()->sales_count);
+    }
+
+    public function test_the_platform_fee_still_comes_off_the_top_of_a_shared_sale(): void
+    {
+        $owner = User::factory()->create();
+        $reseller = User::factory()->create();
+        $buyer = $this->buyer(20000);
+
+        $vendor = $this->shop($owner);
+        $vendor->forceFill(['commission_rate' => 10])->save();
+
+        $product = $this->product($vendor, 10000);
+        $program = $this->program($vendor, $product, 2000);
+        $link = app(ResellerService::class)->join($program, $reseller);
+
+        $order = $this->checkout($buyer, $product, (string) $link->uuid);
+        $item = $order->items()->firstOrFail();
+
+        // 10000 in, 1000 to the platform, then 20% of the shop's 9000 to the reseller.
+        $this->assertSame(1000, (int) $item->commission_amount);
+        $this->assertSame(7200, (int) $item->vendor_amount);
+        $this->assertSame(1800, (int) $item->reseller_amount);
+        $this->assertSame(7200, $this->balance($owner));
+        $this->assertSame(1800, $this->balance($reseller));
+        $this->assertSame(10000, $this->balance($buyer));
     }
 
     public function test_settlement_twice_pays_the_commission_once(): void
     {
         $owner = User::factory()->create();
         $reseller = User::factory()->create();
-        $buyer = $this->fundedUser(20000);
+        $buyer = $this->buyer(20000);
 
         $vendor = $this->shop($owner);
         $product = $this->product($vendor, 10000);
-        $program = $this->open($vendor, $product, 1000);
+        $program = $this->program($vendor, $product, 1000);
         $link = app(ResellerService::class)->join($program, $reseller);
 
-        [$order] = $this->checkout($buyer, $product, $link->uuid);
+        $order = $this->checkout($buyer, $product, (string) $link->uuid);
 
-        app(ResellerService::class)->creditForOrder($order);
-        app(ResellerService::class)->creditForOrder($order->refresh());
+        $service = app(ResellerService::class);
+        $service->creditForOrder($order);
+        $service->creditForOrder($order->refresh());
 
         $this->assertSame(1, ResellerEarning::query()->where('order_id', $order->id)->count());
         $this->assertSame(1000, $this->balance($reseller));
@@ -188,60 +202,61 @@ class ResellerCommissionTest extends TestCase
     {
         $owner = User::factory()->create();
         $reseller = User::factory()->create();
-        $buyer = $this->fundedUser(20000);
+        $buyer = $this->buyer(20000);
 
         $vendor = $this->shop($owner);
         $teas = $this->product($vendor, 10000);
         $cups = $this->product($vendor, 10000);
 
-        $program = $this->open($vendor, $teas, 1000);
+        $program = $this->program($vendor, $teas, 1000);
         $link = app(ResellerService::class)->join($program, $reseller);
 
-        [, $item] = $this->checkout($buyer, $cups, $link->uuid);
+        $order = $this->checkout($buyer, $cups, (string) $link->uuid);
+        $item = $order->items()->firstOrFail();
 
         $this->assertNull($item->reseller_link_id);
         $this->assertSame(0, (int) $item->reseller_amount);
         $this->assertSame(10000, (int) $item->vendor_amount);
         $this->assertSame(0, $this->balance($reseller));
         $this->assertSame(10000, $this->balance($owner));
+        $this->assertSame(0, ResellerEarning::query()->count());
     }
 
-    public function test_nobody_earns_on_their_own_purchase(): void
-    {
-        $reseller = $this->fundedUser(20000);
-        $vendor = $this->shop($reseller);
-        $product = $this->product($vendor, 10000);
-
-        $stranger = User::factory()->create();
-        $program = $this->open($vendor, $product, 1000);
-
-        $service = app(ResellerService::class);
-
-        // The shop owner cannot list a link for their own shelf.
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
-        $service->join($program, $reseller);
-    }
-
-    public function test_a_member_buying_through_their_own_link_pays_nothing(): void
+    public function test_nobody_shares_their_own_shop(): void
     {
         $owner = User::factory()->create();
-        $reseller = $this->fundedUser(20000);
-        $buyer = $this->fundedUser(20000);
+
+        $vendor = $this->shop($owner);
+        $program = $this->program($vendor, $this->product($vendor, 10000), 1000);
+
+        $this->expectException(ValidationException::class);
+
+        app(ResellerService::class)->join($program, $owner);
+    }
+
+    public function test_a_member_buying_through_their_own_link_earns_nothing(): void
+    {
+        $owner = User::factory()->create();
+        $reseller = $this->buyer(20000);
 
         $vendor = $this->shop($owner);
         $product = $this->product($vendor, 10000);
-        $program = $this->open($vendor, $product, 1000);
+        $link = app(ResellerService::class)->join($this->program($vendor, $product, 1000), $reseller);
 
         $service = app(ResellerService::class);
-        $link = $service->join($program, $reseller);
 
-        $this->assertNull($service->resolve($link->uuid, $reseller));
-        $this->assertNotNull($service->resolve($link->uuid, $buyer));
+        $this->assertNull($service->resolve((string) $link->uuid, $reseller));
+        $this->assertNull($service->resolve((string) $link->uuid, $owner));
+        $this->assertNull($service->resolve(null, $owner));
+        $this->assertNull($service->resolve('01ZXZXZXZXZXZXZXZXZXZXZXZX', $this->buyer(1)));
+        $this->assertNotNull($service->resolve((string) $link->uuid, $this->buyer(1)));
 
-        [, $own] = $this->checkout($reseller, $product, $link->uuid);
+        $order = $this->checkout($reseller, $product, (string) $link->uuid);
 
-        $this->assertNull($own->reseller_link_id);
-        $this->assertSame(0, $this->balance($reseller) - 20000 + 10000);
+        $this->assertNull($order->items()->firstOrFail()->reseller_link_id);
+        $this->assertSame(10000, $this->balance($reseller));
+        $this->assertSame(10000, $this->balance($owner));
+        $this->assertSame(0, ResellerEarning::query()->count());
     }
 
     public function test_a_payout_past_the_monthly_cap_waits_for_a_person(): void
@@ -250,87 +265,204 @@ class ResellerCommissionTest extends TestCase
 
         $owner = User::factory()->create();
         $reseller = User::factory()->create();
-        $buyer = $this->fundedUser(40000);
-        $admin = User::factory()->admin()->create();
+        $buyer = $this->buyer(40000);
 
         $vendor = $this->shop($owner);
         $product = $this->product($vendor, 10000);
-        $program = $this->open($vendor, $product, 1000);
+        $program = $this->program($vendor, $product, 1000);
         $link = app(ResellerService::class)->join($program, $reseller);
 
-        $service = app(ResellerService::class);
-
-        $first = $service->overview($reseller);
-        $this->assertSame(0, $first['held_count']);
-
-        [, $itemOne] = $this->checkout($buyer, $product, $link->uuid);
+        $first = $this->checkout($buyer, $product, (string) $link->uuid);
+        $second = $this->checkout($buyer, $product, (string) $link->uuid);
 
         $this->assertSame(1000, $this->balance($reseller));
+        $this->assertSame(
+            ResellerEarning::STATUS_PAID,
+            ResellerEarning::query()->where('order_id', $first->id)->value('status'),
+        );
 
-        $this->postJson('/api/v1/shop/cart', ['product_id' => $product->id, 'quantity' => 1])->assertCreated();
-        $this->postJson('/api/v1/orders', [
-            'fulfillment_type' => 'pickup',
-            'use_wallet' => true,
-            'reseller_token' => $link->uuid,
-        ])->assertCreated();
+        $held = ResellerEarning::query()->where('order_id', $second->id)->firstOrFail();
 
-        $second = ResellerEarning::query()->where('order_item_id', '!=', $itemOne->id)->firstOrFail();
+        $this->assertSame(ResellerEarning::STATUS_PENDING, $held->status);
+        $this->assertSame('Monthly reseller cap reached.', $held->hold_note);
+        $this->assertNull($held->wallet_transaction_id);
 
-        $this->assertSame(ResellerEarning::STATUS_PENDING, $second->status);
-        $this->assertSame('Monthly reseller cap reached.', $second->hold_note);
-        $this->assertSame(1000, $this->balance($reseller));
+        $overview = app(ResellerService::class)->overview($reseller);
 
-        $held = $service->overview($reseller);
-        $this->assertSame(1, $held['held_count']);
-        $this->assertSame(1500, $held['cap']);
-        $this->assertSame(1000, $held['held_amount']);
-        $this->assertSame(1000, $held['earned_month']);
-
-        // Still over the cap, so a release is refused until the month turns.
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
-        $service->release($second, $admin);
+        $this->assertSame(1500, $overview['cap']);
+        $this->assertSame(1, $overview['held_count']);
+        $this->assertSame(1000, $overview['held_amount']);
+        $this->assertSame(1000, $overview['earned_month']);
+        $this->assertSame(2000, $overview['earned_total'] + $overview['held_amount']);
+        $this->assertSame(1, $overview['active_links']);
+        $this->assertSame(1, count($overview['links']));
+        $this->assertSame(2, count($overview['earnings']));
+        $this->assertSame((string) $link->uuid, $overview['links'][0]['token']);
+        $this->assertSame(1, $overview['links'][0]['sales']);
     }
 
-    public function test_a_released_commission_reaches_the_wallet(): void
+    public function test_an_admin_can_release_a_held_commission(): void
     {
-        config(['atutu.shop.reseller.monthly_cap' => 500]);
+        config(['atutu.shop.reseller.monthly_cap' => 1500]);
 
         $owner = User::factory()->create();
         $reseller = User::factory()->create();
-        $buyer = $this->fundedUser(20000);
+        $buyer = $this->buyer(40000);
         $admin = User::factory()->admin()->create();
 
         $vendor = $this->shop($owner);
         $product = $this->product($vendor, 10000);
-        $program = $this->open($vendor, $product, 1000);
+        $program = $this->program($vendor, $product, 1000);
         $link = app(ResellerService::class)->join($program, $reseller);
 
-        [, $item] = $this->checkout($buyer, $product, $link->uuid);
-
-        $earning = ResellerEarning::query()->where('order_item_id', $item->id)->firstOrFail();
-        $this->assertSame(ResellerEarning::STATUS_PENDING, $earning->status);
+        $this->checkout($buyer, $product, (string) $link->uuid);
+        $second = $this->checkout($buyer, $product, (string) $link->uuid);
 
         $service = app(ResellerService::class);
-        $released = $service->release($earning, $admin);
+        $held = ResellerEarning::query()->where('order_id', $second->id)->firstOrFail();
+
+        // Over the cap, but a person has decided: the money moves anyway.
+        $released = $service->release($held, $admin);
 
         $this->assertSame(ResellerEarning::STATUS_PAID, $released->status);
-        $this->assertSame(1000, $this->balance($reseller));
-        $this->assertSame('Released by Atutu.', $released->refresh()->hold_note);
+        $this->assertSame('Released by Atutu.', $released->hold_note);
         $this->assertNotNull($released->wallet_transaction_id);
+        $this->assertSame(2000, $this->balance($reseller));
+        $this->assertSame(2, (int) $program->refresh()->sales_count);
+        $this->assertDatabaseHas('user_notifications', [
+            'user_id' => $reseller->id,
+            'type' => 'reseller.earning',
+        ]);
+
+        $this->expectException(ValidationException::class);
+        $service->release($released, $admin);
+    }
+
+    public function test_a_held_commission_can_be_declined_instead_of_paid(): void
+    {
+        config(['atutu.shop.reseller.monthly_cap' => 100]);
+
+        $owner = User::factory()->create();
+        $reseller = User::factory()->create();
+        $buyer = $this->buyer(20000);
+        $admin = User::factory()->admin()->create();
+
+        $vendor = $this->shop($owner);
+        $product = $this->product($vendor, 10000);
+        $program = $this->program($vendor, $product, 1000);
+        $link = app(ResellerService::class)->join($program, $reseller);
+
+        $order = $this->checkout($buyer, $product, (string) $link->uuid);
+
+        $held = ResellerEarning::query()->where('order_id', $order->id)->firstOrFail();
+
+        $service = app(ResellerService::class);
+        $voided = $service->void($held, $admin, 'Same buyer twice in a minute.');
+
+        $this->assertSame(ResellerEarning::STATUS_VOIDED, $voided->status);
+        $this->assertSame('Same buyer twice in a minute.', $voided->hold_note);
+        $this->assertSame(0, $this->balance($reseller));
+        $this->assertSame(0, (int) $program->refresh()->sales_count);
+
+        $this->assertDatabaseHas('user_notifications', [
+            'user_id' => $reseller->id,
+            'type' => 'reseller.reversed',
+        ]);
+
+        $this->expectException(ValidationException::class);
+        $service->void($voided, $admin);
+    }
+
+    public function test_the_admin_console_clears_the_reseller_queue(): void
+    {
+        config([
+            'atutu.shop.reseller.monthly_cap' => 1500,
+            'atutu.shop.reseller.require_approval' => true,
+        ]);
+
+        $owner = User::factory()->create();
+        $reseller = User::factory()->create();
+        $buyer = $this->buyer(60000);
+        $admin = User::factory()->admin()->create();
+
+        $vendor = $this->shop($owner);
+        $product = $this->product($vendor, 10000);
+        $program = $this->program($vendor, $product, 1000);
+
+        $this->assertSame(ResellerProgram::STATUS_PENDING, $program->status);
+
+        $this->actingAs($admin);
+
+        $this->get(route('admin.approvals.index'))
+            ->assertOk()
+            ->assertSee('Reseller cuts waiting')
+            ->assertSee('Programmes to review');
+
+        $this->get(route('admin.approvals.index', ['tab' => 'programs']))
+            ->assertOk()
+            ->assertSee('Lettaphet Tea')
+            ->assertSee('10%');
+
+        $this->post(route('admin.approvals.reseller.programs.reject', [
+            'program' => $program->id,
+            'reason' => 'Pitch names a competitor.',
+        ]))->assertRedirect();
+
+        $this->assertSame(ResellerProgram::STATUS_REJECTED, $program->refresh()->status);
+        $this->assertSame('Pitch names a competitor.', $program->review_note);
+
+        $this->post(route('admin.approvals.reseller.programs.approve', $program))->assertRedirect();
+
+        $this->assertSame(ResellerProgram::STATUS_ACTIVE, $program->refresh()->status);
+
+        $link = app(ResellerService::class)->join($program, $reseller);
+
+        $this->checkout($buyer, $product, (string) $link->uuid);
+        $second = $this->checkout($buyer, $product, (string) $link->uuid);
+        $third = $this->checkout($buyer, $product, (string) $link->uuid);
+
+        $held = ResellerEarning::query()->where('order_id', $second->id)->firstOrFail();
+        $declined = ResellerEarning::query()->where('order_id', $third->id)->firstOrFail();
+
+        $this->actingAs($admin);
+
+        $this->get(route('admin.approvals.index', ['tab' => 'commissions']))
+            ->assertOk()
+            ->assertSee($reseller->name)
+            ->assertSee('Monthly reseller cap reached.');
+
+        $this->post(route('admin.approvals.reseller.commissions.release', $held))->assertRedirect();
+
+        $this->assertSame(ResellerEarning::STATUS_PAID, $held->refresh()->status);
+        $this->assertSame(2000, $this->balance($reseller));
+
+        $this->post(route('admin.approvals.reseller.commissions.void', [
+            'earning' => $declined->id,
+            'reason' => 'Same buyer, same link, minutes apart.',
+        ]))->assertRedirect();
+
+        $this->assertSame(ResellerEarning::STATUS_VOIDED, $declined->refresh()->status);
+        $this->assertSame('Same buyer, same link, minutes apart.', $declined->hold_note);
+        $this->assertSame(2000, $this->balance($reseller));
+        $this->assertNull($declined->wallet_transaction_id);
+
+        $this->get(route('admin.approvals.index', ['tab' => 'commissions']))
+            ->assertOk()
+            ->assertSee('No commissions are being held');
     }
 
     public function test_cancelling_the_order_takes_the_commission_back(): void
     {
         $owner = User::factory()->create();
         $reseller = User::factory()->create();
-        $buyer = $this->fundedUser(20000);
+        $buyer = $this->buyer(20000);
 
         $vendor = $this->shop($owner);
         $product = $this->product($vendor, 10000);
-        $program = $this->open($vendor, $product, 1000);
+        $program = $this->program($vendor, $product, 1000);
         $link = app(ResellerService::class)->join($program, $reseller);
 
-        [$order] = $this->checkout($buyer, $product, $link->uuid);
+        $order = $this->checkout($buyer, $product, (string) $link->uuid);
 
         $this->assertSame(1000, $this->balance($reseller));
 
@@ -347,12 +479,19 @@ class ResellerCommissionTest extends TestCase
 
         $this->assertDatabaseHas('wallet_transactions', [
             'user_id' => $reseller->id,
+            'type' => WalletTransaction::TYPE_DEBIT,
             'reason' => WalletTransaction::REASON_RESELLER_REVERSAL,
             'amount' => 1000,
         ]);
 
-        $this->assertSame(0, $program->refresh()->sales_count);
+        $this->assertDatabaseHas('user_notifications', [
+            'user_id' => $reseller->id,
+            'type' => 'reseller.reversed',
+        ]);
+
+        $this->assertSame(0, (int) $program->refresh()->sales_count);
         $this->assertSame(0, (int) $program->refresh()->paid_total);
+        $this->assertSame(0, (int) $link->refresh()->sales_count);
     }
 
     public function test_the_catalogue_only_shows_approved_programmes(): void
@@ -376,13 +515,11 @@ class ResellerCommissionTest extends TestCase
 
         Sanctum::actingAs($reseller);
 
-        $this->getJson('/api/v1/reseller/catalogue')
-            ->assertOk()
-            ->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/reseller/catalogue')->assertOk()->assertJsonCount(0, 'data');
 
         $program = ResellerProgram::query()->firstOrFail();
 
-        app(ResellerService::class)->review($program, true, $admin);
+        app(ResellerService::class)->review($program, true, $admin, 'Looks good');
 
         $row = $this->getJson('/api/v1/reseller/catalogue?q=tea')
             ->assertOk()
@@ -394,13 +531,14 @@ class ResellerCommissionTest extends TestCase
         $this->assertSame(1200, $row['per_sale']);
         $this->assertNull($row['my_link']);
         $this->assertSame($product->id, $row['product']['id']);
+        $this->assertSame($vendor->id, $row['shop']['id']);
+
+        $this->getJson('/api/v1/reseller/catalogue?q=zzz-nothing')->assertOk()->assertJsonCount(0, 'data');
 
         $joined = $this->postJson('/api/v1/reseller/programs/'.$program->id.'/join', ['channel' => 'chat'])
             ->assertCreated()
             ->assertJsonPath('data.status', ResellerLink::STATUS_ACTIVE)
             ->json('data');
-
-        $this->assertStringContainsString($joined['uuid'], $joined['share_url'] ?? '');
 
         $again = $this->postJson('/api/v1/reseller/programs/'.$program->id.'/join')
             ->assertCreated()
@@ -411,17 +549,22 @@ class ResellerCommissionTest extends TestCase
         $shelf = $this->getJson('/api/v1/reseller/overview')->assertOk()->json('data');
 
         $this->assertSame(1, $shelf['active_links']);
-        $this->assertSame(1, count($shelf['links']));
         $this->assertSame(1200, $shelf['links'][0]['commission_bps']);
-        $this->assertSame($program->id, $shelf['links'][0]['program']['id']);
+        $this->assertSame($product->id, $shelf['links'][0]['product']['id']);
+        $this->assertSame($vendor->id, $shelf['links'][0]['shop']['id']);
 
         $this->getJson('/api/v1/reseller/catalogue')
             ->assertOk()
-            ->assertJsonPath('data.0.my_link.clicks', 0);
+            ->assertJsonPath('data.0.my_link.clicks', 0)
+            ->assertJsonPath('data.0.resellers', 1);
 
-        $this->postJson('/api/v1/reseller/links/'.$joined['id'], ['resume' => false])
+        $this->postJson('/api/v1/reseller/links/'.$joined['id'])
             ->assertOk()
             ->assertJsonPath('data.status', ResellerLink::STATUS_PAUSED);
+
+        $this->postJson('/api/v1/reseller/links/'.$joined['id'], ['resume' => true])
+            ->assertOk()
+            ->assertJsonPath('data.status', ResellerLink::STATUS_ACTIVE);
     }
 
     public function test_the_public_preview_counts_a_click_and_hides_a_closed_programme(): void
@@ -431,36 +574,46 @@ class ResellerCommissionTest extends TestCase
 
         $vendor = $this->shop($owner);
         $product = $this->product($vendor, 10000);
-        $program = $this->open($vendor, $product, 1000);
+        $program = $this->program($vendor, $product, 1000);
         $link = app(ResellerService::class)->join($program, $reseller);
 
         $preview = $this->getJson('/api/v1/reseller/links/'.$link->uuid)
             ->assertOk()
-            ->assertJsonPath('data.token', $link->uuid)
+            ->assertJsonPath('data.token', (string) $link->uuid)
             ->assertJsonPath('data.product.id', $product->id)
+            ->assertJsonPath('data.shop.id', $vendor->id)
             ->json('data');
 
         $this->assertSame('10%', $preview['commission_label']);
-        $this->assertSame(1, $link->refresh()->clicks_count);
-        $this->assertSame(1, $program->refresh()->clicks_count);
+        $this->assertSame(10000, $preview['product']['price']);
+        $this->assertTrue($preview['product']['orderable']);
+        $this->assertSame(1, (int) $link->refresh()->clicks_count);
+        $this->assertSame(1, (int) $program->refresh()->clicks_count);
 
+        app(ResellerService::class)->pause($link);
+
+        $this->getJson('/api/v1/reseller/links/'.$link->uuid)->assertNotFound();
+
+        app(ResellerService::class)->resume($link);
         app(ResellerService::class)->close($program);
 
         $this->getJson('/api/v1/reseller/links/'.$link->uuid)->assertNotFound();
-        $this->getJson('/api/v1/reseller/links/01ABCDEF0123456789ABCDEF01')->assertNotFound();
     }
 
     public function test_a_shop_manages_its_own_programmes_only(): void
     {
-        $owner = $this->fundedUser(0);
-        $other = User::factory()->create();
+        $owner = User::factory()->create();
+        $neighbour = User::factory()->create();
+        $reseller = User::factory()->create();
 
         $vendor = $this->shop($owner);
         $product = $this->product($vendor, 10000);
-        $program = $this->open($vendor, $product, 1000);
+        $program = $this->program($vendor, $product, 1000);
 
-        $foreignVendor = $this->shop($other);
-        $foreign = $this->open($foreignVendor, $this->product($foreignVendor, 8000), 500);
+        $foreignVendor = $this->shop($neighbour);
+        $foreign = $this->program($foreignVendor, $this->product($foreignVendor, 8000), 500);
+
+        app(ResellerService::class)->join($program, $reseller);
 
         Sanctum::actingAs($owner);
 
@@ -468,7 +621,10 @@ class ResellerCommissionTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data.programs')
             ->assertJsonPath('data.require_approval', false)
-            ->assertJsonPath('data.default_bps', 1000);
+            ->assertJsonPath('data.default_bps', 1000)
+            ->assertJsonPath('data.max_bps', 4000)
+            ->assertJsonPath('data.programs.0.product.id', $product->id)
+            ->assertJsonPath('data.programs.0.resellers', 1);
 
         $this->patchJson('/api/v1/vendor/reseller/'.$program->id, [
             'commission_bps' => 1500,
@@ -485,12 +641,23 @@ class ResellerCommissionTest extends TestCase
 
         $this->postJson('/api/v1/vendor/reseller/'.$foreign->id.'/close')->assertForbidden();
 
-        // A rate outside the platform band is refused rather than clamped.
+        // A rate outside the platform band is refused rather than quietly clamped.
         $this->patchJson('/api/v1/vendor/reseller/'.$program->id, ['commission_bps' => 9000])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('commission_bps');
+            ->assertJsonPath('error.code', 'validation_error')
+            ->assertJsonPath('error.details.commission_bps.0', 'Choose a commission between 2% and 40%.');
 
-        $this->assertSame(ResellerLink::STATUS_ACTIVE, $program->links()->firstOrFail()->refresh()->status);
+        $this->postJson('/api/v1/vendor/reseller', ['product_id' => $product->id, 'commission_bps' => 100])
+            ->assertUnprocessable()
+            ->assertJsonPath('error.details.commission_bps.0', 'Choose a commission between 2% and 40%.');
+
+        $this->postJson('/api/v1/vendor/reseller', ['product_id' => $this->product($foreignVendor, 500)->id])
+            ->assertUnprocessable()
+            ->assertJsonPath('error.details.product_id', fn ($value) => is_array($value) && $value !== []);
+
+        Sanctum::actingAs($reseller);
+
+        $this->getJson('/api/v1/vendor/reseller')->assertForbidden();
     }
 
     public function test_a_rate_change_reopens_the_review_queue_and_tells_the_sellers(): void
@@ -518,31 +685,36 @@ class ResellerCommissionTest extends TestCase
 
         $this->assertSame(ResellerProgram::STATUS_PENDING, $program->refresh()->status);
         $this->assertNull($program->reviewed_at);
+        $this->assertFalse($link->refresh()->isOpen());
+
         $this->assertDatabaseHas('user_notifications', [
             'user_id' => $reseller->id,
             'type' => 'reseller.program',
         ]);
-        $this->assertTrue($link->refresh()->isOpen() === false);
     }
 
     public function test_the_income_hub_offers_reselling_as_a_way_to_earn(): void
     {
-        $owner = User::factory()->create();
         $member = User::factory()->create();
 
-        $vendor = $this->shop($owner);
-        $product = $this->product($vendor, 10000);
-        $program = $this->open($vendor, $product, 1000);
-
-        app(ResellerService::class)->join($program, $member);
+        $vendor = $this->shop(User::factory()->create());
+        $program = $this->program($vendor, $this->product($vendor, 10000), 1000);
 
         Sanctum::actingAs($member);
 
-        $streams = collect($this->getJson('/api/v1/income/opportunities')->assertOk()->json('data.streams'));
+        $streams = collect($this->getJson('/api/v1/income/opportunities')->assertOk()->json('data'));
         $resell = $streams->firstWhere('key', 'resell');
 
         $this->assertNotNull($resell);
-        $this->assertSame('active', $resell['status']);
+        $this->assertSame('open', $resell['status']);
+        $this->assertSame('resell', $resell['action']);
         $this->assertSame(0, $resell['earned_30d']);
+
+        app(ResellerService::class)->join($program, $member);
+
+        $after = collect($this->getJson('/api/v1/income/opportunities')->assertOk()->json('data'))
+            ->firstWhere('key', 'resell');
+
+        $this->assertSame('active', $after['status']);
     }
 }

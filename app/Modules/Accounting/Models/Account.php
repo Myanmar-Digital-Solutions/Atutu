@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Models;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +38,8 @@ class Account extends Model
     public const DEBIT = 'debit';
 
     public const CREDIT = 'credit';
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'accounting_accounts';
 

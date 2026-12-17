@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "screen": "entry",
+  "title": { "en": "Word", "my": "ဝေါဟာရ" },
+  "params": { "id": { "required": true }, "term": {} },
+  "refresh": { "endpoint": "dictionary/{id}", "params": { "term": "$params.term" }, "path": "entry" },
+  "sections": [
+    {
+      "id": "head",
+      "component": "header",
+      "source": { "endpoint": "dictionary/{id}", "path": "entry" },
+      "title": "$data.word",
+      "subtitle": "$data.myanmar",
+      "caption": "$data.pronunciation · $data.part_of_speech",
+      "badge": "$data.category_label"
+    },
+    {
+      "id": "definition",
+      "component": "text",
+      "source": { "endpoint": "dictionary/{id}", "path": "entry" },
+      "label": { "en": "Meaning", "my": "အဓိပ္ပာယ်" },
+      "body": "$data.definition",
+      "copyable": true
+    },
+    {
+      "id": "example",
+      "component": "text",
+      "when": "$data.example != ''",
+      "source": { "endpoint": "dictionary/{id}", "path": "entry" },
+      "label": { "en": "Example", "my": "ဥပမာ" },
+      "body": "$data.example",
+      "note": "$data.example_myanmar"
+    },
+    {
+      "id": "synonyms",
+      "component": "chips",
+      "source": { "endpoint": "dictionary/{id}", "path": "entry.synonyms" },
+      "label": { "en": "Synonyms", "my": "အနက်တူ စကားလုံးများ" },
+      "item": { "label": "$item", "value": "$item" },
+      "onTap": { "action": "open", "screen": "entry", "params": { "term": "$item" } }
+    },
+    {
+      "id": "actions",
+      "component": "actions",
+      "buttons": [
+        {
+          "label": { "en": "Save", "my": "သိမ်းရန်" },
+          "action": "request",
+          "method": "POST",
+          "endpoint": "dictionary/{id}/favorite",
+          "then": "refresh",
+          "toast": { "en": "Saved", "my": "သိမ်းပြီး" }
+        },
+        {
+          "label": { "en": "Speak", "my": "အသံထွက်" },
+          "action": "speak",
+          "text": "$params.term"
+        }
+      ]
+    }
+  ]
+}

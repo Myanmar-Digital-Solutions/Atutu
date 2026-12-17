@@ -6,14 +6,14 @@ use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\Journal;
 use App\Modules\Accounting\Models\JournalLine;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteApps;
 use App\Modules\Suite\Support\SuiteContext;
+use App\Modules\Wallet\Support\Money;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use App\Modules\Wallet\Support\Money;
 
 /**
  * The only way anything enters the Books ledger.
@@ -59,7 +59,7 @@ class JournalService
 
         $postedOn = $this->assertPostingDate($workspace, $attributes['posted_on'] ?? now());
 
-        $journal = DB::transaction(function () use ($workspace, $attributes, $resolved, $postedOn): Journal {
+        $journal = BusinessSchema::transaction(function () use ($workspace, $attributes, $resolved, $postedOn): Journal {
             $journal = Journal::query()->create([
                 'workspace_id' => $workspace->id,
                 'posted_on' => $postedOn,
@@ -134,7 +134,7 @@ class JournalService
             'party' => $line->party_type === null ? null : $line->party,
         ])->all();
 
-        return DB::transaction(function () use ($workspace, $journal, $userId, $memo, $lines): Journal {
+        return BusinessSchema::transaction(function () use ($workspace, $journal, $userId, $memo, $lines): Journal {
             $reversal = $this->post($workspace, [
                 'posted_on' => now()->toDateString(),
                 'memo' => $memo ?: 'Reversal of '.$journal->reference,

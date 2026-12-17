@@ -52,7 +52,7 @@ class SuiteAccountingTest extends TestCase
             'workspace_id' => $workspace->id,
             'code' => ChartOfAccounts::REVENUE,
             'is_system' => true,
-        ]);
+        ], 'business');
     }
 
     public function test_an_agent_books_a_sale_but_only_a_manager_touches_the_chart(): void
@@ -110,7 +110,7 @@ class SuiteAccountingTest extends TestCase
             'source' => Journal::SOURCE_OPENING,
             'source_key' => 'party-'.$partyId,
             'status' => Journal::STATUS_POSTED,
-        ]);
+        ], 'business');
 
         $trial = $this->getJson($this->books('reports/trial-balance'))->assertOk()->json('data');
 
@@ -159,7 +159,7 @@ class SuiteAccountingTest extends TestCase
 
         $this->assertSame(Document::STATUS_DRAFT, $draft['status']);
         $this->assertNull($draft['journal_id']);
-        $this->assertDatabaseCount('accounting_journals', 0);
+        $this->assertDatabaseCount('accounting_journals', 0, 'business');
 
         // A draft is still editable, and its totals follow the lines.
         $edited = $this->patchJson($this->books('documents/'.$draft['id']), [
@@ -177,7 +177,7 @@ class SuiteAccountingTest extends TestCase
         $this->assertDatabaseHas('accounting_journals', [
             'source' => Journal::SOURCE_INVOICE,
             'source_key' => (string) $draft['id'],
-        ]);
+        ], 'business');
 
         $this->assertFieldError(
             $this->patchJson($this->books('documents/'.$draft['id']), ['notes' => 'an afterthought']),
@@ -305,7 +305,7 @@ class SuiteAccountingTest extends TestCase
         $partyId = $this->customer('Golden Valley');
         $document = $this->document(Document::KIND_INVOICE, $partyId, $this->chairsAndTables($this->taxRate('Sales 5%', 5)));
 
-        $note = $this->postJson($this->books('documents/'.$document['id']).'/credit-note', [
+        $note = $this->postJson($this->books('documents/'.$document['id']).'/note', [
             'amount' => 5000,
             'notes' => 'One chair returned',
         ])->assertCreated()->json('data');
@@ -438,7 +438,7 @@ class SuiteAccountingTest extends TestCase
 
         // An estimate is a promise, not a sale: nothing reaches the ledger.
         $this->assertNull($sent['journal_id']);
-        $this->assertDatabaseCount('accounting_journals', 0);
+        $this->assertDatabaseCount('accounting_journals', 0, 'business');
 
         $this->assertFieldError($this->postJson($this->books('documents/'.$estimate['id']).'/convert'), 'document');
 
@@ -799,6 +799,92 @@ class SuiteAccountingTest extends TestCase
         $this->deleteJson($this->books('tax-rates/'.$spareId))->assertOk();
 
         $this->assertSame($document['id'], Document::query()->where('workspace_id', $workspace->id)->sole()->id);
+    }
+
+    /**
+     * The strip over the document table ages what is owed. A draft is in the list
+     * and in its value, but it has no posting and so carries no balance, which is
+     * why it may never reach the ageing buckets.
+     */
+    public function test_the_document_list_ages_what_is_still_owed(): void
+    {
+        [, $owner] = $this->workspace();
+
+        Sanctum::actingAs($owner);
+
+        $partyId = $this->customer('Riverine Timber');
+
+        $stone = static fn (int $cost): array => [['description' => 'Teak beam', 'quantity' => 1, 'unit_price' => $cost]];
+
+        $this->document(Document::KIND_INVOICE, $partyId, $stone(10000), ['due_date' => now()->toDateString()]);
+        $this->document(Document::KIND_INVOICE, $partyId, $stone(20000), ['due_date' => now()->addDays(10)->toDateString()]);
+        $this->document(Document::KIND_INVOICE, $partyId, $stone(30000), ['due_date' => now()->subDays(5)->toDateString()]);
+        $this->document(Document::KIND_INVOICE, $partyId, $stone(90000), ['due_date' => now()->toDateString()], false);
+
+        $meta = $this->getJson($this->books('documents')
+            .'?from='.now()->startOfMonth()->toDateString()
+            .'&to='.now()->endOfMonth()->toDateString())->assertOk()->json('meta');
+
+        $this->assertSame(['amount' => 10000, 'documents' => 1], $meta['due_today']);
+        $this->assertSame(['amount' => 20000, 'documents' => 1], $meta['due_soon']);
+        $this->assertSame(['amount' => 30000, 'documents' => 1], $meta['overdue']);
+        $this->assertSame(60000, $meta['outstanding']);
+        $this->assertSame(150000, $meta['value']);
+        $this->assertSame(4, $meta['total']);
+    }
+
+    public function test_the_home_page_splits_a_debt_by_side_and_by_lateness(): void
+    {
+        [, $owner] = $this->workspace();
+        Sanctum::actingAs($owner);
+
+        $customer = $this->customer('Riverine Timber');
+        $vendor = $this->vendor('Bagan Steel');
+        $beam = static fn (int $cost): array => [['description' => 'Teak beam', 'quantity' => 1, 'unit_price' => $cost]];
+
+        $this->document(Document::KIND_INVOICE, $customer, $beam(30000), ['due_date' => now()->subDays(9)->toDateString()]);
+        $this->document(Document::KIND_INVOICE, $customer, $beam(5000), ['due_date' => now()->addDays(20)->toDateString()]);
+        $this->document(Document::KIND_BILL, $vendor, $beam(12000), ['due_date' => now()->subDays(3)->toDateString()]);
+
+        $home = $this->getJson($this->books())->assertOk()->json('data.dashboard');
+
+        // Two cards, not one combined figure: what is late on each side of the
+        // trade is what a merchant chases, and the other side is somebody else.
+        $this->assertSame(2, $home['receivable_unpaid']);
+        $this->assertSame(30000, $home['receivable_late']);
+        $this->assertSame(1, $home['payable_unpaid']);
+        $this->assertSame(12000, $home['payable_late']);
+        $this->assertSame(30000 + 5000, $home['receivable']);
+        $this->assertSame(12000, $home['payable']);
+    }
+
+    public function test_the_cash_line_ends_at_the_money_actually_held(): void
+    {
+        [, $owner] = $this->workspace();
+        Sanctum::actingAs($owner);
+
+        $home = $this->getJson($this->books())->assertOk()->json('data.dashboard');
+        $series = $home['cash_series'];
+
+        $this->assertCount(12, $series);
+        $this->assertSame(now()->format('Y-m'), end($series)['month']);
+
+        // The line is the ledger walked month by month, so its last point is the
+        // money held and its first movement starts from the opening figure.
+        $this->assertSame($home['money_held'], $home['cash_now']);
+        $this->assertSame($home['cash_now'], end($series)['cash']);
+        $this->assertSame($home['cash_opening'], $series[0]['cash'] - $series[0]['in'] + $series[0]['out']);
+
+        foreach ($series as $index => $point) {
+            if ($index === 0) {
+                continue;
+            }
+
+            $this->assertSame(
+                $series[$index - 1]['cash'] + $point['in'] - $point['out'],
+                $point['cash'],
+            );
+        }
     }
 
     /**

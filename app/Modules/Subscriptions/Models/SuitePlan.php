@@ -2,11 +2,14 @@
 
 namespace App\Modules\Subscriptions\Models;
 
+use App\Modules\Shared\Models\Concerns\KeepsPlatformConnection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SuitePlan extends Model
 {
+    use KeepsPlatformConnection;
+
     public const PERIOD_MONTHLY = 'monthly';
 
     public const PERIOD_QUARTERLY = 'quarterly';

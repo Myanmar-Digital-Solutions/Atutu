@@ -39,11 +39,11 @@ return new class extends Migration
         });
 
         if (
-            Schema::hasTable('accounting_payments')
-            && Schema::hasColumn('accounting_payments', 'bank_transaction_id')
+            Schema::connection('business')->hasTable('accounting_payments')
+            && Schema::connection('business')->hasColumn('accounting_payments', 'bank_transaction_id')
             && ! $this->hasBankTransactionForeignKey()
         ) {
-            Schema::table('accounting_payments', function (Blueprint $table): void {
+            Schema::connection('business')->table('accounting_payments', function (Blueprint $table): void {
                 $table->foreign('bank_transaction_id')->references('id')->on(self::BANK_TXN)->nullOnDelete();
             });
         }
@@ -52,10 +52,10 @@ return new class extends Migration
     public function down(): void
     {
         if (
-            Schema::hasTable('accounting_payments')
+            Schema::connection('business')->hasTable('accounting_payments')
             && $this->hasBankTransactionForeignKey()
         ) {
-            Schema::table('accounting_payments', function (Blueprint $table): void {
+            Schema::connection('business')->table('accounting_payments', function (Blueprint $table): void {
                 $table->dropForeign('accounting_payments_bank_transaction_id_foreign');
             });
         }

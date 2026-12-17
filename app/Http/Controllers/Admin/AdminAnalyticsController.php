@@ -14,6 +14,11 @@ class AdminAnalyticsController extends Controller
         $days = (int) $request->query('days', config('atutu.analytics.default_days', 7));
         $days = in_array($days, [7, 14, 30, 90], true) ? $days : 7;
 
+        $stickiness = $analytics->stickiness();
+        $funnel = $analytics->conversionFunnel($days);
+        $miniApps = $analytics->miniAppUsage($days);
+        $geo = $analytics->geography($days);
+
         return view('admin.analytics.index', [
             'days' => $days,
             'overview' => $analytics->overview($days),
@@ -21,6 +26,11 @@ class AdminAnalyticsController extends Controller
             'topProducts' => $analytics->topProducts(30),
             'orderStatuses' => $analytics->orderStatuses(),
             'paymentStatuses' => $analytics->paymentStatuses(),
+            'stickiness' => $stickiness,
+            'retention' => $analytics->retention(),
+            'funnel' => $funnel,
+            'miniApps' => $miniApps,
+            'geo' => $geo,
         ]);
     }
 }

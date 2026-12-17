@@ -329,6 +329,7 @@
                             </td>
                             <td>
                                 <div class="row-actions">
+                                    <a class="btn btn-sm btn-muted" href="{{ route('admin.miniapps.releases', ['slug' => $app->slug]) }}">Releases</a>
                                     <a class="btn btn-sm btn-muted" href="{{ route('admin.miniapps.apps', ['edit' => $app->id]) }}#app-form">Edit</a>
                                     <form method="POST" action="{{ route('admin.miniapps.apps.destroy', $app) }}" onsubmit="return confirm('Delete this mini app from the registry?');">
                                         @csrf

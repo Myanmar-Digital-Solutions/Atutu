@@ -58,7 +58,7 @@
                 </thead>
                 <tbody>
                     @forelse ($devices as $device)
-                        <tr>
+                        <tr data-href="{{ route('admin.devices.show', $device) }}">
                             <td>
                                 <div class="cell-main">
                                     <a href="{{ route('admin.devices.show', $device) }}">{{ $device->device_name ?: 'Device #'.$device->id }}</a>

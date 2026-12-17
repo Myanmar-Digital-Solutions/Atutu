@@ -166,7 +166,7 @@ class AdminDeliveryController extends Controller
 
         $this->applyDateRange($query, $request);
 
-        $rows = $paginate ? $query->paginate(25)->withQueryString() : $query->get();
+        $rows = $paginate ? $query->paginate(100)->withQueryString() : $query->get();
 
         $delivered = Delivery::query()->where('status', Delivery::STATUS_DELIVERED);
 

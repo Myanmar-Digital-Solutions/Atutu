@@ -27,7 +27,7 @@ final class JobsManifest extends AbstractMiniAppModule
 
     protected string $icon = 'work';
 
-    protected string $color = '#0B6BCB';
+    protected string $color = '#1D4ED8';
 
     protected int $position = 16;
 

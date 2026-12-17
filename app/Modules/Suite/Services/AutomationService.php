@@ -9,12 +9,12 @@ use App\Modules\Suite\Models\AutomationRun;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
 use App\Modules\Suite\Models\Tag;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\FilterGrammar;
 use App\Modules\Suite\Support\SuiteSubjects;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\ModelNotFoundException;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -266,7 +266,7 @@ class AutomationService
             default => Automation::OUTCOME_PARTIAL,
         };
 
-        DB::transaction(function () use ($workspace, $rule, $token, $subject, $outcome, $notes) {
+        BusinessSchema::transaction(function () use ($workspace, $rule, $token, $subject, $outcome, $notes) {
             AutomationRun::query()->create([
                 'workspace_id' => $workspace->id,
                 'automation_id' => $rule->id,

@@ -59,7 +59,7 @@ class AdminTradeController extends Controller
             ->when($sort === 'price', fn (Builder $q) => $q->orderByRaw('price IS NULL')->orderByDesc('price'))
             ->when($sort === 'ending', fn (Builder $q) => $q->orderByRaw('expires_at IS NULL')->orderBy('expires_at'))
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $scope = fn (): Builder => TradeListing::query()
@@ -128,7 +128,7 @@ class AdminTradeController extends Controller
 
         $inquiries = $this->applyDateRange($inquiries, $request, 'created_at')
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $statusCounts = TradeInquiry::query()
@@ -165,7 +165,7 @@ class AdminTradeController extends Controller
             ->groupBy('user_id')
             ->orderByDesc('listings_count')
             ->orderByDesc('user_id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $inquiryTotals = TradeInquiry::query()

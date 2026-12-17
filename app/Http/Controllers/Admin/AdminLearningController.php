@@ -119,7 +119,7 @@ class AdminLearningController extends Controller
             ->when($sort === 'revenue', fn (Builder $query) => $query->orderByDesc('revenue'))
             ->when($sort === 'price', fn (Builder $query) => $query->orderByDesc('price'))
             ->when($sort === 'newest', fn (Builder $query) => $query->orderByDesc('id'))
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -175,7 +175,7 @@ class AdminLearningController extends Controller
             ->when($search !== '', fn (Builder $query) => $query->matchingSearch($search))
             ->orderByDesc('taught_courses_count')
             ->orderByDesc('course_enrollments_count')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -247,7 +247,7 @@ class AdminLearningController extends Controller
 
         $enrollments = $this->applyDateRange($enrollments, $request, 'created_at')
             ->latest('id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [

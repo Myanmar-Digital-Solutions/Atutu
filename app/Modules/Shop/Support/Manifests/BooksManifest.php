@@ -9,7 +9,9 @@ use App\Modules\Shop\Models\Product;
 use App\Modules\Users\Models\User;
 
 /**
- * Books tile over the same digital storefront, filtered to ebooks.
+ * Books: a shelved storefront over ebook products, with its own reader, author
+ * directory and free-claim shelf. The Music app shares the catalogue but not the
+ * screens, because reading a book and playing a song are different errands.
  */
 final class BooksManifest extends AbstractMiniAppModule
 {
@@ -38,8 +40,14 @@ final class BooksManifest extends AbstractMiniAppModule
     public function links(): array
     {
         return [
-            'home' => MiniAppLink::make('home', 'digital-store', ['type'], 'Books', ['type' => Product::TYPE_EBOOK]),
-            'library' => MiniAppLink::make('library', 'library', ['order_id'], 'My books'),
+            'home' => MiniAppLink::make('home', 'books-home', label: 'Books'),
+            'shelf' => MiniAppLink::make('shelf', 'books-shelf', ['slug'], label: 'Shelf'),
+            'book' => MiniAppLink::make('book', 'book', ['id'], label: 'Book'),
+            'reader' => MiniAppLink::make('reader', 'book-reader', ['id', 'page'], label: 'Reader'),
+            'authors' => MiniAppLink::make('authors', 'books-authors', label: 'Authors'),
+            'author' => MiniAppLink::make('author', 'books-author', ['author'], label: 'Author'),
+            'library' => MiniAppLink::make('library', 'library', ['order_id'], label: 'My books'),
+            'publish' => MiniAppLink::make('publish', 'author-studio', label: 'Publish a book'),
         ];
     }
 

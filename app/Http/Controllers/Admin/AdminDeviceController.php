@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Concerns\InteractsWithAdminPanel;
 use App\Modules\Devices\Models\Device;
 use App\Modules\Devices\Models\DeviceEvent;
-use App\Modules\Devices\Models\DeviceLocation;
 use App\Modules\Security\Services\AuditLogger;
 use App\Modules\Shared\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
@@ -136,7 +135,7 @@ class AdminDeviceController extends Controller
         )
             ->latest('occurred_at')
             ->latest('id')
-            ->paginate(40)
+            ->paginate(100)
             ->withQueryString();
 
         $names = DeviceEvent::query()
@@ -219,7 +218,7 @@ class AdminDeviceController extends Controller
             ->when($to !== null, fn (Builder $query) => $query->where('occurred_at', '<=', $to->endOfDay()))
             ->latest('occurred_at')
             ->latest('id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $counts = $device->events()
@@ -262,7 +261,7 @@ class AdminDeviceController extends Controller
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('created_at'))
             ->when($sort === 'last_seen', fn (Builder $q) => $q->orderByDesc('last_seen_at'))
             ->orderByDesc('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $versions = Device::query()

@@ -7,8 +7,8 @@ use App\Modules\Accounting\Models\DocumentItem;
 use App\Modules\Accounting\Models\RecurringRule;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -77,7 +77,7 @@ class RecurringService
             ? $this->day($attributes['next_run_on'])
             : ($rule?->next_run_on ?? $start);
 
-        return DB::transaction(function () use ($workspace, $actor, $attributes, $rule, $template, $frequency, $start, $end, $limit, $next): RecurringRule {
+        return BusinessSchema::transaction(function () use ($workspace, $actor, $attributes, $rule, $template, $frequency, $start, $end, $limit, $next): RecurringRule {
             $row = $rule ?? new RecurringRule;
 
             $row->fill([
@@ -146,7 +146,7 @@ class RecurringService
             ? $rule->next_run_on->copy()
             : $asAt->copy();
 
-        $document = DB::transaction(function () use ($workspace, $actor, $rule, $template, $on, $asAt): Document {
+        $document = BusinessSchema::transaction(function () use ($workspace, $actor, $rule, $template, $on, $asAt): Document {
             // The template's own payment window is what repeats: a 30-day invoice
             // stays a 30-day invoice in April whether or not it was written in March.
             $terms = max(0, (int) ($template->party?->terms_days ?? 0));
@@ -165,15 +165,7 @@ class RecurringService
                 'reference' => $template->number,
                 'discount' => (int) $template->discount,
                 'notes' => $template->notes,
-            ], $template->items->map(static fn (DocumentItem $item): array => [
-                'item_id' => $item->item_id,
-                'description' => $item->description,
-                'unit' => $item->unit,
-                'quantity' => (float) $item->quantity,
-                'unit_price' => (int) $item->unit_price,
-                'tax_rate_id' => $item->tax_rate_id,
-                'expense_account_id' => $item->expense_account_id,
-            ])->all());
+            ], $template->items->map(static fn (DocumentItem $item): array => $item->asLine())->all());
 
             $document = $rule->auto_issue
                 ? $this->documents->issue($workspace, $document, $actor?->user_id)

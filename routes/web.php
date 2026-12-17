@@ -23,6 +23,8 @@ use App\Http\Controllers\Admin\AdminDiningController;
 use App\Http\Controllers\Admin\AdminDiscountController;
 use App\Http\Controllers\Admin\AdminDonationController;
 use App\Http\Controllers\Admin\AdminEconomyController;
+use App\Http\Controllers\Admin\AdminGamesController;
+use App\Http\Controllers\Admin\AdminHarvestController;
 use App\Http\Controllers\Admin\AdminHazardBulletinController;
 use App\Http\Controllers\Admin\AdminHireInvoiceController;
 use App\Http\Controllers\Admin\AdminHireMeController;
@@ -42,6 +44,7 @@ use App\Http\Controllers\Admin\AdminMarketPricesController;
 use App\Http\Controllers\Admin\AdminMembershipController;
 use App\Http\Controllers\Admin\AdminMindfulnessController;
 use App\Http\Controllers\Admin\AdminMingalarparController;
+use App\Http\Controllers\Admin\AdminMiniAppReleaseController;
 use App\Http\Controllers\Admin\AdminMiniAppsController;
 use App\Http\Controllers\Admin\AdminModuleSettingsController;
 use App\Http\Controllers\Admin\AdminMomentController;
@@ -51,6 +54,7 @@ use App\Http\Controllers\Admin\AdminPaymentController;
 use App\Http\Controllers\Admin\AdminPointBidController;
 use App\Http\Controllers\Admin\AdminPublicServicesController;
 use App\Http\Controllers\Admin\AdminPublisherController;
+use App\Http\Controllers\Admin\AdminRecordController;
 use App\Http\Controllers\Admin\AdminReportController;
 use App\Http\Controllers\Admin\AdminRestaurantController;
 use App\Http\Controllers\Admin\AdminSavingsController;
@@ -60,6 +64,7 @@ use App\Http\Controllers\Admin\AdminShortController;
 use App\Http\Controllers\Admin\AdminSuiteController;
 use App\Http\Controllers\Admin\AdminSystemController;
 use App\Http\Controllers\Admin\AdminTaxiController;
+use App\Http\Controllers\Admin\AdminTerritoryController;
 use App\Http\Controllers\Admin\AdminToursController;
 use App\Http\Controllers\Admin\AdminTradeAnalyticsController;
 use App\Http\Controllers\Admin\AdminTradeController;
@@ -82,9 +87,14 @@ use App\Http\Controllers\Partner\PartnerAuthController;
 use App\Http\Controllers\Partner\SettingsController;
 use App\Http\Controllers\PublicRestaurantController;
 use App\Modules\Accounting\Http\Controllers\PortalPageController;
+use App\Modules\Assistant\Http\Controllers\AssistantWebController;
 use App\Modules\Auth\Http\Controllers\PortalPasswordResetController;
 use App\Modules\Delivery\Http\Controllers\DeliveryProofController;
+use App\Modules\Notifications\Http\Controllers\BackOfficeNotificationController;
+use App\Modules\Suite\Http\Controllers\SuiteWebController;
+use App\Modules\Suite\Http\Controllers\SuiteWebEntryController;
 use App\Modules\Taxi\Http\Controllers\TaxiInvoiceController as TaxiInvoiceShareController;
+use App\Modules\Territory\Http\Controllers\AgentConsoleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect(rtrim((string) config('app.url'), '/').'/web/'));
@@ -113,6 +123,127 @@ Route::get('delivery/proofs/{proof}', [DeliveryProofController::class, 'show'])
 // portal API for the account, so a saved copy of this HTML is worth nothing.
 Route::get('portal/books', [PortalPageController::class, 'page'])
     ->name('suite.portal.books');
+
+/*
+ * The bell on a desk surface. One inbox per signed-in person, whatever they are sitting
+ * at, so the same three endpoints are installed at every desk prefix behind that prefix's
+ * own gate. The surface tag decides only which page a row links into: the rows are always
+ * the person's own, and the socket ping that makes the bell fetch them arrives on their own
+ * channel either way. A locked suite workspace still gets an inbox, because a licence gates
+ * the apps and not the notices.
+ */
+foreach ([
+    ['admin', ['auth', 'admin']],
+    ['merchant', ['auth', 'merchant']],
+    ['partner', ['auth', 'partner']],
+    ['suite', ['auth']],
+] as [$bellSurface, $bellGate]) {
+    Route::middleware($bellGate)->prefix($bellSurface)->name($bellSurface.'.')
+        ->group(function () use ($bellSurface): void {
+            Route::get('notifications/inbox', [BackOfficeNotificationController::class, 'index'])
+                ->defaults('surface', $bellSurface)
+                ->name('notifications.inbox');
+            Route::post('notifications/read-all', [BackOfficeNotificationController::class, 'readAll'])
+                ->defaults('surface', $bellSurface)
+                ->name('notifications.read_all');
+            Route::post('notifications/{notification}/read', [BackOfficeNotificationController::class, 'read'])
+                ->whereNumber('notification')
+                ->defaults('surface', $bellSurface)
+                ->name('notifications.read');
+        });
+}
+
+/*
+ * The other half of the hand-off from a desk that holds a bearer token — the web
+ * shell, the mobile app — into the browser suite. It sits outside the auth group
+ * because the ticket, not a session, is the credential here, and it is spent on
+ * the way in: the same address asked for twice gets the sign-in door, never a
+ * second session. Only a session route can start one, which is why the token side
+ * of the exchange lives at POST /api/v1/suite/web-entry.
+ */
+Route::get('suite/entry/{ticket}', [SuiteWebEntryController::class, 'show'])
+    ->where('ticket', '[a-f0-9]{64}')
+    ->middleware('throttle:suite-entry')
+    ->name('suite.entry');
+
+/*
+ * The Business Suite in a browser: the launcher a workspace opens on and the
+ * seats and switches that run it. These are separate from /api/v1/suite because
+ * the API answers to a mobile-ability token while a person at a desk holds only
+ * a signed-in session. Both run the tenant, the entitlement and the role floor
+ * through the same services, so a screen cannot show what the API would refuse.
+ */
+Route::middleware('auth')->prefix('suite')->name('suite.')->group(function () {
+    // Before a workspace exists there is no tenant to gate on, so these two sit
+    // outside suite.web rather than teaching it to tolerate a missing seat.
+    Route::get('create', [SuiteWebController::class, 'create'])->name('create');
+    Route::post('create', [SuiteWebController::class, 'store'])->name('store');
+
+    Route::middleware('suite.web')->group(function () {
+        Route::get('/', [SuiteWebController::class, 'home'])->name('home');
+
+        Route::get('organization', [SuiteWebController::class, 'organization'])->name('organization');
+        Route::patch('organization', [SuiteWebController::class, 'updateOrganization'])->name('organization.update');
+
+        Route::get('members', [SuiteWebController::class, 'members'])->name('members');
+        Route::post('members', [SuiteWebController::class, 'invite'])
+            ->middleware('dedupe')->name('members.invite');
+        Route::patch('members/{member}', [SuiteWebController::class, 'updateMember'])
+            ->whereNumber('member')->name('members.update');
+        Route::patch('members/{member}/apps', [SuiteWebController::class, 'updateMemberApps'])
+            ->whereNumber('member')->name('members.apps');
+        Route::delete('members/{member}', [SuiteWebController::class, 'removeMember'])
+            ->whereNumber('member')->name('members.remove');
+
+        // The whole promise list, searchable — the rail's Apps entry.
+        Route::get('apps', [SuiteWebController::class, 'apps'])->name('apps');
+
+        Route::post('apps/{app}/toggle', [SuiteWebController::class, 'toggleApp'])
+            ->where('app', '[a-z-]+')->name('app.toggle');
+        Route::post('apps/{app}/favorite', [SuiteWebController::class, 'toggleFavorite'])
+            ->where('app', '[a-z-]+')->middleware('throttle:60,1')->name('app.favorite');
+
+        // The bill stays reachable while every app is closed: a plan is what lifts
+        // the paywall, so gating it behind an app the plan sells would be circular.
+        Route::get('plans', [SuiteWebController::class, 'plans'])->name('plans');
+        Route::post('plans/{plan}/subscribe', [SuiteWebController::class, 'subscribe'])
+            ->whereNumber('plan')->middleware(['throttle:payments', 'dedupe'])->name('plans.subscribe');
+        Route::post('subscription/renew', [SuiteWebController::class, 'renew'])
+            ->middleware(['throttle:payments', 'dedupe'])->name('subscription.renew');
+        Route::post('subscription/cancel', [SuiteWebController::class, 'cancel'])
+            ->middleware('dedupe')->name('subscription.cancel');
+
+        Route::get('settings/{app}', [SuiteWebController::class, 'settings'])
+            ->where('app', '[a-z-]+')->name('settings');
+        Route::patch('settings/{app}', [SuiteWebController::class, 'updateSettings'])
+            ->where('app', '[a-z-]+')->name('settings.update');
+
+        Route::get('app/{app}', [SuiteWebController::class, 'app'])
+            ->where('app', '[a-z-]+')->name('app');
+        Route::get('app/{app}/{page}', [SuiteWebController::class, 'app'])
+            ->where(['app' => '[a-z-]+', 'page' => '[a-z0-9-]+'])->name('app.page');
+        Route::get('app/{app}/{page}/{record}', [SuiteWebController::class, 'app'])
+            ->where(['app' => '[a-z-]+', 'page' => '[a-z0-9-]+', 'record' => '[0-9]+'])->name('app.record');
+
+        // An app that is promised but not built gets its own honest home. The segment
+        // is not called {app} on purpose: suite.web reads that name to run the
+        // entitlement gate, and a promise has no entitlement to clear yet.
+        Route::get('preview/{promise}', [SuiteWebController::class, 'preview'])
+            ->where('promise', '[a-z-]+')->name('preview');
+
+        // The built-in guide. No {app} segment on purpose: `suite.web` runs the
+        // entitlement gate only when it sees one, and a person who cannot afford
+        // the apps still needs to be told how the suite works. The answers come
+        // from this codebase, so none of them can leak a tenant's data further
+        // than the seat that asked.
+        Route::get('helper', [AssistantWebController::class, 'show'])->name('helper');
+        Route::post('helper/ask', [AssistantWebController::class, 'ask'])
+            // Throttled, not deduped: asking the same question twice in a row is
+            // how a person checks whether a figure has moved.
+            ->middleware('throttle:40,1')->name('helper.ask');
+        Route::delete('helper/thread', [AssistantWebController::class, 'clear'])->name('helper.clear');
+    });
+});
 
 Route::prefix('merchant')->name('merchant.')->group(function () {
     Route::get('login', [MerchantAuthController::class, 'showLoginForm'])->name('login');
@@ -221,6 +352,40 @@ Route::prefix('partner')->name('partner.')->group(function () {
     });
 });
 
+/*
+ * The exclusive representative surface (ကိုယ်စားလှယ် အပိုင်စား).
+ *
+ * Applying sits outside the agent gate on purpose: asking for a township is the one
+ * thing a person without a territory can do, and gating it would turn
+ * EnsureTerritoryAgent's redirect straight back into itself.
+ */
+Route::middleware('auth')->prefix('agent')->name('agent.')->group(function () {
+    Route::get('apply', [AgentConsoleController::class, 'apply'])->name('apply');
+    Route::post('apply', [AgentConsoleController::class, 'submit'])
+        ->middleware('dedupe')->name('apply.store');
+
+    Route::middleware('territory.agent')->group(function () {
+        Route::get('/', [AgentConsoleController::class, 'dashboard'])->name('home');
+        Route::get('territory', [AgentConsoleController::class, 'territory'])->name('territory');
+
+        Route::get('book', [AgentConsoleController::class, 'book'])->name('book');
+        Route::post('book', [AgentConsoleController::class, 'record'])
+            ->middleware('dedupe')->name('book.store');
+        Route::patch('book/{link}', [AgentConsoleController::class, 'revise'])
+            ->whereNumber('link')->middleware('dedupe')->name('book.update');
+        Route::delete('book/{link}', [AgentConsoleController::class, 'archive'])
+            ->whereNumber('link')->middleware('dedupe')->name('book.archive');
+
+        Route::get('fence', [AgentConsoleController::class, 'fence'])->name('fence');
+
+        Route::get('requests', [AgentConsoleController::class, 'requests'])->name('requests');
+        Route::post('requests', [AgentConsoleController::class, 'ask'])
+            ->middleware('dedupe')->name('requests.store');
+        Route::patch('requests/{change}/withdraw', [AgentConsoleController::class, 'withdraw'])
+            ->whereNumber('change')->middleware('dedupe')->name('requests.withdraw');
+    });
+});
+
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('login', [AdminAuthController::class, 'showLoginForm'])->name('login');
     Route::post('login', [AdminAuthController::class, 'login'])
@@ -250,6 +415,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', AdminDashboardController::class)->name('dashboard');
         Route::get('analytics', AdminAnalyticsController::class)->name('analytics.index');
 
+        // One detail view for record rows that have no page of their own. The
+        // row click asks for ?fragment=1 and gets just the drawer body.
+        Route::get('records/{record}/{id}', [AdminRecordController::class, 'show'])
+            ->where('record', '[a-z\-]+')
+            ->whereNumber('id')
+            ->name('records.show');
+
         // Module settings pages share one controller. Each route supplies the
         // settings group to edit and the module whose tab bar is rendered.
         foreach ([
@@ -261,6 +433,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             'conversations' => 'conversations',
             'devices' => 'devices',
             'donations' => 'donations',
+            'grabit' => 'grabit',
+            'harvest' => 'harvest',
             'hireme' => 'hireme',
             'learning' => 'learning',
             'locations' => 'locations',
@@ -382,6 +556,77 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->whereNumber('withdrawal')
             ->middleware('dedupe')
             ->name('approvals.withdrawals.reject');
+        Route::post('approvals/reseller/programs/{program}/approve', [AdminApprovalController::class, 'approveProgram'])
+            ->whereNumber('program')
+            ->middleware('dedupe')
+            ->name('approvals.reseller.programs.approve');
+        Route::post('approvals/reseller/programs/{program}/reject', [AdminApprovalController::class, 'rejectProgram'])
+            ->whereNumber('program')
+            ->middleware('dedupe')
+            ->name('approvals.reseller.programs.reject');
+        Route::post('approvals/reseller/commissions/{earning}/release', [AdminApprovalController::class, 'releaseCommission'])
+            ->whereNumber('earning')
+            ->middleware('dedupe')
+            ->name('approvals.reseller.commissions.release');
+        Route::post('approvals/reseller/commissions/{earning}/void', [AdminApprovalController::class, 'voidCommission'])
+            ->whereNumber('earning')
+            ->middleware('dedupe')
+            ->name('approvals.reseller.commissions.void');
+        Route::post('approvals/gigs/{gig}/approve', [AdminApprovalController::class, 'approveGig'])
+            ->whereNumber('gig')
+            ->middleware('dedupe')
+            ->name('approvals.gigs.approve');
+        Route::post('approvals/gigs/{gig}/reject', [AdminApprovalController::class, 'rejectGig'])
+            ->whereNumber('gig')
+            ->middleware('dedupe')
+            ->name('approvals.gigs.reject');
+        Route::post('approvals/gigs/{gig}/settle', [AdminApprovalController::class, 'settleGig'])
+            ->whereNumber('gig')
+            ->middleware('dedupe')
+            ->name('approvals.gigs.settle');
+
+        Route::get('harvest', [AdminHarvestController::class, 'index'])->name('harvest.index');
+        Route::get('harvest/sources', [AdminHarvestController::class, 'sources'])->name('harvest.sources');
+        Route::get('harvest/sources/create', [AdminHarvestController::class, 'createSource'])->name('harvest.sources.create');
+        Route::post('harvest/sources', [AdminHarvestController::class, 'storeSource'])
+            ->middleware('dedupe')
+            ->name('harvest.sources.store');
+        Route::get('harvest/sources/{source}', [AdminHarvestController::class, 'showSource'])
+            ->whereNumber('source')
+            ->name('harvest.sources.show');
+        Route::get('harvest/sources/{source}/edit', [AdminHarvestController::class, 'editSource'])
+            ->whereNumber('source')
+            ->name('harvest.sources.edit');
+        Route::put('harvest/sources/{source}', [AdminHarvestController::class, 'updateSource'])
+            ->whereNumber('source')
+            ->middleware('dedupe')
+            ->name('harvest.sources.update');
+        Route::post('harvest/sources/{source}/toggle', [AdminHarvestController::class, 'toggleSource'])
+            ->whereNumber('source')
+            ->middleware('dedupe')
+            ->name('harvest.sources.toggle');
+        Route::delete('harvest/sources/{source}', [AdminHarvestController::class, 'destroySource'])
+            ->whereNumber('source')
+            ->middleware('dedupe')
+            ->name('harvest.sources.destroy');
+        Route::post('harvest/sources/{source}/run', [AdminHarvestController::class, 'runNow'])
+            ->whereNumber('source')
+            ->middleware('dedupe')
+            ->name('harvest.sources.run');
+        Route::get('harvest/items/{item}', [AdminHarvestController::class, 'show'])
+            ->whereNumber('item')
+            ->name('harvest.show');
+        Route::post('harvest/items/{item}/approve', [AdminHarvestController::class, 'approve'])
+            ->whereNumber('item')
+            ->middleware('dedupe')
+            ->name('harvest.approve');
+        Route::post('harvest/items/{item}/reject', [AdminHarvestController::class, 'reject'])
+            ->whereNumber('item')
+            ->middleware('dedupe')
+            ->name('harvest.reject');
+        Route::post('harvest/bulk', [AdminHarvestController::class, 'bulk'])
+            ->middleware('dedupe')
+            ->name('harvest.bulk');
 
         Route::get('payments', [AdminPaymentController::class, 'index'])->name('payments.index');
         Route::get('payments/export', [AdminPaymentController::class, 'exportList'])->name('payments.export');
@@ -395,6 +640,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('payments/{payment}/refund', [AdminPaymentController::class, 'refund'])
             ->middleware('dedupe')
             ->name('payments.refund');
+        Route::post('payments/settlements/{settlement}/retry', [AdminPaymentController::class, 'retrySettlement'])
+            ->whereNumber('settlement')
+            ->middleware('dedupe')
+            ->name('payments.settlements.retry');
 
         Route::get('ads', [AdminAdCampaignController::class, 'index'])->name('ads.index');
         Route::get('ads/export', [AdminAdCampaignController::class, 'exportList'])->name('ads.export');
@@ -1067,8 +1316,29 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->whereNumber('claim')->middleware('dedupe')->name('lost-found.claims.resolve');
 
         Route::get('suite', [AdminSuiteController::class, 'index'])->name('suite.index');
+        Route::get('suite/person/{user}', [AdminSuiteController::class, 'user'])
+            ->whereNumber('user')->name('suite.user');
         Route::get('suite/{workspace}', [AdminSuiteController::class, 'show'])
             ->whereNumber('workspace')->name('suite.show');
+        Route::patch('suite/{workspace}', [AdminSuiteController::class, 'update'])
+            ->whereNumber('workspace')->middleware('dedupe')->name('suite.update');
+        Route::post('suite/{workspace}/plan', [AdminSuiteController::class, 'grantPlan'])
+            ->whereNumber('workspace')->middleware('dedupe')->name('suite.plan.grant');
+        Route::delete('suite/{workspace}/plan', [AdminSuiteController::class, 'cancelPlan'])
+            ->whereNumber('workspace')->name('suite.plan.cancel');
+        Route::post('suite/{workspace}/status', [AdminSuiteController::class, 'updateStatus'])
+            ->whereNumber('workspace')->middleware('dedupe')->name('suite.status');
+        Route::post('suite/{workspace}/apps/{app}/toggle', [AdminSuiteController::class, 'toggleApp'])
+            ->whereNumber('workspace')->where('app', '[a-z\-]+')
+            ->middleware('dedupe')->name('suite.apps.toggle');
+        Route::post('suite/seats', [AdminSuiteController::class, 'storeMember'])
+            ->middleware('dedupe')->name('suite.seats.store');
+        Route::patch('suite/members/{member}', [AdminSuiteController::class, 'updateMember'])
+            ->whereNumber('member')->middleware('dedupe')->name('suite.members.update');
+        Route::patch('suite/members/{member}/apps', [AdminSuiteController::class, 'updateMemberApps'])
+            ->whereNumber('member')->middleware('dedupe')->name('suite.members.apps');
+        Route::delete('suite/members/{member}', [AdminSuiteController::class, 'destroyMember'])
+            ->whereNumber('member')->name('suite.members.destroy');
 
         Route::get('awards', [AdminAwardsController::class, 'index'])->name('awards.index');
         Route::post('awards/editions', [AdminAwardsController::class, 'store'])
@@ -1147,6 +1417,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('shorts/{short}/comments/{comment}', [AdminShortController::class, 'deleteComment'])
             ->whereNumber('short')->whereNumber('comment')->middleware('dedupe')->name('shorts.comments.destroy');
 
+        Route::get('games', [AdminGamesController::class, 'index'])->name('games.index');
+        Route::get('games/scores', [AdminGamesController::class, 'scores'])->name('games.scores');
+        Route::post('games/scores/{score}/review', [AdminGamesController::class, 'review'])
+            ->whereNumber('score')->middleware('dedupe')->name('games.scores.review');
+        Route::post('games', [AdminGamesController::class, 'store'])
+            ->middleware('dedupe')->name('games.store');
+        Route::get('games/{game}', [AdminGamesController::class, 'show'])
+            ->whereNumber('game')->name('games.show');
+        Route::patch('games/{game}', [AdminGamesController::class, 'update'])
+            ->whereNumber('game')->name('games.update');
+        Route::post('games/{game}/status', [AdminGamesController::class, 'status'])
+            ->whereNumber('game')->middleware('dedupe')->name('games.status');
+        Route::post('games/{game}/door', [AdminGamesController::class, 'door'])
+            ->whereNumber('game')->middleware('dedupe')->name('games.door');
+        Route::post('games/{game}/board', [AdminGamesController::class, 'board'])
+            ->whereNumber('game')->middleware('dedupe')->name('games.board');
+        Route::post('games/{game}/feature', [AdminGamesController::class, 'feature'])
+            ->whereNumber('game')->middleware('dedupe')->name('games.feature');
+        Route::delete('games/{game}', [AdminGamesController::class, 'destroy'])
+            ->whereNumber('game')->middleware('dedupe')->name('games.destroy');
+
         Route::get('marketplace', [AdminMarketplaceController::class, 'index'])->name('marketplace.index');
         Route::get('marketplace/listings', [AdminMarketplaceController::class, 'listings'])->name('marketplace.listings');
         Route::get('marketplace/listings/export', [AdminMarketplaceController::class, 'exportListings'])->name('marketplace.listings.export');
@@ -1187,14 +1478,29 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->whereNumber('app')->middleware('dedupe')->name('miniapps.apps.move');
         Route::delete('mini-apps/apps/{app}', [AdminMiniAppsController::class, 'destroyApp'])
             ->whereNumber('app')->middleware('dedupe')->name('miniapps.apps.destroy');
+        Route::get('mini-apps/releases', [AdminMiniAppReleaseController::class, 'releases'])->name('miniapps.releases');
+        Route::patch('mini-apps/releases/{release}/publish', [AdminMiniAppReleaseController::class, 'publish'])
+            ->whereNumber('release')->middleware('dedupe')->name('miniapps.releases.publish');
+        Route::patch('mini-apps/releases/{release}/retire', [AdminMiniAppReleaseController::class, 'retire'])
+            ->whereNumber('release')->middleware('dedupe')->name('miniapps.releases.retire');
+        Route::patch('mini-apps/releases/{release}/rollout', [AdminMiniAppReleaseController::class, 'rollout'])
+            ->whereNumber('release')->middleware('dedupe')->name('miniapps.releases.rollout');
+        Route::patch('mini-apps/releases/{release}/channel', [AdminMiniAppReleaseController::class, 'channel'])
+            ->whereNumber('release')->middleware('dedupe')->name('miniapps.releases.channel');
+        Route::post('mini-apps/releases/{release}/verify', [AdminMiniAppReleaseController::class, 'verify'])
+            ->whereNumber('release')->middleware('dedupe')->name('miniapps.releases.verify');
         Route::get('mini-apps/businesses', [AdminMiniAppsController::class, 'businesses'])->name('miniapps.businesses');
         Route::get('mini-apps/businesses/export', [AdminMiniAppsController::class, 'exportBusinesses'])->name('miniapps.businesses.export');
         Route::get('mini-apps/businesses/{business}', [AdminMiniAppsController::class, 'showBusiness'])
             ->whereNumber('business')->name('miniapps.businesses.show');
         Route::post('mini-apps/businesses/{business}/toggle', [AdminMiniAppsController::class, 'toggleBusiness'])
             ->whereNumber('business')->middleware('dedupe')->name('miniapps.businesses.toggle');
-        Route::post('mini-apps/businesses/{business}/venue', [AdminMiniAppsController::class, 'linkVenue'])
-            ->whereNumber('business')->middleware('dedupe')->name('miniapps.businesses.venue');
+        Route::patch('mini-apps/businesses/{business}', [AdminMiniAppsController::class, 'updateBusiness'])
+            ->whereNumber('business')->middleware('dedupe')->name('miniapps.businesses.update');
+        Route::post('mini-apps/businesses/{business}/verify', [AdminMiniAppsController::class, 'verifyBusiness'])
+            ->whereNumber('business')->middleware('dedupe')->name('miniapps.businesses.verify');
+        Route::post('mini-apps/businesses/{business}/reviews/{review}', [AdminMiniAppsController::class, 'moderateBusinessReview'])
+            ->whereNumber(['business', 'review'])->middleware('dedupe')->name('miniapps.businesses.reviews.moderate');
         Route::post('mini-apps/businesses/{business}/restore', [AdminMiniAppsController::class, 'restoreBusiness'])
             ->whereNumber('business')->middleware('dedupe')->name('miniapps.businesses.restore');
         Route::delete('mini-apps/businesses/{business}', [AdminMiniAppsController::class, 'destroyBusiness'])
@@ -1213,6 +1519,54 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->whereNumber('area')->middleware('dedupe')->name('miniapps.areas.toggle');
         Route::delete('mini-apps/areas/{area}', [AdminMiniAppsController::class, 'destroyArea'])
             ->whereNumber('area')->middleware('dedupe')->name('miniapps.areas.destroy');
+
+        /*
+         * Territory: the ladder the country is cut into, who holds each rung, and
+         * what is waiting for a decision. Deletion is folded into the update route
+         * behind a `delete` flag, because a territory row is an appointment's ground
+         * and the guards that refuse it belong beside the ones that save it.
+         */
+        Route::get('territory/divisions', [AdminTerritoryController::class, 'divisions'])->name('territory.divisions');
+        Route::post('territory/divisions', [AdminTerritoryController::class, 'storeDivision'])
+            ->middleware('dedupe')->name('territory.divisions.store');
+        Route::patch('territory/divisions/{division}', [AdminTerritoryController::class, 'updateDivision'])
+            ->whereNumber('division')->middleware('dedupe')->name('territory.divisions.update');
+        Route::patch('territory/divisions/{division}/toggle', [AdminTerritoryController::class, 'toggleDivision'])
+            ->whereNumber('division')->middleware('dedupe')->name('territory.divisions.toggle');
+        Route::get('territory/agents', [AdminTerritoryController::class, 'agents'])->name('territory.agents');
+        Route::post('territory/agents', [AdminTerritoryController::class, 'appoint'])
+            ->middleware('dedupe')->name('territory.agents.appoint');
+        Route::patch('territory/agents/{agent}/suspend', [AdminTerritoryController::class, 'suspend'])
+            ->whereNumber('agent')->middleware('dedupe')->name('territory.agents.suspend');
+        Route::patch('territory/agents/{agent}/reinstate', [AdminTerritoryController::class, 'reinstate'])
+            ->whereNumber('agent')->middleware('dedupe')->name('territory.agents.reinstate');
+        Route::get('territory/applications', [AdminTerritoryController::class, 'applications'])->name('territory.applications');
+        Route::patch('territory/applications/{agent}/approve', [AdminTerritoryController::class, 'approve'])
+            ->whereNumber('agent')->middleware('dedupe')->name('territory.applications.approve');
+        Route::patch('territory/applications/{agent}/reject', [AdminTerritoryController::class, 'reject'])
+            ->whereNumber('agent')->middleware('dedupe')->name('territory.applications.reject');
+
+        /*
+         * Fences: the outline each rung of the ladder really covers. Drawing is a
+         * PATCH on the territory it belongs to, because a fence without a territory
+         * is a shape on a map and nothing else.
+         */
+        Route::get('territory/boundaries', [AdminTerritoryController::class, 'boundaries'])->name('territory.boundaries');
+        Route::patch('territory/boundaries/{division}', [AdminTerritoryController::class, 'saveBoundary'])
+            ->whereNumber('division')->middleware('dedupe')->name('territory.boundaries.save');
+        Route::delete('territory/boundaries/{division}', [AdminTerritoryController::class, 'clearBoundary'])
+            ->whereNumber('division')->middleware('dedupe')->name('territory.boundaries.clear');
+
+        /*
+         * The queue of what representatives were refused and asked for instead.
+         * Carrying out a removal is its own route: the approval is one person's
+         * decision, the deletion is a second action.
+         */
+        Route::get('territory/requests', [AdminTerritoryController::class, 'requests'])->name('territory.requests');
+        Route::patch('territory/requests/{change}/decide', [AdminTerritoryController::class, 'decideRequest'])
+            ->whereNumber('change')->middleware('dedupe')->name('territory.requests.decide');
+        Route::patch('territory/requests/{change}/carry-out', [AdminTerritoryController::class, 'carryOutRequest'])
+            ->whereNumber('change')->middleware('dedupe')->name('territory.requests.carry');
         Route::get('mini-apps/bus-routes', [AdminMiniAppsController::class, 'busRoutes'])->name('miniapps.bus-routes');
         Route::get('mini-apps/bus-routes/export', [AdminMiniAppsController::class, 'exportBusRoutes'])
             ->name('miniapps.bus-routes.export');
@@ -1425,6 +1779,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('dining.reservations.complete');
 
         Route::get('cinema', [AdminCinemaController::class, 'index'])->name('cinema.index');
+        Route::get('cinema/venues', [AdminCinemaController::class, 'venues'])->name('cinema.venues');
+        Route::get('cinema/movies', [AdminCinemaController::class, 'movies'])->name('cinema.movies');
+        Route::get('cinema/showtimes', [AdminCinemaController::class, 'showtimes'])->name('cinema.showtimes');
+        Route::get('cinema/sales', [AdminCinemaController::class, 'sales'])->name('cinema.sales');
+        Route::get('cinema/tickets', [AdminCinemaController::class, 'tickets'])->name('cinema.tickets');
         Route::post('cinema/venues', [AdminCinemaController::class, 'storeVenue'])
             ->middleware('dedupe')
             ->name('cinema.venues.store');
@@ -1467,9 +1826,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('cinema.orders.refund');
 
         Route::get('tours', [AdminToursController::class, 'index'])->name('tours.index');
+        Route::get('tours/export', [AdminToursController::class, 'export'])->name('tours.export');
         Route::post('tours', [AdminToursController::class, 'storeTour'])
             ->middleware('dedupe')
             ->name('tours.store');
+        Route::put('tours/{tour}', [AdminToursController::class, 'updateTour'])
+            ->whereNumber('tour')
+            ->middleware('dedupe')
+            ->name('tours.update');
         Route::post('tours/{tour}/status', [AdminToursController::class, 'tourStatus'])
             ->whereNumber('tour')
             ->middleware('dedupe')
@@ -1477,6 +1841,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('tours/departures', [AdminToursController::class, 'storeDeparture'])
             ->middleware('dedupe')
             ->name('tours.departures.store');
+        Route::put('tours/departures/{departure}', [AdminToursController::class, 'updateDeparture'])
+            ->whereNumber('departure')
+            ->middleware('dedupe')
+            ->name('tours.departures.update');
+        Route::post('tours/departures/{departure}/cancel', [AdminToursController::class, 'cancelDeparture'])
+            ->whereNumber('departure')
+            ->middleware('dedupe')
+            ->name('tours.departures.cancel');
         Route::post('tours/departures/{departure}/status', [AdminToursController::class, 'departureStatus'])
             ->whereNumber('departure')
             ->middleware('dedupe')

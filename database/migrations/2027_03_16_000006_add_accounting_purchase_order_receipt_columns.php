@@ -16,16 +16,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('accounting_document_items')) {
+        if (! Schema::connection('business')->hasTable('accounting_document_items')) {
             return;
         }
 
-        Schema::table('accounting_document_items', function (Blueprint $table): void {
-            if (! Schema::hasColumn('accounting_document_items', 'received_quantity')) {
+        Schema::connection('business')->table('accounting_document_items', function (Blueprint $table): void {
+            if (! Schema::connection('business')->hasColumn('accounting_document_items', 'received_quantity')) {
                 $table->decimal('received_quantity', 14, 3)->default(0)->after('quantity');
             }
 
-            if (! Schema::hasColumn('accounting_document_items', 'received_on')) {
+            if (! Schema::connection('business')->hasColumn('accounting_document_items', 'received_on')) {
                 $table->date('received_on')->nullable()->after('received_quantity');
             }
         });
@@ -33,13 +33,13 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (! Schema::hasTable('accounting_document_items')) {
+        if (! Schema::connection('business')->hasTable('accounting_document_items')) {
             return;
         }
 
-        Schema::table('accounting_document_items', function (Blueprint $table): void {
+        Schema::connection('business')->table('accounting_document_items', function (Blueprint $table): void {
             foreach (['received_on', 'received_quantity'] as $column) {
-                if (Schema::hasColumn('accounting_document_items', $column)) {
+                if (Schema::connection('business')->hasColumn('accounting_document_items', $column)) {
                     $table->dropColumn($column);
                 }
             }

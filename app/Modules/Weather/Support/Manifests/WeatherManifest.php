@@ -2,6 +2,7 @@
 
 namespace App\Modules\Weather\Support\Manifests;
 
+use App\Modules\MiniApps\Support\Bundle\BundleTier;
 use App\Modules\MiniApps\Support\Manifest\AbstractMiniAppModule;
 use App\Modules\MiniApps\Support\Manifest\MiniAppLink;
 use App\Modules\MiniApps\Support\StatusTone;
@@ -24,11 +25,18 @@ final class WeatherManifest extends AbstractMiniAppModule
 
     protected string $icon = 'warning';
 
-    protected string $color = '#0284C7';
+    protected string $color = '#DC2626';
 
     protected int $position = 32;
 
     protected string $module = 'Weather';
+
+    /**
+     * Hazard maps and forecast charts are drawn from a canvas library no native screen
+     * carries, and the whole app is read-only — the pair of facts that make it the first
+     * candidate for a bundle the member downloads instead of an app update they defer.
+     */
+    protected string $delivery = BundleTier::WEB;
 
     public function __construct(private readonly LocationResolver $locations) {}
 

@@ -162,7 +162,7 @@ class PortalService
             ->where('workspace_id', $workspace->id)
             ->where('party_id', $party->id)
             ->where('direction', Document::DIRECTION_IN)
-            ->whereIn('kind', [Document::KIND_INVOICE, Document::KIND_CREDIT_NOTE, Document::KIND_ESTIMATE])
+            ->whereIn('kind', [Document::KIND_INVOICE, Document::KIND_RETAINER, Document::KIND_CREDIT_NOTE, Document::KIND_ESTIMATE])
             ->whereIn('status', [...Document::OPEN_STATUSES, Document::STATUS_PAID, Document::STATUS_VOID, Document::STATUS_ACCEPTED])
             ->whereNotNull('issue_date')
             ->orderByDesc('issue_date')
@@ -267,7 +267,7 @@ class PortalService
             ->where('workspace_id', $workspace->id)
             ->where('party_id', $party->id)
             ->where('direction', Document::DIRECTION_IN)
-            ->whereIn('kind', [Document::KIND_INVOICE, Document::KIND_BILL])
+            ->whereIn('kind', Document::RECEIVABLE_KINDS)
             ->whereIn('status', Document::OPEN_STATUSES)
             ->sum('balance');
     }

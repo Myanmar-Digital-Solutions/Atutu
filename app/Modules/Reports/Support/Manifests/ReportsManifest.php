@@ -19,7 +19,7 @@ final class ReportsManifest extends AbstractMiniAppModule
 
     protected string $icon = 'shield';
 
-    protected string $color = '#DC2626';
+    protected string $color = '#B91C1C';
 
     protected string $module = 'Reports';
 

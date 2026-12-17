@@ -13,6 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * against a member's allowance, so supporting an already-suggested artist was free and
  * unlimited — which is exactly the direction a campaign pushes. One row per member per
  * entry, with a unique index behind it, is what makes "most nominated" mean anything.
+ *
+ * A row points at either a reviewed entry or a bare crowd nomination, never neither. The
+ * nominee link exists so the seconding of a name that never became an entry is counted in
+ * the same place as the seconding of one that did.
  */
 class AwardApplicationSupport extends Model
 {
@@ -21,6 +25,7 @@ class AwardApplicationSupport extends Model
      */
     protected $fillable = [
         'award_application_id',
+        'award_nominee_id',
         'user_id',
         'reason',
         'counted_at',
@@ -39,6 +44,11 @@ class AwardApplicationSupport extends Model
     public function application(): BelongsTo
     {
         return $this->belongsTo(AwardApplication::class, 'award_application_id');
+    }
+
+    public function nominee(): BelongsTo
+    {
+        return $this->belongsTo(AwardNominee::class, 'award_nominee_id');
     }
 
     public function member(): BelongsTo

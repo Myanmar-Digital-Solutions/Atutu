@@ -24,7 +24,7 @@ final class RedPacketManifest extends AbstractMiniAppModule
 
     protected string $icon = 'redeem';
 
-    protected string $color = '#E23A3A';
+    protected string $color = '#DC2626';
 
     protected int $position = 14;
 

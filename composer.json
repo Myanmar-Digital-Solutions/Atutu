@@ -15,6 +15,7 @@
         "laravel/reverb": "^1.12",
         "laravel/sanctum": "^4.3",
         "laravel/tinker": "^2.10",
+        "minishlink/web-push": "*",
         "predis/predis": "^2.3"
     },
     "require-dev": {

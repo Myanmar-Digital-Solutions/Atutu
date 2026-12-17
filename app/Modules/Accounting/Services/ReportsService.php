@@ -56,6 +56,41 @@ class ReportsService
     }
 
     /**
+     * The same sums cut by calendar month, keyed month first.
+     *
+     * A plan is written a month at a time, so anything comparing a budget to the
+     * ledger needs the ledger said that way too. Bucketing the rows here keeps
+     * one definition of what counts as a posting — posted, not a reversal — for
+     * both this and the window sums above.
+     *
+     * @return array<string, array<int, array{debit: int, credit: int}>>
+     */
+    public function monthlySums(SuiteWorkspace $workspace, Carbon $from, Carbon $to): array
+    {
+        $rows = JournalLine::query()
+            ->join('accounting_journals', 'accounting_journals.id', '=', 'accounting_journal_lines.journal_id')
+            ->where('accounting_journals.workspace_id', $workspace->id)
+            ->where('accounting_journals.status', Journal::STATUS_POSTED)
+            ->whereNull('accounting_journals.reverses_journal_id')
+            ->whereDate('accounting_journals.posted_on', '>=', $from->toDateString())
+            ->whereDate('accounting_journals.posted_on', '<=', $to->toDateString())
+            ->selectRaw('accounting_journal_lines.account_id as account_id, accounting_journals.posted_on as posted_on, accounting_journal_lines.debit as debit, accounting_journal_lines.credit as credit')
+            ->get();
+
+        $months = [];
+
+        foreach ($rows as $row) {
+            $month = Carbon::parse((string) $row->posted_on)->startOfMonth()->toDateString();
+            $id = (int) $row->account_id;
+            $months[$month][$id] ??= ['debit' => 0, 'credit' => 0];
+            $months[$month][$id]['debit'] += (int) $row->debit;
+            $months[$month][$id]['credit'] += (int) $row->credit;
+        }
+
+        return $months;
+    }
+
+    /**
      * Every account with its debit or credit total, and the proof they agree.
      *
      * @return array{rows: list<array<string, mixed>>, debit: int, credit: int, balanced: bool}
@@ -223,7 +258,7 @@ class ReportsService
         $documents = Document::query()
             ->with('party')
             ->where('workspace_id', $workspace->id)
-            ->where('kind', $sales ? Document::KIND_INVOICE : Document::KIND_BILL)
+            ->whereIn('kind', $sales ? Document::RECEIVABLE_KINDS : Document::PAYABLE_KINDS)
             ->open()
             ->where('balance', '>', 0)
             ->orderBy('due_date')
@@ -332,16 +367,29 @@ class ReportsService
         $chart = $this->chart->ensure($workspace);
         $sums = $this->accountSums($workspace, null, $today->copy()->endOfDay());
         $accounts = $this->accounts($workspace)->keyBy('id');
-        $held = 0;
+        $moneyIds = $this->moneyAccountIds($workspace);
 
-        foreach ($this->moneyAccountIds($workspace) as $id) {
-            $account = $accounts->get($id);
-            $line = $sums[$id] ?? ['debit' => 0, 'credit' => 0];
+        /*
+         * What the drawers, wallets and bank accounts hold at one instant. Read
+         * the same way for today and for every month the cash line below walks,
+         * so the two figures cannot disagree about what money is.
+         */
+        $moneyAt = static function (array $lineSums) use ($moneyIds, $accounts): int {
+            $total = 0;
 
-            if ($account !== null) {
-                $held += $account->signedBalance($line['debit'], $line['credit']);
+            foreach ($moneyIds as $id) {
+                $account = $accounts->get($id);
+                $line = $lineSums[$id] ?? ['debit' => 0, 'credit' => 0];
+
+                if ($account !== null) {
+                    $total += $account->signedBalance($line['debit'], $line['credit']);
+                }
             }
-        }
+
+            return $total;
+        };
+
+        $held = $moneyAt($sums);
 
         $signed = static function (string $code) use ($chart, $sums, $accounts): int {
             $id = $chart[$code] ?? null;
@@ -359,6 +407,57 @@ class ReportsService
             ->whereNotNull('due_date')
             ->whereDate('due_date', '<', $today->toDateString())
             ->get(['id', 'balance']);
+
+        /*
+         * A debt that has not reached its day and a debt that has are different
+         * problems, and the side the document sits on decides which card it
+         * belongs to: an unpaid invoice is somebody owing you, an unpaid bill is
+         * you owing somebody.
+         */
+        $side = static function (array $kinds) use ($workspace, $today): array {
+            $open = Document::query()
+                ->where('workspace_id', $workspace->id)
+                ->open()
+                ->where('balance', '>', 0)
+                ->whereIn('kind', $kinds);
+
+            return [
+                'unpaid' => (clone $open)->count(),
+                'late' => (int) (clone $open)->whereNotNull('due_date')
+                    ->whereDate('due_date', '<', $today->toDateString())->sum('balance'),
+            ];
+        };
+
+        $receivableSide = $side(Document::RECEIVABLE_KINDS);
+        $payableSide = $side(Document::PAYABLE_KINDS);
+
+        /*
+         * Cash as a line with two named ends: what was in the money accounts at
+         * the start of the window and what is in them now. Each month moves the
+         * line by what was posted through those accounts, so the last point IS
+         * the money held above rather than a figure drawn beside it.
+         */
+        $cashFrom = $monthStart->copy()->subMonths(11);
+        $cashOpening = $moneyAt($this->accountSums($workspace, null, $cashFrom->copy()->subDay()));
+        $posted = $this->monthlySums($workspace, $cashFrom, $today);
+        $cashSeries = [];
+        $running = $cashOpening;
+
+        for ($forward = 0; $forward < 12; $forward++) {
+            $month = $cashFrom->copy()->addMonths($forward);
+            $lines = $posted[$month->copy()->startOfMonth()->toDateString()] ?? [];
+            $in = 0;
+            $out = 0;
+
+            foreach ($moneyIds as $id) {
+                $in += (int) ($lines[$id]['debit'] ?? 0);
+                $out += (int) ($lines[$id]['credit'] ?? 0);
+            }
+
+            $running += $in - $out;
+
+            $cashSeries[] = ['month' => $month->format('Y-m'), 'cash' => $running, 'in' => $in, 'out' => $out];
+        }
 
         $trend = [];
 
@@ -387,6 +486,13 @@ class ReportsService
             'month_expenses' => $period['expense_total'],
             'month_net' => $period['net'],
             'overdue_count' => $overdue->count(),
+            'receivable_unpaid' => $receivableSide['unpaid'],
+            'receivable_late' => $receivableSide['late'],
+            'payable_unpaid' => $payableSide['unpaid'],
+            'payable_late' => $payableSide['late'],
+            'cash_series' => $cashSeries,
+            'cash_opening' => $cashOpening,
+            'cash_now' => $running,
             'overdue_amount' => (int) $overdue->sum('balance'),
             'unpaid_count' => Document::query()
                 ->where('workspace_id', $workspace->id)

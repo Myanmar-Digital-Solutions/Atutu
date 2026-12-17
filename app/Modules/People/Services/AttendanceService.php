@@ -4,7 +4,6 @@ namespace App\Modules\People\Services;
 
 use App\Modules\Organization\Models\EmployeeProfile;
 use App\Modules\People\Models\AttendanceRecord;
-use App\Modules\People\Models\LeaveRequest;
 use App\Modules\Suite\Support\SuiteContext;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
@@ -28,6 +27,16 @@ class AttendanceService
         'workday_hours' => 8,
         'late_grace_minutes' => 0,
     ];
+
+    /**
+     * The longest grace a policy may set: past this, a "late" mark has stopped
+     * meaning anything on the day's sheet.
+     */
+    public const MAX_GRACE_MINUTES = 120;
+
+    public function __construct(
+        private readonly LeaveService $leaves,
+    ) {}
 
     /**
      * The attendance policy the workspace has configured, over the defaults.
@@ -58,7 +67,11 @@ class AttendanceService
     /**
      * Every employed person for one local day, with their record and what it means.
      *
-     * @return array{date: string, settings: array<string, mixed>, rows: list<array<string, mixed>>, counts: array<string, int>}
+     * `window` is the bound the day was cut on and `settings` the rule each row was
+     * judged by, both returned with the counts rather than left to be re-derived: a
+     * screen and the built-in guide that explains that screen then quote one answer.
+     *
+     * @return array{date: string, window: array{timezone: string, from: string, to: string}, settings: array<string, mixed>, rows: list<array<string, mixed>>, counts: array<string, int>}
      */
     public function day(SuiteContext $context, ?string $date = null): array
     {
@@ -81,12 +94,7 @@ class AttendanceService
             ->get()
             ->keyBy('employee_profile_id');
 
-        $onLeave = LeaveRequest::query()
-            ->where('status', 'approved')
-            ->whereDate('from_date', '<=', $day->toDateString())
-            ->whereDate('to_date', '>=', $day->toDateString())
-            ->pluck('employee_profile_id')
-            ->flip();
+        $onLeave = collect($this->leaves->approvedOn($day->toDateString())['employee_ids'])->flip();
 
         $today = $this->today($context);
         $rows = $employees->map(function (EmployeeProfile $employee) use ($records, $onLeave, $day, $settings, $today, $tz): array {
@@ -116,6 +124,11 @@ class AttendanceService
 
         return [
             'date' => $day->toDateString(),
+            'window' => [
+                'timezone' => $tz,
+                'from' => $day->copy()->startOfDay()->utc()->toDateTimeString(),
+                'to' => $day->copy()->endOfDay()->utc()->toDateTimeString(),
+            ],
             'settings' => $settings,
             'rows' => $rows,
             'counts' => $this->count($rows),

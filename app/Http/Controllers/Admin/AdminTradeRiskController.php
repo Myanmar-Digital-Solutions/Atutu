@@ -88,7 +88,7 @@ class AdminTradeRiskController extends Controller
                 ->orWhere('reference', 'like', $term)))
             ->orderByDesc('is_active')
             ->orderBy('name')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $results = TradeScreeningResult::query()
@@ -150,7 +150,7 @@ class AdminTradeRiskController extends Controller
             'is_active' => $entry->is_active,
         ]);
 
-        return back()->with('status', 'Sanctions entry '.( $entry->is_active ? 'activated' : 'deactivated').'.');
+        return back()->with('status', 'Sanctions entry '.($entry->is_active ? 'activated' : 'deactivated').'.');
     }
 
     public function screenOrganization(Request $request, TradeOrganization $organization, AuditLogger $audit): RedirectResponse

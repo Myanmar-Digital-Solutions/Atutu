@@ -24,6 +24,8 @@ class MarketPriceQuote extends Model
 
     public const SOURCE_USER = 'user';
 
+    public const SOURCE_HARVEST = 'harvest';
+
     protected $fillable = [
         'item_id',
         'business_id',

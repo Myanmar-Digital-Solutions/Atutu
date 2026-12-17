@@ -3,6 +3,7 @@
 namespace App\Modules\Workflow\Models;
 
 use App\Modules\Suite\Models\SuiteMember;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -15,6 +16,8 @@ class ApprovalStep extends Model
     public const STATUS_REJECTED = 'rejected';
 
     public const STATUS_SKIPPED = 'skipped';
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'approval_steps';
 

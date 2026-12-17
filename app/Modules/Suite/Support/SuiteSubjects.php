@@ -233,8 +233,10 @@ final class SuiteSubjects
             return self::$columns[$token] = [];
         }
 
+        $table = (new $model)->getTable();
+
         /** @var list<string> $columns */
-        $columns = Schema::getColumnListing((new $model)->getTable());
+        $columns = Schema::connection(BusinessSchema::connectionFor($table))->getColumnListing($table);
 
         return self::$columns[$token] = array_values(array_diff($columns, ['password', 'remember_token']));
     }

@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -71,6 +70,9 @@ class Game extends Model
         self::GENRE_TRADITIONAL,
         self::GENRE_TRIVIA,
     ];
+
+    /** Where the game actually runs, as the maker publishes it. */
+    public const PLATFORMS = ['web', 'android', 'ios', 'desktop', 'offline'];
 
     public const STATUS_DRAFT = 'draft';
 

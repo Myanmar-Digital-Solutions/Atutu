@@ -132,7 +132,7 @@
                 </thead>
                 <tbody>
                     @forelse ($transactions as $transaction)
-                        <tr>
+                        <tr data-record="{{ route('admin.records.show', ['loyalty-transaction', $transaction->id]) }}">
                             <td class="cell-main">#{{ $transaction->id }}</td>
                             <td class="num">
                                 <span class="badge {{ $transaction->points >= 0 ? 'is-green' : 'is-red' }}">

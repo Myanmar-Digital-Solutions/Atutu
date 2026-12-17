@@ -228,7 +228,7 @@ class ShortsCreatorEarningsTest extends TestCase
         $fourth = $this->clip();
         $this->assertNull($this->accrue($bonuses, $fourth, User::factory()->create()));
 
-        $this->assertSame(12, ShortPlayBonus::query()->where('user_id', $this->creator->id)->sum('amount'));
+        $this->assertSame(12, (int) ShortPlayBonus::query()->where('user_id', $this->creator->id)->sum('amount'));
     }
 
     public function test_a_bonus_waits_instead_of_printing_money_and_settles_when_revenue_arrives(): void

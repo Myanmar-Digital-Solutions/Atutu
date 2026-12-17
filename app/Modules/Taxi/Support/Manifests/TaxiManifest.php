@@ -22,7 +22,7 @@ final class TaxiManifest extends AbstractMiniAppModule
 
     protected string $icon = 'local_taxi';
 
-    protected string $color = '#F5A623';
+    protected string $color = '#EAB308';
 
     protected int $position = 23;
 

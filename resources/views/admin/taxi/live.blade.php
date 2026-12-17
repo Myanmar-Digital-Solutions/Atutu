@@ -205,6 +205,7 @@
 
     <link rel="stylesheet" href="{{ asset('web/vendor/leaflet/leaflet.css') }}?v=1.9.4">
     <script src="{{ asset('web/vendor/leaflet/leaflet.js') }}?v=1.9.4"></script>
+    <script src="{{ asset('web/map-basemap.js') }}?v={{ filemtime(public_path('web/map-basemap.js')) }}"></script>
     <style>
         .taxi-admin-pin {
             display: grid;
@@ -228,7 +229,7 @@
             const host = document.getElementById('taxi-live-map');
             if (!host) return;
 
-            if (typeof L === 'undefined') {
+            if (typeof L === 'undefined' || !window.AtutuMapBasemap) {
                 host.innerHTML = '<div class="empty" style="padding: 32px;">Map tiles could not be loaded.</div>';
                 return;
             }
@@ -250,10 +251,11 @@
             }[character]));
 
             const map = L.map(host, { scrollWheelZoom: false });
-            L.tileLayer(config.tile, {
+            AtutuMapBasemap.addBasemap(map, host, {
+                url: config.tile,
                 maxZoom: config.maxZoom,
                 attribution: config.attribution,
-            }).addTo(map);
+            });
 
             const icon = (kind, label) => L.divIcon({
                 className: '',

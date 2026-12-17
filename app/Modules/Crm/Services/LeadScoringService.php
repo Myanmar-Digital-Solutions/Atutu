@@ -175,7 +175,7 @@ class LeadScoringService
 
     private function valueCeiling(SuiteWorkspace $workspace): int
     {
-        return (int) DB::table('crm_leads')
+        return (int) DB::connection('business')->table('crm_leads')
             ->where('workspace_id', $workspace->id)
             ->whereNull('deleted_at')
             ->max('value');

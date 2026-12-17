@@ -8,8 +8,10 @@ use App\Modules\GoldPos\Models\Lot;
 use App\Modules\GoldPos\Services\TicketService;
 use App\Modules\GoldPos\Support\GoldPayload;
 use App\Modules\GoldPos\Support\GoldUnits;
+use App\Modules\Suite\Services\SavedViewService;
 use App\Modules\Suite\Support\SuiteAccess;
 use App\Modules\Suite\Support\SuiteContext;
+use App\Modules\Suite\Support\SuiteSubjects;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -28,7 +30,7 @@ class GoldTicketController extends GoldPosController
         private readonly TicketService $tickets,
     ) {}
 
-    public function index(Request $request, SuiteContext $context): JsonResponse
+    public function index(Request $request, SuiteContext $context, SavedViewService $views): JsonResponse
     {
         $workspace = $this->authorize($context);
         $units = $this->units($context);
@@ -41,11 +43,13 @@ class GoldTicketController extends GoldPosController
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],
             'q' => ['nullable', 'string', 'max:80'],
+            'view' => ['nullable', 'integer'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
         $like = $this->like($validated['q'] ?? null);
+        $view = $views->requested($workspace, $context->member(), SuiteSubjects::GOLD_TICKET, $validated['view'] ?? null);
 
-        $rows = GoldTicket::query()
+        $query = GoldTicket::query()
             ->with(['branch:id,name,code', 'targetBranch:id,name,code', 'party:id,name', 'creator.user:id,name', 'lines.lot:id,number,label,status'])
             ->where('workspace_id', $workspace->id)
             ->when(($validated['kind'] ?? null) && $validated['kind'] !== 'all', fn ($q) => $q->where('kind', $validated['kind']))
@@ -56,7 +60,14 @@ class GoldTicketController extends GoldPosController
             ->when(($validated['to'] ?? null), fn ($q) => $q->whereDate('occurred_on', '<=', (string) $validated['to']))
             ->when($like !== null, fn ($q) => $q->where(
                 static fn ($inner) => $inner->where('number', 'like', $like)->orWhere('note', 'like', $like),
-            ))
+            ));
+
+        // A saved list may only narrow what this seat could already read, and its
+        // own sort has to lead the ordering — the counter's date-first habit is
+        // appended after it, so a tied list still reads newest first.
+        $views->filter($query, $view);
+
+        $rows = $views->sort(clone $query, $view)
             ->orderByDesc('occurred_on')
             ->orderByDesc('id')
             ->paginate($this->perPage($request), ['*'], 'page', (int) ($validated['page'] ?? 1));

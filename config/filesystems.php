@@ -38,6 +38,27 @@ return [
             'report' => false,
         ],
 
+        /*
+         * Mini app bundles. Deliberately not the `local` disk: these are shipped
+         * binaries rather than member uploads, they are never scanned for media,
+         * and a disk of their own is what lets a deployment move them to a CDN
+         * origin by changing one root.
+         *
+         * The url is not cosmetic: two served disks that share `/storage/{path}`
+         * collide, and Laravel keeps only the last route — which silently removed
+         * `storage.local`, so every private-file temporaryUrl (chat media, ebook
+         * previews, digital downloads) threw "route not defined". A distinct prefix
+         * keeps both signed routes registered.
+         */
+        'miniapps' => [
+            'driver' => 'local',
+            'root' => storage_path('app/miniapps'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/mini-app-bundles',
+            'serve' => true,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

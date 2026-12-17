@@ -42,7 +42,7 @@ class GoldPawnController extends GoldPosController
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $rows = $this->pawns->list($workspace, $validated, $this->perPage($request, 30), (int) ($validated['page'] ?? 1));
+        $rows = $this->pawns->list($workspace, $validated, $this->perPage($request, 100), (int) ($validated['page'] ?? 1));
 
         return response()->json($this->page(
             $rows,

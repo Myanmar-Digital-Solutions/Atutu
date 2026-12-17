@@ -17,10 +17,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('accounting_bank_rules')) {
-            Schema::create('accounting_bank_rules', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_bank_rules')) {
+            Schema::connection('business')->create('accounting_bank_rules', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('name', 120);
                 // Empty means the rule runs against every bank account the workspace holds.
                 $table->foreignId('bank_account_id')->nullable()->constrained('accounting_bank_accounts')->cascadeOnDelete();
@@ -33,19 +33,20 @@ return new class extends Migration
                 $table->boolean('is_active')->default(true);
                 $table->unsignedInteger('applied_count')->default(0);
                 $table->timestamp('last_applied_at')->nullable();
-                $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('created_by')->nullable();
                 $table->timestamps();
 
                 $table->unique(['workspace_id', 'name']);
                 $table->index(['workspace_id', 'is_active', 'priority']);
+                $table->index('created_by');
             });
         }
 
         if (
-            Schema::hasTable('accounting_bank_transactions')
-            && ! Schema::hasColumn('accounting_bank_transactions', 'rule_id')
+            Schema::connection('business')->hasTable('accounting_bank_transactions')
+            && ! Schema::connection('business')->hasColumn('accounting_bank_transactions', 'rule_id')
         ) {
-            Schema::table('accounting_bank_transactions', function (Blueprint $table): void {
+            Schema::connection('business')->table('accounting_bank_transactions', function (Blueprint $table): void {
                 $table->foreignId('rule_id')
                     ->nullable()
                     ->after('matched_party_id')
@@ -58,15 +59,15 @@ return new class extends Migration
     public function down(): void
     {
         if (
-            Schema::hasTable('accounting_bank_transactions')
-            && Schema::hasColumn('accounting_bank_transactions', 'rule_id')
+            Schema::connection('business')->hasTable('accounting_bank_transactions')
+            && Schema::connection('business')->hasColumn('accounting_bank_transactions', 'rule_id')
         ) {
-            Schema::table('accounting_bank_transactions', function (Blueprint $table): void {
+            Schema::connection('business')->table('accounting_bank_transactions', function (Blueprint $table): void {
                 $table->dropForeign(['rule_id']);
                 $table->dropColumn('rule_id');
             });
         }
 
-        Schema::dropIfExists('accounting_bank_rules');
+        Schema::connection('business')->dropIfExists('accounting_bank_rules');
     }
 };

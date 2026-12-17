@@ -3,6 +3,7 @@
 namespace App\Modules\Crm\Models;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class LeadSource extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     protected $table = 'crm_lead_sources';
 
     protected $fillable = [

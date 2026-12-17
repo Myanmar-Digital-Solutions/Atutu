@@ -133,6 +133,31 @@ class ShortsFeedTest extends TestCase
         $this->getJson('/api/shorts/media/'.$private->id)->assertOk();
     }
 
+    public function test_a_clip_answers_a_byte_range_so_a_player_can_seek_without_the_whole_file(): void
+    {
+        $clip = $this->clip();
+        $body = str_repeat('mp4box-', 100);
+        Storage::disk('local')->put($clip->video_path, $body);
+
+        Sanctum::actingAs($this->viewer);
+
+        // A StreamedResponse would answer these with the whole file at 200, which is
+        // what left the scrubber dead and Safari refusing to play the clip at all.
+        $whole = $this->getJson('/api/shorts/media/'.$clip->id)
+            ->assertOk()
+            ->assertHeader('Accept-Ranges', 'bytes');
+        $this->assertSame($body, $whole->streamedContent());
+
+        $middle = $this->getJson('/api/shorts/media/'.$clip->id, ['Range' => 'bytes=100-199'])
+            ->assertStatus(206)
+            ->assertHeader('Content-Range', 'bytes 100-199/'.strlen($body));
+        $this->assertSame(substr($body, 100, 100), $middle->streamedContent());
+
+        $tail = $this->getJson('/api/shorts/media/'.$clip->id, ['Range' => 'bytes=600-'])
+            ->assertStatus(206);
+        $this->assertSame(substr($body, 600), $tail->streamedContent());
+    }
+
     public function test_following_yourself_is_refused(): void
     {
         Sanctum::actingAs($this->creator);

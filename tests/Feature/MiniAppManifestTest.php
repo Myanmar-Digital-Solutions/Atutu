@@ -33,7 +33,7 @@ class MiniAppManifestTest extends TestCase
 
         $this->assertSame([], $registry->problems());
         $this->assertSame([], array_keys($registry->duplicates()));
-        $this->assertCount(52, $registry->all());
+        $this->assertCount(56, $registry->all());
     }
 
     public function test_tiles_are_the_launcher_in_the_seeder_order(): void
@@ -187,6 +187,8 @@ class MiniAppManifestTest extends TestCase
             'donation.received' => ['screen' => 'donation', 'params' => ['campaign_id' => 1, 'donation_id' => 2, 'plan_id' => 3, 'update_id' => 4, 'status' => 'active']],
             'lost_found.claimed' => ['screen' => 'lost-found-claim', 'params' => ['claim_id' => 1, 'post_id' => 2]],
             'lost_found.matched' => ['screen' => 'lost-found-post', 'params' => ['post_id' => 2]],
+            'legal.hearing' => ['screen' => 'legal-matter', 'params' => ['matter_id' => 1]],
+            'legal.closed' => ['screen' => 'legal-matter', 'params' => ['matter_id' => 1]],
             'hire.profile_approved' => ['screen' => 'hire_profile', 'params' => ['profile_id' => 1]],
             'hire.bid_received' => ['screen' => 'hire_offer', 'params' => ['offer_id' => 1, 'bid_id' => 2, 'request_id' => 3, 'service_request_id' => 4, 'conversation_id' => 5]],
             'hire.offer_accepted' => ['screen' => 'hire_offer', 'params' => ['offer_id' => 1, 'service_request_id' => 4]],
@@ -200,6 +202,9 @@ class MiniAppManifestTest extends TestCase
             'hire.requested' => ['screen' => 'hire_request', 'params' => ['service_request_id' => 4, 'status' => 'open']],
             'return.requested' => ['screen' => 'order', 'params' => ['order_id' => 7, 'return_id' => 8]],
             'shop.return.approved' => ['screen' => 'order', 'params' => ['order_id' => 7, 'return_id' => 8]],
+            'grabit.done' => ['screen' => 'grabit-grab', 'params' => ['grabit_id' => 3]],
+            'grabit.failed' => ['screen' => 'grabit-queue', 'params' => ['grabit_id' => 3]],
+            'grabit.queued' => ['screen' => 'grabit-queue', 'params' => ['grabit_id' => 3]],
             'unknown.event' => ['screen' => 'notifications', 'params' => []],
         ];
     }
@@ -293,6 +298,8 @@ class MiniAppManifestTest extends TestCase
             'donation.received' => ['campaign_id' => 1, 'donation_id' => 2, 'plan_id' => 3, 'update_id' => 4, 'status' => 'active'],
             'lost_found.claimed' => ['claim_id' => 1, 'post_id' => 2],
             'lost_found.matched' => ['post_id' => 2],
+            'legal.hearing' => ['matter_id' => 1, 'update_id' => 2],
+            'legal.closed' => ['matter_id' => 1],
             'hire.profile_approved' => ['profile_id' => 1],
             'hire.bid_received' => ['offer_id' => 1, 'bid_id' => 2, 'request_id' => 3, 'service_request_id' => 4, 'conversation_id' => 5],
             'hire.offer_accepted' => ['offer_id' => 1, 'service_request_id' => 4],
@@ -306,6 +313,9 @@ class MiniAppManifestTest extends TestCase
             'hire.requested' => ['service_request_id' => 4, 'status' => 'open'],
             'return.requested' => ['order_id' => 7, 'return_id' => 8],
             'shop.return.approved' => ['order_id' => 7, 'return_id' => 8],
+            'grabit.done' => ['grabit_id' => 3, 'filename' => 'ignored'],
+            'grabit.failed' => ['grabit_id' => 3, 'reason' => 'ignored'],
+            'grabit.queued' => ['grabit_id' => 3, 'host' => 'ignored'],
             'unknown.event' => ['anything' => 'at all'],
         ];
     }
@@ -365,6 +375,10 @@ class MiniAppManifestTest extends TestCase
             ['live', 'Live', 'Watch football, boxing, UFC and MMA as they air, and follow the scores.', 'sports'],
             ['shorts', 'Shorts', 'Watch and publish vertical clips from Atutu creators.', 'shorts'],
             ['go', 'On the Go', 'Run your day of work and sales from anywhere, with every earning app in reach.', 'bolt'],
+            ['resell', 'Resell', 'Share products you rate and keep a cut of every sale they bring.', 'sell'],
+            ['games', 'Games', 'Play Myanmar-made browser games and keep the scores you brag about.', 'games'],
+            ['legal', 'Legal', 'Run a client matter through to judgement, with the retainer held until it closes.', 'gavel'],
+            ['grabit', 'GrabIT', 'Paste a link, choose a size, and keep the video or the sound on your device.', 'download'],
         ];
 
         return array_map(
@@ -379,5 +393,4 @@ class MiniAppManifestTest extends TestCase
             array_keys($tiles),
         );
     }
-
 }

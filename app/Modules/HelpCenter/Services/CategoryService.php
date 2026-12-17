@@ -5,8 +5,8 @@ namespace App\Modules\HelpCenter\Services;
 use App\Modules\HelpCenter\Models\Article;
 use App\Modules\HelpCenter\Models\Category;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -155,7 +155,7 @@ class CategoryService
             ]);
         }
 
-        DB::transaction(function () use ($ids): void {
+        BusinessSchema::transaction(function () use ($ids): void {
             foreach (array_values($ids) as $index => $id) {
                 Category::query()->whereKey($id)->update(['position' => $index + 1]);
             }

@@ -36,7 +36,7 @@ class AdminHireProfessionController extends Controller
             ->when($status === 'active', fn ($query) => $query->where('is_active', true))
             ->when($status === 'hidden', fn ($query) => $query->where('is_active', false))
             ->ordered()
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [

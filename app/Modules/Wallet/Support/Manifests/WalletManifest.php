@@ -27,7 +27,7 @@ final class WalletManifest extends AbstractMiniAppModule
 
     protected string $icon = 'wallet';
 
-    protected string $color = '#0F766E';
+    protected string $color = '#16A34A';
 
     protected int $position = 0;
 

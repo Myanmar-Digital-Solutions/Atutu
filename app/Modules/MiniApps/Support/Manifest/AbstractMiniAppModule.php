@@ -5,6 +5,7 @@ namespace App\Modules\MiniApps\Support\Manifest;
 use App\Modules\MiniApps\Contracts\MiniAppModule;
 use App\Modules\MiniApps\Contracts\MiniAppStatusProvider;
 use App\Modules\MiniApps\Support\BuildsTileStatus;
+use App\Modules\MiniApps\Support\Bundle\BundleTier;
 use App\Modules\MiniApps\Support\MiniAppPalette;
 use App\Modules\Users\Models\User;
 
@@ -32,6 +33,19 @@ abstract class AbstractMiniAppModule implements MiniAppModule
     protected string $module = '';
 
     protected string $appVersion = '1.0';
+
+    /**
+     * One of BundleTier's three values. Left unset, the app ships inside the binary.
+     */
+    protected string $delivery = BundleTier::NATIVE;
+
+    /**
+     * Null derives the answer from `$delivery`; set it only for the hybrid case where a
+     * compiled screen exists but a fresher bundle should be fetched over it.
+     */
+    protected ?bool $downloadable = null;
+
+    protected ?string $minHostVersion = null;
 
     protected bool $financial = false;
 
@@ -80,12 +94,37 @@ abstract class AbstractMiniAppModule implements MiniAppModule
         return $this->appVersion;
     }
 
+    public function delivery(): string
+    {
+        return BundleTier::normalize($this->delivery);
+    }
+
+    public function isDownloadable(): bool
+    {
+        return $this->downloadable ?? BundleTier::isRemote($this->delivery());
+    }
+
+    public function minHostVersion(): ?string
+    {
+        return $this->minHostVersion === null || $this->minHostVersion === ''
+            ? null
+            : $this->minHostVersion;
+    }
+
     public function provides(): array
     {
         return [];
     }
 
     public function consumes(): array
+    {
+        return [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function publishes(): array
     {
         return [];
     }
@@ -176,10 +215,14 @@ abstract class AbstractMiniAppModule implements MiniAppModule
             'position' => $this->position(),
             'module' => $this->module(),
             'version' => $this->version(),
+            'delivery' => $this->delivery(),
+            'downloadable' => $this->isDownloadable(),
+            'min_host_version' => $this->minHostVersion(),
             'financial' => $this->isFinancial(),
             'launcher_tile' => $this->isLauncherTile(),
             'provides' => $this->provides(),
             'consumes' => $this->consumes(),
+            'publishes' => $this->publishes(),
             'entities' => $this->entities(),
             'related_apps' => $this->relatedApps(),
             'links' => array_map(

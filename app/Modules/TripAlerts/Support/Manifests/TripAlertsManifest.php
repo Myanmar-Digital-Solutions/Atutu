@@ -26,7 +26,7 @@ final class TripAlertsManifest extends AbstractMiniAppModule
 
     protected string $icon = 'notifications_active';
 
-    protected string $color = '#0891B2';
+    protected string $color = '#DC2626';
 
     protected int $position = 38;
 

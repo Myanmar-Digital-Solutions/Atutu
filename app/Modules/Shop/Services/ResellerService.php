@@ -136,15 +136,13 @@ class ResellerService
         ])->save();
 
         if ($changed) {
-            foreach ($program->links()->pluck('user_id') as $userId) {
-                $this->notifications->notify(
-                    (int) $userId,
-                    'reseller.program',
-                    'Commission changed on a product you sell',
-                    'The shop moved the rate to '.self::percent($rate).'.',
-                    ['reseller_program_id' => $program->id],
-                );
-            }
+            $this->notifications->notifyMany(
+                $program->links()->pluck('user_id'),
+                'reseller.program',
+                'Commission changed on a product you sell',
+                'The shop moved the rate to '.self::percent($rate).'.',
+                ['reseller_program_id' => $program->id],
+            );
         }
 
         return $program->refresh();
@@ -228,6 +226,7 @@ class ResellerService
         }
 
         $link->channel = in_array($channel, ResellerLink::CHANNELS, true) ? $channel : ResellerLink::CHANNEL_LINK;
+        $link->status = ResellerLink::STATUS_ACTIVE;
         $link->save();
 
         return $link;

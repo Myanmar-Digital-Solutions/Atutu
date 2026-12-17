@@ -1,5 +1,30 @@
 <?php
 
+use App\Modules\Integrations\Ai\AiProviders;
+
+/*
+ * One block per AI provider, built from the platform registry so a provider
+ * cannot exist in the admin console but be missing here. {PREFIX}_API_KEY,
+ * _MODEL, _BASE_URL and _TIMEOUT configure each one; a key saved in
+ * Settings > Integrations overrides the environment value at runtime.
+ */
+$ai = [
+    'driver' => env('AI_DRIVER', 'gemini'),
+    // Bounded retry for a provider that rate-limits or fails outright (408/409/425/429/5xx).
+    // A refused prompt or bad key is permanent and is never retried.
+    'retry_attempts' => (int) env('AI_RETRY_ATTEMPTS', 3),
+    'retry_backoff_ms' => (int) env('AI_RETRY_BACKOFF_MS', 400),
+];
+
+foreach (AiProviders::all() as $name => $provider) {
+    $ai[$name] = [
+        'api_key' => (string) env($provider['env'].'_API_KEY', ''),
+        'model' => (string) env($provider['env'].'_MODEL', $provider['model']),
+        'base_url' => (string) env($provider['env'].'_BASE_URL', $provider['base_url']),
+        'timeout' => (int) env($provider['env'].'_TIMEOUT', 30),
+    ];
+}
+
 return [
 
     /*
@@ -58,21 +83,21 @@ return [
         'messaging_sender_id' => env('FIREBASE_MESSAGING_SENDER_ID', ''),
     ],
 
-    'ai' => [
-        'driver' => env('AI_DRIVER', 'gemini'),
-        'gemini' => [
-            'api_key' => env('GEMINI_API_KEY'),
-            'model' => env('GEMINI_MODEL', 'gemini-3.8-flash'),
-            'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
-            'timeout' => (int) env('GEMINI_TIMEOUT', 30),
-        ],
-    ],
+    'ai' => $ai,
 
     'push' => [
         'driver' => env('PUSH_DRIVER', 'log'),
         'fcm' => [
             'credentials_path' => env('FCM_CREDENTIALS_PATH'),
             'credentials_json' => env('FCM_CREDENTIALS_JSON'),
+        ],
+        /*
+         * Browser push (the web app's service worker). VAPID keys are generated on
+         * the server with "php artisan web-push:keys" and kept out of .env, because
+         * a private key does not belong in a versioned environment file.
+         */
+        'web' => [
+            'keys_path' => env('WEB_PUSH_KEYS_PATH', storage_path('app/web-push')),
         ],
     ],
 

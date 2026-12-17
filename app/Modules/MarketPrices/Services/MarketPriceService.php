@@ -9,6 +9,7 @@ use App\Modules\MarketPrices\Models\MarketPriceQuote;
 use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Users\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class MarketPriceService
@@ -177,28 +178,51 @@ class MarketPriceService
             ))
             ->get();
 
-        $latest = $this->latestMap($items->pluck('id')->all(), $region);
-        $cards = $items->map(fn (MarketPriceItem $item) => $this->card($item, $latest[$item->id] ?? null));
-
-        $cards = match ($sort) {
-            'name' => $cards->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE),
-            'price_low' => $cards->sortBy(fn (array $card) => $card['price'] ?? PHP_INT_MAX),
-            'price_high' => $cards->sortByDesc(fn (array $card) => $card['price'] ?? -1),
-            'change' => $cards->sortByDesc(fn (array $card) => abs((float) $card['change_percent'])),
-            'updated' => $cards->sortByDesc(fn (array $card) => $card['updated_on'] ?? ''),
-            default => $cards->sortBy([
-                ['featured_rank', 'asc'],
-                ['category_position', 'asc'],
-                ['position', 'asc'],
-                ['name', 'asc'],
-            ]),
-        };
-
-        $cards = $cards->map(fn (array $card) => $this->publicCard($card))->values();
         $limit = max(1, min(50, (int) ($filters['limit'] ?? 20)));
         $page = max(1, (int) ($filters['page'] ?? 1));
-        $total = $cards->count();
-        $slice = $cards->slice(($page - 1) * $limit, $limit)->values();
+
+        // The default and name orders depend only on catalogue columns, so the
+        // page can be cut from the item list before quotes are read; quoting
+        // every active item just to show twenty was the bulk of this endpoint's
+        // work. Price, change and updated orders are quote-derived and still
+        // need the whole candidate set to rank.
+        if ($sort === 'featured' || $sort === 'name') {
+            $items = $sort === 'name'
+                ? $items->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+                : $items->sortBy([
+                    fn (MarketPriceItem $item): int => $item->is_featured ? 0 : 1,
+                    fn (MarketPriceItem $item): int => $item->category?->position ?? 999,
+                    fn (MarketPriceItem $item): int => (int) $item->position,
+                    fn (MarketPriceItem $item): string => (string) $item->name,
+                ]);
+
+            $total = $items->count();
+            $pageItems = $items->slice(($page - 1) * $limit, $limit)->values();
+            $latest = $this->latestMap($pageItems->pluck('id')->all(), $region);
+            $data = $pageItems
+                ->map(fn (MarketPriceItem $item): array => $this->publicCard($this->card($item, $latest[$item->id] ?? null)))
+                ->values()
+                ->all();
+            $returned = count($data);
+        } else {
+            $latest = $this->latestMap($items->pluck('id')->all(), $region);
+            $cards = $items->map(fn (MarketPriceItem $item) => $this->card($item, $latest[$item->id] ?? null));
+
+            $cards = match ($sort) {
+                'price_low' => $cards->sortBy(fn (array $card) => $card['price'] ?? PHP_INT_MAX),
+                'price_high' => $cards->sortByDesc(fn (array $card) => $card['price'] ?? -1),
+                'change' => $cards->sortByDesc(fn (array $card) => abs((float) $card['change_percent'])),
+                default => $cards->sortByDesc(fn (array $card) => $card['updated_on'] ?? ''),
+            };
+
+            $total = $cards->count();
+            $data = $cards
+                ->slice(($page - 1) * $limit, $limit)
+                ->map(fn (array $card) => $this->publicCard($card))
+                ->values()
+                ->all();
+            $returned = count($data);
+        }
 
         return [
             'filters' => [
@@ -207,12 +231,12 @@ class MarketPriceService
                 'region' => $region,
                 'sort' => $sort,
             ],
-            'data' => $slice->all(),
+            'data' => $data,
             'meta' => [
                 'total' => $total,
                 'page' => $page,
                 'limit' => $limit,
-                'returned' => $slice->count(),
+                'returned' => $returned,
                 'has_more' => $page * $limit < $total,
                 'currency' => $this->currency(),
                 'region' => $this->region($region),
@@ -530,10 +554,20 @@ class MarketPriceService
             return [];
         }
 
+        // The aggregate only reads the newest date and the date before it, so rank
+        // dates per item and fetch those two instead of the whole quote history.
         $quotes = MarketPriceQuote::query()
-            ->approved()
-            ->whereIn('item_id', $itemIds)
-            ->where('region', $region)
+            ->fromSub(
+                MarketPriceQuote::query()
+                    ->select(['id', 'item_id', 'price', 'recorded_on', 'source'])
+                    ->selectRaw('dense_rank() over (partition by item_id order by recorded_on desc) as recorded_date_rank')
+                    ->approved()
+                    ->whereIn('item_id', $itemIds)
+                    ->where('region', $region),
+                'ranked_quotes',
+            )
+            ->where('recorded_date_rank', '<=', 2)
+            ->orderBy('item_id')
             ->orderByDesc('recorded_on')
             ->orderByDesc('id')
             ->get();
@@ -549,6 +583,27 @@ class MarketPriceService
         }
 
         return $map;
+    }
+
+    /**
+     * Priced cards for a handful of items in one quote read, for the surfaces that
+     * show a few items at a time — a camera scan, a suggestion row — instead of the
+     * whole catalogue the list endpoint paginates.
+     *
+     * @param  iterable<MarketPriceItem>  $items
+     * @return list<array<string, mixed>>
+     */
+    public function cardsFor(iterable $items, ?string $regionKey = null): array
+    {
+        $items = collect($items)->values();
+        $region = $this->resolveRegion($regionKey);
+        $latest = $this->latestMap($items->pluck('id')->map(static fn ($id) => (int) $id)->all(), $region);
+
+        return $items
+            ->map(fn (MarketPriceItem $item): array => $this->publicCard(
+                $this->card($item, $latest[$item->id] ?? null),
+            ))
+            ->all();
     }
 
     /**
@@ -850,21 +905,24 @@ class MarketPriceService
         ];
     }
 
+    /**
+     * Tell the members watching this item that its price moved.
+     *
+     * The reading is the catalogue's own windowed aggregate rather than a second
+     * query, and the fan-out is one bulk insert plus one stamping of the matched
+     * alerts: this runs inside the request that approves a quote, so the previous
+     * per-alert loop cost a hydrated copy of the item's whole quote history and
+     * four writes per subscriber. The bulk path is the platform's fan-out
+     * convention — inbox row, realtime banner under the fan-out limit, webhook —
+     * which is why a large alert list no longer sends mail per recipient.
+     */
     private function notifyAlerts(MarketPriceItem $item, string $region): void
     {
         if (! (bool) config('market_prices.alerts_enabled', true)) {
             return;
         }
 
-        $rows = MarketPriceQuote::query()
-            ->approved()
-            ->where('item_id', $item->id)
-            ->where('region', $region)
-            ->orderByDesc('recorded_on')
-            ->orderByDesc('id')
-            ->get();
-
-        $aggregate = $this->aggregateFromRows($rows);
+        $aggregate = $this->latestMap([(int) $item->id], $region)[$item->id] ?? null;
 
         if ($aggregate === null || $aggregate['previous_price'] === null || $aggregate['change_percent'] == 0.0) {
             return;
@@ -872,62 +930,60 @@ class MarketPriceService
 
         $direction = $aggregate['change'] > 0 ? MarketPriceAlert::DIRECTION_UP : MarketPriceAlert::DIRECTION_DOWN;
         $magnitude = abs((float) $aggregate['change_percent']);
-        $regionName = $this->region($region)['name'];
+        $latestQuoteId = (int) $aggregate['latest_quote_id'];
 
+        // The three guards the loop used to apply per row are expressible as
+        // columns, so only the alerts that can be notified are loaded.
         $alerts = MarketPriceAlert::query()
             ->active()
             ->where('item_id', $item->id)
             ->whereIn('region', [$region, MarketPriceAlert::REGION_ALL])
+            ->where(fn (Builder $query) => $query
+                ->whereNull('last_notified_quote_id')
+                ->orWhere('last_notified_quote_id', '!=', $latestQuoteId))
+            ->where(fn (Builder $query) => $query
+                ->where('direction', MarketPriceAlert::DIRECTION_ANY)
+                ->orWhere('direction', $direction))
+            ->where('threshold_percent', '<=', $magnitude)
             ->get();
 
-        foreach ($alerts as $alert) {
-            if ((int) $alert->last_notified_quote_id === (int) $aggregate['latest_quote_id']) {
-                continue;
-            }
-
-            if ($alert->direction !== MarketPriceAlert::DIRECTION_ANY && $alert->direction !== $direction) {
-                continue;
-            }
-
-            if ($magnitude < (int) $alert->threshold_percent) {
-                continue;
-            }
-
-            $word = $direction === MarketPriceAlert::DIRECTION_UP ? 'up' : 'down';
-            $title = sprintf(
-                '%s price %s %.1f%%',
-                $item->name,
-                $word,
-                $magnitude,
-            );
-            $body = sprintf(
-                'Now %s %s per %s in %s.',
-                number_format((int) $aggregate['price']),
-                $this->currency(),
-                $item->unit,
-                $regionName,
-            );
-
-            $this->notifications->notify(
-                (int) $alert->user_id,
-                'price_alert',
-                $title,
-                $body,
-                [
-                    'item_id' => $item->id,
-                    'slug' => $item->slug,
-                    'region' => $region,
-                    'price' => $aggregate['price'],
-                    'change_percent' => $aggregate['change_percent'],
-                    'direction' => $direction,
-                ],
-            );
-
-            $alert->forceFill([
-                'last_notified_at' => now(),
-                'last_notified_quote_id' => $aggregate['latest_quote_id'],
-            ])->save();
+        if ($alerts->isEmpty()) {
+            return;
         }
+
+        $word = $direction === MarketPriceAlert::DIRECTION_UP ? 'up' : 'down';
+        $title = sprintf('%s price %s %.1f%%', $item->name, $word, $magnitude);
+        $body = sprintf(
+            'Now %s %s per %s in %s.',
+            number_format((int) $aggregate['price']),
+            $this->currency(),
+            $item->unit,
+            $this->region($region)['name'],
+        );
+
+        $this->notifications->notifyMany(
+            $alerts->pluck('user_id')->map(static fn ($id) => (int) $id)->all(),
+            'price_alert',
+            $title,
+            $body,
+            [
+                'item_id' => $item->id,
+                'slug' => $item->slug,
+                'region' => $region,
+                'price' => $aggregate['price'],
+                'change_percent' => $aggregate['change_percent'],
+                'direction' => $direction,
+            ],
+        );
+
+        // One stamp for the batch: every row here was notified by this quote, and
+        // the dedupe key inside the inbox already collapsed repeat members to one.
+        MarketPriceAlert::query()
+            ->whereIn('id', $alerts->pluck('id')->all())
+            ->update([
+                'last_notified_at' => now(),
+                'last_notified_quote_id' => $latestQuoteId,
+            ]);
     }
 
     private function clampDays(mixed $days): int

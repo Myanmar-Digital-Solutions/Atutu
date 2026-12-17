@@ -146,7 +146,21 @@ class NearbyController extends Controller
             $query->withActiveShop();
         }
 
-        $rows = $query->limit(500)->get()
+        // The exact distance filter runs in PHP, so the query is capped. Ordering
+        // before the cap keeps the rows the caller asked for (nearest / best rated /
+        // cheapest / alphabetical) instead of an arbitrary slice of the bounding box,
+        // which in a dense township could drop the closest shop entirely.
+        match ($sort) {
+            'rating' => $query->orderByDesc('rating'),
+            'price' => $query->orderBy('price_level')->orderByDesc('rating'),
+            'name' => $query->orderBy('name'),
+            default => $query->orderByRaw('ABS(latitude - ?) + ABS(longitude - ?)', [$lat, $lng]),
+        };
+
+        $candidates = $query->limit(500)->get();
+        $truncated = $candidates->count() >= 500;
+
+        $rows = $candidates
             ->map(fn (Business $business): array => [
                 'business' => $business,
                 'distance' => $geo->distanceKm($lat, $lng, $business->latitude, $business->longitude),
@@ -201,6 +215,7 @@ class NearbyController extends Controller
             'returned' => $rows->count(),
             'page' => $page,
             'has_more' => $hasMore,
+            'truncated' => $truncated,
             'counts' => $counts,
             'sort' => $sort,
         ]);

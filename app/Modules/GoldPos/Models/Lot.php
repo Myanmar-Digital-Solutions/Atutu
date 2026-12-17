@@ -6,6 +6,7 @@ use App\Modules\Accounting\Models\Party;
 use App\Modules\GoldPos\Support\GoldUnits;
 use App\Modules\MarketPrices\Models\MarketPriceItem;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -83,6 +84,8 @@ class Lot extends Model
         self::SOURCE_OPENING,
         self::SOURCE_ADJUST,
     ];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'gold_pos_lots';
 

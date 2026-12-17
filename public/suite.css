@@ -1,0 +1,3288 @@
+/*
+ * The Business Suite screen layer.
+
+ * It is scoped to `.suite` (the shell) and `.suite-auth` (the door it signs in at)
+ * so the admin, merchant and partner consoles keep the stylesheet they were built
+ * against. Every metric here is read off the reference product the suite is held
+ * to: 52px icon rail, 14px cards on a hairline border, a mint `#1ED292` primary,
+ * Inter with Padauk behind it for Myanmar text, 14px body and 12px table text.
+ */
+
+.suite-doc {
+    margin: 0;
+    background: oklab(0.97 0 0 / 0.2);
+    color: oklch(0.145 0 0);
+    font-family: Inter, Padauk, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* The ramp every suite surface reads from, shared by the shell and the door so a
+   metric changed here moves both of them. */
+.suite,
+.suite-auth {
+    --su-ink: oklch(0.145 0 0);
+    --su-muted: #4a4a4a;
+    --su-quiet: #757575;
+    --su-meta: #64748b;
+    --su-placeholder: #a0a0a0;
+    --su-line: oklch(0.922 0 0);
+    --su-line-soft: oklab(0.922 0 0 / 0.8);
+    --su-line-selected: #bdeed9;
+    --su-sunken: oklch(0.97 0 0);
+    --su-hover: oklab(0.97 0 0 / 0.5);
+    --su-page: oklch(1 0 0);
+    --su-selected: #ecfbf4;
+    --su-primary: #1ed292;
+    --su-primary-ink: oklch(0.985 0 0);
+    --su-primary-dark: #12a974;
+    --su-primary-hover: #19be83;
+    --su-primary-off: #a6e9cf;
+    --su-primary-soft: #edfcf7;
+    --su-ring: rgba(30, 210, 146, 0.5);
+    --su-card: 14px;
+    --su-round: 10px;
+    --su-control: 8px;
+    --su-pill: 20px;
+    --su-tiny: 4px;
+    --su-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --su-shadow-pop: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 4px 6px -1px rgb(0 0 0 / 0.1);
+}
+
+.suite {
+    display: flex;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    color: var(--su-ink);
+    font-family: inherit;
+}
+
+/* ---------- the rail ---------- */
+
+.suite-rail {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    padding: 4px;
+    background: oklch(0.985 0 0);
+}
+
+.suite-rail-inner {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    width: 52px;
+    flex-direction: column;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-round);
+    background: var(--su-page);
+}
+
+.suite-rail-logo {
+    display: flex;
+    height: 48px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding-top: 4px;
+}
+
+.suite-rail-logo img,
+.suite-rail-logo svg {
+    height: 24px;
+    width: auto;
+    max-width: 28px;
+    object-fit: contain;
+}
+
+.suite-rail-mark {
+    display: flex;
+    height: 24px;
+    width: 24px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--su-tiny);
+    background: var(--su-primary);
+    color: var(--su-primary-ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.suite-rail-nav {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 6px;
+    overflow-y: auto;
+}
+
+.suite-rail-foot {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0 6px 12px;
+}
+
+.suite-rail-sep {
+    width: 20px;
+    height: 1px;
+    margin: 4px 0;
+    background: var(--su-line);
+}
+
+.rail-item {
+    position: relative;
+    display: flex;
+    height: 36px;
+    width: 36px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--su-round);
+    background: none;
+    color: var(--su-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.rail-item:hover {
+    background: var(--su-sunken);
+    color: var(--su-ink);
+    text-decoration: none;
+}
+
+.rail-item.is-active {
+    background: var(--su-sunken);
+    color: var(--su-ink);
+}
+
+/* A closed app still belongs on the rail — an owner has to see it to open it — so
+   it reads quieter rather than gone, and a promised one is only a sketch. */
+.rail-item.is-off {
+    color: oklch(0.708 0 0);
+}
+
+.rail-item.is-off:hover,
+.rail-item.is-off.is-active {
+    color: var(--su-ink);
+}
+
+.rail-item.is-soon {
+    color: oklab(0.556 0 0 / 0.5);
+}
+
+.rail-item.is-soon:hover {
+    color: var(--su-muted);
+}
+
+/* The icon rail has no labels, so the name rides in beside it as a dark bubble —
+   the tooltip the reference product puts on every rail entry. It floats outside
+   the rail because the rail is the only thing that scrolls. */
+.suite-tip {
+    position: fixed;
+    z-index: 90;
+    left: 0;
+    top: 0;
+    max-width: 260px;
+    border-radius: var(--su-tiny);
+    background: oklch(0.145 0 0);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+    color: oklch(0.985 0 0);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    opacity: 0;
+    padding: 4px 8px;
+    pointer-events: none;
+    text-align: center;
+    transition: opacity 0.12s ease;
+    white-space: nowrap;
+}
+
+.suite-tip.is-shown {
+    opacity: 1;
+}
+
+.suite-tip small {
+    display: block;
+    color: oklab(0.985 0 0 / 0.65);
+    font-size: 11px;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.suite-tip[hidden] {
+    display: none;
+}
+
+.rail-item .avatar {
+    height: 28px;
+    width: 28px;
+    border-radius: 50%;
+    font-size: 11px;
+}
+
+.suite-rail-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border: 2px solid var(--su-page);
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 11px;
+    text-align: center;
+}
+
+/* ---------- the column the work sits in ---------- */
+
+.suite-main {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.suite-pagehead {
+    flex: 0 0 auto;
+    border-bottom: 1px solid var(--su-line);
+    background: var(--su-page);
+    padding: 16px;
+}
+
+/* The head carries 16px on a narrow screen and 20px to its sides from the small
+   breakpoint up — the reference's own `px-4 sm:px-5`. */
+@media (min-width: 640px) {
+    .suite-pagehead {
+        padding: 16px 20px;
+    }
+}
+
+.suite-pagehead-row {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.suite-pagehead-lead {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.suite-title {
+    min-width: 0;
+    overflow: hidden;
+    margin: 0;
+    color: var(--su-ink);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 28px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.suite-pagehead-tail {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* One line under the head, in the reference's own 13px, says what the page is for
+   before the first card has to say it again. */
+.suite-lede {
+    margin: 8px 0 0;
+    color: var(--su-muted);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.suite-canvas-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    background: oklab(0.97 0 0 / 0.2);
+}
+
+.suite-canvas {
+    margin: 0 auto;
+    max-width: 1500px;
+    padding: 20px 16px 32px;
+}
+
+.suite-statusbar {
+    display: flex;
+    height: 36px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid var(--su-line);
+    background: var(--su-page);
+    padding: 0 16px;
+    color: var(--su-muted);
+    font-size: 12px;
+}
+
+.suite-statusbar-end {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ---------- the module menu the hamburger opens ---------- */
+
+.suite-menu {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.suite-menu > summary {
+    display: flex;
+    height: 28px;
+    width: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--su-control);
+    color: var(--su-muted);
+    cursor: pointer;
+    list-style: none;
+}
+
+.suite-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.suite-menu > summary:hover {
+    background: var(--su-hover);
+    color: var(--su-ink);
+}
+
+.suite-menu-panel {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 260px;
+    max-height: 60vh;
+    overflow-y: auto;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-round);
+    background: var(--su-page);
+    box-shadow: var(--su-shadow-pop);
+    padding: 6px;
+}
+
+.suite-menu-label {
+    padding: 8px 10px 4px;
+    color: var(--su-quiet);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.suite-menu-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: var(--su-control);
+    padding: 7px 10px;
+    color: var(--su-ink);
+    font-size: 14px;
+}
+
+.suite-menu-link:hover {
+    background: var(--su-hover);
+    color: var(--su-ink);
+    text-decoration: none;
+}
+
+.suite-menu-link.is-active {
+    background: var(--su-sunken);
+    font-weight: 500;
+}
+
+.suite-menu-link .badge {
+    margin-left: auto;
+}
+
+.suite-menu-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px 10px;
+}
+
+.suite-menu-who {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.suite-menu-name {
+    overflow: hidden;
+    color: var(--su-ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.suite-menu-mail {
+    overflow: hidden;
+    color: var(--su-quiet);
+    font-size: 12px;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.suite-menu-sep {
+    height: 1px;
+    margin: 6px 0;
+    background: var(--su-line);
+}
+
+/* The one action inside the menu is still a button, so it has to look like the
+   links it sits beside without pretending to navigate anywhere. */
+.suite-menu-button {
+    width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+}
+
+/* The account menu lives at the foot of the rail, so it opens upward and out —
+   a panel dropped below the rail would fall off the screen. */
+.suite-menu-panel-right {
+    top: auto;
+    bottom: calc(100% + 6px);
+    left: calc(100% + 12px);
+}
+
+.suite-menu-profile {
+    position: relative;
+}
+
+/* ---------- chips, tabs and the small switches ---------- */
+
+.suite-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid oklab(0.922 0 0 / 0.7);
+    border-radius: var(--su-control);
+    background: var(--su-page);
+    color: var(--su-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    padding: 4px 12px;
+}
+
+.suite-chip.is-ok {
+    border-color: oklab(0.596 0.145 163.225 / 0.35);
+    background: var(--su-primary-soft);
+    color: #0b7a53;
+}
+
+.suite-chip.is-warn {
+    border-color: oklab(0.75 0.14 76 / 0.35);
+    background: #fff8e6;
+    color: #8a5a00;
+}
+
+.suite-chip-set {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.suite-chip-set button.suite-chip {
+    cursor: pointer;
+    text-align: left;
+}
+
+.suite-chip-set button.suite-chip:hover {
+    border-color: var(--su-primary);
+    color: #0b7a53;
+}
+
+.suite-seg {
+    display: inline-flex;
+    max-width: 100%;
+    width: fit-content;
+    flex: 0 0 auto;
+    align-items: center;
+    overflow-x: auto;
+    border-radius: var(--su-round);
+    background: var(--su-sunken);
+    color: var(--su-muted);
+    padding: 4px;
+}
+
+.suite-seg a {
+    display: inline-flex;
+    height: 32px;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: var(--su-control);
+    color: var(--su-muted);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    padding: 4px 12px;
+    white-space: nowrap;
+}
+
+.suite-seg a:hover {
+    color: var(--su-ink);
+    text-decoration: none;
+}
+
+.suite-seg a.is-active {
+    background: var(--su-page);
+    box-shadow: var(--su-shadow);
+    color: var(--su-ink);
+}
+
+/* The tab strip is a 40px sunken shell with a 4px inset, so each tab is 32px of
+   its own and the chosen one lifts onto white with the card shadow. */
+.suite-tabs {
+    display: inline-flex;
+    max-width: 100%;
+    width: fit-content;
+    align-items: center;
+    overflow-x: auto;
+    border-radius: var(--su-round);
+    background: var(--su-sunken);
+    color: var(--su-muted);
+    padding: 4px;
+}
+
+.suite-tabs a,
+.suite-tabs button {
+    display: inline-flex;
+    height: 32px;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: var(--su-control);
+    background: none;
+    color: var(--su-muted);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    padding: 4px 12px;
+    white-space: nowrap;
+}
+
+.suite-tabs a:hover,
+.suite-tabs button:hover {
+    color: var(--su-ink);
+    text-decoration: none;
+}
+
+.suite-tabs a.is-active,
+.suite-tabs button.is-active {
+    background: var(--su-page);
+    box-shadow: var(--su-shadow);
+    color: var(--su-ink);
+}
+
+/* ---------- cards ---------- */
+
+.suite .panel {
+    overflow: hidden;
+    margin: 0 0 20px;
+    border: 1px solid var(--su-line-soft);
+    border-radius: var(--su-card);
+    background: var(--su-page);
+    box-shadow: none;
+}
+
+.suite .panel + .panel,
+.suite .panel + .grid-2,
+.suite .grid-2 + .panel,
+.suite .panel + .stat-grid {
+    margin-top: 0;
+}
+
+.suite .panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 20px 20px 0;
+    border: 0;
+    background: none;
+}
+
+.suite .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--su-ink);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: 0;
+}
+
+/* A card head that leads with the app's mark keeps the same line as the title,
+   so the mark sets the row height and the words sit on its middle. */
+.suite .panel-title > .suite-mark {
+    flex: 0 0 auto;
+}
+
+.suite .panel-lede,
+.suite .suite-lede {
+    margin: 8px 0 0;
+    color: var(--su-muted);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.suite .panel-lede:first-child,
+.suite .suite-lede:first-child {
+    margin-top: 0;
+}
+
+.suite .panel-sub {
+    margin: 2px 0 0;
+    color: var(--su-muted);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.suite .panel-body {
+    padding: 16px 20px 20px;
+    border-top: 0;
+}
+
+.suite .panel-head + .panel-body {
+    padding-top: 16px;
+}
+
+.suite .panel-body.is-flush {
+    padding: 0;
+}
+
+.suite .panel-foot {
+    border-top: 1px solid var(--su-line);
+    background: none;
+    padding: 12px 20px;
+}
+
+.suite .panel-link,
+.suite .panel-head .panel-link {
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-control);
+    color: var(--su-ink);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 5px 10px;
+}
+
+.suite .panel-link:hover {
+    background: var(--su-hover);
+    text-decoration: none;
+}
+
+.suite .grid-2 {
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+/* ---------- the key-number tiles ---------- */
+
+.suite .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.suite .stat {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    overflow: hidden;
+    padding: 16px;
+    border: 1px solid var(--su-line-soft);
+    border-radius: var(--su-card);
+    background: var(--su-page);
+    box-shadow: none;
+}
+
+.suite .stat::before {
+    display: none;
+}
+
+.suite .stat-label {
+    overflow: hidden;
+    color: var(--su-muted);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0;
+    text-transform: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.suite .stat-value {
+    color: var(--su-ink);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 32px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+}
+
+.suite .stat-hint {
+    display: flex;
+    min-height: 16px;
+    align-items: center;
+    gap: 4px;
+    color: var(--su-muted);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.suite .stat-hint svg {
+    flex: 0 0 auto;
+    color: oklch(0.708 0 0);
+}
+
+/* A tile that only says a number would be furniture: every one of these is the
+   door to the screen that can change it. */
+.suite a.stat {
+    color: inherit;
+    text-decoration: none;
+}
+
+.suite a.stat:hover {
+    border-color: oklab(0.596 0.145 163.225 / 0.4);
+}
+
+/* The two tiles that are really a fraction get the fraction drawn under them. */
+.suite .stat-progress {
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    height: 4px;
+    margin-top: 2px;
+    border-radius: 999px;
+    background: var(--su-sunken);
+}
+
+.suite .stat-progress i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--su-primary);
+}
+
+/* ---------- rows that open something ---------- */
+
+.suite-rowcards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.suite-rowcard {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid var(--su-line-soft);
+    border-radius: var(--su-round);
+    padding: 16px;
+    color: inherit;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+a.suite-rowcard:hover {
+    border-color: oklab(0.596 0.145 163.225 / 0.4);
+    background: oklab(0.97 0 0 / 0.3);
+    color: inherit;
+    text-decoration: none;
+}
+
+.suite-rowcard.is-quiet {
+    background: oklab(0.97 0 0 / 0.35);
+}
+
+.suite-rowcard-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    color: var(--su-muted);
+    font-size: 12px;
+}
+
+.suite-rowcard-title {
+    color: var(--su-ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+}
+
+.suite-rowcard-meta {
+    color: var(--su-muted);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.suite-strip {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.suite-strip .suite-rowcard,
+.suite-strip .suite-tile {
+    flex: 0 0 250px;
+}
+
+/* ---------- tables ---------- */
+
+.suite .table-wrap {
+    overflow-x: auto;
+}
+
+.suite .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.suite .table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 36px;
+    border: 0;
+    background: var(--su-page);
+    color: var(--su-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 18px;
+    padding: 0 10px;
+    text-align: left;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.suite .table th:first-child,
+.suite .table td:first-child {
+    padding-left: 16px;
+}
+
+.suite .table th:last-child,
+.suite .table td:last-child {
+    padding-right: 16px;
+}
+
+.suite .table td {
+    border-top: 1px solid var(--su-line);
+    color: var(--su-ink);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    padding: 0 10px;
+    height: 36px;
+    vertical-align: middle;
+}
+
+.suite .table tbody tr:hover td {
+    background: oklab(0.97 0 0 / 0.3);
+}
+
+.suite .table .num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.suite .table td.is-stack {
+    height: auto;
+    padding-bottom: 10px;
+    padding-top: 10px;
+}
+
+.suite .cell-main {
+    color: var(--su-ink);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
+.suite .cell-sub,
+.suite .cell-text {
+    color: var(--su-muted);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.suite .cell-main .badge {
+    margin-left: 6px;
+}
+
+.suite .cell-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+/* The app column carries a mark and two lines of its own, so it keeps its own
+   grid: the square stays square and the text beside it is what truncates. */
+.suite-app-cell {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+}
+
+.suite-app-cell > span:not(.suite-mark) {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+a.cell-main:hover {
+    color: var(--su-primary-dark);
+    text-decoration: underline;
+}
+
+/* A table that fills its card has no business keeping the card's padding. */
+.suite .panel-body-flush {
+    padding: 0;
+    overflow-x: auto;
+}
+
+/* Two buttons in the last column must stay on one line: a wrapped pair triples
+   the row height and the dense table the reference is built on is gone. */
+.suite .cell-actions {
+    flex-wrap: nowrap;
+}
+
+/* The rail sends an app that is not open here; this is the row it came for. */
+.suite .table tr.is-focus > td {
+    background: var(--su-primary-soft);
+}
+
+.suite-table-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--su-line);
+    color: var(--su-muted);
+    font-size: 12px;
+    padding: 10px 16px;
+}
+
+.suite-table-foot a,
+.suite-table-foot button {
+    display: inline-flex;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-control);
+    background: var(--su-page);
+    color: var(--su-muted);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+}
+
+.suite-table-foot a:hover,
+.suite-table-foot button:hover {
+    color: var(--su-ink);
+    text-decoration: none;
+}
+
+.suite-table-foot a.is-active {
+    background: var(--su-page);
+    box-shadow: var(--su-shadow);
+    color: var(--su-ink);
+}
+
+/* ---------- buttons ---------- */
+
+.suite .btn {
+    display: inline-flex;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-control);
+    background: var(--su-page);
+    color: var(--su-ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    padding: 8px 12px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.suite .btn:hover {
+    background: var(--su-hover);
+    color: var(--su-ink);
+    text-decoration: none;
+}
+
+.suite .btn:focus-visible,
+.suite .rail-item:focus-visible,
+.suite a:focus-visible,
+.suite button:focus-visible {
+    border-color: var(--su-primary);
+    outline: 3px solid var(--su-ring);
+    outline-offset: -1px;
+}
+
+.suite .btn-sm {
+    height: 32px;
+    gap: 6px;
+    padding: 0 10px;
+}
+
+.suite .btn-xs {
+    height: 28px;
+    gap: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.suite .btn-primary {
+    border-color: var(--su-primary);
+    background: var(--su-primary);
+    color: var(--su-primary-ink);
+}
+
+.suite .btn-primary:hover {
+    background: var(--su-primary-hover);
+    border-color: var(--su-primary-hover);
+    color: var(--su-primary-ink);
+}
+
+.suite .btn-primary[disabled],
+.suite .btn-primary:disabled {
+    background: var(--su-primary-off);
+    border-color: var(--su-primary-off);
+    color: var(--su-primary-ink);
+}
+
+/* A green-on-white action: the reference's outline-primary. */
+.suite .btn-success,
+.suite .btn-accent {
+    border-color: oklch(0.696 0.17 162.48);
+    background: var(--su-page);
+    color: oklch(0.596 0.145 163.225);
+}
+
+.suite .btn-success:hover,
+.suite .btn-accent:hover {
+    background: var(--su-primary-soft);
+    color: var(--su-primary-dark);
+}
+
+.suite .btn-ghost {
+    border-color: transparent;
+    background: none;
+    color: var(--su-muted);
+}
+
+.suite .btn-ghost:hover {
+    background: var(--su-hover);
+    color: var(--su-ink);
+}
+
+.suite .btn-danger {
+    border-color: oklch(0.922 0 0);
+    background: var(--su-page);
+    color: oklch(0.505 0.213 27.518);
+}
+
+.suite .btn-danger:hover {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.suite .btn-muted {
+    background: var(--su-sunken);
+    border-color: transparent;
+    color: var(--su-muted);
+}
+
+.suite .btn-block {
+    width: 100%;
+}
+
+.suite .btn svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+}
+
+.suite-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.suite-toolbar-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* ---------- badges ---------- */
+
+.suite .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    border-radius: var(--su-control);
+    background: var(--su-sunken);
+    color: var(--su-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    padding: 2px 8px;
+    white-space: nowrap;
+}
+
+.suite .badge.tiny {
+    font-size: 11px;
+    line-height: 14px;
+    padding: 1px 6px;
+}
+
+.suite .badge.is-green,
+.suite .badge.is-emerald {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.suite .badge.is-blue {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.suite .badge.is-amber {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.suite .badge.is-red,
+.suite .badge.is-danger {
+    background: #fef2f2;
+    color: oklch(0.505 0.213 27.518);
+}
+
+.suite .badge.is-violet {
+    background: #f5f3ff;
+    color: #6d28d9;
+}
+
+.suite .badge.is-gray {
+    background: var(--su-sunken);
+    color: var(--su-muted);
+}
+
+/* ---------- forms ---------- */
+
+.suite .field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 16px;
+}
+
+.suite .field:last-child {
+    margin-bottom: 0;
+}
+
+.suite .field label,
+.suite .field-label {
+    color: var(--su-ink);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.suite .input,
+.suite .select,
+.suite textarea.input {
+    width: 100%;
+    height: 36px;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-control);
+    background: var(--su-page);
+    color: var(--su-ink);
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 18px;
+    padding: 4px 12px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.suite .select {
+    padding-right: 28px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234a4a4a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+}
+
+.suite .input:focus,
+.suite .select:focus {
+    border-color: var(--su-primary);
+    outline: 3px solid var(--su-ring);
+    outline-offset: -1px;
+}
+
+.suite .input::placeholder {
+    color: oklch(0.708 0 0);
+    font-size: 12px;
+}
+
+/* The shared sheet gives a field control a 42px floor, and a floor beats a height
+   however specific the height is — the suite's 36px control needs it lifted too. */
+.suite .field .input,
+.suite .field .select {
+    min-height: 36px;
+}
+
+.suite textarea.input {
+    height: auto;
+    min-height: 72px;
+    padding: 8px 12px;
+    resize: vertical;
+}
+
+.suite .field-help {
+    color: var(--su-muted);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.suite .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--su-ink);
+    font-size: 14px;
+}
+
+.suite .check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border-radius: var(--su-tiny);
+    accent-color: var(--su-primary);
+}
+
+.suite .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+/* A weight map lives inside a field: it reads as a compact list, not as the
+   full-bleed table the sheet gives every .table in a card. */
+.suite .mini-table th,
+.suite .mini-table td {
+    padding: 8px 0;
+}
+
+.suite .mini-table tr:first-child th {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.suite .mini-table th:first-child,
+.suite .mini-table td:first-child,
+.suite .mini-table th:last-child,
+.suite .mini-table td:last-child {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.suite .mini-table .input {
+    width: 88px;
+    height: 32px;
+    min-height: 32px;
+}
+
+.suite .form-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.suite .kv,
+.suite .detail-label,
+.suite .detail-value {
+    font-size: 13px;
+}
+
+/* ---------- search and the workspace switcher ---------- */
+
+.suite-search {
+    position: relative;
+    display: flex;
+    min-width: 200px;
+    flex: 1 1 260px;
+    max-width: 420px;
+}
+
+.suite-search input {
+    width: 100%;
+    height: 36px;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-control);
+    background: var(--su-page);
+    color: var(--su-ink);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    padding: 0 12px 0 36px;
+}
+
+.suite-search input::placeholder {
+    color: var(--su-placeholder);
+}
+
+.suite-search input:focus {
+    border-color: var(--su-primary);
+    outline: 3px solid var(--su-ring);
+    outline-offset: -1px;
+}
+
+.suite-search-ico {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 16px;
+    height: 16px;
+    color: var(--su-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.suite-switcher {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.suite-switcher > summary {
+    display: flex;
+    height: 36px;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-control);
+    background: var(--su-page);
+    color: var(--su-ink);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    list-style: none;
+    padding: 0 12px;
+    white-space: nowrap;
+}
+
+.suite-switcher > summary::-webkit-details-marker {
+    display: none;
+}
+
+.suite-switcher > summary:hover {
+    background: var(--su-hover);
+}
+
+.suite-switcher > summary svg {
+    color: var(--su-muted);
+}
+
+.suite-switcher-menu {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 260px;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-round);
+    background: var(--su-page);
+    box-shadow: var(--su-shadow-pop);
+    padding: 6px;
+}
+
+.suite-switcher-menu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-radius: var(--su-control);
+    color: var(--su-ink);
+    font-size: 13px;
+    padding: 8px 10px;
+}
+
+.suite-switcher-menu a:hover {
+    background: var(--su-hover);
+    text-decoration: none;
+}
+
+.suite-switcher-menu a.is-current {
+    background: var(--su-sunken);
+    font-weight: 600;
+}
+
+/* ---------- the app tile ---------- */
+
+.suite-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+}
+
+.suite-tile {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid var(--su-line-soft);
+    border-radius: var(--su-card);
+    background: var(--su-page);
+    color: inherit;
+    padding: 16px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.suite-tile:hover {
+    color: inherit;
+    text-decoration: none;
+}
+
+a.suite-tile:hover {
+    border-color: oklab(0.596 0.145 163.225 / 0.4);
+    background: oklab(0.97 0 0 / 0.3);
+}
+
+.suite-tile.is-locked,
+.suite-tile.is-soon {
+    background: oklab(0.97 0 0 / 0.35);
+}
+
+.suite-tile-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.suite-tile-name {
+    color: var(--su-ink);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.suite-tile-blurb {
+    color: var(--su-muted);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.suite-tile-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: 2px;
+}
+
+.suite-mark {
+    display: inline-flex;
+    height: 32px;
+    width: 32px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--su-control);
+    background: var(--su-sunken);
+    border: 1px solid var(--su-line);
+    color: var(--su-ink);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.suite-mark.is-color {
+    border-color: transparent;
+    color: #fff;
+}
+
+.suite-star {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    height: 24px;
+    width: 24px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--su-tiny);
+    background: none;
+    color: oklch(0.708 0 0);
+    cursor: pointer;
+    padding: 0;
+}
+
+.suite-star:hover {
+    background: var(--su-hover);
+    color: var(--su-ink);
+}
+
+.suite-star.is-on {
+    color: #ca8a04;
+}
+
+.suite-star svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* ---------- notices ---------- */
+
+.suite-note,
+.suite .notice,
+.suite .notice-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    border: 1px solid var(--su-line-soft);
+    border-radius: var(--su-round);
+    background: var(--su-page);
+    color: var(--su-ink);
+    font-size: 13px;
+    padding: 12px 16px;
+}
+
+.suite-note.is-error,
+.suite .flash.is-error,
+.suite .error-box {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.suite .flash {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0 16px;
+    border: 1px solid var(--su-line-soft);
+    border-radius: var(--su-round);
+    background: var(--su-page);
+    color: var(--su-ink);
+    font-size: 13px;
+    padding: 12px 16px;
+}
+
+.suite .empty {
+    border: 1px dashed var(--su-line);
+    border-radius: var(--su-round);
+    background: none;
+    color: var(--su-muted);
+    font-size: 13px;
+    padding: 28px 20px;
+    text-align: center;
+}
+
+.suite .empty.rich p {
+    margin-bottom: 8px;
+}
+
+.suite .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+}
+
+/* ---------- plans ---------- */
+
+.suite .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.suite .plan-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-card);
+    background: var(--su-page);
+    box-shadow: none;
+    padding: 16px;
+}
+
+.suite .plan-card > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.suite .plan-card.is-current {
+    border-color: var(--su-primary);
+    box-shadow: inset 0 0 0 1px var(--su-primary);
+}
+
+.suite .plan-card h3 {
+    margin: 0;
+    color: var(--su-ink);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+}
+
+.suite .plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--su-ink);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 32px;
+    font-variant-numeric: tabular-nums;
+}
+
+.suite .plan-price small {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--su-muted);
+}
+
+.suite .plan-card p {
+    margin: 0;
+    color: var(--su-muted);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.suite .plan-card form {
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.suite .plan-apps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.suite .plan-app {
+    border: 1px solid var(--su-line);
+    border-radius: 999px;
+    background: var(--su-sunken);
+    color: var(--su-muted);
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.suite .panel-toolbar {
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+/* ---------- the bell ---------- */
+
+.suite .bell {
+    position: relative;
+}
+
+.suite .bell-btn {
+    position: relative;
+    display: flex;
+    height: 36px;
+    width: 36px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--su-round);
+    background: none;
+    color: var(--su-muted);
+    cursor: pointer;
+}
+
+.suite .bell-btn:hover,
+.suite .bell-btn[aria-expanded="true"] {
+    background: var(--su-sunken);
+    color: var(--su-ink);
+}
+
+.suite .bell-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.suite .bell-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 15px;
+    height: 15px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 15px;
+    padding: 0 3px;
+}
+
+.suite .bell-panel {
+    position: absolute;
+    z-index: 50;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 320px;
+    max-height: 60vh;
+    overflow-y: auto;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-round);
+    background: var(--su-page);
+    box-shadow: var(--su-shadow-pop);
+    padding: 6px;
+}
+
+/* ---------- the section the shelf sits in ---------- */
+
+.suite-shelf {
+    margin-bottom: 20px;
+}
+
+.suite-shelf-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.suite-shelf-head h2 {
+    color: var(--su-ink);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+}
+
+.suite-shelf-head span {
+    color: var(--su-muted);
+    font-size: 14px;
+}
+
+/* ---------- wider screens follow the reference's own breakpoints ---------- */
+
+@media (min-width: 640px) {
+    .suite-rail {
+        padding: 8px;
+    }
+
+    .suite-pagehead {
+        padding: 16px 20px;
+    }
+
+    .suite-pagehead-row {
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .suite-pagehead-lead {
+        flex-wrap: nowrap;
+    }
+
+    .suite-canvas {
+        padding: 24px 24px 40px;
+    }
+
+    .suite-statusbar {
+        padding: 0 20px;
+    }
+}
+
+/* Tailwind's own md and xl, which is where the reference adds a column and lets a
+   table breathe: three tiles across a tablet, five on a wide desk, and one row of
+   recent apps only once there is room for the whole card. */
+@media (min-width: 768px) {
+    .suite .stat-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .suite-rowcards {
+        flex-direction: row;
+    }
+
+    .suite-rowcard {
+        flex: 1 1 0;
+    }
+
+    .suite .table th,
+    .suite .table td {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .suite .table th:first-child,
+    .suite .table td:first-child {
+        padding-left: 24px;
+    }
+
+    .suite .table th:last-child,
+    .suite .table td:last-child {
+        padding-right: 24px;
+    }
+}
+
+@media (min-width: 1280px) {
+    .suite .stat-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+/* ---------- the door the suite signs in at ---------- */
+
+/* The shell picks its border-box up from admin.css, which this page does not load,
+   so the pane and its fields would otherwise each overflow the card by their own
+   padding. */
+.suite-auth,
+.suite-auth *,
+.suite-auth *::before,
+.suite-auth *::after {
+    box-sizing: border-box;
+}
+
+.suite-auth {
+    margin: 0;
+    background: var(--su-page);
+    color: var(--su-ink);
+    font-family: Inter, Padauk, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.suite-auth-stage {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+    padding: 24px 16px;
+}
+
+/* A 380px card on a hairline, squared off, and the one line of foot text below it.
+   From the small breakpoint the pane breathes to 40px, and from the medium one the
+   card splits into a row so a second way in can sit beside the form at 256px. */
+.suite-auth-card {
+    display: flex;
+    width: 100%;
+    max-width: 380px;
+    flex-direction: column;
+    margin: auto 0;
+    flex: 0 0 auto;
+    border: 1px solid var(--su-line);
+    background: var(--su-page);
+}
+
+.suite-auth-body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    width: 100%;
+    padding: 20px;
+}
+
+@media (min-width: 640px) {
+    .suite-auth-body {
+        padding: 40px;
+    }
+}
+
+@media (min-width: 768px) {
+    .suite-auth-card {
+        width: auto;
+        max-width: none;
+        flex-direction: row;
+    }
+
+    .suite-auth-body {
+        width: 380px;
+    }
+}
+
+.suite-auth-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.suite-auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.suite-auth-brand img,
+.suite-auth-brand svg {
+    height: 40px;
+    width: 40px;
+    object-fit: contain;
+}
+
+.suite-auth-brand-mark {
+    display: flex;
+    height: 40px;
+    width: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--su-control);
+    background: var(--su-primary);
+    color: var(--su-primary-ink);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.suite-auth-title {
+    margin: 0;
+    color: var(--su-ink);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 28px;
+}
+
+.suite-auth-sub {
+    margin: 4px 0 0;
+    color: var(--su-muted);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.suite-auth-form {
+    display: flex;
+    flex-direction: column;
+    margin-top: 32px;
+}
+
+.suite-auth-form.is-flush {
+    margin-top: 24px;
+}
+
+.suite-auth-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 16px;
+}
+
+.suite-auth-field:first-child {
+    margin-top: 0;
+}
+
+.suite-auth-field label {
+    color: var(--su-ink);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.suite-auth-field input {
+    width: 100%;
+    height: 36px;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-control);
+    background: transparent;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+    color: var(--su-ink);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    padding: 4px 12px;
+}
+
+.suite-auth-field input::placeholder {
+    color: var(--su-placeholder);
+}
+
+.suite-auth-field input:focus {
+    border-color: var(--su-primary);
+    outline: 3px solid var(--su-ring);
+    outline-offset: -1px;
+}
+
+/* The password carries its own reveal button inside the field, so it gives the
+   right edge up and wraps the pair for the button to sit against. */
+.suite-auth-pass {
+    position: relative;
+}
+
+.suite-auth-pass input {
+    padding-right: 36px;
+}
+
+.suite-auth-eye {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: flex;
+    height: 24px;
+    width: 24px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--su-control);
+    background: none;
+    color: var(--su-muted);
+    cursor: pointer;
+    padding: 0;
+    transform: translateY(-50%);
+}
+
+.suite-auth-eye:hover {
+    background: var(--su-hover);
+    color: var(--su-ink);
+}
+
+.suite-auth-eye svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* One glyph, whichever way the field currently reads. */
+.suite-auth-eye .icon-off {
+    display: none;
+}
+
+.suite-auth-eye.is-shown .icon-on {
+    display: none;
+}
+
+.suite-auth-eye.is-shown .icon-off {
+    display: block;
+}
+
+/* A refusal about one field belongs under that field, not above the form. */
+.suite-auth-field-error {
+    color: #ee4744;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.suite-auth-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.suite-auth-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--su-ink);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.suite-auth-check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--su-primary);
+}
+
+.suite-auth-link,
+.suite-auth a {
+    color: var(--su-muted);
+    font-size: 14px;
+    line-height: 20px;
+    text-decoration: none;
+}
+
+.suite-auth-link:hover,
+.suite-auth a:hover {
+    color: var(--su-ink);
+}
+
+.suite-auth-submit {
+    display: inline-flex;
+    width: 100%;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+    border: 0;
+    border-radius: var(--su-control);
+    background: var(--su-primary);
+    color: var(--su-primary-ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    padding: 0 24px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.suite-auth-submit:hover {
+    background: var(--su-primary-hover);
+}
+
+.suite-auth-submit:disabled {
+    background: var(--su-primary-off);
+    cursor: progress;
+}
+
+.suite-auth-submit:focus-visible {
+    outline: 3px solid var(--su-ring);
+    outline-offset: -1px;
+}
+
+.suite-auth-error {
+    margin-top: 24px;
+    border: 1px solid #ffccc7;
+    border-radius: var(--su-control);
+    background: #fff1f0;
+    color: #cf1322;
+    font-size: 13px;
+    line-height: 20px;
+    padding: 10px 12px;
+}
+
+.suite-auth-version {
+    margin: 16px 0 0;
+    color: var(--su-muted);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+/* The line that sits under the card rather than inside it. */
+.suite-auth-foot {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 24px auto 0;
+    max-width: 380px;
+    color: var(--su-muted);
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+}
+
+.suite-auth-foot svg {
+    flex: 0 0 auto;
+    color: var(--su-quiet);
+    height: 16px;
+    width: 16px;
+    margin-top: 2px;
+}
+
+.suite-auth-foot span {
+    flex: 1 1 auto;
+}
+
+/* ====================================================================
+ * The screens inside an app.
+ *
+ * These values are the ones the reference product measures, and they are the
+ * reason a list is legible at a glance: a 36px row set in 12px type, a header
+ * that stays put while its rows scroll under it, 24px of air on the leading
+ * edge so the first column lines up with the card around it, and a pill rather
+ * than a chip wherever the state of a record is what a person is scanning for.
+ * The colours stay Atutu's own ramp, declared at the top of this file.
+ * ==================================================================== */
+
+.su-card {
+    border: 1px solid var(--su-line-soft);
+    border-radius: var(--su-card);
+    background: var(--su-page);
+    overflow: hidden;
+}
+
+.su-card + .su-card {
+    margin-top: 16px;
+}
+
+.su-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--su-line-soft);
+}
+
+.su-card-title {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--su-ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.su-card-sub {
+    color: var(--su-quiet);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.su-card-body {
+    padding: 16px;
+}
+
+.su-card-body.flush {
+    padding: 0;
+}
+
+/* ---------- the list ---------- */
+
+.su-tablewrap {
+    overflow: auto;
+    overscroll-behavior-x: contain;
+}
+
+.suite .su-table {
+    min-width: 100%;
+    font-size: 12px;
+}
+
+.suite .su-table th {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    height: 36px;
+    padding: 0 10px;
+    background: var(--su-page);
+    border-bottom: 1px solid var(--su-line);
+    color: var(--su-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 16px;
+    text-align: left;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.suite .su-table td {
+    height: 36px;
+    padding: 0 10px;
+    border-top: 1px solid var(--su-line);
+    color: var(--su-ink);
+    font-size: 12px;
+    line-height: 18px;
+    vertical-align: middle;
+}
+
+.suite .su-table th.su-lead,
+.suite .su-table td.su-lead {
+    padding-left: 24px;
+}
+
+.suite .su-table th:last-child,
+.suite .su-table td:last-child {
+    padding-right: 24px;
+}
+
+.suite .su-table tbody tr:hover td {
+    background: oklab(0.97 0 0 / 0.45);
+}
+
+.suite .su-table tr[data-href] {
+    cursor: pointer;
+}
+
+.suite .su-table tr[data-href]:focus-visible {
+    outline: 2px solid var(--su-ring);
+    outline-offset: -2px;
+}
+
+.suite .su-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.su-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+}
+
+.su-sort:hover,
+.su-sort.is-on {
+    color: var(--su-primary-dark);
+}
+
+.su-sort svg {
+    opacity: 0.55;
+}
+
+.su-cell-face {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+.su-cell-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.su-cell-sub {
+    display: block;
+    overflow: hidden;
+    color: var(--su-quiet);
+    font-size: 11px;
+    line-height: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.suite .su-cell-face .avatar {
+    height: 20px;
+    width: 20px;
+    font-size: 10px;
+}
+
+.su-strong {
+    color: var(--su-ink);
+    font-weight: 600;
+}
+
+/* The row's own address, kept quiet until hovered so a table reads as data first. */
+.su-rowlink {
+    color: inherit;
+    text-decoration: none;
+}
+
+a.su-rowlink:hover {
+    color: var(--su-primary-dark);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.su-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: var(--su-pill);
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
+    white-space: nowrap;
+}
+
+.su-pill.is-ok {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.su-pill.is-warn {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.su-pill.is-bad {
+    background: #fef2f2;
+    color: oklch(0.505 0.213 27.518);
+}
+
+.su-pill.is-gray {
+    background: var(--su-sunken);
+    color: var(--su-muted);
+}
+
+.su-blank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 28px 16px;
+    border-top: 1px solid var(--su-line);
+    color: var(--su-quiet);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* ---------- the bar under a list ---------- */
+
+.su-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    border-top: 1px solid var(--su-line);
+    padding: 11px 16px;
+    background: var(--su-page);
+}
+
+.su-pager-count,
+.su-pager-go {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--su-quiet);
+    font-size: 12px;
+}
+
+.su-pager-range {
+    color: var(--su-meta);
+    font-variant-numeric: tabular-nums;
+}
+
+.su-pager-page {
+    color: var(--su-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.su-pager-sizes {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-right: 6px;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-control);
+    padding: 2px;
+}
+
+.su-size {
+    display: inline-flex;
+    min-width: 26px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    color: var(--su-quiet);
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.su-size:hover {
+    background: var(--su-sunken);
+    color: var(--su-ink);
+}
+
+.su-size.is-on {
+    background: var(--su-selected);
+    color: var(--su-primary-dark);
+    font-weight: 600;
+}
+
+.su-pager-go .btn.is-off {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* ---------- the controls that choose the rows ---------- */
+
+.su-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 12px;
+    border: 1px solid var(--su-line-soft);
+    border-radius: var(--su-card);
+    background: var(--su-page);
+    padding: 10px 12px;
+}
+
+.su-filter {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.su-filter-grow {
+    flex: 1 1 220px;
+}
+
+.su-filter-key {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--su-quiet);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
+}
+
+.su-filter input,
+.su-filter select {
+    height: 30px;
+    max-width: 100%;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-control);
+    background: var(--su-page);
+    color: var(--su-ink);
+    font: inherit;
+    font-size: 12px;
+    padding: 0 8px;
+}
+
+.su-filter input:focus-visible,
+.su-filter select:focus-visible {
+    border-color: var(--su-primary);
+    outline: 2px solid var(--su-ring);
+    outline-offset: -1px;
+}
+
+.su-filter-go {
+    height: 30px;
+}
+
+.su-filter-clear {
+    align-self: center;
+    color: var(--su-primary-dark);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.su-filter-clear:hover {
+    text-decoration: underline;
+}
+
+.su-period {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.su-period-key {
+    display: inline-flex;
+    height: 28px;
+    align-items: center;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-pill);
+    background: var(--su-page);
+    color: var(--su-muted);
+    font-size: 12px;
+    padding: 0 12px;
+    text-decoration: none;
+}
+
+.su-period-key:hover {
+    border-color: var(--su-line-selected);
+    color: var(--su-ink);
+}
+
+.su-period-key.is-on {
+    border-color: var(--su-line-selected);
+    background: var(--su-selected);
+    color: var(--su-primary-dark);
+    font-weight: 600;
+}
+
+.su-period-days {
+    color: var(--su-quiet);
+    font-size: 12px;
+}
+
+/* ---------- the number row ---------- */
+
+.su-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (min-width: 780px) {
+    .su-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1180px) {
+    .su-kpis {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+.su-kpi {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    border: 1px solid var(--su-line-soft);
+    border-radius: var(--su-card);
+    background: var(--su-page);
+    padding: 13px 15px 14px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.su-kpi:not(.is-still):hover {
+    border-color: var(--su-line-selected);
+    box-shadow: var(--su-shadow);
+}
+
+.su-kpi.is-still {
+    cursor: default;
+}
+
+.su-kpi-label {
+    color: var(--su-quiet);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.su-kpi-value {
+    color: var(--su-ink);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 28px;
+    font-variant-numeric: tabular-nums;
+}
+
+.su-kpi-hint {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 4px;
+    color: var(--su-meta);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.su-kpi-bar {
+    display: block;
+    height: 3px;
+    margin-top: 8px;
+    border-radius: var(--su-pill);
+    overflow: hidden;
+    background: var(--su-sunken);
+}
+
+.su-kpi-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--su-primary);
+}
+
+/* ---------- the page a single record is read on ---------- */
+
+.su-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px 24px;
+    margin: 0;
+}
+
+.su-fact {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.su-fact.is-wide {
+    grid-column: 1 / -1;
+}
+
+.su-fact dt {
+    color: var(--su-quiet);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 14px;
+    text-transform: uppercase;
+}
+
+.su-fact dd {
+    margin: 0;
+    color: var(--su-ink);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+/* Two columns while there is room for both, one honest stack when there is not. */
+.su-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+@media (min-width: 1100px) {
+    .su-split {
+        grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    }
+}
+
+.su-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    min-width: 0;
+}
+
+.su-money {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.su-lines {
+    display: flex;
+    flex-direction: column;
+}
+
+.su-lines > div {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--su-line-soft);
+    padding: 9px 16px;
+}
+
+.su-lines > div:first-child {
+    border-top: 0;
+}
+
+.su-lines dt {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--su-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.su-lines dd {
+    margin: 0;
+    color: var(--su-ink);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+/* ---------- the module menu: an app's own table of contents ---------- */
+
+.su-menu-app {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 8px 6px;
+    color: var(--su-ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.su-menu-app .suite-mark {
+    height: 22px;
+    width: 22px;
+    font-size: 10px;
+}
+
+@media (max-width: 720px) {
+    .su-pager {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .su-filters {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .su-filter-grow {
+        flex: 1 1 auto;
+    }
+}
+
+/* ---------- the guide desk: a question, the answer, and the doors it opens ----------
+ *
+ * One column that never gets wider than a readable line, a question pushed to the
+ * right the way a message is, and the answer as a card that can hold a figure, a
+ * rule, steps and buttons without any of them forcing the page sideways.
+ */
+
+.guide {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 860px;
+}
+
+.guide-log {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.guide-turn {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.guide-ask {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    justify-content: flex-end;
+}
+
+.guide-question {
+    max-width: 82%;
+    overflow-wrap: anywhere;
+    margin: 0;
+    border-radius: var(--su-card) var(--su-card) var(--su-tiny) var(--su-card);
+    background: var(--su-selected);
+    color: var(--su-ink);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 19px;
+    padding: 7px 12px;
+}
+
+.guide-when {
+    color: var(--su-quiet);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.guide-answer {
+    min-width: 0;
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-card);
+    background: var(--su-page);
+    box-shadow: var(--su-shadow);
+    padding: 13px 16px 11px;
+}
+
+.guide-answer-title {
+    align-items: center;
+    display: flex;
+    gap: 7px;
+    margin: 0 0 6px;
+    color: var(--su-ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+}
+
+.guide-answer-title svg {
+    color: var(--su-primary-dark);
+    flex: 0 0 auto;
+}
+
+.guide-summary,
+.guide-steps,
+.guide-rule,
+.guide-metrics,
+.guide-doors {
+    margin-bottom: 10px;
+}
+
+.guide-summary {
+    color: var(--su-ink);
+    font-size: 13px;
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+.guide-metrics {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.guide-metric {
+    min-width: 0;
+    border: 1px solid var(--su-line-soft);
+    border-radius: var(--su-round);
+    background: var(--su-sunken);
+    padding: 6px 10px;
+}
+
+.guide-metric dt {
+    color: var(--su-muted);
+    font-size: 11px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.guide-metric dd {
+    margin: 1px 0 0;
+    color: var(--su-ink);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.guide-steps {
+    color: var(--su-ink);
+    font-size: 13px;
+    margin-top: 0;
+    padding-left: 22px;
+}
+
+.guide-steps li {
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.guide-steps li::marker {
+    color: var(--su-primary-dark);
+    font-weight: 600;
+}
+
+.guide-rule {
+    border-left: 2px solid var(--su-primary);
+    border-radius: 0 var(--su-control) var(--su-control) 0;
+    background: var(--su-primary-soft);
+    color: #0b7a53;
+    font-size: 12px;
+    line-height: 18px;
+    margin-top: 0;
+    overflow-wrap: anywhere;
+    padding: 7px 11px;
+}
+
+.guide-rule span {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+}
+
+.guide-doors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.guide-door {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.guide-locked {
+    border: 1px dashed oklab(0.75 0.14 76 / 0.5);
+    border-radius: var(--su-control);
+    background: #fff8e6;
+    color: #8a5a00;
+    font-size: 12px;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+    padding: 6px 10px;
+}
+
+.guide-also {
+    margin-top: 0;
+}
+
+.guide-also-label {
+    color: var(--su-quiet);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.guide-source {
+    border-top: 1px solid var(--su-line-soft);
+    color: var(--su-quiet);
+    font-size: 11px;
+    margin: 0;
+    overflow-wrap: anywhere;
+    padding-top: 8px;
+}
+
+.guide-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.guide-bar {
+    border: 1px solid var(--su-line);
+    border-radius: var(--su-card);
+    background: var(--su-page);
+    bottom: 0;
+    box-shadow: var(--su-shadow-pop);
+    padding: 10px 12px;
+    position: sticky;
+    z-index: 3;
+}
+
+.guide-bar .field-label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.guide-bar-row {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+}
+
+.guide-bar-row .input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.guide-bar .field-help {
+    color: var(--su-quiet);
+    display: block;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.guide-bar.is-busy .btn {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.guide-pending {
+    align-items: center;
+    color: var(--su-quiet);
+    display: flex;
+    font-size: 12px;
+    gap: 6px;
+    padding: 4px 2px;
+}
+
+.guide-pending[hidden] {
+    display: none;
+}
+
+.guide-pending i {
+    animation: guide-blip 1s ease-in-out infinite;
+    background: var(--su-primary);
+    border-radius: 50%;
+    height: 5px;
+    width: 5px;
+}
+
+.guide-pending i:nth-child(3) {
+    animation-delay: 0.15s;
+}
+
+.guide-pending i:nth-child(4) {
+    animation-delay: 0.3s;
+}
+
+@keyframes guide-blip {
+    0%,
+    100% {
+        opacity: 0.25;
+        transform: translateY(0);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translateY(-2px);
+    }
+}
+
+/* The empty desk is a prompt rather than a result: it holds no figure of the
+   workspace, so it is drawn as a placeholder and not as another answer card. */
+.guide-blank {
+    border: 1px dashed var(--su-line);
+    border-radius: var(--su-card);
+    box-shadow: none;
+    color: var(--su-muted);
+}
+
+.guide-error {
+    border: 1px solid oklab(0.6 0.19 25 / 0.35);
+    border-radius: var(--su-card);
+    background: #fdf2f2;
+    color: #8a2323;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    padding: 10px 12px;
+}
+
+.guide-subjects {
+    margin-top: 4px;
+}
+
+.guide-subjects summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.guide-subjects summary::-webkit-details-marker {
+    display: none;
+}
+
+.guide-shelf + .guide-shelf {
+    border-top: 1px solid var(--su-line-soft);
+    margin-top: 12px;
+    padding-top: 12px;
+}
+
+.guide-shelf-name {
+    color: var(--su-muted);
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.guide-resume {
+    border-top: 1px solid var(--su-line-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 10px;
+}
+
+.guide-resume-link {
+    align-items: center;
+    color: var(--su-ink);
+    display: flex;
+    font-size: 13px;
+    gap: 8px;
+    justify-content: space-between;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+.guide-resume-link:hover {
+    color: var(--su-primary-dark);
+}
+
+@media (max-width: 720px) {
+    .guide-answer {
+        padding: 12px 12px 10px;
+    }
+
+    .guide-metrics {
+        grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    }
+
+    .guide-question {
+        max-width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guide-pending i {
+        animation: none;
+    }
+}

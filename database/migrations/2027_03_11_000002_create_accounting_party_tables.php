@@ -15,10 +15,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('accounting_parties')) {
-            Schema::create('accounting_parties', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_parties')) {
+            Schema::connection('business')->create('accounting_parties', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('kind', 20)->default('customer');
                 $table->string('identifier', 60)->nullable();
                 $table->string('name', 160);
@@ -28,7 +28,7 @@ return new class extends Migration
                 $table->text('email')->nullable();
                 $table->string('address', 300)->nullable();
                 $table->string('city', 80)->nullable();
-                $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+                $table->unsignedBigInteger('user_id')->nullable();
                 $table->foreignId('tax_rate_id')->nullable();
                 $table->unsignedTinyInteger('terms_days')->default(0);
                 $table->bigInteger('opening_balance')->default(0);
@@ -40,13 +40,14 @@ return new class extends Migration
                 $table->index(['workspace_id', 'kind', 'status']);
                 $table->index(['workspace_id', 'name']);
                 $table->unique(['workspace_id', 'identifier']);
+                $table->index('user_id');
             });
         }
 
-        if (! Schema::hasTable('accounting_tax_rates')) {
-            Schema::create('accounting_tax_rates', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_tax_rates')) {
+            Schema::connection('business')->create('accounting_tax_rates', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('name', 60);
                 $table->decimal('rate_percent', 7, 3)->default(0);
                 $table->string('applies_to', 20)->default('both');
@@ -57,7 +58,7 @@ return new class extends Migration
                 $table->unique(['workspace_id', 'name']);
             });
 
-            Schema::table('accounting_parties', function (Blueprint $table): void {
+            Schema::connection('business')->table('accounting_parties', function (Blueprint $table): void {
                 $table->foreign('tax_rate_id')->references('id')->on('accounting_tax_rates')->nullOnDelete();
             });
         }
@@ -65,7 +66,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('accounting_parties');
-        Schema::dropIfExists('accounting_tax_rates');
+        Schema::connection('business')->dropIfExists('accounting_parties');
+        Schema::connection('business')->dropIfExists('accounting_tax_rates');
     }
 };

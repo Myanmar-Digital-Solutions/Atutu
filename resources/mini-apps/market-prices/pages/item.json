@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "screen": "item",
+  "title": { "en": "Price", "my": "ဈေးနှုန်း" },
+  "params": { "item": { "required": true }, "region": {} },
+  "refresh": {
+    "endpoint": "prices/items/{item}",
+    "params": { "region": "$params.region" }
+  },
+  "sections": [
+    {
+      "id": "head",
+      "component": "header",
+      "source": {
+        "endpoint": "prices/items/{item}",
+        "params": { "region": "$params.region" }
+      },
+      "title": { "en": "$data.item.name", "my": "$data.item.name_mm" },
+      "subtitle": "$data.latest.price|money:MMK",
+      "badge": {
+        "en": "$data.item.category.label",
+        "my": "$data.item.category.label_mm"
+      },
+      "caption": {
+        "en": "$data.latest.change_percent|pct · $data.latest.shop_count shops · $data.latest.updated_on",
+        "my": "$data.latest.change_percent|pct · ဆိုင် $data.latest.shop_count · $data.latest.updated_on"
+      }
+    },
+    {
+      "id": "range",
+      "component": "stat",
+      "source": {
+        "endpoint": "prices/items/{item}",
+        "params": { "region": "$params.region" },
+        "path": "stats"
+      },
+      "items": [
+        { "label": { "en": "Low Ks", "my": "အနိမ့် Ks" }, "value": "$data.low|plain" },
+        { "label": { "en": "Avg Ks", "my": "ပျမ်းမျှ Ks" }, "value": "$data.average|plain" },
+        { "label": { "en": "High Ks", "my": "အမြင့် Ks" }, "value": "$data.high|plain" }
+      ]
+    },
+    {
+      "id": "about",
+      "component": "text",
+      "when": "$data.item.description != ''",
+      "source": {
+        "endpoint": "prices/items/{item}",
+        "params": { "region": "$params.region" }
+      },
+      "label": { "en": "About this item", "my": "ဤပစ္စည်း အကြောင်း" },
+      "body": "$data.item.description"
+    },
+    {
+      "id": "cities",
+      "component": "chips",
+      "source": {
+        "endpoint": "prices/items/{item}",
+        "params": { "region": "$params.region" },
+        "path": "regions"
+      },
+      "title": { "en": "By city", "my": "မြို့အလိုက်" },
+      "item": {
+        "label": { "en": "$item.name", "my": "$item.myanmar" },
+        "value": "$item.key",
+        "badge": "$item.price|compact"
+      },
+      "onTap": { "action": "setParam", "param": "region" }
+    },
+    {
+      "id": "history",
+      "component": "list",
+      "title": { "en": "Price history", "my": "ဈေးနှုန်း သမိုင်း" },
+      "source": {
+        "endpoint": "prices/items/{item}",
+        "params": { "region": "$params.region" },
+        "path": "history"
+      },
+      "item": {
+        "component": "tile",
+        "title": "$item.avg|money:MMK",
+        "subtitle": {
+          "en": "$item.date · $item.count reports",
+          "my": "$item.date · ဈေး $item.count ခု"
+        },
+        "trailing": "$item.min|plain–$item.max|plain"
+      },
+      "empty": {
+        "title": { "en": "No quotes yet", "my": "ဈေးယူခြင်း မရှိသေးပါ" },
+        "message": {
+          "en": "This item has no recorded price in the selected city.",
+          "my": "ရွေးထားသော မြို့တွင် ဤပစ္စည်း၏ ဈေးနှုန်း မမှတ်တမ်းရှိသေးပါ။"
+        }
+      }
+    },
+    {
+      "id": "alerts",
+      "component": "actions",
+      "buttons": [
+        {
+          "label": { "en": "Alert on a rise", "my": "ဈေးတက်လျှင် အသိပေးရန်" },
+          "action": "request",
+          "method": "POST",
+          "endpoint": "prices/alerts",
+          "params": {
+            "item": "$params.item",
+            "region": "$params.region",
+            "direction": "up",
+            "threshold_percent": "5"
+          },
+          "then": "refresh",
+          "toast": { "en": "Alert saved", "my": "အသိပေးချက် သိမ်းပြီး" }
+        },
+        {
+          "label": { "en": "Alert on a fall", "my": "ဈေးကျလျှင် အသိပေးရန်" },
+          "action": "request",
+          "method": "POST",
+          "endpoint": "prices/alerts",
+          "params": {
+            "item": "$params.item",
+            "region": "$params.region",
+            "direction": "down",
+            "threshold_percent": "5"
+          },
+          "then": "refresh",
+          "toast": { "en": "Alert saved", "my": "အသိပေးချက် သိမ်းပြီး" }
+        }
+      ]
+    }
+  ]
+}

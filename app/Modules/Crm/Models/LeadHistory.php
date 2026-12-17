@@ -4,6 +4,7 @@ namespace App\Modules\Crm\Models;
 
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -50,6 +51,8 @@ class LeadHistory extends Model
         self::ACTION_DELETED,
         self::ACTION_RESTORED,
     ];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'crm_lead_history';
 

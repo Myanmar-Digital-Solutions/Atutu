@@ -89,6 +89,27 @@ class ApplicationRegistry
         return $row;
     }
 
+    /**
+     * Copy the registry's tolerant default into explicit rows, once.
+     *
+     * A workspace that has never been asked to choose holds no row and opens every
+     * registered app; the first row written flips it into explicit mode, where an
+     * app without one stays shut. Writing down what was already in force before the
+     * switch that prompted this is what keeps closing one app from silently
+     * closing the other five — which matters most for a tenant whose workspace came
+     * from the seller backfill and has never seen the launcher.
+     */
+    public function seedEnablement(SuiteWorkspace $workspace): void
+    {
+        if ($this->hasEnablementPolicy($workspace)) {
+            return;
+        }
+
+        foreach (SuiteApps::slugs() as $app) {
+            $this->enable($workspace, $app);
+        }
+    }
+
     public function favorite(SuiteWorkspace $workspace, int $userId, string $app): ApplicationFavorite
     {
         SuiteApps::app($app);

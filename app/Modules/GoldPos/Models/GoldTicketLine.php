@@ -3,6 +3,7 @@
 namespace App\Modules\GoldPos\Models;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -23,6 +24,8 @@ class GoldTicketLine extends Model
     public const DIRECTION_OUT = 'out';
 
     public const DIRECTIONS = [self::DIRECTION_IN, self::DIRECTION_OUT];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'gold_pos_ticket_lines';
 

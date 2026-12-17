@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\InteractsWithAdminPanel;
+use App\Modules\Jobs\Models\Gig;
+use App\Modules\Jobs\Models\GigApplication;
+use App\Modules\Jobs\Services\GigBoardService;
 use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\PaymentMethod;
@@ -10,11 +13,15 @@ use App\Modules\Payments\Services\PaymentService;
 use App\Modules\Payments\Support\PaymentReceiptStorage;
 use App\Modules\Security\Services\AuditLogger;
 use App\Modules\Shared\Http\Controllers\Controller;
+use App\Modules\Shop\Models\ResellerEarning;
+use App\Modules\Shop\Models\ResellerProgram;
+use App\Modules\Shop\Services\ResellerService;
 use App\Modules\Wallet\Models\WalletWithdrawal;
 use App\Modules\Wallet\Services\WalletService;
 use App\Modules\Wallet\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -27,7 +34,7 @@ class AdminApprovalController extends Controller
     {
         $tab = (string) $request->query('tab', 'overview');
 
-        if (! in_array($tab, ['overview', 'topups', 'methods', 'withdrawals'], true)) {
+        if (! in_array($tab, ['overview', 'topups', 'methods', 'withdrawals', 'programs', 'commissions', 'gigs', 'gig_holds'], true)) {
             $tab = 'overview';
         }
 
@@ -44,6 +51,10 @@ class AdminApprovalController extends Controller
             'withdrawals' => WalletWithdrawal::query()
                 ->where('status', WalletWithdrawal::STATUS_PENDING)
                 ->count(),
+            'programs' => ResellerProgram::query()->awaitingReview()->count(),
+            'commissions' => ResellerEarning::query()->held()->count(),
+            'gigs' => Gig::query()->awaitingReview()->count(),
+            'gig_holds' => Gig::query()->live()->needsSettlement()->count(),
         ];
 
         $stats = [
@@ -54,6 +65,13 @@ class AdminApprovalController extends Controller
             'withdrawal_amount' => (int) WalletWithdrawal::query()
                 ->where('status', WalletWithdrawal::STATUS_PENDING)
                 ->sum('amount'),
+            'commission_amount' => (int) ResellerEarning::query()
+                ->held()
+                ->sum('amount'),
+            'gig_held_amount' => (int) Gig::query()
+                ->live()
+                ->needsSettlement()
+                ->sum(DB::raw('escrow_amount - released_amount - refunded_amount')),
             'reviewed_today' => Payment::query()
                 ->whereNotNull('reviewed_at')
                 ->where('reviewed_at', '>=', now()->startOfDay())
@@ -80,9 +98,64 @@ class AdminApprovalController extends Controller
                 ->oldest('id')
                 ->take(5)
                 ->get(),
+            'commissions' => ResellerEarning::query()
+                ->held()
+                ->with(['reseller:id,name', 'program.product:id,name'])
+                ->oldest('id')
+                ->take(5)
+                ->get(),
+            'gigs' => Gig::query()
+                ->awaitingReview()
+                ->with('poster:id,name')
+                ->oldest('id')
+                ->take(5)
+                ->get(),
         ] : null;
 
         $items = $tab === 'overview' ? null : match ($tab) {
+            'gigs' => Gig::query()
+                ->awaitingReview()
+                ->with('poster:id,name,username')
+                ->when($search !== '', fn ($query) => $query->whereHas(
+                    'poster',
+                    fn ($users) => $users->matchingSearch($search),
+                ))
+                ->oldest('id')
+                ->paginate(100)
+                ->withQueryString(),
+            'gig_holds' => Gig::query()
+                ->live()
+                ->needsSettlement()
+                ->with(['poster:id,name,username'])
+                ->withCount(['applications as waiting_count' => fn ($query) => $query->whereIn('status', [GigApplication::STATUS_ACCEPTED, GigApplication::STATUS_DONE])])
+                ->when($search !== '', fn ($query) => $query->whereHas(
+                    'poster',
+                    fn ($users) => $users->matchingSearch($search),
+                ))
+                ->orderBy('duty_on')
+                ->paginate(100)
+                ->withQueryString(),
+            'programs' => ResellerProgram::query()
+                ->awaitingReview()
+                ->withCount('links')
+                ->with(['product:id,name,price,currency', 'vendor:id,name', 'creator:id,name'])
+                ->when($search !== '', fn ($query) => $query->whereHas(
+                    'vendor',
+                    fn ($vendors) => $vendors->where('name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%'),
+                ))
+                ->oldest('id')
+                ->paginate(100)
+                ->withQueryString(),
+            'commissions' => ResellerEarning::query()
+                ->held()
+                ->with(['reseller:id,name', 'program.product:id,name', 'order:id,number'])
+                ->when($search !== '', fn ($query) => $query->whereHas(
+                    'reseller',
+                    fn ($users) => $users->matchingSearch($search),
+                ))
+                ->oldest('id')
+                ->paginate(100)
+                ->withQueryString(),
             'methods' => PaymentMethod::query()
                 ->where('status', PaymentMethod::STATUS_PENDING_REVIEW)
                 ->with(['user', 'reviewer'])
@@ -91,7 +164,7 @@ class AdminApprovalController extends Controller
                     fn ($users) => $users->matchingSearch($search),
                 ))
                 ->latest('id')
-                ->paginate(25)
+                ->paginate(100)
                 ->withQueryString(),
             'withdrawals' => WalletWithdrawal::query()
                 ->where('status', WalletWithdrawal::STATUS_PENDING)
@@ -101,7 +174,7 @@ class AdminApprovalController extends Controller
                     fn ($users) => $users->matchingSearch($search),
                 ))
                 ->latest('id')
-                ->paginate(25)
+                ->paginate(100)
                 ->withQueryString(),
             default => Payment::query()
                 ->where('gateway', 'manual')
@@ -112,7 +185,7 @@ class AdminApprovalController extends Controller
                     fn ($users) => $users->matchingSearch($search),
                 ))
                 ->latest('id')
-                ->paginate(25)
+                ->paginate(100)
                 ->withQueryString(),
         };
 
@@ -315,6 +388,186 @@ class AdminApprovalController extends Controller
         );
 
         return back()->with('status', 'Withdrawal '.$withdrawal->number.' rejected and refunded.');
+    }
+
+    public function approveProgram(
+        Request $request,
+        ResellerProgram $program,
+        ResellerService $resellers,
+        AuditLogger $audit,
+    ): RedirectResponse {
+        try {
+            $resellers->review($program, true, $request->user(), $request->input('note'));
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
+
+        $audit->log('admin.reseller_program_approved', $request->user(), $program, [
+            'vendor_id' => $program->vendor_id,
+            'product_id' => $program->product_id,
+            'commission_bps' => $program->commission_bps,
+        ]);
+
+        return back()->with('status', 'Programme approved — the product is in the reseller catalogue.');
+    }
+
+    public function rejectProgram(
+        Request $request,
+        ResellerProgram $program,
+        ResellerService $resellers,
+        AuditLogger $audit,
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        try {
+            $resellers->review($program, false, $request->user(), $validated['reason']);
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
+
+        $audit->log('admin.reseller_program_rejected', $request->user(), $program, [
+            'vendor_id' => $program->vendor_id,
+            'product_id' => $program->product_id,
+            'reason' => $validated['reason'],
+        ]);
+
+        return back()->with('status', 'Programme sent back to the shop.');
+    }
+
+    /**
+     * A commission past the member's monthly cap waits here. Releasing it is a
+     * person's call, so `released_by` records whose.
+     */
+    public function releaseCommission(
+        Request $request,
+        ResellerEarning $earning,
+        ResellerService $resellers,
+        AuditLogger $audit,
+    ): RedirectResponse {
+        try {
+            $resellers->release($earning, $request->user());
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
+
+        $audit->log('admin.reseller_commission_released', $request->user(), $earning, [
+            'user_id' => $earning->user_id,
+            'amount' => $earning->amount,
+            'order_id' => $earning->order_id,
+        ]);
+
+        return back()->with('status', 'Commission paid to the member.');
+    }
+
+    public function voidCommission(
+        Request $request,
+        ResellerEarning $earning,
+        ResellerService $resellers,
+        AuditLogger $audit,
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        try {
+            $resellers->void($earning, $request->user(), $validated['reason']);
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
+
+        $audit->log('admin.reseller_commission_voided', $request->user(), $earning, [
+            'user_id' => $earning->user_id,
+            'amount' => $earning->amount,
+            'reason' => $validated['reason'],
+        ]);
+
+        return back()->with('status', 'Commission declined and the shop keeps it.');
+    }
+
+    /**
+     * A held gig already has its wage bill in escrow — approving only opens the
+     * board entry, so nobody can be asked to work a job the money has not been
+     * taken for.
+     */
+    public function approveGig(
+        Request $request,
+        Gig $gig,
+        GigBoardService $gigs,
+        AuditLogger $audit,
+    ): RedirectResponse {
+        try {
+            $gigs->approve($gig, $request->user());
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
+
+        $audit->log('admin.gig_approved', $request->user(), $gig, [
+            'poster_user_id' => $gig->poster_user_id,
+            'escrow_amount' => $gig->escrow_amount,
+        ]);
+
+        return back()->with('status', 'Gig is on the board.');
+    }
+
+    public function rejectGig(
+        Request $request,
+        Gig $gig,
+        GigBoardService $gigs,
+        AuditLogger $audit,
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        try {
+            $gigs->reject($gig, $request->user(), $validated['reason']);
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
+
+        $gig->refresh();
+
+        $audit->log('admin.gig_rejected', $request->user(), $gig, [
+            'poster_user_id' => $gig->poster_user_id,
+            'refunded_amount' => $gig->refunded_amount,
+            'reason' => $validated['reason'],
+        ]);
+
+        return back()->with('status', 'Gig sent back and the held wage returned to the poster.');
+    }
+
+    /**
+     * A job whose day has passed with money still held: finished work is paid,
+     * the rest goes back to the poster and the hold is emptied.
+     */
+    public function settleGig(
+        Request $request,
+        Gig $gig,
+        GigBoardService $gigs,
+        AuditLogger $audit,
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        try {
+            $gigs->close($gig, $validated['reason'], (int) $request->user()->id);
+        } catch (ValidationException $exception) {
+            return back()->withErrors($exception->errors());
+        }
+
+        $gig->refresh();
+
+        $audit->log('admin.gig_settled', $request->user(), $gig, [
+            'poster_user_id' => $gig->poster_user_id,
+            'released_amount' => $gig->released_amount,
+            'refunded_amount' => $gig->refunded_amount,
+            'reason' => $validated['reason'],
+        ]);
+
+        return back()->with('status', 'Hold settled — workers paid, the rest returned.');
     }
 
     public function topUpReceipt(Payment $payment, PaymentReceiptStorage $receipts): StreamedResponse

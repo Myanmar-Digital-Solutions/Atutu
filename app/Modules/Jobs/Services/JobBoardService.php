@@ -712,6 +712,12 @@ class JobBoardService
 
     /**
      * Notify enabled saved-search alerts about a freshly published posting.
+     *
+     * Every match is sent the same message, so the list is collected and delivered
+     * as one bulk write instead of a per-alert insert in the publish request, which
+     * at the default limit cost several hundred queries before the member saw a
+     * confirmation. Matching stays in PHP because a saved keyword list is compared
+     * against the posting's whole text, and the limit still counts alerts.
      */
     public function notifyAlertSubscribers(JobPosting $posting): int
     {
@@ -720,15 +726,19 @@ class JobBoardService
         }
 
         $limit = $this->alertLimit();
-        $sent = 0;
+        $matched = [];
 
         JobAlert::query()
             ->where('enabled', true)
             ->where('user_id', '!=', $posting->user_id)
             ->orderBy('id')
-            ->chunkById(200, function ($alerts) use ($posting, $limit, &$sent): void {
+            ->chunkById(200, function ($alerts) use ($posting, $limit, &$matched): void {
+                if (count($matched) >= $limit) {
+                    return;
+                }
+
                 foreach ($alerts as $alert) {
-                    if ($sent >= $limit) {
+                    if (count($matched) >= $limit) {
                         return;
                     }
 
@@ -736,23 +746,30 @@ class JobBoardService
                         continue;
                     }
 
-                    $this->notifications->notify(
-                        $alert->user_id,
-                        'job.alert',
-                        'New job matches your alert',
-                        $posting->title.' at '.$posting->company.' in '.($posting->location ?: 'Myanmar').'.',
-                        [
-                            'job_posting_id' => $posting->id,
-                            'category' => $posting->category,
-                        ],
-                    );
-
-                    $alert->forceFill(['last_notified_at' => now()])->save();
-                    $sent++;
+                    $matched[] = $alert;
                 }
             });
 
-        return $sent;
+        if ($matched === []) {
+            return 0;
+        }
+
+        $ids = array_map(static fn (JobAlert $alert): int => (int) $alert->id, $matched);
+
+        $this->notifications->notifyMany(
+            array_map(static fn (JobAlert $alert): int => (int) $alert->user_id, $matched),
+            'job.alert',
+            'New job matches your alert',
+            $posting->title.' at '.$posting->company.' in '.($posting->location ?: 'Myanmar').'.',
+            [
+                'job_posting_id' => $posting->id,
+                'category' => $posting->category,
+            ],
+        );
+
+        JobAlert::query()->whereIn('id', $ids)->update(['last_notified_at' => now()]);
+
+        return count($matched);
     }
 
     private function alertMatches(JobAlert $alert, JobPosting $posting): bool

@@ -113,7 +113,7 @@ class AdminLoyaltyController extends Controller
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
             ->when($sort === 'oldest', fn (Builder $q) => $q->orderBy('id'))
             ->when($sort === 'balance', fn (Builder $q) => $q->orderByDesc('points_balance'))
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -184,7 +184,7 @@ class AdminLoyaltyController extends Controller
             ->when($sort === 'oldest', fn (Builder $q) => $q->orderBy('id'))
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
             ->when($sort === 'points', fn (Builder $q) => $q->orderByDesc('points'))
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $totals = $this->transactionQuery($request, $search, $reason, $source)
@@ -253,7 +253,7 @@ class AdminLoyaltyController extends Controller
         $redemptions = (clone $base)
             ->with(['user', 'order'])
             ->latest('id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $totals = (clone $base)
@@ -468,7 +468,7 @@ class AdminLoyaltyController extends Controller
             ->when($request->query('from') || $request->query('to'), fn (Builder $q) => $this->applyDateRange($q, $request))
             ->with('order')
             ->latest('id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [

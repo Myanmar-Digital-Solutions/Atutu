@@ -16,16 +16,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('accounting_bank_accounts')) {
-            Schema::create('accounting_bank_accounts', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_bank_accounts')) {
+            Schema::connection('business')->create('accounting_bank_accounts', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('name', 120);
                 $table->string('bank_name', 120)->nullable();
                 $table->string('account_number', 60)->nullable();
                 $table->string('kind', 20)->default('bank');
                 $table->foreignId('account_id')->nullable()->constrained('accounting_accounts')->nullOnDelete();
-                $table->foreignId('wallet_user_id')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('wallet_user_id')->nullable();
                 $table->bigInteger('opening_balance')->default(0);
                 $table->date('opening_balance_on')->nullable();
                 $table->string('currency', 3)->default('MMK');
@@ -35,13 +35,14 @@ return new class extends Migration
 
                 $table->unique(['workspace_id', 'name']);
                 $table->index(['workspace_id', 'kind']);
+                $table->index('wallet_user_id');
             });
         }
 
-        if (! Schema::hasTable('accounting_bank_transactions')) {
-            Schema::create('accounting_bank_transactions', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_bank_transactions')) {
+            Schema::connection('business')->create('accounting_bank_transactions', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->foreignId('bank_account_id')->constrained('accounting_bank_accounts')->cascadeOnDelete();
                 $table->date('occurred_on');
                 $table->string('description', 255)->nullable();
@@ -61,7 +62,7 @@ return new class extends Migration
                 $table->unique(['bank_account_id', 'external_id']);
             });
 
-            Schema::table('accounting_payments', function (Blueprint $table): void {
+            Schema::connection('business')->table('accounting_payments', function (Blueprint $table): void {
                 $table->foreign('bank_transaction_id')->references('id')->on('accounting_bank_transactions')->nullOnDelete();
             });
         }
@@ -69,7 +70,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('accounting_bank_transactions');
-        Schema::dropIfExists('accounting_bank_accounts');
+        Schema::connection('business')->dropIfExists('accounting_bank_transactions');
+        Schema::connection('business')->dropIfExists('accounting_bank_accounts');
     }
 };

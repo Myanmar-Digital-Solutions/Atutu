@@ -66,6 +66,8 @@ class WalletTransaction extends Model
 
     public const REASON_BUSINESS_PRORATION = 'business_proration';
 
+    public const REASON_SUITE_PLAN = 'suite_plan';
+
     public const REASON_SELLER_REGISTRATION = 'seller_registration';
 
     public const REASON_JOB_POSTING = 'job_posting';
@@ -220,9 +222,21 @@ class WalletTransaction extends Model
 
     public const REASON_FOUND_LOST_REWARD_REFUND = 'found_lost_reward_refund';
 
+    public const REASON_LEGAL_FEE_ESCROW = 'legal_fee_escrow';
+
+    public const REASON_LEGAL_FEE_PAID = 'legal_fee_paid';
+
+    public const REASON_LEGAL_FEE_REFUND = 'legal_fee_refund';
+
     public const REASON_TEAM_EARNING = 'team_earning';
 
     public const REASON_TEAM_EARNING_REVERSAL = 'team_earning_reversal';
+
+    public const REASON_GIG_ESCROW = 'gig_escrow';
+
+    public const REASON_GIG_EARNING = 'gig_earning';
+
+    public const REASON_GIG_REFUND = 'gig_refund';
 
     public const REASON_SHORT_TIP_OUT = 'short_tip_out';
 

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('webhook_deliveries', function (Blueprint $table) {
+        Schema::connection('business')->create('webhook_deliveries', function (Blueprint $table) {
             $table->id();
             $table->string('event', 100);
             $table->string('url', 500);
@@ -26,6 +26,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('webhook_deliveries');
+        Schema::connection('business')->dropIfExists('webhook_deliveries');
     }
 };

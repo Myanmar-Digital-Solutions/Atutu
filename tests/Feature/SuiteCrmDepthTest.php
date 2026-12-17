@@ -258,7 +258,7 @@ class SuiteCrmDepthTest extends TestCase
             'action' => LeadHistory::ACTION_ASSIGNED,
             'field' => 'owner_member_id',
             'notes' => 'By assignment rule',
-        ]);
+        ], 'business');
 
         // A lead somebody named an owner for keeps that owner.
         $named = $this->postJson($this->crm('leads'), [
@@ -629,11 +629,11 @@ class SuiteCrmDepthTest extends TestCase
         $this->assertDatabaseHas('crm_lead_history', [
             'lead_id' => $keeper['id'],
             'action' => LeadHistory::ACTION_MERGED,
-        ]);
+        ], 'business');
         $this->assertDatabaseHas('crm_lead_history', [
             'lead_id' => $copy['id'],
             'action' => LeadHistory::ACTION_MARKED_DUPLICATE,
-        ]);
+        ], 'business');
 
         // A folded-in lead cannot be merged again into its own keeper.
         $this->assertFieldError($this->postJson($this->crm('leads/'.$copy['id'].'/merge'), [

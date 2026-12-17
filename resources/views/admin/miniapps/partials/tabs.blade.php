@@ -2,10 +2,14 @@
     $miniAppsActiveCount = \App\Modules\MiniApps\Models\MiniApp::query()->where('is_active', true)->count();
     $miniAppsBusinessCount = \App\Modules\MiniApps\Models\Business::query()->where('is_active', true)->count();
     $miniAppsPromotionCount = \App\Modules\MiniApps\Models\Promotion::query()->active()->count();
+    // The count an operator wants here is what members can actually download, not every
+    // version that was ever packed.
+    $miniAppsReleaseCount = \App\Modules\MiniApps\Models\MiniAppRelease::query()->published()->count();
 
     $miniAppsTabs = [
         ['route' => 'admin.miniapps.index', 'label' => 'Overview', 'active' => request()->routeIs('admin.miniapps.index'), 'count' => null],
         ['route' => 'admin.miniapps.apps', 'label' => 'Mini apps', 'active' => request()->routeIs('admin.miniapps.apps'), 'count' => $miniAppsActiveCount],
+        ['route' => 'admin.miniapps.releases', 'label' => 'Releases', 'active' => request()->routeIs('admin.miniapps.releases'), 'count' => $miniAppsReleaseCount],
         ['route' => 'admin.miniapps.businesses', 'label' => 'Businesses', 'active' => request()->routeIs(['admin.miniapps.businesses', 'admin.miniapps.businesses.show']), 'count' => $miniAppsBusinessCount],
         ['route' => 'admin.miniapps.promotions', 'label' => 'Promotions', 'active' => request()->routeIs('admin.miniapps.promotions'), 'count' => $miniAppsPromotionCount],
         ['route' => 'admin.miniapps.areas', 'label' => 'Areas', 'active' => request()->routeIs('admin.miniapps.areas'), 'count' => null],

@@ -9,6 +9,7 @@ use App\Modules\Integrations\Listeners\SendPushOnMessageSent;
 use App\Modules\Integrations\Push\Contracts\PushSender;
 use App\Modules\Integrations\Push\Drivers\FcmPushSender;
 use App\Modules\Integrations\Push\Models\DeviceToken;
+use App\Modules\Integrations\Push\PushManager;
 use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -217,6 +218,36 @@ class PushHardeningTest extends TestCase
         $this->assertNull($flaky->fresh()->last_sent_at);
         $this->assertSame('INTERNAL', $flaky->fresh()->last_error);
         $this->assertNotNull($flaky->fresh()->last_error_at);
+    }
+
+    public function test_the_manager_keeps_one_fcm_client_until_the_credentials_change(): void
+    {
+        $this->configureFcm();
+
+        $tokenExchanges = 0;
+
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => function () use (&$tokenExchanges) {
+                $tokenExchanges++;
+
+                return Http::response(['access_token' => 'ya29.test', 'expires_in' => 3600]);
+            },
+            'https://fcm.googleapis.com/*' => Http::response(['name' => 'projects/atutu-test/messages/1'], 200),
+        ]);
+
+        $manager = new PushManager('fcm');
+        $manager->send(['token-a'], 'Title', 'Body');
+        $manager->send(['token-b'], 'Title', 'Body');
+
+        $this->assertSame(1, $tokenExchanges, 'Each batch re-minted the OAuth token.');
+
+        $rotated = json_decode((string) config('services.push.fcm.credentials_json'), true);
+        $rotated['client_email'] = 'push-rotated@atutu.test';
+        config(['services.push.fcm.credentials_json' => json_encode($rotated)]);
+
+        $manager->send(['token-c'], 'Title', 'Body');
+
+        $this->assertSame(2, $tokenExchanges, 'A rotated service account was not picked up.');
     }
 
     private function configureFcm(): void

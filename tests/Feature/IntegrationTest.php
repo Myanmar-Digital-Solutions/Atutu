@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Modules\Integrations\Push\Models\DeviceToken;
+use App\Modules\Integrations\Webhooks\Models\WebhookDelivery;
 use App\Modules\Integrations\Webhooks\WebhookDispatcher;
+use App\Modules\Security\Models\AuditLog;
 use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -87,7 +89,7 @@ class IntegrationTest extends TestCase
             'event' => 'user.registered',
             'status' => 'delivered',
             'response_status' => 200,
-        ]);
+        ], 'business');
     }
 
     public function test_webhooks_ignore_events_outside_their_subscription(): void
@@ -105,7 +107,7 @@ class IntegrationTest extends TestCase
         app(WebhookDispatcher::class)->dispatch('message.created', ['message_id' => 1]);
 
         Http::assertNothingSent();
-        $this->assertSame(0, \App\Modules\Integrations\Webhooks\Models\WebhookDelivery::count());
+        $this->assertSame(0, WebhookDelivery::count());
     }
 
     public function test_audit_logs_capture_actions_without_sensitive_values(): void
@@ -115,7 +117,7 @@ class IntegrationTest extends TestCase
 
         $this->patchJson('/api/me', ['name' => 'Audited'])->assertOk();
 
-        $log = \App\Modules\Security\Models\AuditLog::query()
+        $log = AuditLog::query()
             ->where('action', 'profile.updated')
             ->sole();
 

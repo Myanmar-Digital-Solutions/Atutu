@@ -22,7 +22,7 @@ final class VendorManifest extends AbstractMiniAppModule
 
     protected string $icon = 'storefront';
 
-    protected string $color = '#4A69BD';
+    protected string $color = '#0284C7';
 
     protected string $module = 'BusinessAccounts';
 

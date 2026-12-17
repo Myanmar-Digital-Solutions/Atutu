@@ -1,5 +1,7 @@
 <?php
 
+use App\Modules\Integrations\Ai\AiProviders;
+
 /*
 |--------------------------------------------------------------------------
 | Admin settings schema
@@ -21,6 +23,65 @@ $mingalarparCurrency = (string) env('ATUTU_MINGALARPAR_CURRENCY', env('ATUTU_PRI
 $currency = (string) env('ATUTU_CURRENCY', 'ATT');
 // Prices a customer browses are quoted in the market price currency.
 $priceCurrency = (string) env('ATUTU_PRICE_CURRENCY', 'MMK');
+
+/*
+ * One settings section per AI provider, from the same registry that builds
+ * services.ai. Every key is stored encrypted, and switching provider does
+ * not lose the keys saved for the others.
+ */
+$aiProviderSections = [];
+
+foreach (AiProviders::all() as $aiName => $aiProvider) {
+    $aiEnv = $aiProvider['env'];
+    $aiKeyless = $aiProvider['keyless'];
+
+    $aiFields = [
+        $aiName.'_api_key' => [
+            'label' => $aiProvider['label'].' API key'.($aiKeyless ? ' (optional)' : ''),
+            'type' => 'password',
+            'default' => '',
+            'rules' => ['nullable', 'string', 'max:255'],
+            'config' => 'services.ai.'.$aiName.'.api_key',
+            'help' => $aiKeyless
+                ? 'Needed only when the server was started with an API key. Stored encrypted; blank keeps the current value.'
+                : 'Stored encrypted. Leave blank to keep the current key (the '.$aiEnv.'_API_KEY environment value is the default).',
+        ],
+        $aiName.'_model' => [
+            'label' => $aiProvider['label'].' model',
+            'type' => 'text',
+            'default' => (string) env($aiEnv.'_MODEL', $aiProvider['model']),
+            'rules' => ['nullable', 'string', 'max:100'],
+            'config' => 'services.ai.'.$aiName.'.model',
+            'help' => 'Model id sent with every request.',
+        ],
+        $aiName.'_base_url' => [
+            'label' => $aiProvider['label'].' API base URL',
+            'type' => 'url',
+            'default' => (string) env($aiEnv.'_BASE_URL', $aiProvider['base_url']),
+            'rules' => ['nullable', 'url', 'max:255'],
+            'config' => 'services.ai.'.$aiName.'.base_url',
+            'help' => $aiKeyless
+                ? 'Address of the local server, for example http://127.0.0.1:11434/v1.'
+                : 'Vendor APIs reject requests from unsupported regions. Point this at a proxy in a supported region if the server is blocked.',
+            'width' => 'full',
+        ],
+        $aiName.'_timeout' => [
+            'label' => 'Request timeout (seconds)',
+            'type' => 'number',
+            'default' => (int) env($aiEnv.'_TIMEOUT', 30),
+            'rules' => ['nullable', 'integer', 'min:5', 'max:120'],
+            'config' => 'services.ai.'.$aiName.'.timeout',
+        ],
+    ];
+
+    $aiProviderSections[] = [
+        'title' => $aiProvider['label'],
+        'description' => $aiProvider['style'] === AiProviders::OPENAI
+            ? 'OpenAI-compatible chat completion endpoint.'
+            : 'Native '.$aiProvider['label'].' request.',
+        'fields' => $aiFields,
+    ];
+}
 
 return [
 
@@ -171,7 +232,7 @@ return [
                 ],
                 [
                     'title' => 'Typography and chrome',
-                    'description' => 'Font, corner radius and branding assets used across surfaces.',
+                    'description' => 'Font, corner radius and branding assets used across surfaces. Uploading a branding image replaces the current one; leaving the box empty keeps it.',
                     'fields' => [
                         'font_family' => [
                             'label' => 'Font family',
@@ -194,19 +255,18 @@ return [
                             'config' => 'atutu.theme.border_radius',
                         ],
                         'logo_url' => [
-                            'label' => 'Logo URL',
-                            'type' => 'url',
+                            'label' => 'Logo',
+                            'type' => 'image',
                             'default' => '',
-                            'rules' => ['nullable', 'url', 'max:255'],
                             'config' => 'atutu.theme.logo_url',
-                            'help' => 'Paste a hosted image URL. Leave blank to use the built-in mark.',
+                            'help' => 'Used in the admin sidebar wherever the brand mark appears. Leave blank for the built-in mark.',
                         ],
                         'favicon_url' => [
-                            'label' => 'Favicon URL',
-                            'type' => 'url',
+                            'label' => 'Favicon',
+                            'type' => 'image',
                             'default' => '',
-                            'rules' => ['nullable', 'url', 'max:255'],
                             'config' => 'atutu.theme.favicon_url',
+                            'help' => 'The browser tab icon. A square PNG is read by every browser.',
                         ],
                         'sidebar_style' => [
                             'label' => 'Sidebar style',
@@ -220,11 +280,11 @@ return [
                             'config' => 'atutu.theme.sidebar_style',
                         ],
                         'login_background_url' => [
-                            'label' => 'Login background URL',
-                            'type' => 'url',
+                            'label' => 'Login background',
+                            'type' => 'image',
                             'default' => '',
-                            'rules' => ['nullable', 'url', 'max:255'],
                             'config' => 'atutu.theme.login_background_url',
+                            'help' => 'Full-bleed image behind the sign-in card.',
                         ],
                     ],
                 ],
@@ -2588,50 +2648,23 @@ return [
                     ],
                 ],
                 [
-                    'title' => 'AI assistant',
-                    'description' => 'Default AI provider used across the platform. Google Gemini is the default.',
+                    'title' => 'AI provider',
+                    'description' => 'One provider answers for the whole platform. Keys and models are set per provider below and stay saved when you switch.',
                     'fields' => [
                         'ai_driver' => [
                             'label' => 'AI provider',
                             'type' => 'select',
                             'default' => (string) env('AI_DRIVER', 'gemini'),
-                            'options' => [
-                                'gemini' => 'Google Gemini',
-                                'disabled' => 'Disabled',
-                            ],
+                            'options' => AiProviders::options(),
                             'config' => 'services.ai.driver',
                         ],
-                        'gemini_api_key' => [
-                            'label' => 'Gemini API key',
-                            'type' => 'password',
-                            'default' => '',
-                            'rules' => ['nullable', 'string', 'max:255'],
-                            'config' => 'services.ai.gemini.api_key',
-                            'help' => 'Stored encrypted. Leave blank to keep the current key (the GEMINI_API_KEY environment value is the default).',
-                        ],
-                        'gemini_model' => [
-                            'label' => 'Gemini model',
-                            'type' => 'text',
-                            'default' => (string) env('GEMINI_MODEL', 'gemini-3.8-flash'),
-                            'rules' => ['nullable', 'string', 'max:100'],
-                            'config' => 'services.ai.gemini.model',
-                        ],
-                        'gemini_base_url' => [
-                            'label' => 'Gemini API base URL',
-                            'type' => 'url',
-                            'default' => (string) env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
-                            'rules' => ['nullable', 'url', 'max:255'],
-                            'config' => 'services.ai.gemini.base_url',
-                            'help' => 'The Gemini API rejects requests from unsupported regions. Point this at a proxy in a supported region if the server is blocked.',
-                            'width' => 'full',
-                        ],
-                        'gemini_timeout' => [
-                            'label' => 'Request timeout (seconds)',
-                            'type' => 'number',
-                            'default' => (int) env('GEMINI_TIMEOUT', 30),
-                            'rules' => ['required', 'integer', 'min:5', 'max:120'],
-                            'config' => 'services.ai.gemini.timeout',
-                        ],
+                    ],
+                ],
+                ...$aiProviderSections,
+                [
+                    'title' => 'AI layout automation',
+                    'description' => 'Scheduled passes ask the active provider for business page, theme and cinema seating layouts.',
+                    'fields' => [
                         'ai_layout_enabled' => [
                             'label' => 'AI layout automation',
                             'type' => 'boolean',
@@ -2847,6 +2880,405 @@ return [
                             'default' => (bool) env('ATUTU_HAZARDS_BULLETINS_ENABLED', true),
                             'config' => 'weather.hazards.bulletins.enabled',
                             'help' => 'Volcano, dam and official warnings published by staff, since no public feed covers them for Myanmar.',
+                        ],
+                    ],
+                ],
+            ],
+        ],
+
+        'harvest' => [
+            'label' => 'Internet harvest',
+            'description' => 'What the platform may read for itself, how often, and what still needs an approval.',
+            'sections' => [
+                [
+                    'title' => 'Collecting',
+                    'description' => 'Switching collection off leaves the approval queue open — what was already offered can still be decided.',
+                    'fields' => [
+                        'harvesting_enabled' => [
+                            'label' => 'Let sources be fetched',
+                            'type' => 'boolean',
+                            'default' => (bool) env('ATUTU_HARVEST_RUN', true),
+                            'config' => 'harvest.harvesting_enabled',
+                            'help' => 'The scheduler and the Run-now button both obey this. Approvals keep working either way.',
+                        ],
+                        'max_items_per_run' => [
+                            'label' => 'Rows one source may queue per run',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_HARVEST_MAX_ITEMS', 120),
+                            'rules' => ['required', 'integer', 'min:1', 'max:500'],
+                            'config' => 'harvest.max_items_per_run',
+                            'help' => 'Each source also names its own smaller number; the lower of the two is used.',
+                        ],
+                        'history_days' => [
+                            'label' => 'Keep decided proposals for (days)',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_HARVEST_HISTORY_DAYS', 120),
+                            'rules' => ['required', 'integer', 'min:7', 'max:730'],
+                            'config' => 'harvest.history_days',
+                            'help' => 'Only rows that were never written are pruned; approved and rejected ones stay because the audit log points at them.',
+                        ],
+                    ],
+                ],
+                [
+                    'title' => 'Requests',
+                    'description' => 'Nothing is fetched from a host that is not named here, and never over plain http.',
+                    'fields' => [
+                        'hosts' => [
+                            'label' => 'Allowed hosts',
+                            'type' => 'list',
+                            'default' => [
+                                'overpass-api.de',
+                                'api.openstreetmap.org',
+                                'commons.wikimedia.org',
+                                'en.wiktionary.org',
+                                'upload.wikimedia.org',
+                            ],
+                            'config' => 'harvest.hosts',
+                            'help' => 'One host per line, no scheme. A source may add its own hosts, but only these are trusted by default.',
+                            'width' => 'full',
+                        ],
+                        'proxy' => [
+                            'label' => 'Outbound proxy',
+                            'type' => 'text',
+                            'default' => (string) env('ATUTU_HARVEST_PROXY', ''),
+                            'rules' => ['nullable', 'string', 'max:200'],
+                            'config' => 'harvest.proxy',
+                            'help' => 'For feeds unreachable from this region, e.g. http://127.0.0.1:8075. Leave blank to connect directly.',
+                        ],
+                        'user_agent' => [
+                            'label' => 'User agent',
+                            'type' => 'text',
+                            'default' => (string) env('ATUTU_HARVEST_USER_AGENT', 'AtutuBot/1.0 (+https://atutu.app)'),
+                            'rules' => ['required', 'string', 'max:160'],
+                            'config' => 'harvest.user_agent',
+                            'help' => 'A feed owner should be able to tell who is calling and how to object.',
+                        ],
+                        'timeout_seconds' => [
+                            'label' => 'Request timeout (seconds)',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_HARVEST_TIMEOUT', 20),
+                            'rules' => ['required', 'integer', 'min:1', 'max:120'],
+                            'config' => 'harvest.timeout_seconds',
+                        ],
+                        'max_response_bytes' => [
+                            'label' => 'Largest response to accept (bytes)',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_HARVEST_MAX_BYTES', 3145728),
+                            'rules' => ['required', 'integer', 'min:65536', 'max:33554432'],
+                            'config' => 'harvest.max_response_bytes',
+                            'help' => 'Harvest reads feeds and pages, not archives. A bigger response is refused, not buffered.',
+                        ],
+                    ],
+                ],
+                [
+                    'title' => 'Shaping with the assistant',
+                    'description' => 'Web grounding is a fetch; the assistant only gives what it fetched a shape — a Myanmar gloss, a category, a date. Without it a row still queues, just with lower confidence.',
+                    'fields' => [
+                        'ai_enabled' => [
+                            'label' => 'Use the AI driver to shape rows',
+                            'type' => 'boolean',
+                            'default' => (bool) env('ATUTU_HARVEST_AI', true),
+                            'config' => 'harvest.ai.enabled',
+                        ],
+                        'ai_max_calls_per_run' => [
+                            'label' => 'Assistant calls per run',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_HARVEST_AI_CALLS', 40),
+                            'rules' => ['required', 'integer', 'min:0', 'max:500'],
+                            'config' => 'harvest.ai.max_calls_per_run',
+                            'help' => 'Shaping costs a call per row, so a run spends a fixed budget and the rest queue as the feed stated them.',
+                        ],
+                        'ai_max_prompt_chars' => [
+                            'label' => 'Largest prompt (characters)',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_HARVEST_AI_MAX_CHARS', 24000),
+                            'rules' => ['required', 'integer', 'min:2000', 'max:200000'],
+                            'config' => 'harvest.ai.max_prompt_chars',
+                        ],
+                    ],
+                ],
+                [
+                    'title' => 'Video and ownership',
+                    'description' => 'Shorts are the only target that copies bytes, because the clip has to be served by Atutu.',
+                    'fields' => [
+                        'media_max_bytes' => [
+                            'label' => 'Largest clip to copy (bytes)',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_HARVEST_MEDIA_MAX_BYTES', 26214400),
+                            'rules' => ['required', 'integer', 'min:1048576', 'max:268435456'],
+                            'config' => 'harvest.media.max_bytes',
+                            'help' => 'A file bigger than this is never queued, so no source can fill the disk.',
+                        ],
+                        'media_disk' => [
+                            'label' => 'Disk clips are stored on',
+                            'type' => 'text',
+                            'default' => (string) env('ATUTU_HARVEST_MEDIA_DISK', 'local'),
+                            'rules' => ['required', 'string', 'max:40'],
+                            'config' => 'harvest.media.disk',
+                        ],
+                        'curator_user_id' => [
+                            'label' => 'Member id that owns harvested clips',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_HARVEST_CURATOR_USER_ID', 0),
+                            'rules' => ['required', 'integer', 'min:0', 'max:100000000'],
+                            'config' => 'harvest.curator_user_id',
+                            'help' => 'Clip ownership cannot be null, so a harvested clip is filed under a named curator. Zero blocks clip publishing until one is set.',
+                        ],
+                    ],
+                ],
+                [
+                    'title' => 'Which catalogues may be filled',
+                    'description' => 'A closed target hides its queue tab and refuses new sources; the rest of the harvest keeps running.',
+                    'fields' => [
+                        'businesses_enabled' => [
+                            'label' => 'Businesses',
+                            'type' => 'boolean',
+                            'default' => true,
+                            'config' => 'harvest.targets.businesses.enabled',
+                        ],
+                        'bus_routes_enabled' => [
+                            'label' => 'Bus Guide',
+                            'type' => 'boolean',
+                            'default' => true,
+                            'config' => 'harvest.targets.bus_routes.enabled',
+                        ],
+                        'events_enabled' => [
+                            'label' => 'Events',
+                            'type' => 'boolean',
+                            'default' => true,
+                            'config' => 'harvest.targets.events.enabled',
+                        ],
+                        'dictionary_enabled' => [
+                            'label' => 'Dictionary',
+                            'type' => 'boolean',
+                            'default' => true,
+                            'config' => 'harvest.targets.dictionary.enabled',
+                        ],
+                        'market_prices_enabled' => [
+                            'label' => 'Market prices',
+                            'type' => 'boolean',
+                            'default' => true,
+                            'config' => 'harvest.targets.market_prices.enabled',
+                        ],
+                        'live_enabled' => [
+                            'label' => 'Live sports',
+                            'type' => 'boolean',
+                            'default' => true,
+                            'config' => 'harvest.targets.live.enabled',
+                        ],
+                        'shorts_enabled' => [
+                            'label' => 'Shorts',
+                            'type' => 'boolean',
+                            'default' => true,
+                            'config' => 'harvest.targets.shorts.enabled',
+                        ],
+                        'events_max_days_ahead' => [
+                            'label' => 'How far ahead an event may be dated (days)',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_HARVEST_EVENTS_MAX_DAYS', 240),
+                            'rules' => ['required', 'integer', 'min:7', 'max:1000'],
+                            'config' => 'harvest.targets.events.max_days_ahead',
+                        ],
+                        'live_max_days_ahead' => [
+                            'label' => 'How far ahead a fixture may be dated (days)',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_HARVEST_LIVE_MAX_DAYS', 21),
+                            'rules' => ['required', 'integer', 'min:1', 'max:180'],
+                            'config' => 'harvest.targets.live.max_days_ahead',
+                        ],
+                        'prices_max_age_days' => [
+                            'label' => 'Oldest price worth showing (days)',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_HARVEST_PRICES_MAX_AGE_DAYS', 45),
+                            'rules' => ['required', 'integer', 'min:1', 'max:365'],
+                            'config' => 'harvest.targets.market_prices.max_age_days',
+                            'help' => 'A quote older than this is dated today or not queued at all — prices move faster than anything else here.',
+                        ],
+                    ],
+                ],
+            ],
+        ],
+
+        'grabit' => [
+            'label' => 'GrabIT',
+            'description' => 'What the paste box may open, how much one file is allowed to cost, and how long a copy is kept.',
+            'sections' => [
+                [
+                    'title' => 'Switches',
+                    'description' => 'Switching GrabIT off hides the tile and answers every member endpoint with a 404. Copies already stored stay on the disk until their retention runs out.',
+                    'fields' => [
+                        'enabled' => [
+                            'label' => 'Let members grab links',
+                            'type' => 'boolean',
+                            'default' => (bool) env('ATUTU_GRABIT_ENABLED', true),
+                            'config' => 'grabit.enabled',
+                        ],
+                        'search_enabled' => [
+                            'label' => 'In-app search',
+                            'type' => 'boolean',
+                            'default' => (bool) env('ATUTU_GRABIT_SEARCH', true),
+                            'config' => 'grabit.sources.search',
+                            'help' => 'Search reads one public results page. With it off, members still paste a link and grab it.',
+                        ],
+                        'allow_private_hosts' => [
+                            'label' => 'Allow hosts inside a private network',
+                            'type' => 'boolean',
+                            'default' => (bool) env('ATUTU_GRABIT_ALLOW_PRIVATE_HOSTS', false),
+                            'config' => 'grabit.allow_private_hosts',
+                            'help' => 'Leave this off. With it on, a pasted address can make the server read its own internal services.',
+                        ],
+                    ],
+                ],
+                [
+                    'title' => 'Which sites may be opened',
+                    'description' => 'A closed source refuses before it touches the network, so a member is told the site is switched off rather than watching a job fail. Links that point straight at a file still work through Direct.',
+                    'fields' => [
+                        'youtube_enabled' => [
+                            'label' => 'YouTube',
+                            'type' => 'boolean',
+                            'default' => (bool) env('ATUTU_GRABIT_YOUTUBE', true),
+                            'config' => 'grabit.sources.youtube',
+                        ],
+                        'tiktok_enabled' => [
+                            'label' => 'TikTok',
+                            'type' => 'boolean',
+                            'default' => (bool) env('ATUTU_GRABIT_TIKTOK', true),
+                            'config' => 'grabit.sources.tiktok',
+                        ],
+                        'facebook_enabled' => [
+                            'label' => 'Facebook',
+                            'type' => 'boolean',
+                            'default' => (bool) env('ATUTU_GRABIT_FACEBOOK', true),
+                            'config' => 'grabit.sources.facebook',
+                        ],
+                        'x_enabled' => [
+                            'label' => 'X',
+                            'type' => 'boolean',
+                            'default' => (bool) env('ATUTU_GRABIT_X', true),
+                            'config' => 'grabit.sources.x',
+                        ],
+                        'blocked_hosts' => [
+                            'label' => 'Never open these hosts',
+                            'type' => 'list',
+                            'default' => [],
+                            'config' => 'grabit.blocked_hosts',
+                            'help' => 'One host per line, no scheme. A paste naming one of these is refused before any request is made.',
+                            'width' => 'full',
+                        ],
+                        'proxy' => [
+                            'label' => 'Outbound proxy',
+                            'type' => 'text',
+                            'default' => (string) env('ATUTU_GRABIT_PROXY', env('ATUTU_HARVEST_PROXY', '')),
+                            'rules' => ['nullable', 'string', 'max:200'],
+                            'config' => 'grabit.proxy',
+                            'help' => 'For sites unreachable from this region, e.g. http://127.0.0.1:8075. Blank means connect directly.',
+                        ],
+                    ],
+                ],
+                [
+                    'title' => 'What one file may cost',
+                    'description' => 'These are the walls the engine cannot be asked past, whatever a member has chosen in their own settings.',
+                    'fields' => [
+                        'max_file_bytes' => [
+                            'label' => 'Largest file to save (bytes)',
+                            'type' => 'number',
+                            'default' => max(1048576, (int) env('ATUTU_GRABIT_MAX_FILE_MB', 512) * 1048576),
+                            'rules' => ['required', 'integer', 'min:1048576', 'max:8589934592'],
+                            'config' => 'grabit.limits.max_file_bytes',
+                            'help' => '536870912 is 512 MB. A link that declares more than this is turned down at the head, before any bytes move.',
+                        ],
+                        'active_jobs' => [
+                            'label' => 'Downloads one member may have running',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_GRABIT_ACTIVE_JOBS', 3),
+                            'rules' => ['required', 'integer', 'min:1', 'max:6'],
+                            'config' => 'grabit.quota.active_jobs',
+                        ],
+                        'daily_jobs' => [
+                            'label' => 'Downloads per member per day (0 is unlimited)',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_GRABIT_DAILY_JOBS', 60),
+                            'rules' => ['required', 'integer', 'min:0', 'max:10000'],
+                            'config' => 'grabit.quota.daily_jobs',
+                        ],
+                        'monthly_bytes' => [
+                            'label' => 'Bytes per member per month (0 is unlimited)',
+                            'type' => 'number',
+                            'default' => max(0, (int) env('ATUTU_GRABIT_MONTHLY_GB', 20) * 1073741824),
+                            'rules' => ['required', 'integer', 'min:0', 'max:10995116277760'],
+                            'config' => 'grabit.quota.monthly_bytes',
+                            'help' => '1073741824 is 1 GB. The count is what the engine pulled, not what the member kept.',
+                        ],
+                        'max_slices' => [
+                            'label' => 'Most parts one file may be split into',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_GRABIT_MAX_SLICES', 12),
+                            'rules' => ['required', 'integer', 'min:1', 'max:16'],
+                            'config' => 'grabit.parallel.max_slices',
+                            'help' => 'A member asks for a number; this is the highest ask that is honoured.',
+                        ],
+                    ],
+                ],
+                [
+                    'title' => 'The pump',
+                    'description' => 'One pump pass pulls a bounded slice of each file, then yields. Smaller passes mean a member sees progress and a cancel takes effect sooner; more passes mean a big file finishes in fewer wakes.',
+                    'fields' => [
+                        'pump_seconds' => [
+                            'label' => 'Longest one pass may run (seconds)',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_GRABIT_PUMP_SECONDS', 8),
+                            'rules' => ['required', 'integer', 'min:2', 'max:120'],
+                            'config' => 'grabit.limits.pump_seconds',
+                        ],
+                        'pump_bytes' => [
+                            'label' => 'Most bytes one pass may write',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_GRABIT_PUMP_BYTES', 8388608),
+                            'rules' => ['required', 'integer', 'min:262144', 'max:268435456'],
+                            'config' => 'grabit.limits.pump_bytes',
+                        ],
+                        'max_attempts' => [
+                            'label' => 'Attempts before a file is marked failed',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_GRABIT_MAX_ATTEMPTS', 4),
+                            'rules' => ['required', 'integer', 'min:1', 'max:20'],
+                            'config' => 'grabit.limits.max_attempts',
+                        ],
+                        'retry_backoff_seconds' => [
+                            'label' => 'Wait between attempts (seconds)',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_GRABIT_RETRY_BACKOFF', 30),
+                            'rules' => ['required', 'integer', 'min:5', 'max:3600'],
+                            'config' => 'grabit.limits.retry_backoff_seconds',
+                            'help' => 'The wait grows with each attempt. Hammering a host that is already refusing you is how the whole server gets rate limited.',
+                        ],
+                        'stale_grab_seconds' => [
+                            'label' => 'Seconds without a heartbeat before a download is considered stuck',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_GRABIT_STALE_SECONDS', 900),
+                            'rules' => ['required', 'integer', 'min:120', 'max:86400'],
+                            'config' => 'grabit.stale_grab_seconds',
+                        ],
+                    ],
+                ],
+                [
+                    'title' => 'Stored copies',
+                    'description' => 'A grab is a temporary copy, not a locker. The sweep deletes what retention has passed and what nobody ever finished.',
+                    'fields' => [
+                        'retention_days' => [
+                            'label' => 'Days a finished file is kept',
+                            'type' => 'number',
+                            'default' => (int) env('ATUTU_GRABIT_RETENTION_DAYS', 7),
+                            'rules' => ['required', 'integer', 'min:1', 'max:90'],
+                            'config' => 'grabit.retention_days',
+                        ],
+                        'disk' => [
+                            'label' => 'Disk copies are stored on',
+                            'type' => 'text',
+                            'default' => (string) env('ATUTU_GRABIT_DISK', env('FILESYSTEM_DISK', 'local')),
+                            'rules' => ['required', 'string', 'max:40'],
+                            'config' => 'grabit.disk',
+                            'help' => 'Must be a private disk. A member file on a public disk can be read by anybody who guesses the name.',
                         ],
                     ],
                 ],

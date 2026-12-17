@@ -296,6 +296,10 @@ class AdminConsoleModulesTest extends TestCase
         $this->get(route('admin.miniapps.areas', ['edit' => $area->id, 'q' => 'Down']))->assertOk();
         $this->get(route('admin.miniapps.bus-routes'))->assertOk()->assertSee('YBS-1');
         $this->get(route('admin.miniapps.bus-routes', ['edit' => $route->id, 'q' => 'YBS']))->assertOk();
+        // A server with nothing shipped yet still has to open the desk, because that is
+        // the screen an operator looks for when a mini app refuses to download.
+        $this->get(route('admin.miniapps.releases'))->assertOk();
+        $this->get(route('admin.miniapps.releases', ['slug' => 'shop', 'state' => 'retired']))->assertOk();
 
         $this->post(route('admin.miniapps.apps.store'), [
             'name' => 'News',

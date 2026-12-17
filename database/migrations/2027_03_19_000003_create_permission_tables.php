@@ -33,40 +33,44 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('suite_role_permissions')) {
-            Schema::create('suite_role_permissions', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('suite_role_permissions')) {
+            Schema::connection('business')->create('suite_role_permissions', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('app', 40);
                 $table->string('role', 20);
-                $table->foreignId('permission_id')->constrained('suite_permissions')->cascadeOnDelete();
-                $table->foreignId('granted_by_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+                $table->unsignedBigInteger('permission_id');
+                $table->unsignedBigInteger('granted_by_member_id')->nullable();
                 $table->timestamps();
 
                 $table->unique(['workspace_id', 'app', 'role', 'permission_id'], 'suite_role_permissions_pair_unique');
                 $table->index('permission_id', 'suite_role_permissions_permission_index');
+                $table->index('granted_by_member_id');
             });
         }
 
-        if (! Schema::hasTable('suite_user_permissions')) {
-            Schema::create('suite_user_permissions', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('suite_user_permissions')) {
+            Schema::connection('business')->create('suite_user_permissions', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
-                $table->foreignId('member_id')->constrained('suite_members')->cascadeOnDelete();
-                $table->foreignId('permission_id')->constrained('suite_permissions')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
+                $table->unsignedBigInteger('member_id');
+                $table->unsignedBigInteger('permission_id');
                 $table->string('effect', 10)->default('allow');
-                $table->foreignId('granted_by_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+                $table->unsignedBigInteger('granted_by_member_id')->nullable();
                 $table->timestamp('expires_at')->nullable();
                 $table->timestamps();
 
                 $table->unique(['workspace_id', 'member_id', 'permission_id'], 'suite_user_permissions_pair_unique');
+                $table->index('granted_by_member_id');
+                $table->index('permission_id');
+                $table->index('member_id');
             });
         }
 
-        if (! Schema::hasTable('suite_module_permissions')) {
-            Schema::create('suite_module_permissions', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('suite_module_permissions')) {
+            Schema::connection('business')->create('suite_module_permissions', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('app', 40);
                 $table->string('subject_type', 40);
                 $table->string('action', 30);
@@ -77,10 +81,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('suite_field_permissions')) {
-            Schema::create('suite_field_permissions', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('suite_field_permissions')) {
+            Schema::connection('business')->create('suite_field_permissions', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('app', 40);
                 $table->string('subject_type', 40);
                 $table->string('field', 60);
@@ -92,10 +96,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('suite_access_policies')) {
-            Schema::create('suite_access_policies', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('suite_access_policies')) {
+            Schema::connection('business')->create('suite_access_policies', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('app', 40)->nullable();
                 $table->string('subject_type', 40)->nullable();
                 $table->string('name', 120);
@@ -112,11 +116,11 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('suite_access_policies');
-        Schema::dropIfExists('suite_field_permissions');
-        Schema::dropIfExists('suite_module_permissions');
-        Schema::dropIfExists('suite_user_permissions');
-        Schema::dropIfExists('suite_role_permissions');
+        Schema::connection('business')->dropIfExists('suite_access_policies');
+        Schema::connection('business')->dropIfExists('suite_field_permissions');
+        Schema::connection('business')->dropIfExists('suite_module_permissions');
+        Schema::connection('business')->dropIfExists('suite_user_permissions');
+        Schema::connection('business')->dropIfExists('suite_role_permissions');
         Schema::dropIfExists('suite_permissions');
     }
 };

@@ -193,6 +193,8 @@
                     <option value="atutu" @selected($filters['source'] === 'atutu')>Atutu curated</option>
                     <option value="engmyan" @selected($filters['source'] === 'engmyan')>EngMyanDictionary</option>
                     <option value="ornagai" @selected($filters['source'] === 'ornagai')>Ornagai</option>
+                    <option value="wiktionary" @selected($filters['source'] === 'wiktionary')>Wiktionary</option>
+                    <option value="harvest" @selected($filters['source'] === 'harvest')>Harvested</option>
                 </select>
                 <select class="select" name="quality" onchange="this.form.submit()">
                     <option value="all" @selected($filters['quality'] === 'all')>Any quality</option>

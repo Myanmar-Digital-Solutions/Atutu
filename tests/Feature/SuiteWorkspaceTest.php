@@ -262,6 +262,49 @@ class SuiteWorkspaceTest extends TestCase
     }
 
     /**
+     * A PATCH says only what changed: a key sent blank clears that column, a key
+     * not sent leaves the stored value alone. Dropping nulls before the fill made
+     * a phone number or website impossible to remove.
+     */
+    public function test_partial_update_clears_a_blank_field_and_keeps_an_omitted_one(): void
+    {
+        [$workspace, $owner] = $this->workspace();
+
+        Sanctum::actingAs($owner);
+
+        $this->patchJson('/api/v1/suite/workspace', [
+            'phone' => '09-1234-5678',
+            'website' => 'https://atutu.example',
+            'description' => 'A shop that sells leads a phone call.',
+        ])->assertOk();
+
+        $this->assertSame('09-1234-5678', $workspace->fresh()->phone);
+
+        $this->patchJson('/api/v1/suite/workspace', [
+            'phone' => null,
+            'website' => '',
+        ])->assertOk();
+
+        $fresh = $workspace->fresh();
+
+        $this->assertNull($fresh->phone);
+        $this->assertNull($fresh->website);
+        $this->assertSame('A shop that sells leads a phone call.', $fresh->description);
+
+        // The columns the schema will not hold null for are not emptied by a blank
+        // submission: the timezone keeps what the payroll dates are read in.
+        $this->patchJson('/api/v1/suite/workspace', ['timezone' => ''])
+            ->assertOk();
+
+        $again = $workspace->fresh();
+
+        $this->assertSame($workspace->timezone, $again->timezone);
+        $this->assertSame($workspace->category, $again->category);
+        $this->assertSame($workspace->name, $again->name);
+        $this->assertNull($again->phone, 'An omitted field is left alone, but a cleared one stays cleared.');
+    }
+
+    /**
      * Thrown ValidationExceptions land under error.details.<field>; a handler
      * that returns its own 422 nests them under error.details.fields.<field>.
      */

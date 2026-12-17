@@ -67,7 +67,7 @@
                 </thead>
                 <tbody>
                     @forelse ($locations as $location)
-                        <tr>
+                        <tr @if ($location->device_id) data-href="{{ route('admin.devices.show', $location->device_id) }}" @endif>
                             <td class="cell-sub">{{ $location->captured_at?->format('M j, Y H:i:s') }}</td>
                             <td>
                                 @if ($location->user)

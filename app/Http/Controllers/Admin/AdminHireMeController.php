@@ -55,7 +55,7 @@ class AdminHireMeController extends Controller
             })
             ->orderByRaw("case when status = 'pending' then 0 else 1 end")
             ->latest('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $overview = $metrics->overview();
@@ -153,7 +153,7 @@ class AdminHireMeController extends Controller
             ->with(['customer', 'professional', 'profile.user'])
             ->withCount(['offers', 'sessions', 'invoices'])
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $metrics = app(HireAdminMetrics::class);

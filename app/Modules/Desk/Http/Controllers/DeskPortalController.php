@@ -8,10 +8,10 @@ use App\Modules\Desk\Models\Thread;
 use App\Modules\Desk\Models\Ticket;
 use App\Modules\Desk\Services\TicketService;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuitePortal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The form a customer fills in without a seat, and the page they come back to.
@@ -44,7 +44,7 @@ class DeskPortalController extends DeskController
             'body' => ['required', 'string', 'min:3', 'max:5000'],
         ]);
 
-        $ticket = DB::transaction(fn (): Ticket => $this->tickets->save(
+        $ticket = BusinessSchema::transaction(fn (): Ticket => $this->tickets->save(
             $workspace,
             [
                 'subject' => $validated['subject'],

@@ -64,7 +64,7 @@
                 </thead>
                 <tbody>
                     @forelse ($topUps as $payment)
-                        <tr>
+                        <tr data-href="{{ route('admin.payments.show', $payment) }}">
                             <td>
                                 <div class="cell-main"><a href="{{ route('admin.payments.show', $payment) }}">#{{ $payment->id }}</a></div>
                                 <div class="cell-sub">{{ $payment->description ?: 'Manual top-up' }}</div>

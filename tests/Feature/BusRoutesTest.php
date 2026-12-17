@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Modules\MiniApps\Models\BusRoute;
 use App\Modules\Users\Models\User;
+use Database\Seeders\BusRoutesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -400,5 +401,32 @@ class BusRoutesTest extends TestCase
 
         $this->getJson('/api/v1/bus-routes')->assertUnauthorized();
         $this->getJson('/api/v1/bus-routes/'.$route->id)->assertUnauthorized();
+    }
+
+    public function test_seeded_routes_carry_the_standard_ybs_fare(): void
+    {
+        $this->seed(BusRoutesSeeder::class);
+
+        $this->assertGreaterThan(100, BusRoute::query()->active()->count());
+        $this->assertSame(0, BusRoute::query()
+            ->whereNull('fare')
+            ->orWhere('fare', '<>', 400)
+            ->count());
+    }
+
+    public function test_reseeding_keeps_a_fare_an_admin_already_set(): void
+    {
+        $this->seed(BusRoutesSeeder::class);
+
+        $route = BusRoute::query()->orderBy('position')->firstOrFail();
+        $route->update(['fare' => 500]);
+
+        $this->seed(BusRoutesSeeder::class);
+
+        $this->assertSame(500, $route->refresh()->fare);
+        $this->assertSame(0, BusRoute::query()
+            ->whereKeyNot($route->id)
+            ->where(fn ($query) => $query->whereNull('fare')->orWhere('fare', '<>', 400))
+            ->count());
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Accounting\Models;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class PaymentAllocation extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     protected $table = 'accounting_payment_allocations';
 
     protected $fillable = ['payment_id', 'document_id', 'amount'];

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Suite\Models;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class AutomationRun extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     protected $table = 'suite_automation_runs';
 
     protected $fillable = [

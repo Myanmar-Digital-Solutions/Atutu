@@ -6,16 +6,22 @@ use App\Http\Controllers\Admin\Concerns\InteractsWithAdminPanel;
 use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\PaymentMethod;
+use App\Modules\Payments\Models\PaymentSettlement;
 use App\Modules\Payments\Services\HostedPaymentService;
 use App\Modules\Payments\Services\PaymentService;
+use App\Modules\Payments\Services\SettlementService;
 use App\Modules\Security\Services\AuditLogger;
 use App\Modules\Shared\Http\Controllers\Controller;
 use App\Modules\Shop\Models\Order;
+use App\Modules\Wallet\Models\Wallet;
+use App\Modules\Wallet\Models\WalletTransaction;
 use App\Modules\Wallet\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -23,12 +29,29 @@ class AdminPaymentController extends Controller
 {
     use InteractsWithAdminPanel;
 
+    /**
+     * The overview window when the admin asks for none, and the longest window
+     * the charts will plot. Both match `dailySeries()`.
+     */
+    private const WINDOW_DAYS = 14;
+
+    private const MAX_WINDOW_DAYS = 60;
+
     public function index(Request $request, HostedPaymentService $hosted): View
     {
-        $stats = $this->paymentStats();
+        [$from, $to, $previous, $days] = $this->overviewWindow($request);
+
+        $stats = $this->windowTotals($from, $to);
+        $prior = $this->windowTotals($previous[0], $previous[1]);
+
+        $deltas = [
+            'volume' => $this->growth($stats['volume'], $prior['volume']),
+            'payments' => $this->growth($stats['payments'], $prior['payments']),
+            'refunded' => $this->growth($stats['refunded'], $prior['refunded']),
+        ];
 
         $recentPayments = Payment::query()
-            ->with(['user', 'paymentMethod'])
+            ->with(['user', 'paymentMethod', 'settlement'])
             ->latest('id')
             ->limit(8)
             ->get();
@@ -40,20 +63,19 @@ class AdminPaymentController extends Controller
         $attention = [
             'topups' => (clone $pendingTopUps)->count(),
             'topup_amount' => (int) (clone $pendingTopUps)->sum('amount'),
+            'topup_waiting' => $this->oldestWait((clone $pendingTopUps)->min('created_at')),
             'methods' => PaymentMethod::query()
                 ->where('status', PaymentMethod::STATUS_PENDING_REVIEW)
                 ->count(),
-            'refunded_30d' => Payment::query()
-                ->where('status', Payment::STATUS_REFUNDED)
-                ->where('refunded_at', '>=', now()->subDays(30))
-                ->count(),
-            'refunded_30d_amount' => (int) Payment::query()
-                ->where('status', Payment::STATUS_REFUNDED)
-                ->where('refunded_at', '>=', now()->subDays(30))
-                ->sum('amount'),
+            'failed_window' => $stats['failed_count'],
+            'refunded_window' => $stats['refunded_count'],
+            'refunded_window_amount' => $stats['refunded'],
         ];
 
+        $settlements = $this->settlementHealth();
+
         $gatewayItems = Payment::query()
+            ->whereBetween('created_at', [$from, $to])
             ->select('gateway')
             ->selectRaw('COALESCE(SUM(CASE WHEN status = ? THEN amount ELSE 0 END), 0) as volume', [Payment::STATUS_SUCCEEDED])
             ->groupBy('gateway')
@@ -66,22 +88,199 @@ class AdminPaymentController extends Controller
             ])
             ->values();
 
-        $series = $this->dailySeries($request, 'payments', 'created_at', 'COUNT(*)', 14);
-        $volumeSeries = $this->dailySeries($request, 'payments', 'created_at', 'COALESCE(SUM(amount),0)', 14);
+        $series = $this->dailySeries($request, 'payments', 'created_at', 'COUNT(*)', self::WINDOW_DAYS);
+        $volumeSeries = $this->dailySeries($request, 'payments', 'created_at', 'COALESCE(SUM(amount),0)', self::WINDOW_DAYS);
 
         $hostedEnabled = (bool) config('atutu.payments.hosted.wave.enabled', false);
         $hostedMode = $hostedEnabled ? $hosted->mode() : null;
+        $presets = $this->windowPresets($from, $to);
 
         return view('admin.payments.index', compact(
+            'from',
+            'to',
+            'days',
+            'presets',
             'stats',
+            'deltas',
             'recentPayments',
             'attention',
+            'settlements',
             'gatewayItems',
             'series',
             'volumeSeries',
             'hostedEnabled',
             'hostedMode',
         ));
+    }
+
+    /**
+     * Money a provider confirmed that no module has delivered yet. The payment
+     * observer writes a settlement row for every charge, so a succeeded payment
+     * whose row is missing, pending or failed is Atutu holding customer money
+     * without anything given back. This is the live queue, not a window: a stuck
+     * charge stays stuck however long it waits.
+     *
+     * @return array<string, mixed>
+     */
+    private function settlementHealth(): array
+    {
+        $stuck = $this->stuckPayments();
+        $manual = Payment::query()
+            ->where('status', Payment::STATUS_SUCCEEDED)
+            ->whereNotNull('metadata->manual_refund_required')
+            ->selectRaw('COUNT(*) as manual_rows')
+            ->selectRaw('COALESCE(SUM(amount), 0) as volume')
+            ->first();
+
+        return [
+            'stuck' => (clone $stuck)->count(),
+            'stuck_amount' => (int) (clone $stuck)->sum('amount'),
+            'manual_refund' => (int) ($manual->manual_rows ?? 0),
+            'manual_refund_amount' => (int) ($manual->volume ?? 0),
+            'rows' => $this->stuckPayments()
+                ->with(['user', 'settlement'])
+                ->latest('id')
+                ->limit(5)
+                ->get(),
+        ];
+    }
+
+    /**
+     * @return Builder<Payment>
+     */
+    private function stuckPayments(): Builder
+    {
+        return Payment::query()
+            ->where('status', Payment::STATUS_SUCCEEDED)
+            ->where(function (Builder $query): void {
+                $query->whereDoesntHave('settlement')
+                    ->orWhereHas('settlement', fn (Builder $settlement) => $settlement->whereIn('status', [
+                        PaymentSettlement::STATUS_PENDING,
+                        PaymentSettlement::STATUS_FAILED,
+                    ]));
+            });
+    }
+
+    /**
+     * The window every overview figure is measured over, plus the equally long
+     * window before it that the growth hints compare against. Charts read the
+     * same request dates, so the whole page moves together.
+     *
+     * @return array{0: Carbon, 1: Carbon, 2: array{0: Carbon, 1: Carbon}, 3: int}
+     */
+    private function overviewWindow(Request $request): array
+    {
+        [$from, $to] = $this->dateRange($request);
+        $to = $to ?? Carbon::now()->endOfDay();
+        $from = $from ?? $to->copy()->subDays(self::WINDOW_DAYS - 1)->startOfDay();
+
+        if ($from->gt($to)) {
+            [$from, $to] = [$to->copy()->startOfDay(), $from->copy()->endOfDay()];
+        }
+
+        if ($from->diffInDays($to) > self::MAX_WINDOW_DAYS) {
+            $from = $to->copy()->subDays(self::MAX_WINDOW_DAYS)->startOfDay();
+        }
+
+        $days = (int) $from->copy()->startOfDay()->diffInDays($to->copy()->startOfDay()) + 1;
+
+        return [$from, $to, [$from->copy()->subDays($days), $from->copy()->subSecond()], $days];
+    }
+
+    /**
+     * @return list<array{label: string, query: array{from: string, to: string}, active: bool}>
+     */
+    private function windowPresets(Carbon $from, Carbon $to): array
+    {
+        $presets = [];
+
+        foreach ([7, 14, 30] as $days) {
+            $start = Carbon::today()->subDays($days - 1);
+            $end = Carbon::today()->endOfDay();
+
+            $presets[] = [
+                'label' => 'Last '.$days.' days',
+                'query' => ['from' => $start->toDateString(), 'to' => $end->toDateString()],
+                'active' => $from->toDateString() === $start->toDateString()
+                    && $to->toDateString() === $end->toDateString(),
+            ];
+        }
+
+        return $presets;
+    }
+
+    /**
+     * @return array<string, int|float>
+     */
+    private function windowTotals(Carbon $from, Carbon $to): array
+    {
+        $row = Payment::query()
+            ->whereBetween('created_at', [$from, $to])
+            ->selectRaw('COUNT(*) as payments')
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as succeeded_count', [Payment::STATUS_SUCCEEDED])
+            ->selectRaw('COALESCE(SUM(CASE WHEN status = ? THEN amount ELSE 0 END), 0) as volume', [Payment::STATUS_SUCCEEDED])
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as refunded_count', [Payment::STATUS_REFUNDED])
+            ->selectRaw('COALESCE(SUM(CASE WHEN status = ? THEN amount ELSE 0 END), 0) as refunded', [Payment::STATUS_REFUNDED])
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as failed_count', [Payment::STATUS_FAILED])
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as pending_count', [Payment::STATUS_PENDING])
+            ->selectRaw('COUNT(DISTINCT CASE WHEN status = ? THEN user_id END) as customers', [Payment::STATUS_SUCCEEDED])
+            ->first();
+
+        $payments = (int) ($row->payments ?? 0);
+        $succeeded = (int) ($row->succeeded_count ?? 0);
+
+        return [
+            'payments' => $payments,
+            'succeeded_count' => $succeeded,
+            'volume' => (int) ($row->volume ?? 0),
+            'refunded_count' => (int) ($row->refunded_count ?? 0),
+            'refunded' => (int) ($row->refunded ?? 0),
+            'net' => (int) ($row->volume ?? 0) - (int) ($row->refunded ?? 0),
+            'failed_count' => (int) ($row->failed_count ?? 0),
+            'pending_count' => (int) ($row->pending_count ?? 0),
+            'customers' => (int) ($row->customers ?? 0),
+            'success_rate' => $payments > 0 ? round($succeeded / $payments * 100, 1) : 0.0,
+            'average' => $succeeded > 0 ? (int) round((int) $row->volume / $succeeded) : 0,
+        ];
+    }
+
+    /**
+     * Percentage change against the previous window, or null when there is
+     * nothing to compare yet.
+     */
+    private function growth(int|float $current, int|float $previous): ?float
+    {
+        if ($previous <= 0) {
+            return null;
+        }
+
+        return round(($current - $previous) / $previous * 100, 1);
+    }
+
+    /**
+     * How long the oldest row of a queue has been waiting, as `2 days`.
+     */
+    private function oldestWait(mixed $oldest): ?string
+    {
+        $date = $this->oldestDate($oldest);
+
+        return $date === null ? null : $date->diffForHumans(Carbon::now(), [
+            'absolute' => true,
+            'part' => true,
+        ]);
+    }
+
+    private function oldestDate(mixed $oldest): ?Carbon
+    {
+        if ($oldest === null || $oldest === '') {
+            return null;
+        }
+
+        try {
+            return Carbon::parse((string) $oldest);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     public function transactions(Request $request): View
@@ -101,7 +300,7 @@ class AdminPaymentController extends Controller
             ->when($sort === 'oldest', fn (Builder $q) => $q->orderBy('id'))
             ->when($sort === 'amount', fn (Builder $q) => $q->orderByDesc('amount'))
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $gateways = $this->gatewayOptions();
@@ -142,7 +341,7 @@ class AdminPaymentController extends Controller
         $refunds = $query
             ->orderByDesc('refunded_at')
             ->orderByDesc('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $refundedCount = Payment::query()->where('status', Payment::STATUS_REFUNDED)->count();
@@ -190,7 +389,7 @@ class AdminPaymentController extends Controller
                 });
             })
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $manual = fn (): Builder => Payment::query()->where('gateway', 'manual');
@@ -254,7 +453,7 @@ class AdminPaymentController extends Controller
             })
             ->orderByRaw("case when status = 'pending_review' then 0 else 1 end")
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -451,21 +650,6 @@ class AdminPaymentController extends Controller
     }
 
     /**
-     * @return array<string, int>
-     */
-    private function paymentStats(): array
-    {
-        return [
-            'succeeded' => (int) Payment::query()->where('status', Payment::STATUS_SUCCEEDED)->sum('amount'),
-            'refunded' => (int) Payment::query()->where('status', Payment::STATUS_REFUNDED)->sum('amount'),
-            'failed' => Payment::query()->where('status', Payment::STATUS_FAILED)->count(),
-            'pending' => Payment::query()->where('status', Payment::STATUS_PENDING)->count(),
-            'today' => (int) Payment::query()->where('created_at', '>=', now()->startOfDay())->sum('amount'),
-            'avg' => (int) round((float) Payment::query()->where('status', Payment::STATUS_SUCCEEDED)->avg('amount')),
-        ];
-    }
-
-    /**
      * @return Collection<int, string>
      */
     private function gatewayOptions(): Collection
@@ -526,6 +710,9 @@ class AdminPaymentController extends Controller
             ->take(5)
             ->get();
 
+        $wallet = $this->walletAccount($payment);
+        $walletEntries = $this->walletEntries($payment, $wallet);
+
         return view('admin.payments.show', compact(
             'payment',
             'subject',
@@ -534,7 +721,60 @@ class AdminPaymentController extends Controller
             'customerFailed',
             'customerRefunded',
             'customerPayments',
+            'wallet',
+            'walletEntries',
         ));
+    }
+
+    /**
+     * The member wallet that funded the payment or received the top-up.
+     */
+    private function walletAccount(Payment $payment): ?Wallet
+    {
+        $wallet = $payment->user?->wallet;
+
+        return $wallet !== null && ! $wallet->isSystem() ? $wallet : null;
+    }
+
+    /**
+     * Both legs of the ledger posting behind this payment. A top-up references
+     * the payment itself; a wallet purchase is booked against the order or
+     * module record it paid for, so the legs are found there instead.
+     *
+     * @return Collection<int, WalletTransaction>
+     */
+    private function walletEntries(Payment $payment, ?Wallet $wallet): Collection
+    {
+        if ($wallet === null) {
+            return collect();
+        }
+
+        $entries = $this->ledgerEntriesFor($wallet, Payment::class, (int) $payment->id);
+
+        if ($entries->isEmpty() && $payment->gateway === 'wallet' && $payment->subject_id) {
+            $entries = $this->ledgerEntriesFor($wallet, $payment->subject_type, (int) $payment->subject_id);
+        }
+
+        return $entries;
+    }
+
+    /**
+     * Legs of one posting that touch the customer account, so the contra leg is
+     * shown without dragging in every other entry booked against the same record.
+     *
+     * @return Collection<int, WalletTransaction>
+     */
+    private function ledgerEntriesFor(Wallet $wallet, string $referenceType, int $referenceId): Collection
+    {
+        return WalletTransaction::query()
+            ->with(['wallet', 'counterpartyWallet'])
+            ->where('reference_type', $referenceType)
+            ->where('reference_id', $referenceId)
+            ->where(fn (Builder $query) => $query
+                ->where('wallet_id', $wallet->id)
+                ->orWhere('counterparty_wallet_id', $wallet->id))
+            ->orderBy('id')
+            ->get();
     }
 
     public function refund(
@@ -563,7 +803,7 @@ class AdminPaymentController extends Controller
                 isset($validated['amount']) ? (int) $validated['amount'] : null,
                 $validated['reason'] ?? 'Refunded by administrator',
             );
-        } catch (\Illuminate\Validation\ValidationException $exception) {
+        } catch (ValidationException $exception) {
             return back()->with('status', collect($exception->errors())->flatten()->first() ?? 'The refund could not be completed.');
         }
 
@@ -580,5 +820,31 @@ class AdminPaymentController extends Controller
         );
 
         return back()->with('status', 'Payment #'.$payment->id.' has been refunded.');
+    }
+
+    /**
+     * Re-run the module handler for a payment that settled at the provider but
+     * never reached the order, invoice or wallet it paid for.
+     */
+    public function retrySettlement(
+        Request $request,
+        PaymentSettlement $settlement,
+        SettlementService $settlements,
+        AuditLogger $audit,
+    ): RedirectResponse {
+        try {
+            $result = $settlements->retry($settlement->loadMissing('payment'));
+        } catch (ValidationException $exception) {
+            return back()->with('status', collect($exception->errors())->flatten()->first() ?? 'This settlement cannot be retried.');
+        } catch (\Throwable $exception) {
+            return back()->with('status', 'Settlement attempt failed again: '.str($exception->getMessage())->limit(160));
+        }
+
+        $audit->log('admin.payment_settlement_retried', $request->user(), $result, [
+            'payment_id' => $result->payment_id,
+            'module' => $result->module,
+        ]);
+
+        return back()->with('status', 'Payment #'.$result->payment_id.' settled into '.$result->module.'.');
     }
 }

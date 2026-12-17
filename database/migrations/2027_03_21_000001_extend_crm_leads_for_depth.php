@@ -26,11 +26,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('crm_leads') || Schema::hasColumn('crm_leads', 'first_name')) {
+        if (! Schema::connection('business')->hasTable('crm_leads') || Schema::connection('business')->hasColumn('crm_leads', 'first_name')) {
             return;
         }
 
-        Schema::table('crm_leads', function (Blueprint $table): void {
+        Schema::connection('business')->table('crm_leads', function (Blueprint $table): void {
             $table->string('number', 20)->nullable()->after('workspace_id');
             $table->string('first_name', 80)->nullable()->after('name');
             $table->string('last_name', 80)->nullable()->after('first_name');
@@ -45,8 +45,7 @@ return new class extends Migration
             $table->bigInteger('annual_revenue')->default(0)->after('score');
             $table->unsignedInteger('employees')->default(0)->after('annual_revenue');
             $table->timestamp('qualified_at')->nullable()->after('converted_at');
-            $table->foreignId('converted_by')->nullable()
-                ->constrained('suite_members')->nullOnDelete()->after('converted_at');
+            $table->unsignedBigInteger('converted_by')->nullable()->after('converted_at');
             $table->foreignId('duplicate_of_lead_id')->nullable()
                 ->constrained('crm_leads')->nullOnDelete()->after('converted_by');
             $table->softDeletes();
@@ -61,20 +60,20 @@ return new class extends Migration
         // Rows saved before this column existed keep working: the running number
         // is filled from the counter, so a backfilled number and a number handed
         // out tomorrow cannot collide on the unique index above.
-        DB::table('crm_leads')->orderBy('id')->get(['id', 'workspace_id'])->each(function (object $row): void {
-            $next = (int) DB::table('suite_sequences')
+        DB::connection('business')->table('crm_leads')->orderBy('id')->get(['id', 'workspace_id'])->each(function (object $row): void {
+            $next = (int) DB::connection('business')->table('suite_sequences')
                 ->where('workspace_id', $row->workspace_id)
                 ->where('key', 'crm.leads')
                 ->value('current');
 
             $next++;
 
-            DB::table('suite_sequences')->updateOrInsert(
+            DB::connection('business')->table('suite_sequences')->updateOrInsert(
                 ['workspace_id' => $row->workspace_id, 'key' => 'crm.leads'],
                 ['current' => $next, 'updated_at' => now(), 'created_at' => now()],
             );
 
-            DB::table('crm_leads')->where('id', $row->id)->update([
+            DB::connection('business')->table('crm_leads')->where('id', $row->id)->update([
                 'number' => 'LD-'.str_pad((string) $next, 4, '0', STR_PAD_LEFT),
             ]);
         });
@@ -82,11 +81,11 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (! Schema::hasTable('crm_leads')) {
+        if (! Schema::connection('business')->hasTable('crm_leads')) {
             return;
         }
 
-        Schema::table('crm_leads', function (Blueprint $table): void {
+        Schema::connection('business')->table('crm_leads', function (Blueprint $table): void {
             $table->dropUnique('crm_leads_workspace_number_unique');
             $table->dropIndex('crm_leads_workspace_rating_index');
             $table->dropIndex('crm_leads_workspace_score_index');
@@ -94,7 +93,7 @@ return new class extends Migration
             $table->dropIndex('crm_leads_workspace_deleted_index');
         });
 
-        Schema::table('crm_leads', function (Blueprint $table): void {
+        Schema::connection('business')->table('crm_leads', function (Blueprint $table): void {
             $table->dropColumn([
                 'number',
                 'first_name',
@@ -114,6 +113,7 @@ return new class extends Migration
                 'duplicate_of_lead_id',
                 'deleted_at',
             ]);
+            $table->index('converted_by');
         });
     }
 };

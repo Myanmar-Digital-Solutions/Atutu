@@ -66,11 +66,11 @@ class SuiteDeskAnswersTest extends TestCase
 
         $this->assertStringStartsWith("One more thing —\n\nDear Teak House,", $both['body']);
 
-        $used = $this->getJson($this->desk('canned-responses'))->assertOk()->json('data');
+        $used = $this->getJson($this->desk('canned-responses'))->assertOk();
 
-        $this->assertSame(2, $used['meta']['total']);
-        $this->assertSame(2, $used['data'][0]['uses']);
-        $this->assertSame(['customer', 'agent', 'business', 'ticket', 'subject'], $used['meta']['tokens']);
+        $this->assertSame(1, $used->json('meta.total'));
+        $this->assertSame(2, $used->json('data.0.uses'));
+        $this->assertSame(['customer', 'agent', 'business', 'ticket', 'subject'], $used->json('meta.tokens'));
 
         // A note template is a note: the kind travels with the answer.
         $internal = $this->postJson($this->desk('canned-responses'), [
@@ -104,22 +104,22 @@ class SuiteDeskAnswersTest extends TestCase
 
         $this->postJson($this->desk('canned-responses'), ['body' => 'Words with no name.'])
             ->assertStatus(422)
-            ->assertJsonPath('error.details.title', 'The title field is required.');
+            ->assertJsonPath('error.details.title.0', 'The title field is required.');
 
         $this->postJson($this->desk('canned-responses'), ['title' => 'A title with no answer'])
             ->assertStatus(422)
-            ->assertJsonPath('error.details.body', 'The body field is required.');
+            ->assertJsonPath('error.details.body.0', 'The body field is required.');
 
         $this->postJson($this->desk('canned-responses'), ['title' => 'x', 'body' => 'Words.'])
             ->assertStatus(422)
-            ->assertJsonValidationErrors('title');
+            ->assertJsonStructure(['error' => ['details' => ['title']]]);
 
         $this->postJson($this->desk('canned-responses'), [
             'title' => 'A shortcut with spaces',
             'code' => 'not a code',
             'body' => 'Words.',
         ])->assertStatus(422)->assertJsonPath(
-            'error.details.code',
+            'error.details.code.0',
             'A shortcut is up to 24 letters, digits, dashes or underscores, starting with a letter or digit.',
         );
 
@@ -127,12 +127,12 @@ class SuiteDeskAnswersTest extends TestCase
             'title' => 'Neither a reply nor a note',
             'kind' => 'whisper',
             'body' => 'Words.',
-        ])->assertStatus(422)->assertJsonValidationErrors('kind');
+        ])->assertStatus(422)->assertJsonStructure(['error' => ['details' => ['kind']]]);
 
         $this->postJson($this->desk('canned-responses'), [
             'title' => 'Too long to be one answer',
             'body' => str_repeat('a', 10001),
-        ])->assertStatus(422)->assertJsonValidationErrors('body');
+        ])->assertStatus(422)->assertJsonStructure(['error' => ['details' => ['body']]]);
 
         $this->postJson($this->desk('canned-responses'), [
             'title' => 'The refund is on its way',
@@ -144,14 +144,14 @@ class SuiteDeskAnswersTest extends TestCase
             'title' => 'The same shortcut twice',
             'code' => 'refund',
             'body' => 'Words.',
-        ])->assertStatus(422)->assertJsonPath('error.details.code', 'Another saved answer is already called REFUND.');
+        ])->assertStatus(422)->assertJsonPath('error.details.code.0', 'Another saved answer is already called REFUND.');
 
         // An answer is only worth keeping if it says something.
         $id = (int) $this->getJson($this->desk('canned-responses?q=refund'))->assertOk()->json('data.0.id');
 
         $this->patchJson($this->desk('canned-responses/'.$id), ['body' => '   '])
             ->assertStatus(422)
-            ->assertJsonPath('error.details.body', 'Write the answer, up to 10000 characters.');
+            ->assertJsonPath('error.details.body.0', 'Write the answer, up to 10000 characters.');
 
         // Silence about a field keeps the answer on file; an explicit null is the
         // agent taking the shortcut away.
@@ -224,7 +224,7 @@ class SuiteDeskAnswersTest extends TestCase
         $this->postJson($this->desk('tickets/'.$foreignTicket['id'].'/threads'), [
             'canned_response_id' => $theirs['id'],
         ])->assertStatus(422)->assertJsonPath(
-            'error.details.canned_response_id',
+            'error.details.canned_response_id.0',
             'No saved answer with that id in this workspace.',
         );
 
@@ -254,7 +254,7 @@ class SuiteDeskAnswersTest extends TestCase
 
         $this->postJson($this->desk('tickets/'.$live->id.'/satisfaction'), ['rating' => 5])
             ->assertStatus(422)
-            ->assertJsonPath('error.details.ticket', 'A ticket is judged once it has been answered.');
+            ->assertJsonPath('error.details.ticket.0', 'A ticket is judged once it has been answered.');
 
         Sanctum::actingAs($owner);
 
@@ -422,7 +422,10 @@ class SuiteDeskAnswersTest extends TestCase
         Sanctum::actingAs($other);
 
         $this->assertSame(0, $this->getJson($this->desk('canned-responses'))->assertOk()->json('meta.total'));
-        $this->getJson($this->desk('canned-responses/'.$saved['id']))->assertNotFound();
+        // No GET on a single answer is offered; the way to touch it is to write,
+        // and a write outside the workspace must not find the row at all.
+        $this->patchJson($this->desk('canned-responses/'.$saved['id']), ['title' => 'Taken over'])
+            ->assertNotFound();
 
         $this->postJson($this->desk('canned-responses'), [
             'title' => 'The same words next door',

@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-title" content="Atutu">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%233390ec'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H34l-9 7v-7h-7a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4Z' fill='white'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=1.9.4">
-    <link rel="stylesheet" href="styles.css?v=20261121-crm-desk">
+    <link rel="stylesheet" href="styles.css?v=20261124-grabit">
     <link rel="stylesheet" href="hire.css?v=20261107-earnings">
 </head>
 <body>
@@ -89,6 +89,16 @@
                     <button type="button" class="btn btn-ghost" id="resend-btn" disabled>Resend code</button>
                 </form>
 
+                <div id="auth-links" class="auth-links">
+                    <a class="auth-link" id="auth-login-link" href="#login" role="link" aria-label="Log in to your account">
+                        Already have an account? Log in
+                    </a>
+                    <a class="btn btn-secondary btn-inline" id="auth-download-apk" href="atutu.apk" download="Atutu.apk" aria-label="Download the Atutu Android app">
+                        <span class="auth-link-icon" data-icon="download" aria-hidden="true"></span>
+                        Download APK
+                    </a>
+                </div>
+
                 <div id="auth-loading" class="auth-loading" hidden>
                     <span class="spinner"></span>
                     <p class="muted small">Connecting to Atutu…</p>
@@ -161,6 +171,9 @@
                 </div>
                 <div class="sidebar-ad" id="sidebar-ad" hidden></div>
                 <nav class="miniapps-rail" id="miniapps-rail" aria-label="Quick access">
+                    <button class="miniapps-entry camera-entry" id="camera-entry" type="button" title="Atutu Camera — scan a price, a product code, a payment QR or a ticket" aria-label="Atutu Camera">
+                        <span class="miniapps-entry-icon camera-entry-icon" data-icon="camera"></span>
+                    </button>
                     <button class="miniapps-entry" id="miniapps-entry" type="button" title="Mini apps — Shop, food &amp; places" aria-label="Mini apps">
                         <span class="miniapps-entry-icon" data-icon="apps"></span>
                     </button>
@@ -388,6 +401,13 @@
                                     <option value="nobody">Nobody</option>
                                 </select>
                             </label>
+                            <label class="field"><span class="field-label">Call ringtone</span>
+                                <select id="ringtone-style">
+                                    <option value="classic">Old telephone bell</option>
+                                    <option value="modern">Modern ringtone</option>
+                                </select>
+                            </label>
+                            <button class="btn btn-ghost" type="button" id="ringtone-preview">Hear it</button>
                             <label class="field"><span class="field-label">Last seen</span>
                                 <select id="last-seen-visibility">
                                     <option value="everyone">Everyone</option>
@@ -469,6 +489,7 @@
                 <header class="panel-head">
                     <h2>Notifications</h2>
                     <div class="notif-head-actions">
+                        <button class="link-btn" id="notif-alerts" type="button" hidden></button>
                         <button class="link-btn" id="notif-read-all" type="button">Mark all read</button>
                         <button class="icon-btn" id="notif-close" aria-label="Close" data-icon="close"></button>
                     </div>
@@ -513,6 +534,7 @@
     <script src="boot-guard.js?v=20261120-bootguard"></script>
     <script src="qrcode.js?v=20261107-moments"></script>
     <script src="vendor/leaflet/leaflet.js?v=1.9.4"></script>
-    <script src="app.js?v=20261121-crm-desk"></script>
+    <script src="map-basemap.js?v=20261125-osm"></script>
+    <script src="app.js?v=20261125-discover-ref"></script>
 </body>
 </html>

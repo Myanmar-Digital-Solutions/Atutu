@@ -187,13 +187,15 @@ class IncomeUniverseTest extends TestCase
 
         $response = $this->getJson('/api/v1/income/opportunities')->assertOk();
 
-        $response->assertJsonCount(6, 'data')
+        $response->assertJsonCount(7, 'data')
             ->assertJsonPath('data.0.key', 'work')
             ->assertJsonPath('data.0.action', 'jobs')
             ->assertJsonPath('data.1.key', 'professional')
             ->assertJsonPath('data.1.status', 'setup')
             ->assertJsonPath('data.2.key', 'crew')
-            ->assertJsonPath('data.2.status', 'setup');
+            ->assertJsonPath('data.2.status', 'setup')
+            ->assertJsonPath('data.4.key', 'resell')
+            ->assertJsonPath('data.4.action', 'resell');
 
         $this->assertCount(7, $response->json('meta.catalog'));
     }
@@ -267,7 +269,7 @@ class IncomeUniverseTest extends TestCase
         $this->assertContains('course', $types);
         $this->assertContains('wellness', $types);
         $this->assertSame(4, $response->json('data.total'));
-        $this->assertCount(5, $response->json('meta.catalog'));
+        $this->assertCount(6, $response->json('meta.catalog'));
 
         $workOnly = $this->getJson('/api/v1/discover?q='.$term.'&group=work')->assertOk();
         $workTypes = collect($workOnly->json('data.groups'))->pluck('type')->all();
@@ -284,7 +286,7 @@ class IncomeUniverseTest extends TestCase
         $this->getJson('/api/v1/discover')->assertOk()
             ->assertJsonPath('data.total', 0)
             ->assertJsonCount(0, 'data.groups')
-            ->assertJsonCount(5, 'meta.catalog');
+            ->assertJsonCount(6, 'meta.catalog');
 
         $this->getJson('/api/v1/discover?q=test&group=unknown')->assertUnprocessable();
         $this->getJson('/api/v1/discover?q=test&limit=50')->assertUnprocessable();

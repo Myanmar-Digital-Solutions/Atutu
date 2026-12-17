@@ -7,8 +7,10 @@ use App\Modules\Crm\Models\Deal;
 use App\Modules\Crm\Models\Lead;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteSubjects;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -29,6 +31,8 @@ use Illuminate\Validation\ValidationException;
 class AssignmentRuleService
 {
     public const MAX_RULES = 40;
+
+    private const CURSPAN = 1000000;
 
     /**
      * @return Collection<int, AssignmentRule>
@@ -157,13 +161,15 @@ class AssignmentRuleService
      */
     public function reorder(SuiteWorkspace $workspace, string $subject, array $ids): Collection
     {
-        foreach (array_values($ids) as $position => $id) {
-            AssignmentRule::query()
-                ->where('workspace_id', $workspace->id)
-                ->where('subject', $subject)
-                ->whereKey((int) $id)
-                ->update(['position' => $position, 'updated_at' => now()]);
-        }
+        BusinessSchema::transaction(function () use ($workspace, $subject, $ids): void {
+            foreach (array_values($ids) as $position => $id) {
+                AssignmentRule::query()
+                    ->where('workspace_id', $workspace->id)
+                    ->where('subject', $subject)
+                    ->whereKey((int) $id)
+                    ->update(['position' => $position, 'updated_at' => now()]);
+            }
+        });
 
         return $this->catalogue($workspace, $subject);
     }
@@ -190,19 +196,38 @@ class AssignmentRuleService
                 continue;
             }
 
-            $memberId = $this->choose($workspace, $rule);
+            for ($attempt = 0; $attempt < 3; $attempt++) {
+                $cursor = (int) $rule->cursor;
+                $memberId = $this->choose($workspace, $rule);
 
-            if ($memberId === null) {
-                continue;
+                if ($memberId === null) {
+                    break;
+                }
+
+                // The turn is taken and moved on in one statement, so two leads
+                // captured in the same second cannot both read cursor 7 and both
+                // land on the same seat. A lost update here is a colleague who
+                // quietly takes twice the queue.
+                $moved = AssignmentRule::query()
+                    ->whereKey($rule->id)
+                    ->where('cursor', $cursor)
+                    ->update([
+                        'cursor' => ($cursor + 1) % self::CURSPAN,
+                        'assigned_count' => DB::raw('assigned_count + 1'),
+                        'last_assigned_at' => now(),
+                        'updated_at' => now(),
+                    ]) === 1;
+
+                if ($moved) {
+                    return ['member_id' => $memberId, 'rule_id' => (int) $rule->id];
+                }
+
+                $rule = AssignmentRule::query()->whereKey($rule->id)->find();
+
+                if ($rule === null) {
+                    break;
+                }
             }
-
-            $rule->forceFill([
-                'cursor' => ((int) $rule->cursor + 1) % 1000000,
-                'assigned_count' => (int) $rule->assigned_count + 1,
-                'last_assigned_at' => now(),
-            ])->save();
-
-            return ['member_id' => $memberId, 'rule_id' => (int) $rule->id];
         }
 
         return null;
@@ -239,7 +264,21 @@ class AssignmentRuleService
                 continue;
             }
 
-            $row->forceFill(['owner_member_id' => $picked['member_id']])->save();
+            // Taken only while it is still unowned, so a record somebody claimed
+            // between the read above and this write keeps the owner they were
+            // given instead of being overwritten by this batch. The turn the
+            // rule already spent on it is not handed back.
+            $claimed = $model::query()
+                ->whereKey($row->getKey())
+                ->whereNull('owner_member_id')
+                ->update(['owner_member_id' => $picked['member_id'], 'updated_at' => now()]) === 1;
+
+            if (! $claimed) {
+                $skipped++;
+
+                continue;
+            }
+
             $owned++;
             $rules[] = (int) $picked['rule_id'];
         }
@@ -249,6 +288,47 @@ class AssignmentRuleService
             'skipped' => $skipped,
             'rules' => array_values(array_unique($rules)),
         ];
+    }
+
+    /**
+     * How much of this kind each seat is holding right now, keyed by seat id.
+     *
+     * One grouped query rather than one count per seat: a rule with a pool of
+     * ten seats and a batch of two hundred leads was asking two thousand
+     * questions before it handed out the first record.
+     *
+     * @param  list<int>|null  $memberIds
+     * @return array<int, int>
+     */
+    public function tally(SuiteWorkspace $workspace, string $subject, ?array $memberIds = null): array
+    {
+        $rows = $subject === AssignmentRule::SUBJECT_DEAL
+            ? Deal::query()
+                ->where('workspace_id', $workspace->id)
+                ->where('status', Deal::STATUS_OPEN)
+            : Lead::query()
+                ->where('workspace_id', $workspace->id)
+                ->whereIn('status', Lead::WORKABLE_STATUSES);
+
+        if ($memberIds !== null) {
+            if ($memberIds === []) {
+                return [];
+            }
+
+            $rows->whereIn('owner_member_id', $memberIds);
+        }
+
+        $rows->whereNotNull('owner_member_id')
+            ->selectRaw('owner_member_id, count(*) as aggregate')
+            ->groupBy('owner_member_id');
+
+        $out = [];
+
+        foreach ($rows->get() as $row) {
+            $out[(int) $row->owner_member_id] = (int) $row->aggregate;
+        }
+
+        return $out;
     }
 
     /**
@@ -275,9 +355,13 @@ class AssignmentRuleService
             ->get()
             ->keyBy('id');
 
+        $held = $this->tally($workspace, (string) $rule->subject, $pool);
+
+        $ceiling = (int) $rule->max_open;
+
         $waiting = array_values(array_filter(
             $pool,
-            fn (int $id): bool => $seats->has($id) && ! $this->overCapacity($workspace, $rule, $id),
+            fn (int $id): bool => $seats->has($id) && ($ceiling <= 0 || ($held[$id] ?? 0) < $ceiling),
         ));
 
         if ($waiting === []) {
@@ -285,38 +369,12 @@ class AssignmentRuleService
         }
 
         if ($rule->strategy === AssignmentRule::STRATEGY_LEAST_LOADED) {
-            usort($waiting, fn (int $a, int $b): int => [$this->held($workspace, $rule, $a), $a]
-                <=> [$this->held($workspace, $rule, $b), $b]);
+            usort($waiting, fn (int $a, int $b): int => [$held[$a] ?? 0, $a] <=> [$held[$b] ?? 0, $b]);
 
             return $waiting[0];
         }
 
         return $waiting[((int) $rule->cursor) % count($waiting)];
-    }
-
-    private function overCapacity(SuiteWorkspace $workspace, AssignmentRule $rule, int $memberId): bool
-    {
-        $ceiling = (int) $rule->max_open;
-
-        return $ceiling > 0 && $this->held($workspace, $rule, $memberId) >= $ceiling;
-    }
-
-    /**
-     * How much work this seat is already holding of the kind the rule deals out.
-     */
-    private function held(SuiteWorkspace $workspace, AssignmentRule $rule, int $memberId): int
-    {
-        return (int) ($rule->subject === AssignmentRule::SUBJECT_DEAL
-            ? Deal::query()
-                ->where('workspace_id', $workspace->id)
-                ->where('owner_member_id', $memberId)
-                ->where('status', Deal::STATUS_OPEN)
-                ->count()
-            : Lead::query()
-                ->where('workspace_id', $workspace->id)
-                ->where('owner_member_id', $memberId)
-                ->whereIn('status', Lead::WORKABLE_STATUSES)
-                ->count());
     }
 
     /**

@@ -2,10 +2,13 @@
 
 namespace App\Modules\Integrations\Webhooks\Models;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 
 class WebhookDelivery extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     /**
      * @var list<string>
      */

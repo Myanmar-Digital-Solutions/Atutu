@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "slug": "weather",
+  "version": "1.0.0",
+  "tier": "web",
+  "entry": "index.html",
+  "name": { "en": "Natural Disasters & Alerts", "my": "သဘာဝ ဘေးအန္တရာယ်နှင့် သတိပေးချက်များ" },
+  "description": {
+    "en": "Earthquake, tsunami, storm, flood, landslide and air quality alerts for the area you follow.",
+    "my": "ငလျင်၊ ဆူနာမီ၊ မုန်တိုင်း၊ ရေကြီး၊ မြေပြစ်ကျနှင့် လေထုအရည်အသွေး သတိပေးချက်များ။"
+  },
+  "icon": "warning",
+  "color": "#0284C7",
+  "min_host_version": "1.0.0",
+  "capabilities": ["notifications.send"],
+  "links": [
+    { "key": "home", "screen": "home", "label": "Disaster report" },
+    { "key": "alerts", "screen": "alerts", "params": ["area_id"], "label": "All alerts" }
+  ]
+}

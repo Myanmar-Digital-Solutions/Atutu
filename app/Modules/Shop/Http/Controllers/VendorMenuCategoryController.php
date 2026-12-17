@@ -8,7 +8,6 @@ use App\Modules\Shop\Models\ShopCategory;
 use App\Modules\Shop\Models\Vendor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -44,7 +43,7 @@ class VendorMenuCategoryController extends Controller
                 ?? (int) $vendor->menuCategories()->max('position') + 1,
         ]);
 
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('vendor.menu_category_created', $request->user(), $category, [
             'name' => $category->name,
@@ -69,7 +68,7 @@ class VendorMenuCategoryController extends Controller
 
         $menuCategory->fill($validated)->save();
 
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('vendor.menu_category_updated', $request->user(), $menuCategory, [
             'name' => $menuCategory->name,
@@ -89,7 +88,7 @@ class VendorMenuCategoryController extends Controller
         $menuCategory->products()->where('vendor_id', $vendor->id)->update(['shop_category_id' => null]);
         $menuCategory->delete();
 
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('vendor.menu_category_deleted', $request->user(), $menuCategory, [
             'name' => $menuCategory->name,

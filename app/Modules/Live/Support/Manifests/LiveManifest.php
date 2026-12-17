@@ -26,7 +26,7 @@ final class LiveManifest extends AbstractMiniAppModule
 
     protected string $icon = 'sports';
 
-    protected string $color = '#E8112D';
+    protected string $color = '#E11D48';
 
     protected int $position = 43;
 

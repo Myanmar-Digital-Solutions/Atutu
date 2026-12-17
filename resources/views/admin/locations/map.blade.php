@@ -57,10 +57,13 @@
     @if ($mapPoints->isNotEmpty())
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="{{ asset('web/map-basemap.js') }}?v={{ filemtime(public_path('web/map-basemap.js')) }}"></script>
         <script>
             (function () {
-                if (typeof L === 'undefined') {
-                    document.getElementById('location-map').innerHTML =
+                const host = document.getElementById('location-map');
+
+                if (typeof L === 'undefined' || !window.AtutuMapBasemap) {
+                    host.innerHTML =
                         '<div class="empty" style="padding: 24px;">Map tiles could not be loaded.</div>';
                     return;
                 }
@@ -81,10 +84,11 @@
 
                 const map = L.map('location-map', { scrollWheelZoom: false });
 
-                L.tileLayer(@json(config('atutu.taxi.map.tile_url')), {
+                AtutuMapBasemap.addBasemap(map, host, {
+                    url: @json(config('atutu.taxi.map.tile_url')),
                     maxZoom: {{ (int) config('atutu.taxi.map.max_zoom', 19) }},
                     attribution: @json(config('atutu.taxi.map.tile_attribution')),
-                }).addTo(map);
+                });
 
                 const bounds = [];
 

@@ -2,6 +2,7 @@
 
 namespace App\Modules\MarketPrices\Models;
 
+use App\Modules\Shared\Models\Concerns\KeepsPlatformConnection;
 use App\Modules\Shop\Models\Product;
 use App\Modules\Trade\Models\TradeProduct;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MarketPriceItem extends Model
 {
+    use KeepsPlatformConnection;
+
     protected $fillable = [
         'category_id',
         'slug',
@@ -21,6 +24,7 @@ class MarketPriceItem extends Model
         'description',
         'keywords',
         'image_url',
+        'barcode',
         'is_featured',
         'is_active',
         'position',

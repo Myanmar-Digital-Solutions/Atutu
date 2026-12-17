@@ -6,6 +6,7 @@ use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Models\LeadHistory;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteSubjects;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -353,7 +354,7 @@ class LeadDuplicateService
 
         $filled = $this->fillBlanks($keep, $copies);
 
-        $moved = DB::transaction(function () use ($workspace, $keep, $copies, $actor, $ids): array {
+        $moved = BusinessSchema::transaction(function () use ($workspace, $keep, $copies, $actor, $ids): array {
             $moved = $this->repoint($workspace, (int) $keep->id, $copies);
 
             foreach ($copies as $copy) {
@@ -498,17 +499,17 @@ class LeadDuplicateService
         $ids = $copies->pluck('id')->all();
         $moved = [];
 
-        $moved['activities'] = DB::table('crm_activities')
+        $moved['activities'] = DB::connection('business')->table('crm_activities')
             ->where('workspace_id', $workspace->id)
             ->whereIn('lead_id', $ids)
             ->update(['lead_id' => $keepId, 'updated_at' => now()]);
 
-        $moved['deals'] = DB::table('crm_deals')
+        $moved['deals'] = DB::connection('business')->table('crm_deals')
             ->where('workspace_id', $workspace->id)
             ->whereIn('lead_id', $ids)
             ->update(['lead_id' => $keepId, 'updated_at' => now()]);
 
-        $moved['files'] = DB::table('suite_attachments')
+        $moved['files'] = DB::connection('business')->table('suite_attachments')
             ->where('workspace_id', $workspace->id)
             ->where('subject_type', SuiteSubjects::LEAD)
             ->whereIn('subject_id', $ids)
@@ -534,21 +535,21 @@ class LeadDuplicateService
      */
     private function repointPair(string $table, string $column, SuiteWorkspace $workspace, int $keepId, array $copyIds): array
     {
-        $held = DB::table($table)
+        $held = DB::connection('business')->table($table)
             ->where('workspace_id', $workspace->id)
             ->where('subject_type', SuiteSubjects::LEAD)
             ->where('subject_id', $keepId)
             ->pluck($column)
             ->all();
 
-        $dropped = DB::table($table)
+        $dropped = DB::connection('business')->table($table)
             ->where('workspace_id', $workspace->id)
             ->where('subject_type', SuiteSubjects::LEAD)
             ->whereIn('subject_id', $copyIds)
             ->whereIn($column, $held)
             ->delete();
 
-        $moved = DB::table($table)
+        $moved = DB::connection('business')->table($table)
             ->where('workspace_id', $workspace->id)
             ->where('subject_type', SuiteSubjects::LEAD)
             ->whereIn('subject_id', $copyIds)

@@ -6,19 +6,21 @@ use App\Http\Controllers\Admin\Concerns\InteractsWithAdminPanel;
 use App\Modules\Dining\Models\DiningVenue;
 use App\Modules\MiniApps\Models\Area;
 use App\Modules\MiniApps\Models\Business;
+use App\Modules\MiniApps\Models\BusinessReview;
 use App\Modules\MiniApps\Models\BusRoute;
 use App\Modules\MiniApps\Models\MiniApp;
 use App\Modules\MiniApps\Models\Promotion;
 use App\Modules\MiniApps\Services\MiniAppAccentService;
 use App\Modules\Security\Services\AuditLogger;
 use App\Modules\Shared\Http\Controllers\Controller;
+use App\Modules\Wallet\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use App\Modules\Wallet\Support\Money;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -27,6 +29,78 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class AdminMiniAppsController extends Controller
 {
     use InteractsWithAdminPanel;
+
+    /**
+     * Columns stored as arrays but edited one entry per line.
+     *
+     * @var list<string>
+     */
+    private const BUSINESS_LINE_LIST_FIELDS = [
+        'photos', 'menu_images', 'tags', 'services', 'highlights', 'awards', 'certifications',
+    ];
+
+    /**
+     * The fields that make a listing worth opening, grouped the way the detail page
+     * groups them so a low score points at a panel an admin can actually fix.
+     *
+     * @var array<string, array<string, string>>
+     */
+    private const BUSINESS_PROFILE_GROUPS = [
+        'Identity' => [
+            'description' => 'Description',
+            'business_type' => 'Business type',
+            'established_year' => 'Established',
+            'owner_name' => 'Owner',
+        ],
+        'Contact' => [
+            'phone' => 'Phone',
+            'email' => 'Email',
+            'website_url' => 'Website',
+            'whatsapp' => 'WhatsApp',
+            'facebook_url' => 'Facebook',
+        ],
+        'Location' => [
+            'address' => 'Address',
+            'landmark' => 'Landmark',
+            'plus_code' => 'Plus code',
+            'directions_note' => 'Directions',
+            'parking_note' => 'Parking',
+        ],
+        'Hours' => [
+            'opening_hours' => 'Opening hours',
+            'hours_note' => 'Hours note',
+        ],
+        'Media' => [
+            'logo_url' => 'Logo',
+            'cover_url' => 'Cover photo',
+            'photos' => 'Photos',
+        ],
+        'Pricing' => [
+            'price_range_min' => 'Price range',
+            'average_cost' => 'Average cost',
+            'price_note' => 'Price note',
+            'payment_methods' => 'Payment methods',
+        ],
+        'Policies' => [
+            'dress_code' => 'Dress code',
+            'noise_level' => 'Noise level',
+            'smoking_policy' => 'Smoking',
+            'pet_policy' => 'Pets',
+            'languages' => 'Languages',
+        ],
+        'Appeal' => [
+            'highlights' => 'Highlights',
+            'amenities' => 'Amenities',
+            'tags' => 'Tags',
+            'services' => 'Services',
+        ],
+        'Trust' => [
+            'source_url' => 'Source',
+            'last_verified_at' => 'Last verified',
+            'awards' => 'Awards',
+            'certifications' => 'Certifications',
+        ],
+    ];
 
     public function index(Request $request): View
     {
@@ -287,7 +361,7 @@ class AdminMiniAppsController extends Controller
         }
 
         $businesses = $this->filteredBusinesses($request)
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -399,8 +473,10 @@ class AdminMiniAppsController extends Controller
             ->when($sort === 'newest', fn (Builder $query) => $query->orderByDesc('id'));
     }
 
-    public function showBusiness(Business $business): View
+    public function showBusiness(int $business): View
     {
+        $business = Business::withTrashed()->findOrFail($business);
+
         $business->load([
             'area',
             'diningVenue',
@@ -414,32 +490,324 @@ class AdminMiniAppsController extends Controller
             ->orderBy('id')
             ->get(['id', 'name', 'city']);
 
-        return view('admin.miniapps.business', compact('business', 'diningVenues'));
+        $areas = Area::query()->orderBy('position')->orderBy('name')->get(['id', 'name', 'city']);
+
+        // Moderated reviews stay on the page: pulling one is only worth doing if the
+        // admin can still read what was pulled and put it back.
+        $reviews = $business->allReviews()
+            ->with(['user', 'moderator'])
+            ->latest('id')
+            ->limit(100)
+            ->get();
+
+        return view('admin.miniapps.business', [
+            'business' => $business,
+            'diningVenues' => $diningVenues,
+            'areas' => $areas,
+            'taxonomy' => Business::taxonomy(),
+            'reviews' => $reviews,
+            'reviewStats' => $this->reviewStats($reviews),
+            'completeness' => $this->businessCompleteness($business),
+        ]);
     }
 
-    public function linkVenue(Request $request, Business $business, AuditLogger $audit): RedirectResponse
+    /**
+     * Star spread across the reviews members actually see, so the average next to it
+     * means the same thing as the average inside the app.
+     *
+     * @param  Collection<int, BusinessReview>  $reviews
+     * @return array{total: int, visible: int, hidden: int, average: float|null, breakdown: array<int, int>}
+     */
+    private function reviewStats($reviews): array
     {
-        $validated = $request->validate([
-            'dining_venue_id' => ['nullable', 'integer', Rule::exists('dining_venues', 'id')],
+        $visible = $reviews->reject(fn (BusinessReview $review): bool => $review->isHidden());
+
+        $breakdown = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        foreach ($visible as $review) {
+            if (isset($breakdown[$review->rating])) {
+                $breakdown[$review->rating]++;
+            }
+        }
+
+        return [
+            'total' => $reviews->count(),
+            'visible' => $visible->count(),
+            'hidden' => $reviews->count() - $visible->count(),
+            'average' => $visible->isEmpty() ? null : round((float) $visible->avg('rating'), 1),
+            'breakdown' => $breakdown,
+        ];
+    }
+
+    /**
+     * How much of the profile an admin still owes this listing.
+     *
+     * Most directory rows arrive from the OpenStreetMap snapshot with only a name and
+     * a pin, so a single "is this record finished" number is what tells an editor
+     * where to work next. Only fields a human can fill are counted — a zero rating or
+     * the default price level is an absence of reviews, not a gap in the profile.
+     *
+     * @return array{percent: int, groups: list<array{label: string, percent: int, missing: list<string>}>}
+     */
+    private function businessCompleteness(Business $business): array
+    {
+        $groups = [];
+        $filledTotal = 0;
+        $fieldTotal = 0;
+
+        foreach (self::BUSINESS_PROFILE_GROUPS as $label => $fields) {
+            $missing = [];
+
+            foreach ($fields as $field => $fieldLabel) {
+                $value = $business->getAttribute($field);
+                $filled = $value !== null && $value !== '' && $value !== [];
+
+                if ($filled) {
+                    $filledTotal++;
+                } else {
+                    $missing[] = $fieldLabel;
+                }
+            }
+
+            $count = count($fields);
+            $fieldTotal += $count;
+
+            $groups[] = [
+                'label' => $label,
+                'percent' => (int) round((($count - count($missing)) / max(1, $count)) * 100),
+                'missing' => $missing,
+            ];
+        }
+
+        return [
+            'percent' => (int) round(($filledTotal / max(1, $fieldTotal)) * 100),
+            'groups' => $groups,
+        ];
+    }
+
+    public function updateBusiness(Request $request, Business $business, AuditLogger $audit): RedirectResponse
+    {
+        $validated = $request->validate($this->businessRules($business));
+
+        $category = (string) $validated['category'];
+        $subcategory = $validated['subcategory'] ?? null;
+
+        if ($subcategory !== null && ! array_key_exists($subcategory, Business::SUBCATEGORIES[$category] ?? [])) {
+            throw ValidationException::withMessages([
+                'subcategory' => ['"'.$subcategory.'" is not a subcategory of '.Business::CATEGORY_LABELS[$category].'.'],
+            ]);
+        }
+
+        $validated['subcategory'] = $subcategory;
+        // An OSM row arrives as `hmawbi-air-base-w489606218`; shops and promotions are
+        // wired to it, so a blank slug field means "leave the address alone".
+        $validated['slug'] = $validated['slug'] ?? $business->slug;
+        $validated['rating'] = round((float) $validated['rating'], 1);
+        $validated['opening_hours'] = $this->openingHoursPayload($validated['opening_hours'] ?? []);
+
+        foreach (self::BUSINESS_LINE_LIST_FIELDS as $field) {
+            $validated[$field] = $this->lineList($validated[$field] ?? null);
+        }
+
+        foreach (['amenities', 'payment_methods', 'languages'] as $field) {
+            $validated[$field] = array_values(array_unique($validated[$field] ?? []));
+        }
+
+        $validated['is_active'] = $request->boolean('is_active');
+        $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['dining_venue_id'] = $this->validatedVenueId($validated['dining_venue_id'] ?? null);
+
+        $business->fill($validated)->save();
+
+        $audit->log('admin.business_updated', $request->user(), $business, [
+            'fields' => array_keys($business->getChanges()),
         ]);
 
-        $venueId = $validated['dining_venue_id'] ?? null;
+        return back()->with('status', 'Business "'.$business->name.'" updated.');
+    }
 
-        if ($venueId !== null && ! DiningVenue::query()->published()->whereKey($venueId)->exists()) {
+    public function verifyBusiness(Request $request, Business $business, AuditLogger $audit): RedirectResponse
+    {
+        $business->forceFill(['last_verified_at' => now()])->save();
+
+        $audit->log('admin.business_verified', $request->user(), $business);
+
+        return back()->with('status', '"'.$business->name.'" details checked off for '.now()->format('M j, Y').'.');
+    }
+
+    public function moderateBusinessReview(
+        Request $request,
+        Business $business,
+        BusinessReview $review,
+        AuditLogger $audit,
+    ): RedirectResponse {
+        abort_unless($review->business_id === $business->id, 404);
+
+        $validated = $request->validate([
+            'action' => ['required', Rule::in(['hide', 'restore'])],
+            'reason' => ['required_if:action,hide', 'string', 'max:255'],
+        ]);
+
+        if ($validated['action'] === 'hide') {
+            $review->forceFill([
+                'is_hidden' => true,
+                'hidden_reason' => $validated['reason'],
+                'hidden_by' => $request->user()?->id,
+                'hidden_at' => now(),
+            ])->save();
+        } else {
+            $review->forceFill([
+                'is_hidden' => false,
+                'hidden_reason' => null,
+                'hidden_by' => null,
+                'hidden_at' => null,
+            ])->save();
+        }
+
+        $audit->log(
+            'admin.business_review_'.$validated['action'].'d',
+            $request->user(),
+            $review,
+            ['business_id' => $business->id, 'reason' => $review->hidden_reason],
+        );
+
+        return back()->with('status', $validated['action'] === 'hide'
+            ? 'Review hidden from members.'
+            : 'Review visible to members again.');
+    }
+
+    /**
+     * Table bookings only work against a published venue, whatever the form was
+     * submitted with.
+     */
+    private function validatedVenueId(mixed $venueId): ?int
+    {
+        if ($venueId === null || $venueId === '' || (int) $venueId === 0) {
+            return null;
+        }
+
+        $venueId = (int) $venueId;
+
+        if (! DiningVenue::query()->published()->whereKey($venueId)->exists()) {
             throw ValidationException::withMessages([
                 'dining_venue_id' => ['Only a published dining venue can take reservations.'],
             ]);
         }
 
-        $business->forceFill(['dining_venue_id' => $venueId])->save();
+        return $venueId;
+    }
 
-        $audit->log('admin.business_venue_linked', $request->user(), $business, [
-            'dining_venue_id' => $venueId,
-        ]);
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array<string, string>|null
+     */
+    private function openingHoursPayload(array $input): ?array
+    {
+        $hours = [];
 
-        return back()->with('status', $venueId === null
-            ? 'Table booking turned off for "'.$business->name.'".'
-            : 'Table booking turned on for "'.$business->name.'".');
+        foreach (Business::DAY_KEYS as $day) {
+            $value = $input[$day] ?? null;
+
+            if (is_string($value) && $value !== '') {
+                $hours[$day] = $value;
+            }
+        }
+
+        return $hours === [] ? null : $hours;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function lineList(?string $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+
+        return array_values(array_unique(array_filter(array_map(
+            static fn (string $line): string => trim($line),
+            preg_split('/\R/u', $value) ?: [],
+        ), static fn (string $line): bool => $line !== '')));
+    }
+
+    /**
+     * @return array<string, array<int, string>>
+     */
+    private function businessRules(Business $business): array
+    {
+        $urls = ['facebook_url', 'instagram_url', 'tiktok_url', 'telegram_url', 'booking_url', 'menu_url', 'order_url', 'video_url', 'virtual_tour_url', 'source_url'];
+
+        $rules = [
+            'name' => ['required', 'string', 'max:160'],
+            'name_local' => ['nullable', 'string', 'max:160'],
+            'slug' => ['nullable', 'string', 'max:180', 'alpha_dash', Rule::unique('businesses', 'slug')->ignore($business->id)],
+            'category' => ['required', Rule::in(Business::CATEGORIES)],
+            'subcategory' => ['nullable', 'string', 'max:60'],
+            'business_type' => ['nullable', Rule::in(Business::BUSINESS_TYPES)],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'email' => ['nullable', 'email:rfc', 'max:120'],
+            'secondary_phone' => ['nullable', 'string', 'max:32'],
+            'whatsapp' => ['nullable', 'string', 'max:64'],
+            'line_id' => ['nullable', 'string', 'max:64'],
+            'contact_note' => ['nullable', 'string', 'max:160'],
+            'website_url' => ['nullable', 'string', 'max:500'],
+            'address' => ['nullable', 'string', 'max:300'],
+            'landmark' => ['nullable', 'string', 'max:160'],
+            'plus_code' => ['nullable', 'string', 'max:32'],
+            'directions_note' => ['nullable', 'string', 'max:255'],
+            'parking_note' => ['nullable', 'string', 'max:255'],
+            'area_id' => ['nullable', 'integer', Rule::exists('areas', 'id')],
+            'dining_venue_id' => ['nullable', 'integer'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'logo_url' => ['nullable', 'string', 'max:500'],
+            'cover_url' => ['nullable', 'string', 'max:500'],
+            'rating' => ['required', 'numeric', 'between:0,5'],
+            'price_level' => ['required', 'integer', 'between:1,4'],
+            'timezone' => ['required', 'timezone', 'max:64'],
+            'currency' => ['required', Rule::in(array_keys(Business::CURRENCIES))],
+            'price_range_min' => ['nullable', 'integer', 'min:0'],
+            'price_range_max' => ['nullable', 'integer', 'min:0', 'gte:price_range_min'],
+            'average_cost' => ['nullable', 'integer', 'min:0', 'max:4294967295'],
+            'price_note' => ['nullable', 'string', 'max:160'],
+            'payment_note' => ['nullable', 'string', 'max:255'],
+            'cancellation_policy' => ['nullable', 'string', 'max:255'],
+            'established_year' => ['nullable', 'integer', 'between:1000,'.(date('Y') + 1)],
+            'seating_capacity' => ['nullable', 'integer', 'between:0,32767'],
+            'rooms_count' => ['nullable', 'integer', 'between:0,32767'],
+            'check_in_time' => ['nullable', 'date_format:H:i'],
+            'check_out_time' => ['nullable', 'date_format:H:i'],
+            'dress_code' => ['nullable', Rule::in(array_keys(Business::DRESS_CODES))],
+            'noise_level' => ['nullable', Rule::in(array_keys(Business::NOISE_LEVELS))],
+            'smoking_policy' => ['nullable', Rule::in(array_keys(Business::SMOKING_POLICIES))],
+            'pet_policy' => ['nullable', Rule::in(array_keys(Business::PET_POLICIES))],
+            'owner_name' => ['nullable', 'string', 'max:120'],
+            'hours_note' => ['nullable', 'string', 'max:160'],
+            'opening_hours' => ['nullable', 'array'],
+            'opening_hours.*' => ['nullable', 'string', 'max:60'],
+            'photos' => ['nullable', 'string', 'max:8000'],
+            'menu_images' => ['nullable', 'string', 'max:8000'],
+            'tags' => ['nullable', 'string', 'max:1000'],
+            'services' => ['nullable', 'string', 'max:1000'],
+            'highlights' => ['nullable', 'string', 'max:2000'],
+            'awards' => ['nullable', 'string', 'max:2000'],
+            'certifications' => ['nullable', 'string', 'max:2000'],
+            'amenities' => ['nullable', 'array'],
+            'amenities.*' => ['string', Rule::in(Business::AMENITIES)],
+            'payment_methods' => ['nullable', 'array'],
+            'payment_methods.*' => ['string', Rule::in(Business::PAYMENT_METHODS)],
+            'languages' => ['nullable', 'array'],
+            'languages.*' => ['string', Rule::in(array_keys(Business::LANGUAGE_LABELS))],
+            'is_active' => ['nullable', 'boolean'],
+            'is_featured' => ['nullable', 'boolean'],
+        ];
+
+        foreach ($urls as $field) {
+            $rules[$field] = ['nullable', 'string', 'max:255'];
+        }
+
+        return $rules;
     }
 
     public function toggleBusiness(Request $request, Business $business, AuditLogger $audit): RedirectResponse
@@ -518,7 +886,7 @@ class AdminMiniAppsController extends Controller
 
         $promotions = $this->applyDateRange($promotions, $request, 'created_at')
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $counts = [
@@ -754,6 +1122,7 @@ class AdminMiniAppsController extends Controller
 
                 if ($header === null) {
                     $header = $this->csvHeaderMap($row);
+
                     continue;
                 }
 
@@ -791,6 +1160,7 @@ class AdminMiniAppsController extends Controller
 
             if (isset($seen[$key])) {
                 $errors[] = "Row {$line}: duplicates row {$seen[$key]} (same line, origin and destination).";
+
                 continue;
             }
 
@@ -811,6 +1181,7 @@ class AdminMiniAppsController extends Controller
 
             if ($validator->fails()) {
                 $errors[] = "Row {$line}: ".implode(' ', $validator->errors()->all());
+
                 continue;
             }
 

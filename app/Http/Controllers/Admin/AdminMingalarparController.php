@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\InteractsWithAdminPanel;
 use App\Modules\Memberships\Models\MembershipPlan;
-use App\Modules\Memberships\Models\MembershipSubscription;
 use App\Modules\Mingalarpar\Models\MarketCategory;
 use App\Modules\Mingalarpar\Models\MarketMerchant;
 use App\Modules\Mingalarpar\Models\MarketOffer;
@@ -171,7 +170,7 @@ class AdminMingalarparController extends Controller
                         ->orWhere('phone', 'like', $like)));
             })
             ->orderBy($column, $direction)
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -248,7 +247,7 @@ class AdminMingalarparController extends Controller
                     ->orderByDesc('id'),
             ])
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $activity = MarketRedemption::query()
@@ -351,7 +350,7 @@ class AdminMingalarparController extends Controller
                     ->orWhereHas('business', fn (Builder $business) => $business->where('name', 'like', $like)));
             })
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $counts = [
@@ -439,7 +438,7 @@ class AdminMingalarparController extends Controller
                     ->orWhere('phone', 'like', $like));
             })
             ->orderBy($column, $direction)
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -480,7 +479,7 @@ class AdminMingalarparController extends Controller
                     ->orWhereHas('merchant', fn (Builder $query) => $query->where('name', 'like', $like)));
             })
             ->orderBy($column, $direction)
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -537,7 +536,7 @@ class AdminMingalarparController extends Controller
 
         $redemptions = $query
             ->orderBy($column, $direction)
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $completed = MarketRedemption::query()->where('status', MarketRedemption::STATUS_COMPLETED);

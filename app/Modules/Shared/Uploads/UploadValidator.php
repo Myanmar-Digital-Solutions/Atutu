@@ -34,6 +34,7 @@ class UploadValidator
             'image' => UploadRules::image($maxKb ?? 10240),
             'audio' => UploadRules::audio($maxKb ?? 25600),
             'document' => UploadRules::document($maxKb ?? 25600),
+            'evidence' => UploadRules::evidence($maxKb ?? 8192),
             default => UploadRules::media($maxKb ?? 25600),
         };
     }

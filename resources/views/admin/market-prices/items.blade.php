@@ -101,6 +101,15 @@
                         <label>Keywords</label>
                         <input class="input" name="keywords" value="{{ old('keywords', $editing?->keywords) }}" maxlength="255" placeholder="Search aliases">
                     </div>
+                    <div class="field">
+                        <label for="item-barcode">Barcode</label>
+                        <input @class(['input', 'is-invalid' => $errors->has('barcode')]) id="item-barcode" name="barcode" value="{{ old('barcode', $editing?->barcode) }}" maxlength="20" inputmode="numeric" placeholder="8, 12, 13 or 14 digits">
+                        <p class="cell-sub">The code printed on the pack. Spaces and dashes are ignored and the digits are stored padded to 14, so a 12-digit UPC-A and the 13-digit EAN beside it become one code a camera scan can find. Leave empty for loose produce, and clear the box to remove a code.</p>
+                        @if ($editing?->barcode)
+                            <p class="cell-sub">Stored as {{ $editing->barcode }}</p>
+                        @endif
+                        @error('barcode')<p class="field-error">{{ $message }}</p>@enderror
+                    </div>
                     <div class="field" style="grid-column:1/-1;">
                         <label>Description</label>
                         <input class="input" name="description" value="{{ old('description', $editing?->description) }}" maxlength="255">

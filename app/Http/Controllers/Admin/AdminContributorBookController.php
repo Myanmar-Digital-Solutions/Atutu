@@ -51,7 +51,7 @@ class AdminContributorBookController extends Controller
             ->when($status === 'rejected', fn ($query) => $query
                 ->where('submission_status', Product::SUBMISSION_REJECTED))
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.shop.contributors.index', [

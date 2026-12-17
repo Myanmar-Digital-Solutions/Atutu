@@ -29,7 +29,7 @@ final class MingalarparManifest extends AbstractMiniAppModule
 
     protected string $icon = 'card_membership';
 
-    protected string $color = '#B91C1C';
+    protected string $color = '#0F766E';
 
     protected int $position = 12;
 

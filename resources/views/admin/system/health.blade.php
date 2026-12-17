@@ -95,6 +95,87 @@
         </section>
     </div>
 
+    <section class="panel" style="margin-bottom: 16px;">
+        <div class="panel-head">
+            <h2 class="panel-title">Scheduled automation</h2>
+            <span class="cell-sub">{{ count($automation) }} registered · next run per command</span>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Command</th>
+                        <th>Schedule</th>
+                        <th>Next run</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($automation as $job)
+                        <tr>
+                            <td class="cell-main mono">{{ $job['command'] }}</td>
+                            <td class="cell-sub mono">{{ $job['expression'] }}</td>
+                            <td class="cell-sub">{{ $job['next_run_human'] ?? 'Unknown' }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3" class="empty">No scheduled commands are registered.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel" style="margin-bottom: 16px;">
+        <div class="panel-head">
+            <h2 class="panel-title">Workspace scheduled tasks</h2>
+            <span class="cell-sub">{{ count($workspaceTasks) }} task{{ count($workspaceTasks) === 1 ? '' : 's' }} run by <code>workflow:dispatch-scheduled-tasks</code></span>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Workspace</th>
+                        <th>Schedule</th>
+                        <th>Next run</th>
+                        <th>Last run</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($workspaceTasks as $task)
+                        <tr>
+                            <td>
+                                <div class="cell-main">{{ $task['name'] }}</div>
+                                <div class="cell-sub">{{ $task['app'] !== '' ? $task['app'] : '—' }} · #{{ $task['id'] }}{{ $task['is_active'] ? '' : ' · paused' }}</div>
+                            </td>
+                            <td class="cell-sub">{{ $task['workspace'] ?? 'Unknown workspace' }}</td>
+                            <td class="cell-sub mono">{{ $task['schedule'] }}</td>
+                            <td class="cell-sub">{{ $task['next_run_human'] ?? 'Not scheduled' }}</td>
+                            <td class="cell-sub">{{ $task['last_run_human'] ?? 'Never' }}</td>
+                            <td>
+                                @php
+                                    $taskBadge = match ($task['last_status']) {
+                                        'success' => 'is-green',
+                                        'failed' => 'is-red',
+                                        'skipped' => 'is-amber',
+                                        default => 'is-gray',
+                                    };
+                                @endphp
+                                <span class="badge {{ $taskBadge }}">{{ ucfirst($task['last_status']) }}</span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="empty">No workspace has scheduled a task.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
+
     <section class="panel">
         <div class="panel-head">
             <h2 class="panel-title">Recent failed jobs</h2>

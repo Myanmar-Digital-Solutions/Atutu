@@ -73,7 +73,7 @@
                 <tbody>
                     @forelse ($deliveries as $delivery)
                         @php($configured = in_array($delivery->url, $configuredUrls, true))
-                        <tr>
+                        <tr data-href="{{ route('admin.webhooks.show', $delivery) }}">
                             <td>
                                 <div class="cell-main">
                                     <a href="{{ route('admin.webhooks.show', $delivery) }}">#{{ $delivery->id }}</a>

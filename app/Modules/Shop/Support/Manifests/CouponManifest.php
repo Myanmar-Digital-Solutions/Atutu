@@ -22,7 +22,7 @@ final class CouponManifest extends AbstractMiniAppModule
 
     protected string $icon = 'local_offer';
 
-    protected string $color = '#0EA5E9';
+    protected string $color = '#DB2777';
 
     protected int $position = 10;
 

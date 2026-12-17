@@ -6,6 +6,7 @@ use App\Modules\Accounting\Models\Journal;
 use App\Modules\Accounting\Models\Party;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -44,6 +45,8 @@ class Pawn extends Model
 
     /** A pawn is settled with money that actually moved, never on a tab. */
     public const PAYMENT_METHODS = ['cash', 'bank', 'wallet', 'card'];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'gold_pos_pawns';
 

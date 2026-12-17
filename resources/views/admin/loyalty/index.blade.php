@@ -90,7 +90,7 @@
                     </thead>
                     <tbody>
                         @forelse ($recentTransactions as $transaction)
-                            <tr>
+                            <tr data-record="{{ route('admin.records.show', ['loyalty-transaction', $transaction->id]) }}">
                                 <td>
                                     @if ($transaction->user)
                                         <a class="cell-main" href="{{ route('admin.loyalty.show', $transaction->user_id) }}">{{ $transaction->user->displayName() }}</a>

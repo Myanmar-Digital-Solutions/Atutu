@@ -2,6 +2,7 @@
 
 namespace App\Modules\Crm\Models;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Stage extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     protected $table = 'crm_stages';
 
     protected $fillable = [

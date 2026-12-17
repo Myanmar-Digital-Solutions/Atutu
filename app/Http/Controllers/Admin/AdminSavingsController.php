@@ -77,7 +77,7 @@ class AdminSavingsController extends Controller
 
         $accounts = $this->filteredAccounts($request)
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $open = $this->openStatuses();
@@ -176,7 +176,7 @@ class AdminSavingsController extends Controller
 
         $transactions = $account->transactions()
             ->latest('id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $summary = [
@@ -198,7 +198,7 @@ class AdminSavingsController extends Controller
 
         $transactions = $this->filteredTransactions($request)
             ->latest('id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $totals = SavingsTransaction::query()
@@ -297,7 +297,7 @@ class AdminSavingsController extends Controller
                     ->orWhere('status', SavingsAccount::STATUS_MATURED);
             }))
             ->orderBy('maturity_at')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -365,7 +365,7 @@ class AdminSavingsController extends Controller
             ->with(['account.plan', 'user'])
             ->where('type', SavingsTransaction::TYPE_INTEREST)
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.savings.interest', compact('stats', 'series', 'byPlan', 'transactions'));

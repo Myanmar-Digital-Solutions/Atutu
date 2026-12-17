@@ -70,7 +70,7 @@ final class BallotService
             }
 
             if ($boostVotes > 0) {
-                $rows[] = $this->record($round, $nominee, $user, AwardVote::SOURCE_BOOST, $boostVotes * $multiplier, $cost, $debit?->id, $idempotencyKey === null ? null : $idempotencyKey.':boost', $request);
+                $rows[] = $this->record($round, $nominee, $user, AwardVote::SOURCE_BOOST, $boostVotes * $multiplier, $cost, $debit?->id, $idempotencyKey, $request);
             }
 
             return $rows;
@@ -268,6 +268,29 @@ final class BallotService
      * The database unique index is the allowance rule, so a violation here is not a
      * bug to surface as a 500 — it is a member who has already used this ballot.
      */
+    /**
+     * The ballot row's own idempotency key.
+     *
+     * One request writes two rows — the free slice and the bought slice — and they cannot
+     * share a key on a unique column. Appending `:boost` and truncating to 80 looked harmless
+     * and was not: a client that sent a key of 80 characters or more had its free row and its
+     * boost row collapse onto the same stored value, so replaying either one was refused as a
+     * duplicate of the other. A long key therefore keeps a prefix and gains a digest of the
+     * full key plus its source, which cannot collide with the other half of the same request.
+     */
+    private function voteKey(?string $idempotencyKey, string $source): ?string
+    {
+        if ($idempotencyKey === null || trim($idempotencyKey) === '') {
+            return null;
+        }
+
+        $key = trim($idempotencyKey).':'.$source;
+
+        return strlen($key) <= 80
+            ? $key
+            : substr($key, 0, 63).':'.substr(hash('sha256', $key), 0, 16);
+    }
+
     private function record(
         AwardRound $round,
         AwardNominee $nominee,
@@ -291,20 +314,18 @@ final class BallotService
                 'vote_day' => $source === AwardVote::SOURCE_FREE && $round->free_votes_per_day > 0
                     ? Carbon::today()->toDateString()
                     : null,
-                'idempotency_key' => $idempotencyKey === null || $idempotencyKey === ''
-                    ? null
-                    : substr($idempotencyKey, 0, 80),
+                'idempotency_key' => $this->voteKey($idempotencyKey, $source),
                 'device_label' => $this->guard->deviceLabel($request),
                 'ip_hash' => $this->guard->ipHash($request),
             ]);
         } catch (Throwable $exception) {
-            if ($this->isDuplicate($exception, 'award_votes_free_allowance_unique')) {
+            if ($this->isDuplicate($exception, 'award_votes_free_allowance_unique', 'award_votes.source')) {
                 throw ValidationException::withMessages([
                     'vote' => ['You have already used this ballot for that nominee.'],
                 ]);
             }
 
-            if ($this->isDuplicate($exception, 'award_votes_idempotency_unique')) {
+            if ($this->isDuplicate($exception, 'award_votes_idempotency_unique', 'award_votes.idempotency_key')) {
                 throw ValidationException::withMessages([
                     'vote' => ['That ballot was already recorded.'],
                 ]);
@@ -314,7 +335,20 @@ final class BallotService
         }
     }
 
-    private function isDuplicate(Throwable $exception, string $index): bool
+    /**
+     * Which ballot rule a unique violation tripped.
+     *
+     * The two engines report a clash differently: MySQL names the index
+     * (`for key 'award_votes.award_votes_idempotency_unique'`) while SQLite names the
+     * columns (`award_votes.user_id, award_votes.idempotency_key`). Matching only the index
+     * name was not a style choice — it meant a member who replayed a ballot got a tidy 422
+     * in production and a raw 500 everywhere the suite runs, so the branch that guards the
+     * money stayed untested. Each rule is therefore matched both ways, on markers the other
+     * rule cannot produce.
+     *
+     * @param  list<string>  $markers
+     */
+    private function isDuplicate(Throwable $exception, string ...$markers): bool
     {
         $message = (string) $exception->getMessage();
 
@@ -322,9 +356,16 @@ final class BallotService
             || str_contains($message, 'UNIQUE constraint failed')
             || str_contains($message, 'Duplicate entry');
 
-        // Both engines name the index in the message — SQLite as
-        // `UNIQUE constraint failed: award_votes.x`, MySQL as `for key 'x'` — so the
-        // name alone decides which rule was hit and a clash is never mislabelled.
-        return $isClash && str_contains($message, $index);
+        if (! $isClash) {
+            return false;
+        }
+
+        foreach ($markers as $marker) {
+            if (str_contains($message, $marker)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

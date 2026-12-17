@@ -63,7 +63,7 @@ class MerchantPortalTest extends TestCase
     public function test_guests_are_redirected_to_the_merchant_login(): void
     {
         $this->get('/merchant')->assertRedirect(route('merchant.login'));
-        $this->get('/merchant/login')->assertOk()->assertSee('Mingalarpar');
+        $this->get('/merchant/login')->assertOk()->assertSee('Sign in to Atutu Business Suite');
     }
 
     public function test_non_merchant_accounts_cannot_open_the_dashboard(): void

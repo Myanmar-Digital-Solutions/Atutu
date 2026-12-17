@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Models;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -22,6 +23,8 @@ class PortalLink extends Model
     public const SCOPE_STATEMENT = 'statement';
 
     public const SCOPES = [self::SCOPE_DOCUMENTS, self::SCOPE_STATEMENT];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'accounting_portal_links';
 

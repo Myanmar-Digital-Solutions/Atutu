@@ -4,6 +4,7 @@ namespace App\Modules\Desk\Models;
 
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,6 +32,8 @@ class SlaPolicy extends Model
     public const MIN_TARGET = 1;
 
     public const MAX_TARGET = 43200;
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'desk_sla_policies';
 

@@ -24,6 +24,7 @@
             font-family: '{{ $theme['font_family'] ?? 'Instrument Sans' }}', ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
         }
     </style>
+    <script src="{{ asset('admin-theme.js') }}?v={{ filemtime(public_path('admin-theme.js')) }}"></script>
     <link rel="stylesheet" href="{{ asset('admin.css') }}?v={{ filemtime(public_path('admin.css')) }}">
 </head>
 <body>
@@ -83,6 +84,7 @@
                 'shorts' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="m10.5 9.5 4 2.5-4 2.5Z"/></svg>',
                 'translate' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h9"/><path d="M7.5 3v2"/><path d="M10.5 5c0 4-3 7.5-7.5 9"/><path d="M5 9c1.2 2.2 3.1 3.9 5.5 5"/><path d="m12 21 4-10 4 10"/><path d="M13.5 17h5"/></svg>',
                 'bank' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 12 3l9 6"/><path d="M4 21h16"/><path d="M5 9v9"/><path d="M9.5 9v9"/><path d="M14.5 9v9"/><path d="M19 9v9"/></svg>',
+                'games' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 8.5h11a4.5 4.5 0 0 1 4.4 5.4l-.8 3.5a2.3 2.3 0 0 1-4.1.8L15.7 16H8.3l-1.3 2.2a2.3 2.3 0 0 1-4.1-.8l-.8-3.5A4.5 4.5 0 0 1 6.5 8.5Z"/><path d="M7 12v2.4"/><path d="M5.8 13.2h2.4"/><circle cx="16.4" cy="12.6" r=".9" fill="currentColor" stroke="none"/><circle cx="18.2" cy="14.6" r=".9" fill="currentColor" stroke="none"/></svg>',
                 'bed' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M2 16h20"/><path d="M6 10V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4"/><path d="M14 10V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v3"/></svg>',
                 'ticket' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4Z"/><path d="M13 5v2"/><path d="M13 11v2"/><path d="M13 17v2"/></svg>',
                 'gear' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/></svg>',
@@ -121,6 +123,7 @@
                         'admin.shop.music.*',
                         'admin.shop.ebooks.*',
                         'admin.shop.publishers.*',
+                        'admin.shop.contributors.*',
                         'admin.shop.settings',
                     ], 'icon' => 'catalog'],
                     ['route' => 'admin.restaurants.index', 'label' => 'Restaurants', 'pattern' => 'admin.restaurants.*', 'icon' => 'store'],
@@ -138,6 +141,8 @@
                     ['route' => 'admin.miniapps.apps', 'label' => 'Mini apps', 'pattern' => [
                         'admin.miniapps.apps',
                         'admin.miniapps.apps.*',
+                        'admin.miniapps.releases',
+                        'admin.miniapps.releases.*',
                         'admin.miniapps.bus-routes',
                         'admin.miniapps.bus-routes.*',
                         'admin.miniapps.settings',
@@ -173,6 +178,8 @@
                     ['route' => 'admin.live.index', 'label' => 'Live sports', 'pattern' => 'admin.live.*', 'icon' => 'live'],
                     ['route' => 'admin.shorts.index', 'label' => 'Shorts', 'pattern' => ['admin.shorts.index', 'admin.shorts.show', 'admin.shorts.media'], 'icon' => 'shorts'],
                     ['route' => 'admin.shorts.creators', 'label' => 'Creators', 'pattern' => 'admin.shorts.creators', 'icon' => 'users'],
+                    ['route' => 'admin.games.index', 'label' => 'Games', 'pattern' => ['admin.games.index', 'admin.games.show'], 'icon' => 'games'],
+                    ['route' => 'admin.games.scores', 'label' => 'Score claims', 'pattern' => ['admin.games.scores', 'admin.games.scores.review'], 'icon' => 'audit'],
                     ['route' => 'admin.tours.index', 'label' => 'Tours', 'pattern' => 'admin.tours.*', 'icon' => 'pin'],
                     ['route' => 'admin.wellness.index', 'label' => 'Wellness', 'pattern' => 'admin.wellness.*', 'icon' => 'check'],
                     ['route' => 'admin.taxi.index', 'label' => 'Taxi', 'pattern' => 'admin.taxi.*', 'icon' => 'car'],
@@ -185,6 +192,7 @@
                         'admin.hireme.invoices.*',
                         'admin.hireme.disputes.*',
                         'admin.hireme.reviews.*',
+                        'admin.hireme.settings',
                     ], 'icon' => 'briefcase'],
                     ['route' => 'admin.hireme.professions.index', 'label' => 'HireMe professions', 'pattern' => 'admin.hireme.professions.*', 'icon' => 'briefcase'],
                 ],
@@ -196,8 +204,14 @@
                     ], 'icon' => 'store'],
                     ['route' => 'admin.miniapps.promotions', 'label' => 'Promotions', 'pattern' => 'admin.miniapps.promotions', 'icon' => 'tag'],
                     ['route' => 'admin.miniapps.areas', 'label' => 'Areas', 'pattern' => 'admin.miniapps.areas', 'icon' => 'pin'],
+                    ['route' => 'admin.territory.divisions', 'label' => 'Territories', 'pattern' => 'admin.territory.divisions*', 'icon' => 'pin'],
+                    ['route' => 'admin.territory.boundaries', 'label' => 'Fences', 'pattern' => 'admin.territory.boundaries*', 'icon' => 'pin'],
+                    ['route' => 'admin.territory.agents', 'label' => 'Representatives', 'pattern' => 'admin.territory.agents*', 'icon' => 'users'],
+                    ['route' => 'admin.territory.applications', 'label' => 'Representative applications', 'pattern' => 'admin.territory.applications*', 'icon' => 'check'],
+                    ['route' => 'admin.territory.requests', 'label' => 'Representative requests', 'pattern' => 'admin.territory.requests*', 'icon' => 'check'],
                 ],
                 'Engagement' => [
+                    ['route' => 'admin.harvest.index', 'label' => 'Content harvest', 'pattern' => 'admin.harvest.*', 'icon' => 'cloud'],
                     ['route' => 'admin.notifications.index', 'label' => 'Notifications', 'pattern' => 'admin.notifications.*', 'icon' => 'bell'],
                     ['route' => 'admin.loyalty.index', 'label' => 'Loyalty', 'pattern' => 'admin.loyalty.*', 'icon' => 'check'],
                     ['route' => 'admin.donations.index', 'label' => 'Donations', 'pattern' => 'admin.donations.*', 'icon' => 'campaign'],
@@ -226,9 +240,23 @@
                     },
                 ));
             }
+
+            // One source for the palette index and the crumb trail: every admin screen
+            // hangs off the section that claims it, so nothing has to be listed twice.
+            $navItems = \App\Modules\Shared\Support\AdminScreens::index($navGroups);
+            $crumbs = \App\Modules\Shared\Support\AdminScreens::crumbs($navGroups);
+
+            $modifier = str_contains((string) request()->userAgent(), 'mac') ? '⌘' : 'Ctrl';
         @endphp
 
+        <button type="button" class="nav-search" data-palette-open>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Search screens</span>
+            <kbd>{{ $modifier }} K</kbd>
+        </button>
+
         <nav class="nav" aria-label="Admin">
+            <div class="nav-pinned" data-pinned-nav hidden></div>
             @foreach ($navGroups as $groupLabel => $links)
                 @continue($links === [])
                 <span class="nav-label">{{ $groupLabel }}</span>
@@ -259,13 +287,34 @@
     <main class="main">
         <header class="topbar">
             <div>
+                @if ($crumbs !== [])
+                    <nav class="crumbs" aria-label="Breadcrumb">
+                        <a href="{{ route('admin.dashboard') }}">Admin</a>
+                        @foreach ($crumbs as $crumb)
+                            <span class="crumb-sep" aria-hidden="true">/</span>
+                            <span @if($loop->last) aria-current="page" @endif>{{ $crumb }}</span>
+                        @endforeach
+                    </nav>
+                @endif
                 <h1>@yield('heading', 'Dashboard')</h1>
                 @hasSection('subheading')
                     <p class="sub">@yield('subheading')</p>
                 @endif
             </div>
             <div class="topbar-meta">
+                <div class="theme-switch" data-theme-switch role="group" aria-label="Colour theme">
+                    <button type="button" data-theme-choice="light" title="Light" aria-label="Light theme" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+                    </button>
+                    <button type="button" data-theme-choice="dark" title="Dark" aria-label="Dark theme" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+                    </button>
+                    <button type="button" data-theme-choice="auto" title="Match my system" aria-label="Match my system" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18Z" fill="currentColor" stroke="none"/></svg>
+                    </button>
+                </div>
                 <span class="badge is-gray">{{ now()->format('D, M j Y') }}</span>
+                @include('partials.notification-bell', ['bellSurface' => 'admin'])
             </div>
         </header>
 
@@ -285,6 +334,26 @@
         @yield('content')
     </main>
 </div>
+<div class="palette" data-palette hidden>
+    <div class="palette-box" role="dialog" aria-modal="true" aria-label="Search admin screens">
+        <div class="palette-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" class="palette-input" data-palette-input autocomplete="off" spellcheck="false"
+                   aria-controls="palette-list" aria-label="Screen name" placeholder="Jump to a screen">
+            <kbd>Esc</kbd>
+        </div>
+        <ul class="palette-list" id="palette-list" role="listbox" aria-label="Matching screens" data-palette-list></ul>
+        <div class="palette-foot">
+            <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+            <span><kbd>Enter</kbd> open</span>
+            <span><kbd>Alt</kbd><kbd>P</kbd> pin</span>
+        </div>
+    </div>
+</div>
+<script type="application/json" data-admin-nav>@json($navItems)</script>
+@include('admin.partials.record-drawer')
 <script src="{{ asset('admin-voice-search.js') }}?v={{ filemtime(public_path('admin-voice-search.js')) }}" defer></script>
+<script src="{{ asset('admin-palette.js') }}?v={{ filemtime(public_path('admin-palette.js')) }}" defer></script>
+<script src="{{ asset('admin-record-detail.js') }}?v={{ filemtime(public_path('admin-record-detail.js')) }}" defer></script>
 </body>
 </html>

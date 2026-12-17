@@ -3,10 +3,13 @@
 namespace App\Modules\Integrations\Ai\Drivers;
 
 use App\Modules\Integrations\Ai\Contracts\AiClient;
+use App\Modules\Integrations\Ai\Contracts\AiVisionClient;
+use App\Modules\Integrations\Ai\Support\JsonExtractor;
+use App\Modules\Integrations\Ai\Support\TransientAiFailure;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
-class GeminiClient implements AiClient
+class GeminiClient implements AiClient, AiVisionClient
 {
     public function __construct(
         private readonly string $apiKey,
@@ -22,22 +25,10 @@ class GeminiClient implements AiClient
 
     public function generateJson(string $prompt): array
     {
-        $text = $this->ask($prompt, ['responseMimeType' => 'application/json']);
-
-        // Some models wrap JSON in prose or fences even in JSON mode.
-        $start = strpos($text, '{');
-        $end = strrpos($text, '}');
-        $json = $start !== false && $end !== false && $end > $start
-            ? substr($text, $start, $end - $start + 1)
-            : $text;
-
-        $decoded = json_decode($json, true);
-
-        if (! is_array($decoded)) {
-            throw new RuntimeException('Gemini returned JSON that could not be parsed.');
-        }
-
-        return $decoded;
+        return JsonExtractor::parse(
+            $this->ask($prompt, ['responseMimeType' => 'application/json']),
+            'Gemini',
+        );
     }
 
     public function driverName(): string
@@ -45,18 +36,43 @@ class GeminiClient implements AiClient
         return 'gemini';
     }
 
+    public function supportsVision(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function generateJsonFromImage(string $prompt, string $image, string $mime): array
+    {
+        return JsonExtractor::parse(
+            $this->ask($prompt, ['responseMimeType' => 'application/json'], [$mime => $image]),
+            'Gemini',
+        );
+    }
+
     /**
      * @param  array<string, mixed>  $generationConfig
+     * @param  array<string, string>  $images  media type => raw bytes
      */
-    private function ask(string $prompt, array $generationConfig): string
+    private function ask(string $prompt, array $generationConfig, array $images = []): string
     {
         if ($this->apiKey === '') {
-            throw new RuntimeException('The Gemini API key is not configured. Set it in Settings > Integrations > AI assistant.');
+            throw new RuntimeException('The Gemini API key is not configured. Set it in Settings > Integrations.');
         }
+
+        $parts = [];
+
+        foreach ($images as $mime => $image) {
+            $parts[] = ['inlineData' => ['mimeType' => $mime, 'data' => base64_encode($image)]];
+        }
+
+        $parts[] = ['text' => $prompt];
 
         $body = [
             'contents' => [
-                ['parts' => [['text' => $prompt]]],
+                ['parts' => $parts],
             ],
         ];
 
@@ -72,7 +88,7 @@ class GeminiClient implements AiClient
         if (! $response->successful()) {
             $message = $response->json('error.message') ?: 'HTTP '.$response->status();
 
-            throw new RuntimeException('Gemini request failed: '.$message);
+            throw TransientAiFailure::resolve($response->status(), 'Gemini request failed: '.$message);
         }
 
         $parts = $response->json('candidates.0.content.parts', []);

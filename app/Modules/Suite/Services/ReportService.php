@@ -117,8 +117,8 @@ class ReportService
     private function rows(SuiteWorkspace $workspace, string $slug, string $from, string $to, int $limit): array
     {
         return match ($slug) {
-            'books.receivables' => $this->outstanding($workspace, Document::KIND_INVOICE, 'customer', $limit),
-            'books.payables' => $this->outstanding($workspace, Document::KIND_BILL, 'supplier', $limit),
+            'books.receivables' => $this->outstanding($workspace, Document::RECEIVABLE_KINDS, 'customer', $limit),
+            'books.payables' => $this->outstanding($workspace, Document::PAYABLE_KINDS, 'supplier', $limit),
             'books.revenue_by_month' => $this->revenueByMonth($workspace, $from, $to, $limit),
             'books.profit_and_loss' => $this->profitAndLoss($workspace, $from, $to, $limit),
             'books.expenses_by_account' => $this->expensesByAccount($workspace, $from, $to, $limit),
@@ -140,7 +140,7 @@ class ReportService
     /**
      * @return list<array<string, mixed>>
      */
-    private function outstanding(SuiteWorkspace $workspace, string $kind, string $who, int $limit): array
+    private function outstanding(SuiteWorkspace $workspace, array $kinds, string $who, int $limit): array
     {
         $open = [
             Document::STATUS_ISSUED,
@@ -149,10 +149,10 @@ class ReportService
             Document::STATUS_OVERDUE,
         ];
 
-        $rows = DB::table('accounting_documents as d')
+        $rows = DB::connection('business')->table('accounting_documents as d')
             ->leftJoin('accounting_parties as p', 'p.id', '=', 'd.party_id')
             ->where('d.workspace_id', $workspace->id)
-            ->where('d.kind', $kind)
+            ->whereIn('d.kind', $kinds)
             ->whereIn('d.status', $open)
             ->where('d.balance', '>', 0)
             ->orderByRaw('d.due_date is null, d.due_date asc, d.id asc')
@@ -188,7 +188,7 @@ class ReportService
      */
     private function revenueByMonth(SuiteWorkspace $workspace, string $from, string $to, int $limit): array
     {
-        $rows = DB::table('accounting_documents')
+        $rows = DB::connection('business')->table('accounting_documents')
             ->where('workspace_id', $workspace->id)
             ->where('kind', Document::KIND_INVOICE)
             ->whereNotIn('status', [Document::STATUS_DRAFT, Document::STATUS_VOID])
@@ -230,7 +230,7 @@ class ReportService
      */
     private function profitAndLoss(SuiteWorkspace $workspace, string $from, string $to, int $limit): array
     {
-        $rows = DB::table('accounting_journal_lines as line')
+        $rows = DB::connection('business')->table('accounting_journal_lines as line')
             ->join('accounting_journals as j', 'j.id', '=', 'line.journal_id')
             ->join('accounting_accounts as a', 'a.id', '=', 'line.account_id')
             ->where('j.workspace_id', $workspace->id)
@@ -265,11 +265,11 @@ class ReportService
      */
     private function expensesByAccount(SuiteWorkspace $workspace, string $from, string $to, int $limit): array
     {
-        $rows = DB::table('accounting_document_items as item')
+        $rows = DB::connection('business')->table('accounting_document_items as item')
             ->join('accounting_documents as d', 'd.id', '=', 'item.document_id')
             ->join('accounting_accounts as a', 'a.id', '=', 'item.expense_account_id')
             ->where('d.workspace_id', $workspace->id)
-            ->where('d.kind', Document::KIND_BILL)
+            ->whereIn('d.kind', [Document::KIND_BILL, Document::KIND_EXPENSE])
             ->whereNotIn('d.status', [Document::STATUS_DRAFT, Document::STATUS_VOID])
             ->whereBetween('d.issue_date', [$from, $to])
             ->groupBy('a.id', 'a.code', 'a.name')
@@ -293,7 +293,7 @@ class ReportService
      */
     private function taxByRate(SuiteWorkspace $workspace, string $from, string $to, int $limit): array
     {
-        $rows = DB::table('accounting_document_items as item')
+        $rows = DB::connection('business')->table('accounting_document_items as item')
             ->join('accounting_documents as d', 'd.id', '=', 'item.document_id')
             ->join('accounting_tax_rates as t', 't.id', '=', 'item.tax_rate_id')
             ->where('d.workspace_id', $workspace->id)
@@ -327,7 +327,7 @@ class ReportService
      */
     private function pipelineByStage(SuiteWorkspace $workspace, int $limit): array
     {
-        $rows = DB::table('crm_deals as deal')
+        $rows = DB::connection('business')->table('crm_deals as deal')
             ->join('crm_stages as stage', 'stage.id', '=', 'deal.stage_id')
             ->join('crm_pipelines as pipe', 'pipe.id', '=', 'deal.pipeline_id')
             ->where('deal.workspace_id', $workspace->id)
@@ -360,7 +360,7 @@ class ReportService
      */
     private function salesByOwner(SuiteWorkspace $workspace, string $from, string $to, int $limit): array
     {
-        $deals = DB::table('crm_deals as deal')
+        $deals = DB::connection('business')->table('crm_deals as deal')
             ->leftJoin('suite_members as m', 'm.id', '=', 'deal.owner_member_id')
             ->leftJoin('users as u', 'u.id', '=', 'm.user_id')
             ->where('deal.workspace_id', $workspace->id)
@@ -411,7 +411,7 @@ class ReportService
      */
     private function leadsBySource(SuiteWorkspace $workspace, string $from, string $to, int $limit): array
     {
-        $leads = DB::table('crm_leads')
+        $leads = DB::connection('business')->table('crm_leads')
             ->where('workspace_id', $workspace->id)
             ->whereBetween('created_at', [$from.' 00:00:00', $to.' 23:59:59'])
             ->limit($limit)
@@ -488,7 +488,7 @@ class ReportService
      */
     private function ticketsByStatus(SuiteWorkspace $workspace, int $limit): array
     {
-        $tickets = DB::table('desk_tickets')
+        $tickets = DB::connection('business')->table('desk_tickets')
             ->where('workspace_id', $workspace->id)
             ->limit($limit)
             ->get(['status', 'assignee_member_id', 'priority', 'due_at', 'resolved_at', 'closed_at']);
@@ -637,7 +637,7 @@ class ReportService
         $published = Article::STATUS_PUBLISHED;
         $draft = Article::STATUS_DRAFT;
 
-        $rows = DB::table('help_articles as a')
+        $rows = DB::connection('business')->table('help_articles as a')
             ->join('help_categories as c', 'c.id', '=', 'a.category_id')
             ->where('a.workspace_id', $workspace->id)
             ->where('c.workspace_id', $workspace->id)

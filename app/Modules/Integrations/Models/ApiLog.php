@@ -2,6 +2,7 @@
 
 namespace App\Modules\Integrations\Models;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ApiLog extends Model
 {
     public const UPDATED_AT = null;
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'api_logs';
 

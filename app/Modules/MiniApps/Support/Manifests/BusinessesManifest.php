@@ -22,7 +22,7 @@ final class BusinessesManifest extends AbstractMiniAppModule
 
     protected string $icon = 'business';
 
-    protected string $color = '#4A69BD';
+    protected string $color = '#0284C7';
 
     protected int $position = 7;
 

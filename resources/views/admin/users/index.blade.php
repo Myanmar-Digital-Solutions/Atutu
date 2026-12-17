@@ -50,7 +50,7 @@
         </div>
     </section>
 
-    <section class="panel">
+    <section class="panel is-tall">
         <div class="panel-head">
             <form class="filters" method="GET" action="{{ route('admin.users.index') }}">
                 <input class="input" type="search" name="q" value="{{ $search }}" placeholder="Search name, phone, username or email">

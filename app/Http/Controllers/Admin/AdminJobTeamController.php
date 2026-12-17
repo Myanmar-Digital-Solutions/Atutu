@@ -48,7 +48,7 @@ class AdminJobTeamController extends Controller
                 };
             })
             ->when($sort === 'newest', fn (Builder $query) => $query->orderByDesc('id'))
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = $this->stats();
@@ -70,19 +70,19 @@ class AdminJobTeamController extends Controller
             ->with(['job', 'hireRequest', 'lead', 'applicant'])
             ->when($engagementStatus !== 'all', fn (Builder $query) => $query->where('status', $engagementStatus))
             ->latest('id')
-            ->paginate(15, ['*'], 'engagements_page')
+            ->paginate(100, ['*'], 'engagements_page')
             ->withQueryString();
 
         $earnings = $team->earnings()
             ->with(['user', 'invoice'])
             ->latest('id')
-            ->paginate(15, ['*'], 'earnings_page')
+            ->paginate(100, ['*'], 'earnings_page')
             ->withQueryString();
 
         $reviews = $team->reviews()
             ->with(['author', 'job'])
             ->latest('id')
-            ->paginate(15, ['*'], 'reviews_page')
+            ->paginate(100, ['*'], 'reviews_page')
             ->withQueryString();
 
         $reviewCounts = $team->reviews()

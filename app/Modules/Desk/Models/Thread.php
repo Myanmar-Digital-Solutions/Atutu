@@ -4,6 +4,7 @@ namespace App\Modules\Desk\Models;
 
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -24,6 +25,8 @@ class Thread extends Model
         self::KIND_REPLY,
         self::KIND_NOTE,
     ];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'desk_threads';
 

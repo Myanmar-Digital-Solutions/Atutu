@@ -23,14 +23,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('desk_tickets')) {
+        if (! Schema::connection('business')->hasTable('desk_tickets')) {
             return;
         }
 
-        if (! Schema::hasTable('desk_canned_responses')) {
-            Schema::create('desk_canned_responses', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('desk_canned_responses')) {
+            Schema::connection('business')->create('desk_canned_responses', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('title', 120);
 
                 // The letters an agent types in the reply box to call the answer up.
@@ -40,11 +40,12 @@ return new class extends Migration
                 $table->text('body');
                 $table->string('kind', 20)->default('reply');
                 $table->unsignedInteger('uses')->default(0);
-                $table->foreignId('created_by')->nullable()->constrained('suite_members')->nullOnDelete();
+                $table->unsignedBigInteger('created_by')->nullable();
                 $table->timestamps();
 
                 $table->index(['workspace_id', 'title']);
                 $table->unique(['workspace_id', 'code']);
+                $table->index('created_by');
             });
         }
 
@@ -61,11 +62,11 @@ return new class extends Migration
         ];
 
         foreach ($columns as $column => $define) {
-            if (Schema::hasColumn('desk_tickets', $column)) {
+            if (Schema::connection('business')->hasColumn('desk_tickets', $column)) {
                 continue;
             }
 
-            Schema::table('desk_tickets', function (Blueprint $table) use ($define): void {
+            Schema::connection('business')->table('desk_tickets', function (Blueprint $table) use ($define): void {
                 $define($table);
             });
         }
@@ -73,21 +74,21 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (! Schema::hasTable('desk_tickets')) {
+        if (! Schema::connection('business')->hasTable('desk_tickets')) {
             return;
         }
 
         $columns = array_values(array_filter(
             ['satisfaction_rating', 'satisfaction_comment', 'satisfaction_at'],
-            static fn (string $column): bool => Schema::hasColumn('desk_tickets', $column),
+            static fn (string $column): bool => Schema::connection('business')->hasColumn('desk_tickets', $column),
         ));
 
         if ($columns !== []) {
-            Schema::table('desk_tickets', function (Blueprint $table) use ($columns): void {
+            Schema::connection('business')->table('desk_tickets', function (Blueprint $table) use ($columns): void {
                 $table->dropColumn($columns);
             });
         }
 
-        Schema::dropIfExists('desk_canned_responses');
+        Schema::connection('business')->dropIfExists('desk_canned_responses');
     }
 };

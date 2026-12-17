@@ -118,7 +118,7 @@ class AdminMarketplaceController extends Controller
             ->when($sort === 'price', fn (Builder $query) => $query->orderByRaw('price IS NULL')->orderByDesc('price'))
             ->when($sort === 'ending', fn (Builder $query) => $query->orderByRaw('expires_at IS NULL')->orderBy('expires_at'))
             ->when($sort === 'newest', fn (Builder $query) => $query->orderByDesc('id'))
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -207,7 +207,7 @@ class AdminMarketplaceController extends Controller
 
         $offers = $this->applyDateRange($offers, $request, 'created_at')
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $statusCounts = MarketplaceOffer::query()
@@ -249,7 +249,7 @@ class AdminMarketplaceController extends Controller
             ->groupBy('user_id')
             ->orderByDesc('listings_count')
             ->orderByDesc('user_id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $offerTotals = MarketplaceOffer::query()

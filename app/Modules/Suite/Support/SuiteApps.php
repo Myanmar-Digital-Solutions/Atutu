@@ -2,6 +2,8 @@
 
 namespace App\Modules\Suite\Support;
 
+use Illuminate\Support\Str;
+
 /**
  * The suite applications a workspace can switch on, and the facts every layer of
  * the platform needs about them: the module that owns them, the API prefix, the
@@ -283,6 +285,84 @@ final class SuiteApps
     public static function categoryOf(string $app): ?string
     {
         return self::CATALOG[$app]['category'] ?? null;
+    }
+
+    /**
+     * The apps the shell keeps to hand down its left edge, each with the one fact a
+     * desk needs in order to decide whether to put it there at all.
+     *
+     * `$state` is the availability the service reports — `open` already answers
+     * "may this workspace use the app", not "does this seat hold it", so a viewer
+     * still reaches the app they are allowed to read. A planned app is listed too,
+     * because a rail entry is the most honest place to say a promise is not
+     * delivered yet; it opens its own coming-soon page rather than a dead icon.
+     *
+     * @param  array<string, array<string, mixed>>  $state  keyed by app slug
+     * @return list<array{key: string, name: string, icon: string, built: bool, route: string|null, open: bool, in_plan: bool}>
+     */
+    public static function rail(array $state = []): array
+    {
+        $rows = [];
+
+        foreach (self::ORDER as $app) {
+            $live = $state[$app] ?? [];
+
+            $rows[] = [
+                'key' => $app,
+                'name' => self::name($app),
+                'icon' => self::CATALOG[$app]['icon'],
+                'built' => true,
+                'route' => route('suite.app', ['app' => $app]),
+                'open' => (bool) ($live['open'] ?? false),
+                'in_plan' => (bool) ($live['in_plan'] ?? true),
+            ];
+        }
+
+        foreach (self::planned() as $app) {
+            $rows[] = [
+                'key' => $app,
+                'name' => self::CATALOG[$app]['name'] ?? $app,
+                'icon' => self::CATALOG[$app]['icon'],
+                'built' => false,
+                'route' => route('suite.preview', ['promise' => $app]),
+                'open' => false,
+                'in_plan' => true,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The unbuilt apps the shell keeps beside the live ones: the three a workspace
+     * asks for next — a place to talk, a list to work from, and the helper that
+     * reads everything. The full promise list is the Apps page, not the rail.
+     *
+     * @return list<string>
+     */
+    public static function planned(): array
+    {
+        return ['chat', 'tasks', 'assistant'];
+    }
+
+    /**
+     * What to draw in front of an app's name: the catalogue's line icon where there
+     * is one, and the first two initials of the name where a slug has never been
+     * catalogued at all.
+     *
+     * @return array{icon: string|null, initials: string}
+     */
+    public static function mark(string $app): array
+    {
+        $initials = collect(preg_split('/\s+/', trim(self::name($app))))->filter()
+            ->take(2)
+            ->map(fn (string $word): string => Str::substr($word, 0, 1))
+            ->implode('');
+
+        return [
+            'icon' => self::CATALOG[$app]['icon'] ?? null,
+            'initials' => Str::upper($initials) ?: '·',
+        ];
     }
 
     /**

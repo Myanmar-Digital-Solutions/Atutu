@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\InteractsWithAdminPanel;
-use App\Modules\Mindfulness\Models\MonkQuestion;
-use App\Modules\Mindfulness\Models\MindfulnessItem;
 use App\Modules\Mindfulness\Models\MeditationSession;
+use App\Modules\Mindfulness\Models\MindfulnessItem;
+use App\Modules\Mindfulness\Models\MonkQuestion;
 use App\Modules\Mindfulness\Models\PadedSession;
 use App\Modules\Mindfulness\Services\MindfulnessContributionService;
 use App\Modules\Mindfulness\Support\MindfulnessMedia;
@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -49,7 +48,7 @@ class AdminMindfulnessController extends Controller
                 $query->whereNull('media_path')->orWhere('media_path', '');
             }))
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -216,7 +215,7 @@ class AdminMindfulnessController extends Controller
             ->when($state === 'rejected', fn (Builder $query) => $query->where('status', MonkQuestion::STATUS_REJECTED))
             ->when($state === 'public', fn (Builder $query) => $query->public())
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.mindfulness.questions', [
@@ -290,7 +289,7 @@ class AdminMindfulnessController extends Controller
             ->with(['contributor:id,name,username,phone', 'reviewer:id,name'])
             ->when($state !== 'all', fn (Builder $query) => $query->where('status', $state))
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.mindfulness.contributions', [

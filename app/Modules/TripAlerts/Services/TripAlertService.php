@@ -2,6 +2,9 @@
 
 namespace App\Modules\TripAlerts\Services;
 
+use App\Modules\Bookings\Models\BookingEvent;
+use App\Modules\Bookings\Models\BookingStay;
+use App\Modules\Bookings\Models\BookingTicketOrder;
 use App\Modules\Cinema\Models\CinemaOrder;
 use App\Modules\Cinema\Models\CinemaShowtime;
 use App\Modules\Delivery\Models\Delivery;
@@ -171,7 +174,30 @@ class TripAlertService
         return $this->trackSource(TripAlert::SOURCE_DELIVERY, (int) $delivery->id);
     }
 
-    private function trackSource(string $sourceType, int $sourceId): ?TripAlert
+    /**
+     * Track a paid ticket order so the attendee is warned as the venue closes
+     * in, and the organiser is told when the crowd is on its way.
+     */
+    public function trackTicketOrder(BookingTicketOrder $order): ?TripAlert
+    {
+        return $this->trackSource(TripAlert::SOURCE_EVENT_TICKET_ORDER, (int) $order->id);
+    }
+
+    /**
+     * Track a confirmed stay for the guest, and tell the host when the guest is
+     * at the door early.
+     */
+    public function trackStay(BookingStay $stay): ?TripAlert
+    {
+        return $this->trackSource(TripAlert::SOURCE_STAY, (int) $stay->id);
+    }
+
+    /**
+     * Open the standard alerts for a booking by source type and id. This is the
+     * entry point the platform event bus uses: a sibling app states the fact,
+     * this module decides what it means for a member's journey.
+     */
+    public function trackSource(string $sourceType, int $sourceId): ?TripAlert
     {
         if (! (bool) config('atutu.trip_alerts.auto_track', true)) {
             return null;
@@ -189,6 +215,8 @@ class TripAlertService
             TripAlert::SOURCE_DINING_RESERVATION,
             TripAlert::SOURCE_MARKET_REDEMPTION,
             TripAlert::SOURCE_CINEMA_ORDER,
+            TripAlert::SOURCE_EVENT_TICKET_ORDER,
+            TripAlert::SOURCE_STAY,
         ], true)) {
             $this->openBookingAlert($source, TripAlert::AUDIENCE_PROVIDER, [], false);
         }
@@ -281,7 +309,13 @@ class TripAlertService
             return TripAlert::MOVER_COUNTERPARTY;
         }
 
-        return in_array($context, [TripAlert::CONTEXT_DINING, TripAlert::CONTEXT_MARKET, TripAlert::CONTEXT_CINEMA], true)
+        return in_array($context, [
+            TripAlert::CONTEXT_DINING,
+            TripAlert::CONTEXT_MARKET,
+            TripAlert::CONTEXT_CINEMA,
+            TripAlert::CONTEXT_EVENT,
+            TripAlert::CONTEXT_STAY,
+        ], true)
             ? TripAlert::MOVER_SELF
             : TripAlert::MOVER_COUNTERPARTY;
     }
@@ -323,6 +357,8 @@ class TripAlertService
             TripAlert::SOURCE_MARKET_REDEMPTION => $this->describeMarketRedemption($sourceId),
             TripAlert::SOURCE_DELIVERY => $this->describeDelivery($sourceId),
             TripAlert::SOURCE_CINEMA_ORDER => $this->describeCinemaOrder($sourceId),
+            TripAlert::SOURCE_EVENT_TICKET_ORDER => $this->describeTicketOrder($sourceId),
+            TripAlert::SOURCE_STAY => $this->describeStay($sourceId),
             default => null,
         };
     }
@@ -507,6 +543,96 @@ class TripAlertService
                 'movie_id' => (int) $showtime->cinema_movie_id,
                 'screen_name' => $showtime->screen_name,
                 'starts_at' => optional($showtime->starts_at)->toIso8601String(),
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function describeTicketOrder(int $id): ?array
+    {
+        $order = BookingTicketOrder::query()->with('event')->find($id);
+        $event = $order?->event;
+
+        if ($order === null || $event === null || $event->latitude === null || $event->longitude === null) {
+            return null;
+        }
+
+        if ($order->status !== BookingTicketOrder::STATUS_PAID
+            || $event->status === BookingEvent::STATUS_CANCELLED
+            || $event->starts_at === null
+            || $event->hasEnded()) {
+            return null;
+        }
+
+        $label = trim((string) $event->venue_name) ?: trim((string) $event->title) ?: 'Event';
+        $arrival = $event->doors_open_at ?? $event->starts_at;
+        $target = $arrival !== null && $arrival->isFuture() ? $arrival->copy() : now();
+
+        return [
+            'context' => TripAlert::CONTEXT_EVENT,
+            'source_type' => TripAlert::SOURCE_EVENT_TICKET_ORDER,
+            'source_id' => (int) $order->id,
+            'customer_id' => (int) $order->user_id,
+            'provider_id' => $event->organizer_user_id !== null ? (int) $event->organizer_user_id : null,
+            'label' => $label,
+            'latitude' => (float) $event->latitude,
+            'longitude' => (float) $event->longitude,
+            'radius_m' => 500,
+            'lead_m' => 2000,
+            'expires_at' => $target->addMinutes((int) config('atutu.trip_alerts.booking_grace_minutes', 180)),
+            'title_customer' => mb_substr($event->title.' at '.$label, 0, 120),
+            'title_provider' => mb_substr('Ticket holders arriving for '.$event->title, 0, 120),
+            'metadata' => [
+                'order_id' => (int) $order->id,
+                'reference' => $order->reference,
+                'event_id' => (int) $event->id,
+                'starts_at' => optional($event->starts_at)->toIso8601String(),
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function describeStay(int $id): ?array
+    {
+        $stay = BookingStay::query()->with('property')->find($id);
+        $property = $stay?->property;
+
+        if ($stay === null || $property === null || $property->latitude === null || $property->longitude === null) {
+            return null;
+        }
+
+        if (! in_array($stay->status, [BookingStay::STATUS_CONFIRMED, BookingStay::STATUS_COMPLETED], true)
+            || $stay->checked_in_at !== null
+            || $stay->check_in === null
+            || $stay->check_in->isPast()) {
+            return null;
+        }
+
+        $label = trim((string) $property->name) ?: 'Stay';
+
+        return [
+            'context' => TripAlert::CONTEXT_STAY,
+            'source_type' => TripAlert::SOURCE_STAY,
+            'source_id' => (int) $stay->id,
+            'customer_id' => (int) $stay->user_id,
+            'provider_id' => $property->provider_user_id !== null ? (int) $property->provider_user_id : null,
+            'label' => $label,
+            'latitude' => (float) $property->latitude,
+            'longitude' => (float) $property->longitude,
+            'radius_m' => 300,
+            'lead_m' => 2000,
+            'expires_at' => $stay->check_in->copy()->addMinutes((int) config('atutu.trip_alerts.booking_grace_minutes', 180)),
+            'title_customer' => mb_substr('Check in at '.$label, 0, 120),
+            'title_provider' => mb_substr('Guest arriving at '.$label, 0, 120),
+            'metadata' => [
+                'stay_id' => (int) $stay->id,
+                'reference' => $stay->reference,
+                'property_id' => (int) $property->id,
+                'check_in' => optional($stay->check_in)->toIso8601String(),
             ],
         ];
     }

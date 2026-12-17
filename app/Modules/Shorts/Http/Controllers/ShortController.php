@@ -20,7 +20,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ShortController extends Controller
 {
@@ -198,11 +198,11 @@ class ShortController extends Controller
      * Stream a clip. The local disk cannot mint signed URLs, so every byte passes
      * through here and is re-checked against the clip's audience.
      */
-    public function media(Request $request, Short $short, ShortAccess $access, ShortMedia $storage): StreamedResponse
+    public function media(Request $request, Short $short, ShortAccess $access, ShortMedia $storage): BinaryFileResponse
     {
         $access->assertVisible($short, $request->user());
 
-        $response = $storage->response($short->video_path);
+        $response = $storage->response($short->video_path, $short->video_mime);
 
         abort_if($response === null, 404);
 

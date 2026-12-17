@@ -30,7 +30,7 @@ class CourierPartnerAdminController extends Controller
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $limit = (int) ($validated['limit'] ?? 50);
+        $limit = (int) ($validated['limit'] ?? 100);
         $sort = $validated['sort'] ?? 'newest';
         $status = $validated['status'] ?? 'all';
 

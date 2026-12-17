@@ -132,6 +132,9 @@ class DiscoverMiniApps extends Command
             'position' => (string) $manifest->position(),
             'module' => $manifest->module(),
             'version' => $manifest->version(),
+            'delivery' => $manifest->delivery(),
+            'downloadable' => $manifest->isDownloadable() ? '1' : '0',
+            'min_host_version' => (string) $manifest->minHostVersion(),
             'capabilities' => (string) json_encode([
                 'provides' => $manifest->provides(),
                 'consumes' => $manifest->consumes(),

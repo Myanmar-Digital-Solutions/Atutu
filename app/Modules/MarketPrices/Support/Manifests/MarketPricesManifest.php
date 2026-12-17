@@ -5,6 +5,7 @@ namespace App\Modules\MarketPrices\Support\Manifests;
 use App\Modules\MarketPrices\Models\MarketPriceAlert;
 use App\Modules\MarketPrices\Models\MarketPriceItem;
 use App\Modules\MarketPrices\Services\MarketPriceService;
+use App\Modules\MiniApps\Support\Bundle\BundleTier;
 use App\Modules\MiniApps\Support\Manifest\AbstractMiniAppModule;
 use App\Modules\MiniApps\Support\Manifest\MiniAppLink;
 use App\Modules\MiniApps\Support\Manifest\MiniAppSearch;
@@ -28,11 +29,17 @@ final class MarketPricesManifest extends AbstractMiniAppModule
 
     protected string $icon = 'price_check';
 
-    protected string $color = '#A16207';
+    protected string $color = '#65A30D';
 
     protected int $position = 36;
 
     protected string $module = 'MarketPrices';
+
+    /**
+     * A searched price list and one item's history: both are the shapes the kernel's page
+     * renderer already draws, so the screens travel as a released spec instead of a build.
+     */
+    protected string $delivery = BundleTier::SDUI;
 
     public function __construct(
         private readonly MarketPriceService $prices,
@@ -58,6 +65,7 @@ final class MarketPricesManifest extends AbstractMiniAppModule
             'home' => MiniAppLink::make('home', 'prices', label: 'Market Prices'),
             'item' => MiniAppLink::make('item', 'prices', ['id', 'item_id'], label: 'Price history'),
             'alerts' => MiniAppLink::make('alerts', 'prices', ['alert_id'], 'My alerts'),
+            'scan' => MiniAppLink::make('scan', 'price-scan', ['region'], 'Scan a price'),
         ];
     }
 

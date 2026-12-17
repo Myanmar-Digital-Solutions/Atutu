@@ -21,14 +21,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('crm_deals') || Schema::hasTable('crm_forecast_targets')) {
+        if (! Schema::connection('business')->hasTable('crm_deals') || Schema::connection('business')->hasTable('crm_forecast_targets')) {
             return;
         }
 
-        Schema::create('crm_forecast_targets', function (Blueprint $table): void {
+        Schema::connection('business')->create('crm_forecast_targets', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
-            $table->foreignId('member_id')->nullable()->constrained('suite_members')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
+            $table->unsignedBigInteger('member_id')->nullable();
             $table->date('period');
             $table->bigInteger('amount')->default(0);
             $table->string('currency', 3)->nullable();
@@ -36,11 +36,12 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['workspace_id', 'member_id', 'period'], 'crm_forecast_targets_lookup_index');
+            $table->index('member_id');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('crm_forecast_targets');
+        Schema::connection('business')->dropIfExists('crm_forecast_targets');
     }
 };

@@ -22,7 +22,7 @@ final class PromotionsManifest extends AbstractMiniAppModule
 
     protected string $icon = 'offer';
 
-    protected string $color = '#EE5A24';
+    protected string $color = '#E11D48';
 
     protected int $position = 5;
 

@@ -24,7 +24,7 @@ final class LocationsManifest extends AbstractMiniAppModule
 
     protected string $icon = 'place';
 
-    protected string $color = '#9B59B6';
+    protected string $color = '#0891B2';
 
     protected int $position = 8;
 

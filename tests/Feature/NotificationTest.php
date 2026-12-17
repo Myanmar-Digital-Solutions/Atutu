@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Modules\Chat\Events\MessageSent;
 use App\Modules\Chat\Models\Conversation;
 use App\Modules\Chat\Models\Message;
+use App\Modules\Notifications\Events\NotificationCreated;
 use App\Modules\Notifications\Events\NotificationUpdated;
 use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -84,6 +85,50 @@ class NotificationTest extends TestCase
         $this->getJson('/api/notifications/unread-count')
             ->assertOk()
             ->assertJsonPath('unread_count', 0);
+    }
+
+    public function test_an_incoming_chat_message_pushes_the_row_so_the_other_side_gets_a_banner(): void
+    {
+        $sender = User::factory()->create(['name' => 'Sender']);
+        $recipient = User::factory()->create();
+        $conversation = $this->conversation($sender, $recipient);
+
+        $recipient->userNotifications()->create([
+            'type' => 'system',
+            'title' => 'Earlier notice',
+        ]);
+
+        $message = Message::query()->create([
+            'conversation_id' => $conversation->id,
+            'user_id' => $sender->id,
+            'body' => 'Are you free?',
+            'type' => 'text',
+        ]);
+
+        Event::fake([NotificationCreated::class]);
+
+        MessageSent::dispatch($message);
+
+        $delivered = null;
+
+        Event::assertDispatched(
+            NotificationCreated::class,
+            function (NotificationCreated $event) use ($recipient, $conversation, &$delivered) {
+                if ($event->userId !== $recipient->id || $event->notification === null) {
+                    return false;
+                }
+
+                $delivered = $event;
+
+                return $event->notification->type === 'message'
+                    && $event->notification->title === 'Sender'
+                    && $event->notification->data['conversation_id'] === $conversation->id
+                    && $event->unreadCount === 2;
+            },
+        );
+
+        $this->assertSame('Are you free?', $delivered->broadcastWith()['notification']['body']);
+        $this->assertSame(2, $delivered->broadcastWith()['unread_count']);
     }
 
     public function test_reading_and_deleting_notifications_broadcast_the_new_state(): void

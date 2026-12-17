@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Modules\Jobs\Models\JobAlert;
 use App\Modules\Jobs\Models\JobApplication;
 use App\Modules\Jobs\Models\JobPosting;
+use App\Modules\Jobs\Services\JobBoardService;
 use App\Modules\MiniApps\Models\Business;
 use App\Modules\Notifications\Models\UserNotification;
 use App\Modules\Notifications\Support\NotificationTarget;
@@ -13,6 +14,7 @@ use App\Modules\Users\Models\User;
 use App\Modules\Wallet\Models\Wallet;
 use App\Modules\Wallet\Models\WalletTransaction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -178,6 +180,52 @@ class JobsEnhancementTest extends TestCase
             ->exists());
 
         $this->assertNotNull(JobAlert::query()->where('user_id', $subscriber->id)->value('last_notified_at'));
+    }
+
+    /**
+     * Alert fan-out is the heaviest thing a publish does, so both of its limits are
+     * pinned: one bulk write for the whole list, and the configured cap on how many
+     * subscribers a single posting may reach.
+     */
+    public function test_alert_subscribers_are_notified_in_one_write_up_to_the_cap(): void
+    {
+        config(['atutu.jobs.alert_limit' => 3]);
+
+        $employer = User::factory()->create();
+
+        foreach (User::factory()->count(5)->create() as $subscriber) {
+            JobAlert::query()->create([
+                'user_id' => $subscriber->id,
+                'categories' => [JobPosting::CATEGORY_TECHNOLOGY],
+                'employment_types' => [],
+                'enabled' => true,
+            ]);
+        }
+
+        $posting = $this->job(['user_id' => $employer->id]);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $sent = app(JobBoardService::class)->notifyAlertSubscribers($posting);
+
+        $bulkWrites = array_filter(
+            DB::getQueryLog(),
+            fn (array $log): bool => str_contains(mb_strtolower($log['query']), 'insert or ignore')
+                && str_contains(mb_strtolower($log['query']), 'user_notifications'),
+        );
+
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+
+        $this->assertSame(3, $sent);
+        $this->assertCount(1, $bulkWrites);
+        $this->assertSame(3, UserNotification::query()->where('type', 'job.alert')->count());
+        $this->assertSame(3, JobAlert::query()->whereNotNull('last_notified_at')->count());
+
+        // A repeat of the same posting is the same news, so nobody hears it twice.
+        $this->assertSame(3, app(JobBoardService::class)->notifyAlertSubscribers($posting));
+        $this->assertSame(3, UserNotification::query()->where('type', 'job.alert')->count());
     }
 
     public function test_renew_feature_and_repost_charge_the_wallet(): void

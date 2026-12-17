@@ -23,7 +23,7 @@ final class EventsManifest extends AbstractMiniAppModule
 
     protected string $icon = 'ticket';
 
-    protected string $color = '#C026D3';
+    protected string $color = '#9333EA';
 
     protected int $position = 25;
 
@@ -32,6 +32,11 @@ final class EventsManifest extends AbstractMiniAppModule
     public function consumes(): array
     {
         return ['wallet.charge', 'wallet.refund', 'chat.share', 'membership.check'];
+    }
+
+    public function publishes(): array
+    {
+        return ['events.ticket.purchased', 'events.ticket.cancelled'];
     }
 
     /**

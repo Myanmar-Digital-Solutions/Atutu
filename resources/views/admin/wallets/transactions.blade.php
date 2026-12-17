@@ -76,7 +76,7 @@
                 </thead>
                 <tbody>
                     @forelse ($transactions as $transaction)
-                        <tr>
+                        <tr data-record="{{ route('admin.records.show', ['wallet-transaction', $transaction->id]) }}">
                             <td class="cell-main mono">#{{ $transaction->id }}</td>
                             <td>
                                 @if ($transaction->user)

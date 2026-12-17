@@ -119,6 +119,7 @@ class UpdateProfileRequest extends FormRequest
             'discoverable' => ['sometimes', 'boolean'],
             'message_privacy' => ['sometimes', Rule::in($privacy)],
             'call_privacy' => ['sometimes', Rule::in($privacy)],
+            'ringtone_style' => ['sometimes', Rule::in(User::RINGTONES)],
             'last_seen_visibility' => ['sometimes', Rule::in($privacy)],
             'profile_photo_visibility' => ['sometimes', Rule::in($privacy)],
             'location_privacy' => ['sometimes', Rule::in($privacy)],

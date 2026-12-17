@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "slug": "market-prices",
+  "version": "1.0.0",
+  "tier": "sdui",
+  "entry": "pages/home.json",
+  "name": { "en": "Market Prices", "my": "ဈေးကွက် ဈေးနှုန်းများ" },
+  "description": {
+    "en": "Daily rates from major markets, compared across cities, with alerts when a price moves.",
+    "my": "အဓိက ဈေးကွက်များမှ နေ့စဉ် ဈေးနှုန်းများ၊ မြို့များအကြား နှိုင်းယှဉ်ချက်နှင့် ဈေးပြောင်းလဲမှု အသိပေးချက်များ။"
+  },
+  "icon": "price_check",
+  "color": "#A16207",
+  "min_host_version": "1.0.0",
+  "capabilities": [],
+  "links": [
+    { "key": "home", "screen": "home", "spec": "pages/home.json", "label": "Market Prices" },
+    {
+      "key": "item",
+      "screen": "item",
+      "spec": "pages/item.json",
+      "params": ["item", "slug"],
+      "label": "Price history"
+    }
+  ]
+}

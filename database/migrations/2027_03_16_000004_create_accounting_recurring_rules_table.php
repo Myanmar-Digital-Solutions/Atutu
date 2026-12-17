@@ -16,13 +16,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('accounting_recurring_rules')) {
+        if (Schema::connection('business')->hasTable('accounting_recurring_rules')) {
             return;
         }
 
-        Schema::create('accounting_recurring_rules', function (Blueprint $table): void {
+        Schema::connection('business')->create('accounting_recurring_rules', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('document_id')->nullable()->constrained('accounting_documents')->nullOnDelete();
             $table->string('name', 120)->nullable();
             $table->string('frequency', 12)->default('monthly');
@@ -39,15 +39,16 @@ return new class extends Migration
             $table->string('status', 12)->default('active');
             $table->date('last_run_on')->nullable();
             $table->foreignId('last_document_id')->nullable()->constrained('accounting_documents')->nullOnDelete();
-            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamps();
 
             $table->index(['workspace_id', 'status', 'next_run_on']);
+            $table->index('created_by');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('accounting_recurring_rules');
+        Schema::connection('business')->dropIfExists('accounting_recurring_rules');
     }
 };

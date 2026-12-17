@@ -11,6 +11,7 @@ use App\Modules\GoldPos\Models\StockMovement;
 use App\Modules\GoldPos\Support\GoldUnits;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -191,7 +192,7 @@ class StockService
     public function movements(
         SuiteWorkspace $workspace,
         array $filters = [],
-        int $perPage = 30,
+        int $perPage = 100,
         int $page = 1,
     ): LengthAwarePaginator {
         $query = StockMovement::query()
@@ -373,9 +374,9 @@ class StockService
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder<StockMovement>
+     * @return Builder<StockMovement>
      */
-    private function stockQuery(SuiteWorkspace $workspace, mixed $branchId, mixed $until): \Illuminate\Database\Eloquent\Builder
+    private function stockQuery(SuiteWorkspace $workspace, mixed $branchId, mixed $until): Builder
     {
         // Qualified with the table, because byKind() joins the lot beside the
         // movement and both rows carry a workspace and a branch of their own.

@@ -8,6 +8,7 @@ use App\Modules\PublicServices\Models\PublicServiceOffice;
 use App\Modules\Security\Services\AuditLogger;
 use App\Modules\Shared\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -44,7 +45,7 @@ class AdminPublicServicesController extends Controller
             ->when($filters['city'] !== '', fn (Builder $query) => $query->whereHas('office', fn (Builder $office) => $office->where('city', $filters['city'])))
             ->orderByDesc('is_featured')
             ->orderBy('name')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $editingService = $request->filled('edit_service')
@@ -289,7 +290,7 @@ class AdminPublicServicesController extends Controller
     }
 
     /**
-     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $model
+     * @param  class-string<Model>  $model
      */
     private function uniqueSlug(string $model, string $name, ?int $ignoreId = null): string
     {

@@ -3,6 +3,7 @@
 namespace App\Modules\Suite\Support;
 
 use App\Modules\GoldPos\Services\RateService;
+use App\Modules\GoldPos\Support\GoldUnits;
 use App\Modules\People\Services\AttendanceService;
 use Illuminate\Validation\ValidationException;
 
@@ -33,11 +34,14 @@ final class SuiteSettings
 
     public const TYPE_INT_LIST = 'int_list';
 
+    /** A map of a named weight to the micrograms a shop reads it as. */
+    public const TYPE_WEIGHT_MAP = 'weight_map';
+
     /** A clock is a 24-hour HH:MM, the only time format the attendance policy reads. */
     private const CLOCK_PATTERN = '/^([01]\d|2[0-3]):[0-5]\d$/';
 
     /**
-     * @var array<string, array<string, array{type: string, label: string, help: string, default: mixed, min?: int, max?: int}>>
+     * @var array<string, array<string, array{type: string, label: string, help: string, default: mixed, min?: int, max?: int, ladder?: array<string, array{name: string, burmese: string, ug: int>}>>
      */
     public const SCHEMA = [
         SuiteApps::BOOKS => [],
@@ -48,6 +52,40 @@ final class SuiteSettings
                 'label' => 'Fineness ladder',
                 'help' => 'The purities the counter quotes against, richest first.',
                 'default' => RateService::DEFAULT_LADDER,
+            ],
+            'units' => [
+                'type' => self::TYPE_WEIGHT_MAP,
+                'label' => 'Weight ladder',
+                'help' => 'Micrograms a shop reads each named weight as. A bench that has weighed its own way for forty years restates the rung rather than being corrected.',
+                'default' => [],
+                'ladder' => GoldUnits::UNITS,
+            ],
+            // Pledging terms are read here so a shop sets its own money rules
+            // through the same door as its weights, instead of only by config.
+            // The figures below mirror the environment defaults in config/atutu.php.
+            'pawn_term_days' => [
+                'type' => self::TYPE_INT,
+                'label' => 'Pawn term',
+                'help' => 'Days a pledge runs from the day it starts before it falls due.',
+                'default' => 30,
+                'min' => 1,
+                'max' => 3650,
+            ],
+            'pawn_interest_bps' => [
+                'type' => self::TYPE_INT,
+                'label' => 'Pawn interest',
+                'help' => 'Hundredths of a percent a month, counted over the days between the two dates.',
+                'default' => 300,
+                'min' => 0,
+                'max' => 5000,
+            ],
+            'pawn_advance_pct' => [
+                'type' => self::TYPE_INT,
+                'label' => 'Pawn advance',
+                'help' => 'Percent of what the shop would pay for the gold today that it will lend against it.',
+                'default' => 75,
+                'min' => 1,
+                'max' => 100,
             ],
         ],
 
@@ -106,7 +144,7 @@ final class SuiteSettings
                 'help' => 'Minutes past the start before the day counts as late.',
                 'default' => AttendanceService::DEFAULTS['late_grace_minutes'],
                 'min' => 0,
-                'max' => 240,
+                'max' => AttendanceService::MAX_GRACE_MINUTES,
             ],
         ],
     ];
@@ -137,6 +175,7 @@ final class SuiteSettings
                 'default' => $row['default'],
                 'min' => $row['min'] ?? null,
                 'max' => $row['max'] ?? null,
+                'keys' => $row['type'] === self::TYPE_WEIGHT_MAP ? array_keys($row['ladder']) : null,
             ];
         }
 
@@ -154,7 +193,20 @@ final class SuiteSettings
     {
         $clean = array_filter($stored, static fn ($value): bool => $value !== null);
 
-        return array_replace_recursive(self::defaults($app), $clean);
+        $out = array_replace_recursive(self::defaults($app), $clean);
+
+        foreach (self::SCHEMA[$app] ?? [] as $key => $row) {
+            if ($row['type'] === self::TYPE_WEIGHT_MAP) {
+                // A rung set to zero is the shop withdrawing its own figure, so
+                // what reads back is the published weight rather than a nothing.
+                $out[$key] = array_filter(
+                    (array) ($out[$key] ?? []),
+                    static fn ($micrograms): bool => (int) $micrograms > 0,
+                );
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -186,6 +238,12 @@ final class SuiteSettings
 
             if ($row['type'] === self::TYPE_INT_LIST) {
                 $rules['settings.'.$key.'.*'] = ['integer', 'between:1,1000'];
+            }
+
+            if ($row['type'] === self::TYPE_WEIGHT_MAP) {
+                // Zero is a legitimate answer: it is the shop taking its hand off
+                // a rung it had restated, not a weight it expects to be paid in.
+                $rules['settings.'.$key.'.*'] = ['integer', 'min:0'];
             }
         }
 
@@ -224,8 +282,40 @@ final class SuiteSettings
                     static fn ($fineness): int => (int) $fineness,
                     (array) $value,
                 ))),
+                self::TYPE_WEIGHT_MAP => self::weights($key, (array) $value, array_keys($known[$key]['ladder'])),
                 default => $value,
             };
+        }
+
+        return $out;
+    }
+
+    /**
+     * A rung of the ladder is written as the app reads it, and only the rungs the
+     * shop names are written at all.
+     *
+     * A zero survives the write because the bag is merged, not replaced: the only
+     * way to take a hand off a weight the shop had restated is to write over it.
+     * Reading is where the zero falls away, in `merged()`.
+     *
+     * @param  array<string, mixed>  $value
+     * @param  list<string>  $allowed
+     * @return array<string, int>
+     */
+    private static function weights(string $key, array $value, array $allowed): array
+    {
+        $unknown = array_diff(array_keys($value), $allowed);
+
+        if ($unknown !== []) {
+            throw ValidationException::withMessages([
+                'settings.'.$key => ['Not a gold weight: '.implode(', ', $unknown).'.'],
+            ]);
+        }
+
+        $out = [];
+
+        foreach ($value as $unit => $micrograms) {
+            $out[$unit] = max(0, (int) $micrograms);
         }
 
         return $out;
@@ -247,6 +337,7 @@ final class SuiteSettings
             self::TYPE_STRING => ['string', 'max:200'],
             self::TYPE_CLOCK => ['string', 'regex:'.self::CLOCK_PATTERN],
             self::TYPE_INT_LIST => ['array', 'max:12'],
+            self::TYPE_WEIGHT_MAP => ['array', 'max:'.count($row['ladder'])],
             default => ['nullable'],
         };
     }

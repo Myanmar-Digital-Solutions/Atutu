@@ -17,14 +17,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('organization_invitations')) {
+        if (Schema::connection('business')->hasTable('organization_invitations')) {
             return;
         }
 
-        Schema::create('organization_invitations', function (Blueprint $table): void {
+        Schema::connection('business')->create('organization_invitations', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
-            $table->foreignId('invited_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->unsignedBigInteger('workspace_id');
+            $table->unsignedBigInteger('invited_by')->nullable();
             $table->string('email', 160)->nullable();
             $table->string('phone', 40)->nullable();
             $table->string('role', 20)->default('viewer');
@@ -34,17 +34,19 @@ return new class extends Migration
             $table->timestamp('expires_at')->nullable();
             $table->timestamp('accepted_at')->nullable();
             $table->timestamp('revoked_at')->nullable();
-            $table->foreignId('accepted_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('accepted_member_id')->nullable();
             $table->timestamps();
 
             $table->index(['workspace_id', 'status'], 'organization_invitations_status_index');
             $table->index('email', 'organization_invitations_email_index');
             $table->index('phone', 'organization_invitations_phone_index');
+            $table->index('accepted_member_id');
+            $table->index('invited_by');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('organization_invitations');
+        Schema::connection('business')->dropIfExists('organization_invitations');
     }
 };

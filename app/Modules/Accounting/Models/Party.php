@@ -6,6 +6,7 @@ use App\Modules\Shared\Support\BlindIndex;
 use App\Modules\Shared\Support\Casts\EncryptedEmail;
 use App\Modules\Shared\Support\Casts\EncryptedPhone;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,8 @@ class Party extends Model
     public const STATUS_ACTIVE = 'active';
 
     public const STATUS_ARCHIVED = 'archived';
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'accounting_parties';
 

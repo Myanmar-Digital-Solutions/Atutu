@@ -26,7 +26,7 @@ class AdminHireReviewController extends Controller
         $reviews = $this->query($request)
             ->with(['customer', 'professional', 'invoice', 'serviceRequest', 'hiddenBy'])
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.hireme.reviews', [

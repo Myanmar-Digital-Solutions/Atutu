@@ -4,6 +4,7 @@ namespace App\Modules\Dictionary\Support\Manifests;
 
 use App\Modules\Dictionary\Models\DictionaryEntry;
 use App\Modules\Dictionary\Models\DictionaryFavorite;
+use App\Modules\MiniApps\Support\Bundle\BundleTier;
 use App\Modules\MiniApps\Support\Manifest\AbstractMiniAppModule;
 use App\Modules\MiniApps\Support\Manifest\MiniAppLink;
 use App\Modules\MiniApps\Support\Manifest\MiniAppSearch;
@@ -23,11 +24,18 @@ final class DictionaryManifest extends AbstractMiniAppModule
 
     protected string $icon = 'translate';
 
-    protected string $color = '#8B5CF6';
+    protected string $color = '#0E7490';
 
     protected int $position = 34;
 
     protected string $module = 'Dictionary';
+
+    /**
+     * A searched list, a word detail and a saved shelf: exactly the shapes the kernel's
+     * page renderer already draws with native widgets. Shipping the screens as a spec
+     * means a new word format or a reordered layout is a release, not an app build.
+     */
+    protected string $delivery = BundleTier::SDUI;
 
     /**
      * @return array<string, MiniAppLink>

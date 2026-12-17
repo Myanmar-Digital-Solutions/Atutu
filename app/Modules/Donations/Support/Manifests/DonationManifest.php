@@ -23,7 +23,7 @@ final class DonationManifest extends AbstractMiniAppModule
 
     protected string $icon = 'volunteer_activism';
 
-    protected string $color = '#15803D';
+    protected string $color = '#E11D48';
 
     protected int $position = 15;
 

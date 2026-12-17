@@ -114,6 +114,42 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
+        /*
+         * The Atutu Business Suite's own schema, read and written through
+         * App\Modules\Suite\Support\BusinessSchema.
+         *
+         * The connection above keeps the platform half — accounts, sign-in, the
+         * public directory, the app and plan catalogues, and the tenant registry
+         * (`suite_workspaces`, `suite_members`, `suite_settings`) that maps an
+         * Atutu business account to a workspace. This one holds what a workspace
+         * actually does inside the suite: its books, leads, tickets, staff,
+         * automations and documents, isolated per tenant by `workspace_id`.
+         *
+         * Unsetting DB_BUSINESS_DATABASE keeps both halves in one schema, which
+         * is how a checkout runs before `php artisan business:split` is applied.
+         */
+
+        'business' => [
+            'driver' => env('DB_BUSINESS_CONNECTION', env('DB_CONNECTION', 'sqlite')),
+            'url' => env('DB_BUSINESS_URL'),
+            'host' => env('DB_BUSINESS_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('DB_BUSINESS_PORT', env('DB_PORT', '3306')),
+            'database' => env('DB_BUSINESS_DATABASE', env('DB_DATABASE', 'laravel')),
+            'username' => env('DB_BUSINESS_USERNAME', env('DB_USERNAME', 'root')),
+            'password' => env('DB_BUSINESS_PASSWORD', env('DB_PASSWORD', '')),
+            'unix_socket' => env('DB_BUSINESS_SOCKET', env('DB_SOCKET', '')),
+            'charset' => env('DB_BUSINESS_CHARSET', env('DB_CHARSET', 'utf8mb4')),
+            'collation' => env('DB_BUSINESS_COLLATION', env('DB_COLLATION', 'utf8mb4_unicode_ci')),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'foreign_key_constraints' => env('DB_BUSINESS_FOREIGN_KEYS', env('DB_FOREIGN_KEYS', true)),
+            'strict' => true,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+            ]) : [],
+        ],
+
     ],
 
     /*

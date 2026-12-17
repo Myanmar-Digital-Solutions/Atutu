@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "slug": "dictionary",
+  "version": "1.0.0",
+  "tier": "sdui",
+  "entry": "pages/home.json",
+  "name": { "en": "Myanmar Dictionary", "my": "မြန်မာ-အင်္ဂလိပ် အဘိဓာန်" },
+  "description": {
+    "en": "Myanmar-English lookups, saved words and a daily quiz.",
+    "my": "မြန်မာ-အင်္ဂလိပ် ဝေါဟာရရှာဖွေခြင်း၊ သိမ်းဆည်းထားသော စကားလုံးများ။"
+  },
+  "icon": "translate",
+  "color": "#8B5CF6",
+  "min_host_version": "1.0.0",
+  "capabilities": [],
+  "links": [
+    { "key": "home", "screen": "home", "spec": "pages/home.json", "label": "Dictionary" },
+    { "key": "entry", "screen": "entry", "spec": "pages/entry.json", "params": ["id", "entry_id", "term"], "label": "Word" },
+    { "key": "saved", "screen": "saved", "spec": "pages/saved.json", "label": "Saved words" }
+  ]
+}

@@ -64,6 +64,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
+        $this->call(BooksLibrarySeeder::class);
         $this->call(DeviceSeeder::class);
         $this->call(DeliverySeeder::class);
         $this->call(BookingsSeeder::class);
@@ -76,5 +77,7 @@ class DatabaseSeeder extends Seeder
         $this->call(TourSeeder::class);
         $this->call(WellnessSeeder::class);
         $this->call(HledanMarketSeeder::class);
+        $this->call(HarvestSourceSeeder::class);
+        $this->call(LegalSeeder::class);
     }
 }

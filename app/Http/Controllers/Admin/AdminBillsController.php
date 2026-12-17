@@ -97,7 +97,7 @@ class AdminBillsController extends Controller
             ->when($filters['state'] === 'hidden', fn (Builder $query) => $query->where('is_active', false))
             ->orderBy('sort_order')
             ->orderBy('name')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $products = BillProduct::query()
@@ -150,7 +150,7 @@ class AdminBillsController extends Controller
         $filters = $this->paymentFilters($request);
 
         $payments = $this->paymentQuery($request, $filters)
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $paid = BillPayment::query()->where('status', BillPayment::STATUS_PAID);

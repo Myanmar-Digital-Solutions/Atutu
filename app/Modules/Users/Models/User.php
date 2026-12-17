@@ -5,20 +5,19 @@ namespace App\Modules\Users\Models;
 use App\Modules\Bookings\Models\BookingStay;
 use App\Modules\Bookings\Models\BookingTicket;
 use App\Modules\Bookings\Models\BookingTicketOrder;
+use App\Modules\Chat\Models\Conversation;
+use App\Modules\Chat\Models\Message;
 use App\Modules\Cinema\Models\CinemaOrder;
 use App\Modules\Cinema\Models\CinemaTicket;
 use App\Modules\Cinema\Models\CinemaWaitlistEntry;
 use App\Modules\Cinema\Models\CinemaWatchlistEntry;
-use App\Modules\Dining\Models\DiningReservation;
-use App\Modules\Tours\Models\TourBooking;
-use App\Modules\Wellness\Models\WellnessAppointment;
-use App\Modules\Chat\Models\Conversation;
-use App\Modules\Chat\Models\Message;
 use App\Modules\Contacts\Models\Contact;
 use App\Modules\Devices\Models\Device;
+use App\Modules\Dining\Models\DiningReservation;
 use App\Modules\Donations\Models\Donation;
 use App\Modules\Donations\Models\DonationRecurringPlan;
 use App\Modules\Integrations\Push\Models\DeviceToken;
+use App\Modules\Integrations\Push\Models\WebPushSubscription;
 use App\Modules\Jobs\Models\JobApplication;
 use App\Modules\Jobs\Models\JobPosting;
 use App\Modules\Learning\Models\Course;
@@ -32,6 +31,7 @@ use App\Modules\Notifications\Models\UserNotification;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\PaymentMethod;
 use App\Modules\Reports\Models\Report;
+use App\Modules\Shared\Models\Concerns\KeepsPlatformConnection;
 use App\Modules\Shared\Support\BlindIndex;
 use App\Modules\Shared\Support\Casts\EncryptedDate;
 use App\Modules\Shared\Support\Casts\EncryptedEmail;
@@ -46,11 +46,13 @@ use App\Modules\Taxi\Models\TaxiRide;
 use App\Modules\Taxi\Models\TaxiRideIssue;
 use App\Modules\Taxi\Models\TaxiSafetyContact;
 use App\Modules\Taxi\Models\TaxiSafetyEvent;
+use App\Modules\Tours\Models\TourBooking;
 use App\Modules\TripAlerts\Models\TripAlert;
 use App\Modules\Wallet\Models\RedPacket;
 use App\Modules\Wallet\Models\Wallet;
 use App\Modules\Wallet\Models\WalletTransfer;
 use App\Modules\Wallet\Models\WalletWithdrawal;
+use App\Modules\Wellness\Models\WellnessAppointment;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -64,13 +66,22 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, KeepsPlatformConnection, Notifiable, SoftDeletes;
 
     public const PRIVACY_EVERYONE = 'everyone';
 
     public const PRIVACY_CONTACTS = 'contacts';
 
     public const PRIVACY_NOBODY = 'nobody';
+
+    public const RINGTONE_CLASSIC = 'classic';
+
+    public const RINGTONE_MODERN = 'modern';
+
+    public const RINGTONES = [
+        self::RINGTONE_CLASSIC,
+        self::RINGTONE_MODERN,
+    ];
 
     /** Number of days of Moments friends may browse; 0 means unlimited. */
     public const MOMENTS_VISIBLE_WINDOWS = [0, 3, 30, 180];
@@ -175,6 +186,7 @@ class User extends Authenticatable
         'discoverable',
         'message_privacy',
         'call_privacy',
+        'ringtone_style',
         'last_seen_visibility',
         'profile_photo_visibility',
         'location_privacy',
@@ -193,6 +205,7 @@ class User extends Authenticatable
         'discoverable' => true,
         'message_privacy' => self::PRIVACY_EVERYONE,
         'call_privacy' => self::PRIVACY_EVERYONE,
+        'ringtone_style' => self::RINGTONE_CLASSIC,
         'last_seen_visibility' => self::PRIVACY_EVERYONE,
         'profile_photo_visibility' => self::PRIVACY_EVERYONE,
         'location_privacy' => self::PRIVACY_EVERYONE,
@@ -367,6 +380,11 @@ class User extends Authenticatable
     public function deviceTokens(): HasMany
     {
         return $this->hasMany(DeviceToken::class);
+    }
+
+    public function webPushSubscriptions(): HasMany
+    {
+        return $this->hasMany(WebPushSubscription::class);
     }
 
     public function devices(): HasMany

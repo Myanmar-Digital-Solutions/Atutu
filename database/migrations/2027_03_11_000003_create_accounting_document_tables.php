@@ -17,10 +17,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('accounting_documents')) {
-            Schema::create('accounting_documents', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_documents')) {
+            Schema::connection('business')->create('accounting_documents', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('kind', 20);
                 $table->string('direction', 4)->default('in');
                 $table->string('number', 40);
@@ -39,7 +39,7 @@ return new class extends Migration
                 $table->text('notes')->nullable();
                 $table->foreignId('journal_id')->nullable()->constrained('accounting_journals')->nullOnDelete();
                 $table->foreignId('reverses_document_id')->nullable()->constrained('accounting_documents')->nullOnDelete();
-                $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('created_by')->nullable();
                 $table->timestamp('mailed_at')->nullable();
                 $table->timestamp('voided_at')->nullable();
                 $table->timestamps();
@@ -48,14 +48,15 @@ return new class extends Migration
                 $table->index(['workspace_id', 'kind', 'status']);
                 $table->index(['workspace_id', 'due_date']);
                 $table->index(['party_id', 'status']);
+                $table->index('created_by');
             });
         }
 
-        if (! Schema::hasTable('accounting_document_items')) {
-            Schema::create('accounting_document_items', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_document_items')) {
+            Schema::connection('business')->create('accounting_document_items', function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('document_id')->constrained('accounting_documents')->cascadeOnDelete();
-                $table->foreignId('item_id')->nullable()->constrained('market_price_items')->nullOnDelete();
+                $table->unsignedBigInteger('item_id')->nullable();
                 $table->unsignedSmallInteger('line_no')->default(1);
                 $table->string('description', 255);
                 $table->string('unit', 40)->nullable();
@@ -68,13 +69,14 @@ return new class extends Migration
                 $table->timestamps();
 
                 $table->index(['document_id', 'line_no']);
+                $table->index('item_id');
             });
         }
 
-        if (! Schema::hasTable('accounting_payments')) {
-            Schema::create('accounting_payments', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_payments')) {
+            Schema::connection('business')->create('accounting_payments', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('kind', 20);
                 $table->string('status', 20)->default('recorded');
                 $table->foreignId('party_id')->nullable()->constrained('accounting_parties')->nullOnDelete();
@@ -87,18 +89,19 @@ return new class extends Migration
                 $table->foreignId('account_id')->nullable()->constrained('accounting_accounts')->nullOnDelete();
                 $table->foreignId('journal_id')->nullable()->constrained('accounting_journals')->nullOnDelete();
                 $table->foreignId('bank_transaction_id')->nullable();
-                $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('created_by')->nullable();
                 $table->timestamps();
 
                 $table->unique(['workspace_id', 'kind', 'number']);
                 $table->index(['workspace_id', 'paid_on']);
                 $table->index(['party_id', 'kind']);
                 $table->index('bank_transaction_id');
+                $table->index('created_by');
             });
         }
 
-        if (! Schema::hasTable('accounting_payment_allocations')) {
-            Schema::create('accounting_payment_allocations', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('accounting_payment_allocations')) {
+            Schema::connection('business')->create('accounting_payment_allocations', function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('payment_id')->constrained('accounting_payments')->cascadeOnDelete();
                 $table->foreignId('document_id')->constrained('accounting_documents')->cascadeOnDelete();
@@ -113,9 +116,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('accounting_payment_allocations');
-        Schema::dropIfExists('accounting_payments');
-        Schema::dropIfExists('accounting_document_items');
-        Schema::dropIfExists('accounting_documents');
+        Schema::connection('business')->dropIfExists('accounting_payment_allocations');
+        Schema::connection('business')->dropIfExists('accounting_payments');
+        Schema::connection('business')->dropIfExists('accounting_document_items');
+        Schema::connection('business')->dropIfExists('accounting_documents');
     }
 };

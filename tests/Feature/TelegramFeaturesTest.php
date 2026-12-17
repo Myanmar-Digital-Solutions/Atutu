@@ -266,6 +266,39 @@ class TelegramFeaturesTest extends TestCase
         Storage::disk('local')->assertExists($message->attachment_path);
     }
 
+    public function test_browser_recorded_webm_voice_notes_are_accepted(): void
+    {
+        Storage::fake('local');
+
+        $me = User::factory()->create();
+        $peer = User::factory()->create();
+        $conversation = $this->directConversation($me, $peer);
+
+        Sanctum::actingAs($me);
+
+        // The browser MediaRecorder writes Opus into a WebM container that
+        // fileinfo detects as video/webm, so a recorded note was rejected.
+        $path = tempnam(sys_get_temp_dir(), 'atutu_voice_');
+        file_put_contents($path, "\x1a\x45\xdf\xa3\x42\x82\x84webm\x42\x87\x81\x02\x18\x53\x80\x67".str_repeat("\x00", 64));
+        $file = new UploadedFile($path, 'voice-1.webm', 'audio/webm;codecs=opus', null, true);
+        $this->assertSame('video/webm', $file->getMimeType());
+
+        $this->postJson("/api/conversations/{$conversation->id}/messages/media", [
+            'type' => 'voice',
+            'file' => $file,
+            'duration' => 3000,
+            'client_id' => 'webm-voice-client-id',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('type', 'voice')
+            ->assertJsonPath('attachment.duration_ms', 3000)
+            ->assertJsonPath('attachment.mime', 'audio/webm;codecs=opus');
+
+        $message = Message::sole();
+        $this->assertSame('audio/webm;codecs=opus', $message->attachment_mime);
+        Storage::disk('local')->assertExists($message->attachment_path);
+    }
+
     public function test_per_chat_settings_control_mute_archive_pin_and_draft(): void
     {
         $me = User::factory()->create();

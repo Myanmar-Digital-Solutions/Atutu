@@ -5,7 +5,10 @@ namespace App\Modules\Integrations\Webhooks;
 use App\Modules\Integrations\Outbox\Outbox;
 use App\Modules\Integrations\Webhooks\Jobs\DeliverWebhook;
 use App\Modules\Integrations\Webhooks\Models\WebhookDelivery;
+use App\Modules\Suite\Support\BusinessSchema;
+use App\Modules\Workflow\Models\WebhookEndpoint;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class WebhookDispatcher
@@ -193,11 +196,11 @@ class WebhookDispatcher
      */
     private function workspaceEndpoints(): array
     {
-        if (! \Illuminate\Support\Facades\Schema::hasTable('webhook_endpoints')) {
+        if (! Schema::connection(BusinessSchema::CONNECTION)->hasTable('webhook_endpoints')) {
             return [];
         }
 
-        return \App\Modules\Workflow\Models\WebhookEndpoint::query()
+        return WebhookEndpoint::query()
             ->active()
             ->get()
             ->filter(fn ($endpoint) => is_string($endpoint->url) && $endpoint->url !== '')

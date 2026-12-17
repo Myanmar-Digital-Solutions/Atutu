@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Models;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -18,6 +19,8 @@ class TaxRate extends Model
     public const APPLIES_BOTH = 'both';
 
     public const APPLIES = [self::APPLIES_SALES, self::APPLIES_PURCHASES, self::APPLIES_BOTH];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'accounting_tax_rates';
 

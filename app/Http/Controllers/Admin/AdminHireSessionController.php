@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\InteractsWithAdminPanel;
 use App\Modules\HireMe\Models\HireJobSession;
-use App\Modules\HireMe\Models\HireServiceRequest;
 use App\Modules\Shared\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -26,7 +25,7 @@ class AdminHireSessionController extends Controller
             ->withCount('invoices')
             ->orderByDesc('scheduled_start_at')
             ->orderByDesc('id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.hireme.sessions', [

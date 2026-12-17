@@ -12,8 +12,9 @@ use Tests\TestCase;
 
 /**
  * The operator's window onto the Business Suite. Two promises matter here: the page
- * tells the truth about seats and plans it did not create, and it never reaches into a
- * merchant's workspace to change it.
+ * tells the truth about seats and plans it did not create, and reading a workspace
+ * changes nothing in it. The writes themselves are the suite's own rules, exercised
+ * in AdminSuiteManagementTest.
  */
 class AdminSuiteConsoleTest extends TestCase
 {
@@ -43,7 +44,7 @@ class AdminSuiteConsoleTest extends TestCase
             ->assertSee('Golden Teak Works')
             ->assertSee($owner->name)
             ->assertSee('Free seats')
-            ->assertSee('read-only');
+            ->assertSee('On a plan');
     }
 
     public function test_index_only_shows_the_workspace_being_searched_for(): void

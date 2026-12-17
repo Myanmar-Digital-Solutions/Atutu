@@ -8,6 +8,7 @@ use App\Modules\Delivery\Models\Delivery;
 use App\Modules\Delivery\Services\CourierPartnerService;
 use App\Modules\Security\Services\AuditLogger;
 use App\Modules\Shared\Http\Controllers\Controller;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -93,7 +94,7 @@ class AdminCourierPartnerController extends Controller
 
     /**
      * @param  array{q: string, status: string, sort: string}  $filters
-     * @return array{0: \Illuminate\Contracts\Pagination\LengthAwarePaginator|iterable<int, CourierPartner>, 1: array<string, int>}
+     * @return array{0: LengthAwarePaginator|iterable<int, CourierPartner>, 1: array<string, int>}
      */
     private function listing(Request $request, array $filters, bool $paginate): array
     {
@@ -120,7 +121,7 @@ class AdminCourierPartnerController extends Controller
 
         $this->applyDateRange($query, $request);
 
-        $rows = $paginate ? $query->paginate(25)->withQueryString() : $query->get();
+        $rows = $paginate ? $query->paginate(100)->withQueryString() : $query->get();
 
         $statusCounts = CourierPartner::query()
             ->selectRaw('status, COUNT(*) as total')

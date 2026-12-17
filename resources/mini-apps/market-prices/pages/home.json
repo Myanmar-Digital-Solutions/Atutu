@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "screen": "home",
+  "title": { "en": "Market Prices", "my": "ဈေးကွက် ဈေးနှုန်းများ" },
+  "params": { "region": {}, "category": {} },
+  "refresh": {
+    "endpoint": "prices/meta",
+    "params": { "region": "$params.region" }
+  },
+  "search": {
+    "placeholder": { "en": "Search items", "my": "ပစ္စည်း ရှာရန်" },
+    "param": "q",
+    "debounce_ms": 250
+  },
+  "sections": [
+    {
+      "id": "coverage",
+      "component": "stat",
+      "source": {
+        "endpoint": "prices/meta",
+        "params": { "region": "$params.region" },
+        "path": "stats"
+      },
+      "items": [
+        { "label": { "en": "Items", "my": "ပစ္စည်း" }, "value": "$data.items" },
+        { "label": { "en": "Quotes", "my": "ဈေးယူခြင်း" }, "value": "$data.quotes" },
+        { "label": { "en": "Today", "my": "ယနေ့" }, "value": "$data.reports_today" }
+      ]
+    },
+    {
+      "id": "featured",
+      "component": "list",
+      "when": "$params.q == ''",
+      "source": {
+        "endpoint": "prices/meta",
+        "params": { "region": "$params.region" },
+        "path": "featured"
+      },
+      "title": { "en": "Today's essentials", "my": "ယနေ့ ဝယ်လေ့ရှိသည့် ပစ္စည်းများ" },
+      "item": {
+        "component": "tile",
+        "title": { "en": "$item.name", "my": "$item.name_mm" },
+        "subtitle": {
+          "en": "$item.unit · $item.change_percent|pct",
+          "my": "$item.unit_mm · $item.change_percent|pct"
+        },
+        "trailing": "$item.price|money:MMK",
+        "onTap": {
+          "action": "open",
+          "screen": "item",
+          "params": { "item": "$item.slug" }
+        }
+      }
+    },
+    {
+      "id": "movers",
+      "component": "list",
+      "when": "$params.q == ''",
+      "source": {
+        "endpoint": "prices/meta",
+        "params": { "region": "$params.region" },
+        "path": "movers"
+      },
+      "title": { "en": "Biggest movers", "my": "ဈေး အများဆုံး ပြောင်းလဲမှု" },
+      "item": {
+        "component": "tile",
+        "title": { "en": "$item.name", "my": "$item.name_mm" },
+        "subtitle": {
+          "en": "$item.category.label · $item.shop_count shops",
+          "my": "$item.category.label_mm · ဆိုင် $item.shop_count"
+        },
+        "trailing": {
+          "en": "$item.price|money:MMK $item.change_percent|pct",
+          "my": "$item.price|money:MMK $item.change_percent|pct"
+        }
+      }
+    },
+    {
+      "id": "cities",
+      "component": "chips",
+      "source": {
+        "endpoint": "prices/meta",
+        "params": { "region": "$params.region" },
+        "path": "regions"
+      },
+      "title": { "en": "Compare cities", "my": "မြို့များ နှိုင်းယှဉ်ရန်" },
+      "item": {
+        "label": { "en": "$item.name", "my": "$item.myanmar" },
+        "value": "$item.key",
+        "badge": "$item.change_percent|pct"
+      },
+      "onTap": { "action": "setParam", "param": "region" }
+    },
+    {
+      "id": "categories",
+      "component": "chips",
+      "when": "$params.q == ''",
+      "source": {
+        "endpoint": "prices/meta",
+        "params": { "region": "$params.region" },
+        "path": "categories"
+      },
+      "title": { "en": "Categories", "my": "အမျိုးအစား" },
+      "item": {
+        "label": { "en": "$item.label", "my": "$item.label_myanmar" },
+        "value": "$item.key",
+        "badge": "$item.count"
+      },
+      "onTap": { "action": "setParam", "param": "category", "reload": "items" }
+    },
+    {
+      "id": "items",
+      "component": "list",
+      "title": { "en": "All items", "my": "ပစ္စည်း အားလုံး" },
+      "source": {
+        "endpoint": "prices/items",
+        "params": {
+          "limit": 40,
+          "q": "$params.q",
+          "category": "$params.category",
+          "region": "$params.region"
+        },
+        "path": "data"
+      },
+      "more": {
+        "endpoint": "prices/items",
+        "params": {
+          "limit": 40,
+          "q": "$params.q",
+          "category": "$params.category",
+          "region": "$params.region",
+          "page": "$page"
+        },
+        "path": "data"
+      },
+      "item": {
+        "component": "tile",
+        "title": { "en": "$item.name", "my": "$item.name_mm" },
+        "subtitle": {
+          "en": "$item.category.label · $item.unit",
+          "my": "$item.category.label_mm · $item.unit_mm"
+        },
+        "trailing": "$item.price|money:MMK",
+        "onTap": {
+          "action": "open",
+          "screen": "item",
+          "params": { "item": "$item.slug" }
+        }
+      },
+      "empty": {
+        "title": { "en": "No items found", "my": "ပစ္စည်း မတွေ့ပါ" },
+        "message": {
+          "en": "Try another search, category or city.",
+          "my": "အခြား စာသား၊ အမျိုးအစား သို့မဟုတ် မြို့ဖြင့် ထပ်ရှာပါ။"
+        }
+      }
+    }
+  ]
+}

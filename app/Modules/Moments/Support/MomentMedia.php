@@ -5,8 +5,9 @@ namespace App\Modules\Moments\Support;
 use App\Modules\Moments\Models\MomentMedia as MomentMediaModel;
 use App\Modules\Shared\Uploads\ScansMedia;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class MomentMedia
 {
@@ -77,13 +78,23 @@ class MomentMedia
             && Storage::disk($this->disk())->exists($path);
     }
 
-    public function response(?string $path): ?StreamedResponse
+    /**
+     * A seekable file response, matching the clip store.
+     *
+     * A StreamedResponse answers a byte-range request with the whole file, so a
+     * `<video>` pointed here cannot scrub; `BinaryFileResponse::prepare()` serves
+     * the 206 itself.
+     */
+    public function response(?string $path, ?string $mime = null): ?BinaryFileResponse
     {
         if (! $this->exists($path)) {
             return null;
         }
 
-        return Storage::disk($this->disk())->response($path);
+        return Response::file(Storage::disk($this->disk())->path((string) $path), [
+            'Content-Type' => $mime ?: 'application/octet-stream',
+            'Accept-Ranges' => 'bytes',
+        ]);
     }
 
     private function disk(): string

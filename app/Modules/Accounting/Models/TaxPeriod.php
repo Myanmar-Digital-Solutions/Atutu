@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Models;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,8 @@ class TaxPeriod extends Model
     public const STATUS_FILED = 'filed';
 
     public const STATUSES = [self::STATUS_OPEN, self::STATUS_FILED];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'accounting_tax_periods';
 

@@ -294,6 +294,53 @@ class EventTicketingTest extends TestCase
             ->assertForbidden();
     }
 
+    /**
+     * The door screen in the web client reads three things: the organizer's event
+     * list, one event's checked-in counter, and codes short enough and plain enough
+     * for a camera to hand over untouched.
+     */
+    public function test_organizer_door_exposes_events_counts_and_scannable_codes(): void
+    {
+        $organizer = User::factory()->create();
+        $buyer = User::factory()->create();
+        $this->fund($buyer, 500000);
+
+        $event = $this->event(['organizer_user_id' => $organizer->id, 'title' => 'Shwe Pyi Daw Fest']);
+        $type = $this->ticketType($event, ['name' => 'Gate A']);
+
+        Sanctum::actingAs($buyer);
+
+        $tickets = $this->postJson('/api/tickets/events/'.$event->slug.'/orders', [
+            'items' => [['ticket_type_id' => $type->id, 'quantity' => 2]],
+        ])->assertCreated()->json('tickets');
+
+        Sanctum::actingAs($organizer);
+
+        foreach ($tickets as $ticket) {
+            $this->assertMatchesRegularExpression('/^[A-Z0-9]{6,40}$/', $ticket['code']);
+        }
+
+        $this->getJson('/api/tickets/organizer/events?limit=50')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $event->id)
+            ->assertJsonPath('data.0.title', 'Shwe Pyi Daw Fest')
+            ->assertJsonPath('data.0.tickets_count', 2);
+
+        $this->getJson('/api/tickets/organizer/events/'.$event->id)
+            ->assertOk()
+            ->assertJsonPath('stats.tickets_sold', 2)
+            ->assertJsonPath('stats.checked_in', 0);
+
+        $this->postJson('/api/tickets/organizer/events/'.$event->id.'/check-in', ['code' => $tickets[0]['code']])
+            ->assertOk()
+            ->assertJsonPath('code', $tickets[0]['code'])
+            ->assertJsonPath('ticket_type.name', 'Gate A');
+
+        $this->getJson('/api/tickets/organizer/events/'.$event->id)
+            ->assertOk()
+            ->assertJsonPath('stats.checked_in', 1);
+    }
+
     public function test_settling_an_ended_event_pays_the_organizer_and_records_the_fee(): void
     {
         $organizer = User::factory()->create();

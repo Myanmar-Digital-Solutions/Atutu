@@ -24,7 +24,7 @@ final class LearningManifest extends AbstractMiniAppModule
 
     protected string $icon = 'school';
 
-    protected string $color = '#A435F0';
+    protected string $color = '#4F46E5';
 
     protected int $position = 21;
 

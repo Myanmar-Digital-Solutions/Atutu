@@ -3,6 +3,7 @@
 namespace App\Modules\Settings\Http\Controllers;
 
 use App\Modules\MiniApps\Support\MiniAppPalette;
+use App\Modules\Integrations\Push\VapidKeys;
 use App\Modules\Shared\Http\Controllers\Controller;
 use App\Modules\Users\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +32,7 @@ class ClientConfigController extends Controller
                 'message_max_length' => (int) config('atutu.conversations.message_max_length', 4096),
                 'media_max_kb' => (int) config('atutu.conversations.media_max_kb', 25600),
             ],
+            'push' => $this->webPush(),
             'analytics' => $this->analytics(),
         ]);
     }
@@ -104,6 +106,23 @@ class ClientConfigController extends Controller
     }
 
     /**
+     * The browser needs only the public half of the VAPID pair to subscribe.
+     * Without a key pair on the server the web app still alerts through the
+     * socket, so this reports "off" rather than failing.
+     *
+     * @return array<string, mixed>
+     */
+    private function webPush(): array
+    {
+        $publicKey = VapidKeys::publicKey();
+
+        return [
+            'enabled' => $publicKey !== null,
+            'vapid_public_key' => $publicKey,
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function realtime(Request $request): array
@@ -147,31 +166,38 @@ class ClientConfigController extends Controller
      */
     private function iceServers(): array
     {
-        $stun = config('atutu.calls.stun_urls', []);
-        $stun = is_array($stun) ? $stun : preg_split('/[\r\n,]+/', (string) $stun);
-        $stun = array_values(array_filter(array_map(
-            static fn ($url) => trim((string) $url),
-            $stun ?: [],
-        ), static fn (string $url) => $url !== ''));
-
         $servers = [];
 
+        $stun = $this->urlList(config('atutu.calls.stun_urls', []));
         if ($stun !== []) {
             $servers[] = ['urls' => $stun];
         }
 
-        $turnUrl = trim((string) config('atutu.calls.turn_url', ''));
-        $turnUsername = trim((string) config('atutu.calls.turn_username', ''));
-        $turnPassword = (string) config('atutu.calls.turn_password', '');
+        $turn = $this->urlList(config('atutu.calls.turn_url', ''));
+        if ($turn !== []) {
+            $turnUsername = trim((string) config('atutu.calls.turn_username', ''));
+            $turnPassword = (string) config('atutu.calls.turn_password', '');
 
-        if ($turnUrl !== '') {
             $servers[] = array_filter([
-                'urls' => [$turnUrl],
+                'urls' => $turn,
                 'username' => $turnUsername !== '' ? $turnUsername : null,
                 'credential' => $turnPassword !== '' ? $turnPassword : null,
             ], static fn ($value) => $value !== null);
         }
 
         return $servers;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function urlList(mixed $value): array
+    {
+        $entries = is_array($value) ? $value : (preg_split('/[\r\n,]+/', (string) $value) ?: []);
+
+        return array_values(array_filter(array_map(
+            static fn ($url) => trim((string) $url),
+            $entries,
+        ), static fn (string $url) => $url !== ''));
     }
 }

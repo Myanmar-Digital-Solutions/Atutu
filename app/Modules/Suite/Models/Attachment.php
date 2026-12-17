@@ -3,6 +3,7 @@
 namespace App\Modules\Suite\Models;
 
 use App\Modules\Shared\Uploads\UploadRules;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -24,6 +25,8 @@ class Attachment extends Model
     public const KIND_MEDIA = 'media';
 
     public const KINDS = [self::KIND_IMAGE, self::KIND_AUDIO, self::KIND_DOCUMENT, self::KIND_MEDIA];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'suite_attachments';
 

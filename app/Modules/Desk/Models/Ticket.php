@@ -5,6 +5,7 @@ namespace App\Modules\Desk\Models;
 use App\Modules\Accounting\Models\Party;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -100,6 +101,8 @@ class Ticket extends Model
         self::CHANNEL_SOCIAL,
         self::CHANNEL_PORTAL,
     ];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'desk_tickets';
 

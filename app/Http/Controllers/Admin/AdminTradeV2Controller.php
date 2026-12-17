@@ -64,7 +64,7 @@ class AdminTradeV2Controller extends Controller
             })
             ->orderByRaw($status === 'all' ? 'id DESC' : "CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
             ->orderByDesc('submitted_at')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -191,7 +191,7 @@ class AdminTradeV2Controller extends Controller
             ->when($sort === 'views', fn (Builder $query) => $query->orderByDesc('views_count'))
             ->when($sort === 'price', fn (Builder $query) => $query->orderByRaw('price_min IS NULL')->orderByDesc('price_min'))
             ->when($sort === 'newest', fn (Builder $query) => $query->orderByDesc('id'))
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -304,7 +304,7 @@ class AdminTradeV2Controller extends Controller
             })
             ->orderByRaw("CASE WHEN status IN ('published', 'closed', 'evaluating') THEN 0 ELSE 1 END")
             ->orderByDesc('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -350,7 +350,7 @@ class AdminTradeV2Controller extends Controller
         $events = $this->filteredAuditEvents($search, $subjectType)
             ->with(['actor', 'organization'])
             ->latest('id')
-            ->paginate(50)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -431,7 +431,7 @@ class AdminTradeV2Controller extends Controller
                     ->orWhereHas('order.sellerOrg', fn (Builder $org) => $org->where('name', 'like', $term)));
             })
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -512,7 +512,7 @@ class AdminTradeV2Controller extends Controller
                     ->orWhere('description', 'like', $term));
             })
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [

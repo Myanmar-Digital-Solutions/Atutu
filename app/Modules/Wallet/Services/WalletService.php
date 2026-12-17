@@ -64,6 +64,10 @@ class WalletService
 
     public const ACCOUNT_AWARD_CLEARING = 'award_clearing';
 
+    public const ACCOUNT_GIG_CLEARING = 'gig_clearing';
+
+    public const ACCOUNT_LEGAL_CLEARING = 'legal_clearing';
+
     /**
      * @var array<string, string>
      */
@@ -90,6 +94,8 @@ class WalletService
         self::ACCOUNT_WELLNESS_CLEARING => 'Wellness appointment clearing',
         self::ACCOUNT_FOUND_LOST_CLEARING => 'Lost and found reward clearing',
         self::ACCOUNT_AWARD_CLEARING => 'Award voting clearing',
+        self::ACCOUNT_GIG_CLEARING => 'Micro-gig wage clearing',
+        self::ACCOUNT_LEGAL_CLEARING => 'Legal fee clearing',
     ];
 
     /**
@@ -113,6 +119,7 @@ class WalletService
         WalletTransaction::REASON_BUSINESS_ACCOUNT => self::ACCOUNT_PLATFORM_REVENUE,
         WalletTransaction::REASON_BUSINESS_ADDON => self::ACCOUNT_PLATFORM_REVENUE,
         WalletTransaction::REASON_BUSINESS_PRORATION => self::ACCOUNT_PLATFORM_REVENUE,
+        WalletTransaction::REASON_SUITE_PLAN => self::ACCOUNT_PLATFORM_REVENUE,
         WalletTransaction::REASON_SELLER_REGISTRATION => self::ACCOUNT_PLATFORM_REVENUE,
         WalletTransaction::REASON_JOB_POSTING => self::ACCOUNT_PLATFORM_REVENUE,
         WalletTransaction::REASON_JOB_RENEWAL => self::ACCOUNT_PLATFORM_REVENUE,
@@ -204,6 +211,12 @@ class WalletService
         WalletTransaction::REASON_SHORT_TIP_OUT => self::ACCOUNT_ESCROW,
         WalletTransaction::REASON_SHORT_TIP_IN => self::ACCOUNT_ESCROW,
         WalletTransaction::REASON_SHORT_PLAY_BONUS => self::ACCOUNT_PLATFORM_REVENUE,
+        WalletTransaction::REASON_GIG_ESCROW => self::ACCOUNT_GIG_CLEARING,
+        WalletTransaction::REASON_GIG_EARNING => self::ACCOUNT_GIG_CLEARING,
+        WalletTransaction::REASON_GIG_REFUND => self::ACCOUNT_GIG_CLEARING,
+        WalletTransaction::REASON_LEGAL_FEE_ESCROW => self::ACCOUNT_LEGAL_CLEARING,
+        WalletTransaction::REASON_LEGAL_FEE_PAID => self::ACCOUNT_LEGAL_CLEARING,
+        WalletTransaction::REASON_LEGAL_FEE_REFUND => self::ACCOUNT_LEGAL_CLEARING,
     ];
 
     public function __construct(

@@ -604,21 +604,27 @@ class CinemaTicketingService
             $ordersCancelled++;
         }
 
-        CinemaWaitlistEntry::query()
+        // One bulk write for the waitlist, matching the reschedule path above: a
+        // cancelled screening closes every entry with the same sentence, and the
+        // old per-entry loop cost two queries each inside the admin request.
+        $waitlist = CinemaWaitlistEntry::query()
             ->where('cinema_showtime_id', $showtime->id)
             ->whereIn('status', [CinemaWaitlistEntry::STATUS_WAITING, CinemaWaitlistEntry::STATUS_NOTIFIED])
-            ->get()
-            ->each(function (CinemaWaitlistEntry $entry) use ($showtime): void {
-                $entry->forceFill(['status' => CinemaWaitlistEntry::STATUS_CANCELLED])->save();
+            ->get(['id', 'user_id']);
 
-                $this->notifications->notify(
-                    $entry->user_id,
-                    'cinema.waitlist_cancelled',
-                    'Cinema showtime cancelled',
-                    'The showtime for '.($showtime->movie?->title ?? 'your movie').' was cancelled. The waitlist is closed.',
-                    ['showtime_id' => $showtime->id],
-                );
-            });
+        if ($waitlist->isNotEmpty()) {
+            CinemaWaitlistEntry::query()
+                ->whereIn('id', $waitlist->pluck('id')->all())
+                ->update(['status' => CinemaWaitlistEntry::STATUS_CANCELLED]);
+
+            $this->notifications->notifyMany(
+                $waitlist->pluck('user_id')->map(static fn ($id) => (int) $id)->all(),
+                'cinema.waitlist_cancelled',
+                'Cinema showtime cancelled',
+                'The showtime for '.($showtime->movie?->title ?? 'your movie').' was cancelled. The waitlist is closed.',
+                ['showtime_id' => $showtime->id],
+            );
+        }
 
         return [
             'orders_cancelled' => $ordersCancelled,
@@ -780,7 +786,7 @@ class CinemaTicketingService
             return 0;
         }
 
-        $notified = 0;
+        $invited = collect();
         $seatsLeft = $available;
 
         $entries = CinemaWaitlistEntry::query()
@@ -796,25 +802,33 @@ class CinemaTicketingService
                 break;
             }
 
-            $entry->forceFill([
-                'status' => CinemaWaitlistEntry::STATUS_NOTIFIED,
-                'notified_at' => now(),
-            ])->save();
-
-            $this->notifications->notify(
-                $entry->user_id,
-                'cinema.waitlist_open',
-                'Seats opened up',
-                'Seats are available for '.($showtime->movie?->title ?? 'your movie').' at '
-                    .$showtime->starts_at?->format('M j, H:i').'. Book before they sell out.',
-                ['showtime_id' => $showtime->id],
-            );
-
+            $invited->push($entry);
             $seatsLeft -= max(1, (int) $entry->quantity);
-            $notified++;
         }
 
-        return $notified;
+        if ($invited->isEmpty()) {
+            return 0;
+        }
+
+        // The seats run out per entry, but the invitation is one sentence, so it is
+        // written once: this runs while cancelling an order, not in a queue.
+        CinemaWaitlistEntry::query()
+            ->whereIn('id', $invited->pluck('id')->all())
+            ->update([
+                'status' => CinemaWaitlistEntry::STATUS_NOTIFIED,
+                'notified_at' => now(),
+            ]);
+
+        $this->notifications->notifyMany(
+            $invited->map(static fn (CinemaWaitlistEntry $entry): int => (int) $entry->user_id)->all(),
+            'cinema.waitlist_open',
+            'Seats opened up',
+            'Seats are available for '.($showtime->movie?->title ?? 'your movie').' at '
+                .$showtime->starts_at?->format('M j, H:i').'. Book before they sell out.',
+            ['showtime_id' => $showtime->id],
+        );
+
+        return $invited->count();
     }
 
     /**

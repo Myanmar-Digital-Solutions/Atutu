@@ -27,13 +27,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('gold_pos_branches')) {
+        if (Schema::connection('business')->hasTable('gold_pos_branches')) {
             return;
         }
 
-        Schema::create('gold_pos_branches', function (Blueprint $table): void {
+        Schema::connection('business')->create('gold_pos_branches', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('name', 120);
             $table->string('code', 20);
             $table->boolean('is_head_office')->default(false);
@@ -46,9 +46,9 @@ return new class extends Migration
             $table->index(['workspace_id', 'is_active']);
         });
 
-        Schema::create('gold_pos_rates', function (Blueprint $table): void {
+        Schema::connection('business')->create('gold_pos_rates', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('branch_id')->nullable()->constrained('gold_pos_branches')->cascadeOnDelete();
             $table->string('kind', 10);
             $table->unsignedInteger('fineness');
@@ -57,21 +57,22 @@ return new class extends Migration
             $table->unsignedSmallInteger('wastage_bps')->default(0);
             $table->date('effective_on');
             $table->string('note', 200)->nullable();
-            $table->foreignId('created_by')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamps();
 
             $table->index(['workspace_id', 'kind', 'effective_on'], 'gold_pos_rates_card_index');
             $table->index(['workspace_id', 'branch_id'], 'gold_pos_rates_branch_index');
+            $table->index('created_by');
         });
 
-        Schema::create('gold_pos_lots', function (Blueprint $table): void {
+        Schema::connection('business')->create('gold_pos_lots', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('branch_id')->constrained('gold_pos_branches')->restrictOnDelete();
             $table->string('number', 20);
             $table->string('label', 160);
             $table->string('kind', 20)->default('ornament');
-            $table->foreignId('item_id')->nullable()->constrained('market_price_items')->nullOnDelete();
+            $table->unsignedBigInteger('item_id')->nullable();
             $table->unsignedInteger('fineness');
             $table->bigInteger('weight_ug')->default(0);
             $table->unsignedInteger('quantity')->default(1);
@@ -88,11 +89,12 @@ return new class extends Migration
             $table->index(['workspace_id', 'status'], 'gold_pos_lots_status_index');
             $table->index(['branch_id', 'kind'], 'gold_pos_lots_branch_kind_index');
             $table->index(['workspace_id', 'fineness'], 'gold_pos_lots_fineness_index');
+            $table->index('item_id');
         });
 
-        Schema::create('gold_pos_pawns', function (Blueprint $table): void {
+        Schema::connection('business')->create('gold_pos_pawns', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('branch_id')->constrained('gold_pos_branches')->restrictOnDelete();
             $table->foreignId('lot_id')->nullable()->constrained('gold_pos_lots')->nullOnDelete();
             $table->string('number', 20);
@@ -117,18 +119,19 @@ return new class extends Migration
             $table->string('payment_method', 20)->default('cash');
             $table->string('payment_reference', 60)->nullable();
             $table->string('note', 300)->nullable();
-            $table->foreignId('created_by')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamps();
 
             $table->unique(['workspace_id', 'number']);
             $table->index(['workspace_id', 'status'], 'gold_pos_pawns_status_index');
             $table->index(['branch_id', 'due_on'], 'gold_pos_pawns_due_index');
             $table->index('party_id');
+            $table->index('created_by');
         });
 
-        Schema::create('gold_pos_tickets', function (Blueprint $table): void {
+        Schema::connection('business')->create('gold_pos_tickets', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('branch_id')->constrained('gold_pos_branches')->restrictOnDelete();
             $table->foreignId('target_branch_id')->nullable()->constrained('gold_pos_branches')->nullOnDelete();
             $table->string('number', 20);
@@ -152,7 +155,7 @@ return new class extends Migration
             $table->string('jeweler', 120)->nullable();
             $table->foreignId('journal_id')->nullable()->constrained('accounting_journals')->nullOnDelete();
             $table->string('note', 300)->nullable();
-            $table->foreignId('created_by')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->dateTime('voided_at')->nullable();
             $table->string('void_reason', 300)->nullable();
             $table->timestamps();
@@ -161,11 +164,12 @@ return new class extends Migration
             $table->index(['workspace_id', 'kind', 'occurred_on'], 'gold_pos_tickets_kind_index');
             $table->index(['branch_id', 'status'], 'gold_pos_tickets_branch_index');
             $table->index('party_id');
+            $table->index('created_by');
         });
 
-        Schema::create('gold_pos_ticket_lines', function (Blueprint $table): void {
+        Schema::connection('business')->create('gold_pos_ticket_lines', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('ticket_id')->constrained('gold_pos_tickets')->cascadeOnDelete();
             $table->foreignId('lot_id')->nullable()->constrained('gold_pos_lots')->nullOnDelete();
             $table->string('direction', 10);
@@ -185,9 +189,9 @@ return new class extends Migration
             $table->index(['workspace_id', 'lot_id'], 'gold_pos_lines_lot_index');
         });
 
-        Schema::create('gold_pos_movements', function (Blueprint $table): void {
+        Schema::connection('business')->create('gold_pos_movements', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('branch_id')->constrained('gold_pos_branches')->cascadeOnDelete();
             $table->foreignId('lot_id')->nullable()->constrained('gold_pos_lots')->nullOnDelete();
             $table->foreignId('ticket_id')->nullable()->constrained('gold_pos_tickets')->nullOnDelete();
@@ -199,17 +203,18 @@ return new class extends Migration
             $table->bigInteger('value')->default(0);
             $table->date('occurred_on');
             $table->string('reason', 200)->nullable();
-            $table->foreignId('actor_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('actor_member_id')->nullable();
             $table->timestamps();
 
             $table->index(['workspace_id', 'occurred_on'], 'gold_pos_movements_when_index');
             $table->index(['branch_id', 'kind'], 'gold_pos_movements_branch_index');
             $table->index(['lot_id', 'kind'], 'gold_pos_movements_lot_index');
+            $table->index('actor_member_id');
         });
 
-        Schema::create('gold_pos_pawn_payments', function (Blueprint $table): void {
+        Schema::connection('business')->create('gold_pos_pawn_payments', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('pawn_id')->constrained('gold_pos_pawns')->cascadeOnDelete();
             $table->string('kind', 20);
             $table->bigInteger('amount')->default(0);
@@ -218,23 +223,24 @@ return new class extends Migration
             $table->string('payment_method', 20)->default('cash');
             $table->string('note', 300)->nullable();
             $table->foreignId('journal_id')->nullable()->constrained('accounting_journals')->nullOnDelete();
-            $table->foreignId('actor_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('actor_member_id')->nullable();
             $table->timestamps();
 
             $table->index(['pawn_id', 'kind'], 'gold_pos_pawn_payments_pawn_index');
             $table->index(['workspace_id', 'occurred_on'], 'gold_pos_pawn_payments_when_index');
+            $table->index('actor_member_id');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('gold_pos_pawn_payments');
-        Schema::dropIfExists('gold_pos_movements');
-        Schema::dropIfExists('gold_pos_ticket_lines');
-        Schema::dropIfExists('gold_pos_tickets');
-        Schema::dropIfExists('gold_pos_pawns');
-        Schema::dropIfExists('gold_pos_lots');
-        Schema::dropIfExists('gold_pos_rates');
-        Schema::dropIfExists('gold_pos_branches');
+        Schema::connection('business')->dropIfExists('gold_pos_pawn_payments');
+        Schema::connection('business')->dropIfExists('gold_pos_movements');
+        Schema::connection('business')->dropIfExists('gold_pos_ticket_lines');
+        Schema::connection('business')->dropIfExists('gold_pos_tickets');
+        Schema::connection('business')->dropIfExists('gold_pos_pawns');
+        Schema::connection('business')->dropIfExists('gold_pos_lots');
+        Schema::connection('business')->dropIfExists('gold_pos_rates');
+        Schema::connection('business')->dropIfExists('gold_pos_branches');
     }
 };

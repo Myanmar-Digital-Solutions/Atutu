@@ -25,7 +25,7 @@ final class ShopManifest extends AbstractMiniAppModule
 
     protected string $icon = 'storefront';
 
-    protected string $color = '#FF6B6B';
+    protected string $color = '#F97316';
 
     protected int $position = 1;
 
@@ -34,6 +34,11 @@ final class ShopManifest extends AbstractMiniAppModule
     public function consumes(): array
     {
         return ['wallet.charge', 'wallet.refund', 'rewards.award', 'membership.check', 'chat.share'];
+    }
+
+    public function publishes(): array
+    {
+        return ['shop.order.paid'];
     }
 
     /**

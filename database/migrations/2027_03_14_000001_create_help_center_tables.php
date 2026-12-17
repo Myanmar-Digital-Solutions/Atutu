@@ -17,13 +17,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('help_categories')) {
+        if (Schema::connection('business')->hasTable('help_categories')) {
             return;
         }
 
-        Schema::create('help_categories', function (Blueprint $table): void {
+        Schema::connection('business')->create('help_categories', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('name', 80);
             $table->string('slug', 100);
             $table->string('description', 300)->nullable();
@@ -35,16 +35,16 @@ return new class extends Migration
             $table->index(['workspace_id', 'position']);
         });
 
-        Schema::create('help_articles', function (Blueprint $table): void {
+        Schema::connection('business')->create('help_articles', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('category_id')->constrained('help_categories')->restrictOnDelete();
             $table->string('title', 200);
             $table->string('slug', 240);
             $table->string('summary', 300)->nullable();
             $table->text('body')->nullable();
             $table->string('status', 20)->default('draft');
-            $table->foreignId('author_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('author_member_id')->nullable();
             $table->dateTime('published_at')->nullable();
             $table->unsignedBigInteger('views')->default(0);
             $table->unsignedBigInteger('helpful_count')->default(0);
@@ -55,12 +55,13 @@ return new class extends Migration
             $table->index(['workspace_id', 'status']);
             $table->index(['workspace_id', 'category_id', 'status']);
             $table->index(['workspace_id', 'views']);
+            $table->index('author_member_id');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('help_articles');
-        Schema::dropIfExists('help_categories');
+        Schema::connection('business')->dropIfExists('help_articles');
+        Schema::connection('business')->dropIfExists('help_categories');
     }
 };

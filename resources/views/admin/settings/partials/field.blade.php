@@ -3,13 +3,20 @@
     $id = 'setting-'.$groupSlug.'-'.str_replace(['.', '_'], '-', $key);
     $name = 'settings['.$key.']';
     $isSecret = $type === 'password' || ($field['secret'] ?? false);
+    $isImage = $type === 'image';
+    $imageValue = is_string($value) ? trim($value) : '';
     $wide = in_array($type, ['textarea', 'multiselect', 'json', 'list'], true)
+        || $isImage
         || ($field['width'] ?? '') === 'full'
         || $isSecret;
     $help = $field['help'] ?? '';
     $label = $field['label'] ?? $key;
     $placeholder = $field['placeholder'] ?? '';
     $displayValue = $isSecret ? '' : $value;
+
+    if ($isImage) {
+        $help = trim($help.' JPG, PNG, GIF or WebP up to '.ceil(((int) ($field['max_kb'] ?? 5120)) / 1024).' MB.');
+    }
 
     if ($isSecret) {
         $placeholder = $secretSet
@@ -53,6 +60,15 @@
             @case('password')
                 <input class="input" type="password" id="{{ $id }}" name="{{ $name }}" value=""
                        autocomplete="new-password" placeholder="{{ $placeholder }}">
+                @break
+
+            @case('image')
+                <input class="input" type="file" id="{{ $id }}" name="{{ $name }}"
+                       accept=".jpg,.jpeg,.png,.gif,.webp">
+                @if ($imageValue !== '')
+                    <img src="{{ $imageValue }}" alt="{{ $label }}"
+                         style="display:block;max-width:280px;max-height:120px;object-fit:contain;margin-top:10px;padding:6px;border-radius:10px;background:#e2e8f0;">
+                @endif
                 @break
 
             @case('select')
@@ -111,10 +127,10 @@
             <p class="field-help">{{ $help }}</p>
         @endif
 
-        @if ($isSecret && $secretSet)
+        @if (($isSecret && $secretSet) || ($isImage && $imageValue !== ''))
             <label class="check clear-secret">
                 <input type="checkbox" name="clear_settings[{{ $key }}]" value="1">
-                <span>Remove the saved value</span>
+                <span>{{ $isImage ? 'Remove this image' : 'Remove the saved value' }}</span>
             </label>
         @endif
     @endif

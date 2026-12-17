@@ -24,7 +24,7 @@ final class RewardsManifest extends AbstractMiniAppModule
 
     protected string $icon = 'stars';
 
-    protected string $color = '#D97706';
+    protected string $color = '#CA8A04';
 
     protected int $position = 13;
 

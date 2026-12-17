@@ -9,7 +9,7 @@ class DisabledAiClient implements AiClient
 {
     public function generate(string $prompt): string
     {
-        throw new RuntimeException('The AI integration is disabled. Enable a provider in Settings > Integrations > AI assistant.');
+        throw new RuntimeException('The AI integration is disabled. Enable a provider in Settings > Integrations.');
     }
 
     public function generateJson(string $prompt): array

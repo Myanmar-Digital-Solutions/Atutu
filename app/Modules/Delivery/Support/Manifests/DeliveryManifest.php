@@ -22,7 +22,7 @@ final class DeliveryManifest extends AbstractMiniAppModule
 
     protected string $icon = 'local_shipping';
 
-    protected string $color = '#0D9488';
+    protected string $color = '#EA580C';
 
     protected int $position = 33;
 

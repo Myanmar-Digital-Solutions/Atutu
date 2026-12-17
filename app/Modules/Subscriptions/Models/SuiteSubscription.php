@@ -74,6 +74,58 @@ class SuiteSubscription extends Model
         return $query->whereIn('status', [self::STATUS_ACTIVE, self::STATUS_TRIALING, self::STATUS_PAST_DUE]);
     }
 
+    /**
+     * @param  Builder<SuiteSubscription>  $query
+     * @return Builder<SuiteSubscription>
+     */
+    public function scopeLicensed(Builder $query): Builder
+    {
+        $statuses = [self::STATUS_ACTIVE];
+
+        if (config('atutu.suite.trials_open_apps', false)) {
+            $statuses[] = self::STATUS_TRIALING;
+        }
+
+        return $query
+            ->whereIn('status', $statuses)
+            ->where(fn (Builder $inner) => $inner
+                ->whereNull('current_period_end')
+                ->orWhere('current_period_end', '>', now()));
+    }
+
+    /**
+     * Whether this row is the one the platform may trade on right now.
+     *
+     * An active row is the commercial record itself: the checkout that wrote it
+     * attached a payment, and a plan granted without one was waived by the
+     * platform, so neither case is re-proved here. What is not money is a trial,
+     * and a trial only opens apps where the platform has decided to offer one.
+     * A period that has run out, a cancellation or a failed renewal all close the
+     * suite regardless of the label still stored on the row.
+     */
+    public function isLicensed(): bool
+    {
+        if (! $this->withinPeriod()) {
+            return false;
+        }
+
+        if ($this->status === self::STATUS_ACTIVE) {
+            return true;
+        }
+
+        if ($this->status !== self::STATUS_TRIALING) {
+            return false;
+        }
+
+        return (bool) config('atutu.suite.trials_open_apps', false)
+            && ($this->trial_ends_at === null || $this->trial_ends_at->isFuture());
+    }
+
+    public function withinPeriod(): bool
+    {
+        return $this->current_period_end === null || $this->current_period_end->isFuture();
+    }
+
     public function covers(string $app): bool
     {
         $addon = $this->items->contains(

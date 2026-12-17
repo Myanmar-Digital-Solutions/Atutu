@@ -2,6 +2,7 @@
 
 namespace App\Modules\MiniApps\Platform;
 
+use App\Modules\Integrations\Services\IntegrationEventBridge;
 use App\Modules\MiniApps\Contracts\MiniAppModule;
 use App\Modules\MiniApps\Models\MiniAppEventLog;
 use App\Modules\MiniApps\Models\MiniAppIntent;
@@ -17,12 +18,21 @@ use Throwable;
  * Publishing is fire-and-forget from the caller's point of view: a subscriber that
  * throws is logged and skipped, never rolled back into the writer's transaction.
  * Every delivery attempt is recorded so an integration can be proved after the fact.
+ *
+ * Each fact is also handed to the integration bridge, so the same statement that
+ * moves an app inside Atutu reaches webhook partners through the durable outbox.
  */
 class PlatformEventBus
 {
+    /**
+     * @var array<string, list<class-string<PlatformEventSubscriber>>>
+     */
+    private array $index = [];
+
     public function __construct(
         private readonly ClassLocator $locator,
         private readonly ManifestRegistry $manifests,
+        private readonly IntegrationEventBridge $integrations,
     ) {}
 
     /**
@@ -47,7 +57,109 @@ class PlatformEventBus
             $deliveries[] = $this->deliver($event, $class);
         }
 
+        $this->integrations->event($event->name, [
+            'platform_event_id' => $event->id,
+            'source_app' => $event->sourceApp,
+            'actor_id' => $event->actorId,
+            'occurred_at' => $event->occurredAt->toIso8601String(),
+            'payload' => $event->payload,
+        ]);
+
         return $deliveries;
+    }
+
+    /**
+     * The wiring as it stands: every fact an app says it tells, who listens, and
+     * every listener that is waiting for a fact no app has said it tells.
+     *
+     * @return array{facts: list<array<string, mixed>>, unanswered: list<array<string, mixed>>}
+     */
+    public function graph(): array
+    {
+        $facts = [];
+        $declared = [];
+
+        foreach ($this->manifests->all() as $manifest) {
+            foreach ($manifest->publishes() as $name) {
+                $declared[] = $name;
+                $facts[] = [
+                    'event' => $name,
+                    'app' => $manifest->slug(),
+                    'subscribers' => array_map(
+                        fn (string $class): array => [
+                            'app' => $this->slugForClass($class),
+                            'listener' => class_basename($class),
+                        ],
+                        $this->subscribersFor($name),
+                    ),
+                ];
+            }
+        }
+
+        sort($facts);
+
+        $unanswered = [];
+
+        foreach ($this->subscriptions() as $name => $classes) {
+            if (! in_array($name, $declared, true)) {
+                $unanswered[] = [
+                    'event' => $name,
+                    'subscribers' => array_map(
+                        fn (string $class): array => [
+                            'app' => $this->slugForClass($class),
+                            'listener' => class_basename($class),
+                        ],
+                        $classes,
+                    ),
+                ];
+            }
+        }
+
+        return ['facts' => $facts, 'unanswered' => $unanswered];
+    }
+
+    /**
+     * Every fact any module subscribes to, keyed by name.
+     *
+     * @return array<string, list<class-string<PlatformEventSubscriber>>>
+     */
+    public function subscriptions(): array
+    {
+        $map = [];
+
+        foreach ($this->subscriberClasses() as $class) {
+            $names = $this->subscriberNames($class);
+
+            if ($names === []) {
+                continue;
+            }
+
+            foreach ($names as $name) {
+                $map[$name][] = $class;
+            }
+        }
+
+        ksort($map);
+
+        return $map;
+    }
+
+    /**
+     * @return array<string, list<string>> fact name => the apps that publish it
+     */
+    public function publishedFacts(): array
+    {
+        $names = [];
+
+        foreach ($this->manifests->all() as $manifest) {
+            foreach ($manifest->publishes() as $name) {
+                $names[$name][] = $manifest->slug();
+            }
+        }
+
+        ksort($names);
+
+        return $names;
     }
 
     /**
@@ -57,19 +169,38 @@ class PlatformEventBus
      */
     public function subscribersFor(string $name): array
     {
+        if (isset($this->index[$name])) {
+            return $this->index[$name];
+        }
+
         $subscribers = [];
 
-        foreach ($this->locator->classes('app/Modules/*/Platform/*.php') as $class) {
-            if (! is_a($class, PlatformEventSubscriber::class, true)) {
-                continue;
-            }
+        foreach ($this->subscriberClasses() as $class) {
+            $names = $this->subscriberNames($class);
 
-            if (in_array($name, app($class)->subscribes(), true) || in_array('*', app($class)->subscribes(), true)) {
+            if (in_array($name, $names, true) || in_array('*', $names, true)) {
                 $subscribers[] = $class;
             }
         }
 
-        return $subscribers;
+        return $this->index[$name] = $subscribers;
+    }
+
+    /**
+     * @return list<class-string<PlatformEventSubscriber>>
+     */
+    private function subscriberClasses(): array
+    {
+        return $this->locator->implementing(PlatformEventSubscriber::class, 'app/Modules/*/Platform/*.php');
+    }
+
+    /**
+     * @param  class-string<PlatformEventSubscriber>  $class
+     * @return list<string>
+     */
+    private function subscriberNames(string $class): array
+    {
+        return app($class)->subscribes();
     }
 
     /**

@@ -22,7 +22,7 @@ final class PublicServicesManifest extends AbstractMiniAppModule
 
     protected string $icon = 'account_balance';
 
-    protected string $color = '#B45309';
+    protected string $color = '#0369A1';
 
     protected int $position = 35;
 

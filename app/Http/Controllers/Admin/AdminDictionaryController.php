@@ -87,7 +87,7 @@ class AdminDictionaryController extends Controller
         }
 
         $entries = $this->entryQuery($filters)
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $imageUrl = $editing?->image_path !== null
@@ -115,7 +115,7 @@ class AdminDictionaryController extends Controller
             ->when($search !== '', fn (Builder $query) => $query->search($search))
             ->orderByDesc('favorites_count')
             ->orderBy('word')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [

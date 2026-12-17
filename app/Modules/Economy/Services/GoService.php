@@ -6,8 +6,10 @@ use App\Modules\Delivery\Models\CourierPartner;
 use App\Modules\Delivery\Models\Delivery;
 use App\Modules\HireMe\Models\HireProfile;
 use App\Modules\HireMe\Models\HireServiceRequest;
+use App\Modules\Jobs\Models\Gig;
 use App\Modules\Jobs\Models\JobApplication;
 use App\Modules\Jobs\Models\JobPosting;
+use App\Modules\Jobs\Services\GigBoardService;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use App\Modules\Marketplace\Models\MarketplaceOffer;
 use App\Modules\Shop\Models\OrderItem;
@@ -30,6 +32,7 @@ class GoService
     public function __construct(
         private readonly IncomeService $income,
         private readonly WalletService $wallets,
+        private readonly GigBoardService $gigs,
     ) {}
 
     /**
@@ -67,7 +70,7 @@ class GoService
      * Which money-making hats the member actually wears, so the hub offers the counter
      * for a hat instead of an empty module.
      *
-     * @return array{seller: bool, professional: bool, employer: bool, trader: bool, courier: bool}
+     * @return array{seller: bool, professional: bool, employer: bool, trader: bool, courier: bool, gig_poster: bool}
      */
     public function roles(User $user): array
     {
@@ -78,6 +81,7 @@ class GoService
             'professional' => $hire !== null && $hire->isApproved(),
             'employer' => $this->postings($user)->exists(),
             'trader' => $this->listings($user)->exists(),
+            'gig_poster' => Gig::query()->forUser($user->id)->live()->exists(),
             'courier' => CourierPartner::query()
                 ->where('user_id', $user->id)
                 ->where('status', CourierPartner::STATUS_ACTIVE)
@@ -145,6 +149,18 @@ class GoService
                     ->count(),
                 'seller-hub',
                 90,
+            );
+        }
+
+        if ($roles['gig_poster']) {
+            $actions[] = $this->action(
+                'gig_pay',
+                'Gig work to pay',
+                'Day workers who finished and are waiting on the wage you held.',
+                'work',
+                $this->gigs->releasesWaiting($user) + $this->gigs->applicationsWaiting($user),
+                'gig-mine',
+                88,
             );
         }
 
@@ -238,6 +254,20 @@ class GoService
                 'body' => 'Open requests near you, from trades to tasks.',
                 'icon' => 'work',
                 'screen' => 'hireme-open-requests',
+            ],
+            [
+                'key' => 'gigs',
+                'label' => 'Day work for pay',
+                'body' => 'Take a posted gig whose wage is already held, or pay someone for today.',
+                'icon' => 'handyman',
+                'screen' => 'gig-board',
+            ],
+            [
+                'key' => 'resell',
+                'label' => 'Sell for a cut',
+                'body' => 'Share a product you rate and the shop pays you when it sells.',
+                'icon' => 'sell',
+                'screen' => 'resell',
             ],
             [
                 'key' => 'my_shop',

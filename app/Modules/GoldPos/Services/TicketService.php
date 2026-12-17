@@ -16,11 +16,11 @@ use App\Modules\MarketPrices\Models\MarketPriceItem;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
 use App\Modules\Suite\Services\AutomationService;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteApps;
 use App\Modules\Suite\Support\SuiteContext;
 use App\Modules\Suite\Support\SuiteSubjects;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -91,7 +91,7 @@ class TicketService
         $plan = $this->plan($workspace, $kind, $branch, (array) ($attributes['lines'] ?? []), $date, $discount);
         $this->assertCloses($kind, $plan);
 
-        return DB::transaction(function () use ($workspace, $kind, $branch, $target, $party, $date, $method, $plan, $attributes, $actor): GoldTicket {
+        return BusinessSchema::transaction(function () use ($workspace, $kind, $branch, $target, $party, $date, $method, $plan, $attributes, $actor): GoldTicket {
             $ticket = GoldTicket::query()->create([
                 'workspace_id' => $workspace->id,
                 'branch_id' => $branch->id,
@@ -169,7 +169,7 @@ class TicketService
             throw ValidationException::withMessages(['reason' => ['Say what was wrong with it — whoever reads this next has to know.']]);
         }
 
-        return DB::transaction(function () use ($workspace, $ticket, $reason, $actor): GoldTicket {
+        return BusinessSchema::transaction(function () use ($workspace, $ticket, $reason, $actor): GoldTicket {
             $this->ledger->reverseTicket($workspace, $ticket, $actor?->id);
             $lines = $ticket->lines()->with('lot')->get();
 
@@ -648,7 +648,7 @@ class TicketService
 
         if (! in_array($kind, self::SETTLING, true)) {
             if ($drawer !== 0) {
-                throw ValidationException::withMessages(['payment_method' => ['A '. $kind.' does not move money — take it to the counter as a buy or a sale.']]);
+                throw ValidationException::withMessages(['payment_method' => ['A '.$kind.' does not move money — take it to the counter as a buy or a sale.']]);
             }
 
             return;

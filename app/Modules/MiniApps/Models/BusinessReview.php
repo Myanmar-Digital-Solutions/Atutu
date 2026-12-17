@@ -3,6 +3,7 @@
 namespace App\Modules\MiniApps\Models;
 
 use App\Modules\Users\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -16,6 +17,10 @@ class BusinessReview extends Model
         'user_id',
         'rating',
         'comment',
+        'is_hidden',
+        'hidden_reason',
+        'hidden_by',
+        'hidden_at',
     ];
 
     /**
@@ -25,6 +30,8 @@ class BusinessReview extends Model
     {
         return [
             'rating' => 'integer',
+            'is_hidden' => 'boolean',
+            'hidden_at' => 'datetime',
         ];
     }
 
@@ -36,5 +43,20 @@ class BusinessReview extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function moderator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'hidden_by');
+    }
+
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where('is_hidden', false);
+    }
+
+    public function isHidden(): bool
+    {
+        return (bool) $this->is_hidden;
     }
 }

@@ -6,8 +6,8 @@ use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\TaxPeriod;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -141,7 +141,7 @@ class TaxPeriodService
             ])->save();
         }
 
-        return DB::transaction(function () use ($workspace, $actor, $period, $attributes, $reference, $filedOn): TaxPeriod {
+        return BusinessSchema::transaction(function () use ($workspace, $actor, $period, $attributes, $reference, $filedOn): TaxPeriod {
             $output = (int) ($attributes['output_tax'] ?? $period->output_tax);
             $input = (int) ($attributes['input_tax'] ?? $period->input_tax);
 

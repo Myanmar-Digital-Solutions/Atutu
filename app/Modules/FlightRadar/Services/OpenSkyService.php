@@ -148,8 +148,8 @@ final class OpenSkyService
     }
 
     /**
-     * Basemap layers a client can draw without a key. The satellite layer
-     * carries its own label overlay because imagery alone is unreadable.
+     * Basemap layers a client can draw without a key. Every layer is
+     * OpenStreetMap; a layer may carry a label overlay of its own.
      *
      * @return array<string, mixed>
      */

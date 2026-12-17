@@ -26,7 +26,7 @@ class TaxiAdminPromotionController extends Controller
             'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $limit = (int) ($validated['limit'] ?? 25);
+        $limit = (int) ($validated['limit'] ?? 100);
         $search = trim((string) ($validated['q'] ?? ''));
         $state = $validated['state'] ?? 'all';
 

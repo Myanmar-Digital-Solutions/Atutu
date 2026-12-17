@@ -29,7 +29,7 @@ class ShopOrderSettlementHandler implements SettlementHandler
         return [
             'order_id' => $order->id,
             'order_number' => $order->number,
-            'vendor_payable' => (int) $order->items()->sum('vendor_earning'),
+            'vendor_payable' => (int) $order->items()->sum('vendor_amount'),
         ];
     }
 }

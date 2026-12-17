@@ -5,19 +5,27 @@ use App\Modules\Accounting\Http\Controllers\BankController;
 use App\Modules\Accounting\Http\Controllers\BankRuleController;
 use App\Modules\Accounting\Http\Controllers\BookController;
 use App\Modules\Accounting\Http\Controllers\BooksReportController;
+use App\Modules\Accounting\Http\Controllers\BudgetController;
 use App\Modules\Accounting\Http\Controllers\DocumentController;
+use App\Modules\Accounting\Http\Controllers\ItemController;
 use App\Modules\Accounting\Http\Controllers\JournalController;
 use App\Modules\Accounting\Http\Controllers\PartyController;
 use App\Modules\Accounting\Http\Controllers\PaymentController;
 use App\Modules\Accounting\Http\Controllers\PortalAccessController;
 use App\Modules\Accounting\Http\Controllers\PortalController;
+use App\Modules\Accounting\Http\Controllers\PriceListController;
 use App\Modules\Accounting\Http\Controllers\PurchaseOrderController;
 use App\Modules\Accounting\Http\Controllers\RecurringController;
+use App\Modules\Accounting\Http\Controllers\StockController;
 use App\Modules\Accounting\Http\Controllers\TaxPeriodController;
 use App\Modules\Accounting\Http\Controllers\TaxRateController;
+use App\Modules\Accounting\Http\Controllers\TemplateController;
+use App\Modules\Accounting\Http\Controllers\TradeReportController;
 use App\Modules\Ads\Http\Controllers\AdCampaignController;
 use App\Modules\Ads\Http\Controllers\AdDeliveryController;
+use App\Modules\Assistant\Http\Controllers\AssistantApiController;
 use App\Modules\Auth\Http\Controllers\AuthController;
+use App\Modules\Awards\Http\Controllers\AwardApplicationController;
 use App\Modules\Awards\Http\Controllers\AwardCatalogController;
 use App\Modules\Awards\Http\Controllers\AwardFeedController;
 use App\Modules\Awards\Http\Controllers\BallotController;
@@ -95,6 +103,13 @@ use App\Modules\GoldPos\Http\Controllers\GoldRateController;
 use App\Modules\GoldPos\Http\Controllers\GoldReportController;
 use App\Modules\GoldPos\Http\Controllers\GoldStockController;
 use App\Modules\GoldPos\Http\Controllers\GoldTicketController;
+use App\Modules\GrabIT\Http\Controllers\GrabController;
+use App\Modules\GrabIT\Http\Controllers\LinkController;
+use App\Modules\GrabIT\Http\Controllers\MetaController;
+use App\Modules\GrabIT\Http\Controllers\PrefController;
+use App\Modules\GrabIT\Http\Controllers\SearchController;
+use App\Modules\GrabIT\Http\Controllers\ThumbController;
+use App\Modules\GrabIT\Http\Middleware\EnsureGrabitEnabled;
 use App\Modules\HelpCenter\Http\Controllers\ArticleController;
 use App\Modules\HelpCenter\Http\Controllers\CategoryController;
 use App\Modules\HelpCenter\Http\Controllers\DashboardController as HelpCenterDashboardController;
@@ -110,7 +125,9 @@ use App\Modules\HireMe\Http\Controllers\HireReviewController;
 use App\Modules\HireMe\Http\Controllers\HireSessionController;
 use App\Modules\Integrations\Http\Controllers\HealthController;
 use App\Modules\Integrations\Push\Http\Controllers\DeviceTokenController;
+use App\Modules\Integrations\Push\Http\Controllers\WebPushSubscriptionController;
 use App\Modules\Invoices\Http\Controllers\InvoiceController;
+use App\Modules\Jobs\Http\Controllers\GigController;
 use App\Modules\Jobs\Http\Controllers\JobApplicationController;
 use App\Modules\Jobs\Http\Controllers\JobCandidateController;
 use App\Modules\Jobs\Http\Controllers\JobCompanyController;
@@ -125,6 +142,8 @@ use App\Modules\Learning\Http\Controllers\CourseController;
 use App\Modules\Learning\Http\Controllers\EnrollmentController;
 use App\Modules\Learning\Http\Controllers\InstructorController;
 use App\Modules\Learning\Http\Controllers\InstructorCurriculumController;
+use App\Modules\Legal\Http\Controllers\LegalController;
+use App\Modules\Legal\Http\Middleware\EnsureLegalEnabled;
 use App\Modules\Live\Http\Controllers\LiveHubController;
 use App\Modules\Live\Http\Middleware\EnsureLiveHubEnabled;
 use App\Modules\LostFound\Http\Controllers\AdminLostFoundController;
@@ -135,6 +154,7 @@ use App\Modules\Marketplace\Http\Controllers\MarketplaceOfferController;
 use App\Modules\MarketPrices\Http\Controllers\MarketPriceAlertController;
 use App\Modules\MarketPrices\Http\Controllers\MarketPriceController;
 use App\Modules\MarketPrices\Http\Controllers\MarketPriceReportController;
+use App\Modules\MarketPrices\Http\Controllers\PriceScanController;
 use App\Modules\MarketPrices\Http\Middleware\EnsureMarketPricesEnabled;
 use App\Modules\Markets\Http\Controllers\MarketController;
 use App\Modules\Memberships\Http\Controllers\MembershipController;
@@ -165,6 +185,7 @@ use App\Modules\MiniApps\Http\Controllers\BusJourneyController;
 use App\Modules\MiniApps\Http\Controllers\BusRouteController;
 use App\Modules\MiniApps\Http\Controllers\MiniAppController;
 use App\Modules\MiniApps\Http\Controllers\MiniAppPlatformController;
+use App\Modules\MiniApps\Http\Controllers\MiniAppReleaseController;
 use App\Modules\MiniApps\Http\Controllers\NearbyController;
 use App\Modules\MiniApps\Http\Controllers\PromotionController;
 use App\Modules\Moments\Http\Controllers\MomentController;
@@ -198,6 +219,7 @@ use App\Modules\Shop\Http\Controllers\BusinessShopController;
 use App\Modules\Shop\Http\Controllers\CartController;
 use App\Modules\Shop\Http\Controllers\CatalogController;
 use App\Modules\Shop\Http\Controllers\ContributorBookController;
+use App\Modules\Shop\Http\Controllers\EbookLibraryController;
 use App\Modules\Shop\Http\Controllers\MusicController;
 use App\Modules\Shop\Http\Controllers\MyReviewController;
 use App\Modules\Shop\Http\Controllers\OrderController;
@@ -229,6 +251,7 @@ use App\Modules\Shorts\Http\Controllers\ShortController;
 use App\Modules\Shorts\Http\Controllers\ShortEarningController;
 use App\Modules\Shorts\Http\Controllers\ShortInteractionController;
 use App\Modules\Shorts\Http\Middleware\EnsureShortsEnabled;
+use App\Modules\Subscriptions\Http\Controllers\SuiteBillingController;
 use App\Modules\Suite\Http\Controllers\ActivityFeedController;
 use App\Modules\Suite\Http\Controllers\AttachmentController;
 use App\Modules\Suite\Http\Controllers\AutomationController;
@@ -459,6 +482,12 @@ Route::prefix('awards')->middleware(['throttle:booking-search', 'cache.public:12
 Route::prefix('awards')->middleware(['throttle:booking-search', EnsureAwardsEnabled::class])->group(function () {
     Route::get('categories/{category}/standings', [AwardCatalogController::class, 'standings'])
         ->whereNumber('category');
+    // A certificate check is a read about one credential, not about the member asking, so
+    // it stays public and unthrottled-by-identity — but never cached, or a revoked code
+    // would keep passing for the length of a page cache.
+    Route::get('certificates/{code}', [AwardApplicationController::class, 'verify'])
+        ->where('code', '[A-Za-z0-9\-]+')
+        ->middleware('throttle:media');
     Route::get('nominees/{nominee}', [AwardFeedController::class, 'nominee'])
         ->whereNumber('nominee');
     Route::get('{edition:slug}/results', [AwardFeedController::class, 'results'])
@@ -501,8 +530,8 @@ Route::prefix('shorts')->middleware(['throttle:catalog-read', ResolveOptionalVie
 
 // The games shelf is the makers' own advertising copy, so it is readable without a
 // token — but it is never response-cached, because a member's shelf also carries what
-// she last opened and what she has waiting on the review desk. Opening a game writes a
-// play row and hands back the maker's address, so it is the least cacheable call here.
+// they last opened and what they have waiting on the review desk. Opening a game writes
+// a play row and hands back the maker's address, so it is the least cacheable call here.
 // Filing a score claim needs a signed-in member and is mounted in the authed group.
 Route::prefix('games')->middleware(['throttle:catalog-read', ResolveOptionalViewer::class, EnsureGamesEnabled::class])->group(function () {
     Route::get('/', [GamesHubController::class, 'index']);
@@ -621,6 +650,12 @@ Route::get('taxi/invoices/{token}/pdf', [TaxiInvoiceController::class, 'pdf'])
     ->where('token', '[A-Za-z0-9]{20,64}')
     ->middleware(['throttle:api', EnsureTaxiEnabled::class]);
 
+// A frame has to load in an image tag, which carries no bearer token, so the
+// unguessable token written at resolve time is the whole credential.
+Route::get('grabit/thumb/{token}', [ThumbController::class, 'show'])
+    ->where('token', '[0-9a-f]{32}')
+    ->middleware(['throttle:grabit-thumbs', EnsureGrabitEnabled::class]);
+
 Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::class, TouchLastSeen::class, 'throttle:user-api'])->group(function () {
     Route::get('app/config', ClientConfigController::class);
 
@@ -662,6 +697,9 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
 
     Route::post('device-tokens', [DeviceTokenController::class, 'store']);
     Route::delete('device-tokens', [DeviceTokenController::class, 'destroy']);
+
+    Route::post('web-push/subscriptions', [WebPushSubscriptionController::class, 'store']);
+    Route::delete('web-push/subscriptions', [WebPushSubscriptionController::class, 'destroy']);
 
     Route::get('devices', [DeviceController::class, 'index']);
     Route::post('devices/claim', [DeviceController::class, 'claim']);
@@ -955,6 +993,12 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
     });
 
     Route::prefix('prices')->middleware(EnsureMarketPricesEnabled::class)->group(function () {
+        /*
+         * A photo costs an AI call, so scanning is a signed-in feature with its own
+         * limit. The picture itself is never stored — see PriceScanController.
+         */
+        Route::post('scan', [PriceScanController::class, 'store'])
+            ->middleware(['throttle:price-scan']);
         Route::get('alerts', [MarketPriceAlertController::class, 'index']);
         Route::post('alerts', [MarketPriceAlertController::class, 'store'])->middleware('idempotent');
         Route::delete('alerts/{alert}', [MarketPriceAlertController::class, 'destroy'])
@@ -963,6 +1007,40 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
         Route::post('items/{item}/reports', [MarketPriceReportController::class, 'store'])
             ->where('item', '[a-z0-9-]+')
             ->middleware(['idempotent', 'throttle:price-reports']);
+    });
+
+    /*
+     * GrabIT. Reading a paste costs a fetch of somebody else's page, so the three
+     * actions that ask a site a question carry their own bucket; the queue reads that
+     * only touch this platform's own rows ride the member's general allowance. The
+     * engine is never reached from here — an API request starts work by writing a row,
+     * and the pump command is the only thing that moves bytes.
+     */
+    Route::prefix('grabit')->middleware(EnsureGrabitEnabled::class)->group(function () {
+        Route::get('meta', [MetaController::class, 'show']);
+        Route::get('search', [SearchController::class, 'index'])->middleware('throttle:grabit-search');
+
+        Route::get('prefs', [PrefController::class, 'show']);
+        Route::patch('prefs', [PrefController::class, 'update']);
+
+        Route::get('links', [LinkController::class, 'index']);
+        Route::post('links', [LinkController::class, 'store'])->middleware('throttle:grabit-reads');
+        Route::get('links/{link}', [LinkController::class, 'show'])->whereNumber('link');
+        Route::post('links/{link}/retry', [LinkController::class, 'retry'])
+            ->whereNumber('link')
+            ->middleware('throttle:grabit-reads');
+        Route::delete('links/{link}', [LinkController::class, 'destroy'])->whereNumber('link');
+
+        Route::get('grabs', [GrabController::class, 'index']);
+        Route::post('grabs', [GrabController::class, 'store'])->middleware('throttle:grabit-reads');
+        Route::get('grabs/{grab}', [GrabController::class, 'show'])->whereNumber('grab');
+        Route::get('grabs/{grab}/file', [GrabController::class, 'file'])->whereNumber('grab');
+        Route::post('grabs/{grab}/cancel', [GrabController::class, 'cancel'])->whereNumber('grab');
+        Route::post('grabs/{grab}/retry', [GrabController::class, 'retry'])
+            ->whereNumber('grab')
+            ->middleware('throttle:grabit-reads');
+        Route::post('grabs/{grab}/purge', [GrabController::class, 'purge'])->whereNumber('grab');
+        Route::delete('grabs/{grab}', [GrabController::class, 'destroy'])->whereNumber('grab');
     });
 
     Route::prefix('dictionary')->group(function () {
@@ -1216,6 +1294,23 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
             ->middleware(['throttle:payments', 'idempotent']);
     });
 
+    Route::prefix('legal')->middleware(EnsureLegalEnabled::class)->group(function () {
+        Route::get('meta', [LegalController::class, 'meta']);
+        Route::get('mine', [LegalController::class, 'mine']);
+        Route::post('matters', [LegalController::class, 'store'])
+            ->middleware(['throttle:payments', 'idempotent']);
+        Route::get('matters/{matter}', [LegalController::class, 'show'])
+            ->whereNumber('matter');
+        Route::post('matters/{matter}/updates', [LegalController::class, 'log'])
+            ->whereNumber('matter');
+        Route::post('matters/{matter}/close', [LegalController::class, 'close'])
+            ->whereNumber('matter')
+            ->middleware(['throttle:payments', 'idempotent']);
+        Route::post('matters/{matter}/withdraw', [LegalController::class, 'withdraw'])
+            ->whereNumber('matter')
+            ->middleware(['throttle:payments', 'idempotent']);
+    });
+
     Route::get('settlements', [SettlementController::class, 'index']);
     Route::get('settlements/{settlement}', [SettlementController::class, 'show'])
         ->whereNumber('settlement');
@@ -1405,6 +1500,37 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
     Route::post('engagements/{engagement}/review', [TeamEngagementController::class, 'review'])
         ->whereNumber('engagement')
         ->middleware('throttle:job-shares');
+
+    /*
+     * The micro-gig board. Publishing debits the wage bill into escrow, so the
+     * money-moving calls carry idempotency keys and a tighter throttle.
+     */
+    Route::get('gigs', [GigController::class, 'index']);
+    Route::get('gigs/mine', [GigController::class, 'mine']);
+    Route::post('gigs', [GigController::class, 'store'])
+        ->middleware(['throttle:job-applications', 'idempotent']);
+    Route::get('gigs/{gig}', [GigController::class, 'show'])
+        ->whereNumber('gig');
+    Route::post('gigs/{gig}/apply', [GigController::class, 'apply'])
+        ->whereNumber('gig')
+        ->middleware(['throttle:job-applications', 'idempotent']);
+    Route::post('gigs/{gig}/cancel', [GigController::class, 'cancel'])
+        ->whereNumber('gig')
+        ->middleware('idempotent');
+    Route::post('gig-applications/{application}/withdraw', [GigController::class, 'withdraw'])
+        ->whereNumber('application');
+    Route::post('gig-applications/{application}/accept', [GigController::class, 'accept'])
+        ->whereNumber('application')
+        ->middleware('idempotent');
+    Route::post('gig-applications/{application}/decline', [GigController::class, 'decline'])
+        ->whereNumber('application');
+    Route::post('gig-applications/{application}/done', [GigController::class, 'done'])
+        ->whereNumber('application');
+    Route::post('gig-applications/{application}/release', [GigController::class, 'release'])
+        ->whereNumber('application')
+        ->middleware('idempotent');
+    Route::post('gig-applications/{application}/rate', [GigController::class, 'rate'])
+        ->whereNumber('application');
 
     /*
      * The income universe: every earning stream in one ledger-backed hub, a
@@ -2255,6 +2381,22 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
         ->middleware('idempotent')
         ->where('app', '[a-z0-9-]+');
 
+    // Delivery: the shelf a phone shops, the link it fetches a bundle over, and the
+    // report it sends back. Every answer here is per-member — rollout bucket, host
+    // build and entitlement all narrow it — so none of it may be publicly cached.
+    Route::get('mini-apps/releases', [MiniAppReleaseController::class, 'index'])
+        ->middleware('throttle:catalog-read');
+    Route::get('mini-apps/{app}/release', [MiniAppReleaseController::class, 'show'])
+        ->middleware('throttle:catalog-read')
+        ->where('app', '[a-z0-9-]+');
+    Route::get('mini-apps/{app}/ui', [MiniAppReleaseController::class, 'spec'])
+        ->middleware('throttle:catalog-read')
+        ->where('app', '[a-z0-9-]+');
+    Route::post('mini-apps/{app}/release/download', [MiniAppReleaseController::class, 'download'])
+        ->where('app', '[a-z0-9-]+');
+    Route::post('mini-apps/{app}/installs', [MiniAppReleaseController::class, 'report'])
+        ->where('app', '[a-z0-9-]+');
+
     Route::prefix('mini-apps')->middleware('admin.api')->group(function () {
         Route::get('connections', [MiniAppPlatformController::class, 'connections']);
         Route::post('connections/{connection}/pause', [MiniAppPlatformController::class, 'pause'])->whereNumber('connection');
@@ -2552,6 +2694,28 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
     Route::put('books/submissions/{product}/royalty', [ContributorBookController::class, 'updateRoyalty'])
         ->middleware('dedupe');
 
+    // The reading doors: the shelved front page, a shelf or an author in full, one
+    // book with its access and bookmark, the free claim and the recently viewed strip.
+    Route::get('books/home', [EbookLibraryController::class, 'home']);
+    Route::get('books/shelves/{shelf}', [EbookLibraryController::class, 'shelf'])->where('shelf', '[a-z0-9-]+');
+    Route::get('books/authors', [EbookLibraryController::class, 'authors']);
+    Route::get('books/authors/{author}', [EbookLibraryController::class, 'author'])->where('author', '[^/]+');
+    Route::get('books/recent', [EbookLibraryController::class, 'recent']);
+    Route::delete('books/recent', [EbookLibraryController::class, 'clearRecent']);
+    Route::get('books/progress', [EbookLibraryController::class, 'libraryProgress']);
+    Route::get('books/{product}', [EbookLibraryController::class, 'show'])->whereNumber('product');
+    // Claiming is idempotent by the unique (user, product) grant, so a double tap is
+    // simply the same answer twice rather than a request to swallow.
+    Route::post('books/{product}/claim', [EbookLibraryController::class, 'claim'])
+        ->whereNumber('product');
+    Route::get('books/{product}/sample', [EbookLibraryController::class, 'sample'])
+        ->whereNumber('product')
+        ->middleware('throttle:120,1');
+    Route::get('books/{product}/progress', [EbookLibraryController::class, 'progress'])->whereNumber('product');
+    Route::put('books/{product}/progress', [EbookLibraryController::class, 'updateProgress'])
+        ->whereNumber('product')
+        ->middleware('throttle:120,1');
+
     Route::get('vendor/products', [VendorProductController::class, 'index']);
     Route::post('vendor/products', [VendorProductController::class, 'store']);
     Route::get('vendor/products/{product}/royalty', [VendorRoyaltyController::class, 'show']);
@@ -2798,6 +2962,48 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
         // slug, so the router would hand it to a ceremony page that does not exist.
         Route::get('my/votes', [BallotController::class, 'mine']);
         Route::get('my/impact', [AwardFeedController::class, 'impact']);
+
+        // The application pipeline is registered ahead of the `{edition:slug}` reads below:
+        // `applications` is a legal slug, so a filing route declared after them would be
+        // swallowed by a ceremony page that does not exist. The list reads are two segments
+        // deep for the same reason — `GET awards/applications` alone is a slug the catalogue
+        // claims first, and the member would be served a 404 for a screen they own.
+        Route::prefix('applications')->group(function () {
+            Route::get('meta', [AwardApplicationController::class, 'meta']);
+            Route::get('mine', [AwardApplicationController::class, 'mine']);
+            Route::post('/', [AwardApplicationController::class, 'store'])
+                ->middleware(['throttle:awards-applications', 'idempotent']);
+
+            Route::prefix('{application}')->whereNumber('application')->group(function () {
+                Route::get('/', [AwardApplicationController::class, 'show']);
+                Route::get('timeline', [AwardApplicationController::class, 'timeline']);
+                // A correction is a new revision of the same filing, so the answer the
+                // member first gave stays readable underneath the one they sent back.
+                Route::patch('/', [AwardApplicationController::class, 'update'])
+                    ->middleware(['throttle:awards-applications', 'idempotent']);
+                Route::post('withdraw', [AwardApplicationController::class, 'withdraw'])
+                    ->middleware(['throttle:awards-applications', 'idempotent']);
+                Route::post('documents', [AwardApplicationController::class, 'addDocument'])
+                    ->middleware(['throttle:awards-applications', 'idempotent']);
+                Route::delete('documents/{document}', [AwardApplicationController::class, 'removeDocument'])
+                    ->whereNumber('document')
+                    ->middleware('idempotent');
+                // One row per member per entry behind a unique index, so a retried click
+                // returns the same count instead of a bigger one.
+                Route::post('support', [AwardApplicationController::class, 'support'])
+                    ->middleware(['throttle:awards-nominations', 'idempotent']);
+                Route::delete('support', [AwardApplicationController::class, 'unsupport'])
+                    ->middleware('idempotent');
+            });
+        });
+
+        // Evidence has no public path — the disk is private and this is the only door.
+        Route::get('applications/evidence/{document}', [AwardApplicationController::class, 'evidence'])
+            ->whereNumber('document')
+            ->name('awards.applications.evidence');
+
+        Route::get('my/recognitions', [AwardApplicationController::class, 'recognitions']);
+
         Route::post('vote', [BallotController::class, 'vote'])
             ->middleware(['throttle:awards-votes', 'idempotent']);
         Route::get('{edition:slug}/ballot', [BallotController::class, 'ballot'])
@@ -2983,7 +3189,40 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
         Route::get('workspaces', [SuiteController::class, 'workspaces']);
         Route::post('workspaces', [SuiteController::class, 'storeWorkspace']);
 
+        /*
+         * The plans a workspace buys its apps with. Readable before a seat exists —
+         * a price list is not tenant data — but writing needs one, checked below.
+         */
+        Route::get('plans', [SuiteBillingController::class, 'plans']);
+
+        // The browser suite answers to a session, not to this token, so a desk
+        // holding one asks for a ticket to hand its member over with.
+        Route::post('web-entry', [SuiteController::class, 'webEntry']);
+
+        /*
+         * The built-in guide. On the plain workspace gate rather than an app gate:
+         * an entitlement check would put a paywall between a person and the answer
+         * to "how do I subscribe?". Nothing it says comes from outside this
+         * codebase, and every link in an answer is refused unless the asking seat
+         * may open it, so no reply can carry a figure that seat cannot already see.
+         */
+        Route::prefix('assistant')->middleware('suite.workspace')->group(function () {
+            Route::get('topics', [AssistantApiController::class, 'topics']);
+            Route::post('ask', [AssistantApiController::class, 'ask'])
+                // Each answer reads its figures live, so a held-down key is worth
+                // limiting on its own rather than on the whole user API's budget.
+                ->middleware('throttle:40,1');
+        });
+
         Route::middleware('suite.workspace')->group(function () {
+            Route::get('subscription', [SuiteBillingController::class, 'show']);
+            Route::post('subscription', [SuiteBillingController::class, 'subscribe'])
+                ->middleware(['throttle:payments', 'idempotent']);
+            Route::post('subscription/renew', [SuiteBillingController::class, 'renew'])
+                ->middleware(['throttle:payments', 'idempotent']);
+            Route::post('subscription/cancel', [SuiteBillingController::class, 'cancel'])
+                ->middleware(['throttle:payments', 'idempotent']);
+
             Route::patch('workspace', [SuiteController::class, 'updateWorkspace']);
             Route::get('members', [SuiteController::class, 'members']);
             Route::post('members', [SuiteController::class, 'invite']);
@@ -3124,6 +3363,38 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
             Route::patch('parties/{party}', [PartyController::class, 'update'])->whereNumber('party');
             Route::delete('parties/{party}', [PartyController::class, 'archive'])->whereNumber('party');
 
+            /*
+             * The item catalogue. A thing is described once — its accounts, its tax,
+             * its prices — and every later line reads that entry instead of asking
+             * the merchant again, which is the whole point of having one.
+             */
+            Route::get('items', [ItemController::class, 'index']);
+            Route::post('items', [ItemController::class, 'store']);
+            Route::get('items/options', [ItemController::class, 'options']);
+            Route::get('item-master', [ItemController::class, 'masters']);
+            Route::get('item-master/{item}/preview', [ItemController::class, 'preview'])->whereNumber('item');
+            Route::get('items/{item}', [ItemController::class, 'show'])->whereNumber('item');
+            Route::patch('items/{item}', [ItemController::class, 'update'])->whereNumber('item');
+            Route::delete('items/{item}', [ItemController::class, 'archive'])->whereNumber('item');
+
+            Route::get('price-lists', [PriceListController::class, 'index']);
+            Route::post('price-lists', [PriceListController::class, 'store']);
+            Route::get('price-lists/options', [PriceListController::class, 'options']);
+            Route::get('price-lists/{priceList}', [PriceListController::class, 'show'])->whereNumber('priceList');
+            Route::patch('price-lists/{priceList}', [PriceListController::class, 'update'])->whereNumber('priceList');
+            Route::delete('price-lists/{priceList}', [PriceListController::class, 'archive'])->whereNumber('priceList');
+
+            /*
+             * The shelf beside the catalogue: what is on it, what moved it, and
+             * the count that corrects it. The documents do the moving — an
+             * invoice takes goods off, a receipt puts them on — so the only
+             * write here is the one a merchant makes after standing in front of
+             * the stock and counting it.
+             */
+            Route::get('stock', [StockController::class, 'index']);
+            Route::get('items/{item}/stock-moves', [StockController::class, 'moves'])->whereNumber('item');
+            Route::post('items/{item}/stock-adjustment', [StockController::class, 'adjust'])->whereNumber('item');
+
             Route::get('tax-rates', [TaxRateController::class, 'index']);
             Route::post('tax-rates', [TaxRateController::class, 'store']);
             Route::patch('tax-rates/{taxRate}', [TaxRateController::class, 'update'])->whereNumber('taxRate');
@@ -3135,10 +3406,32 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
             Route::patch('documents/{document}', [DocumentController::class, 'update'])->whereNumber('document');
             Route::post('documents/{document}/issue', [DocumentController::class, 'issue'])->whereNumber('document');
             Route::post('documents/{document}/void', [DocumentController::class, 'void'])->whereNumber('document');
-            Route::post('documents/{document}/credit-note', [DocumentController::class, 'creditNote'])->whereNumber('document');
+            Route::post('documents/{document}/note', [DocumentController::class, 'note'])->whereNumber('document');
             Route::post('documents/{document}/accept', [DocumentController::class, 'accept'])->whereNumber('document');
             Route::post('documents/{document}/reject', [DocumentController::class, 'reject'])->whereNumber('document');
             Route::post('documents/{document}/convert', [DocumentController::class, 'convert'])->whereNumber('document');
+            Route::post('documents/{document}/send', [DocumentController::class, 'send'])->whereNumber('document');
+            Route::post('documents/{document}/remind', [DocumentController::class, 'remind'])->whereNumber('document');
+            Route::get('documents/{document}/pdf', [DocumentController::class, 'pdf'])->whereNumber('document');
+            Route::get('documents/{document}/events', [DocumentController::class, 'events'])->whereNumber('document');
+
+            Route::get('templates', [TemplateController::class, 'index']);
+            Route::post('templates', [TemplateController::class, 'store']);
+            Route::patch('templates/{template}', [TemplateController::class, 'update'])->whereNumber('template');
+            Route::delete('templates/{template}', [TemplateController::class, 'archive'])->whereNumber('template');
+            Route::post('templates/{template}/preview', [TemplateController::class, 'preview'])->whereNumber('template');
+            Route::get('documents/{document}/template', [TemplateController::class, 'chosen'])->whereNumber('document');
+
+            /*
+             * Budgets: what was meant to happen, filed beside what did. A plan
+             * never posts, so these routes cannot move the ledger — the figures
+             * a plan is judged against come from the variance report.
+             */
+            Route::get('budgets', [BudgetController::class, 'index']);
+            Route::post('budgets', [BudgetController::class, 'store']);
+            Route::get('budgets/{budget}', [BudgetController::class, 'show'])->whereNumber('budget');
+            Route::patch('budgets/{budget}', [BudgetController::class, 'update'])->whereNumber('budget');
+            Route::delete('budgets/{budget}', [BudgetController::class, 'destroy'])->whereNumber('budget');
 
             Route::get('payments', [PaymentController::class, 'index']);
             Route::post('payments', [PaymentController::class, 'store']);
@@ -3213,6 +3506,13 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
             Route::get('reports/balance-sheet', [BooksReportController::class, 'balanceSheet']);
             Route::get('reports/aged', [BooksReportController::class, 'aged']);
             Route::get('reports/cash-flow', [BooksReportController::class, 'cashFlow']);
+            Route::get('reports/budget-vs-actual', [BooksReportController::class, 'budgetVsActual']);
+            Route::get('reports/sales-by-item', [TradeReportController::class, 'salesByItem']);
+            Route::get('reports/sales-by-customer', [TradeReportController::class, 'salesByCustomer']);
+            Route::get('reports/purchases-by-vendor', [TradeReportController::class, 'purchasesByVendor']);
+            Route::get('reports/expenses-by-account', [TradeReportController::class, 'expensesByAccount']);
+            Route::get('reports/payments', [TradeReportController::class, 'paymentHistory']);
+            Route::get('reports/wallet-reconciliation', [TradeReportController::class, 'walletReconciliation']);
         });
 
         /*

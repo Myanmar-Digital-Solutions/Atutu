@@ -6,8 +6,8 @@ use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Organization\Models\Invitation;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Users\Models\User;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -75,7 +75,7 @@ class InvitationService
             throw ValidationException::withMessages(['token' => ['That invitation is no longer valid.']]);
         }
 
-        $member = DB::transaction(function () use ($invitation, $workspace, $user): SuiteMember {
+        $member = BusinessSchema::transaction(function () use ($invitation, $workspace, $user): SuiteMember {
             $member = SuiteMember::query()->firstOrCreate([
                 'workspace_id' => $workspace->id,
                 'user_id' => $user->id,

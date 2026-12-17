@@ -23,7 +23,7 @@ final class BusGuideManifest extends AbstractMiniAppModule
 
     protected string $icon = 'bus';
 
-    protected string $color = '#2D9CDB';
+    protected string $color = '#2563EB';
 
     protected int $position = 9;
 

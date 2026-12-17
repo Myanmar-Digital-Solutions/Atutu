@@ -26,6 +26,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use InvalidArgumentException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminWalletController extends Controller
 {
@@ -163,7 +164,7 @@ class AdminWalletController extends Controller
             ->when($sort === 'oldest', fn (Builder $q) => $q->orderBy('id'))
             ->when($sort === 'transactions', fn (Builder $q) => $q->orderByDesc('transactions_count'))
             ->when($sort === 'balance', fn (Builder $q) => $q->orderByDesc('balance')->orderByDesc('id'))
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -213,7 +214,7 @@ class AdminWalletController extends Controller
         $transactions = (clone $base)
             ->with(['user', 'wallet', 'reference', 'counterpartyWallet.user'])
             ->latest('id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $reasons = WalletTransaction::query()
@@ -251,7 +252,7 @@ class AdminWalletController extends Controller
             })
             ->when($request->query('from') || $request->query('to'), fn (Builder $q) => $this->applyDateRange($q, $request))
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -292,7 +293,7 @@ class AdminWalletController extends Controller
             ->when($request->query('from') || $request->query('to'), fn (Builder $q) => $this->applyDateRange($q, $request))
             ->orderByRaw("case when status = 'pending' then 0 else 1 end")
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -328,7 +329,7 @@ class AdminWalletController extends Controller
             })
             ->when($request->query('from') || $request->query('to'), fn (Builder $q) => $this->applyDateRange($q, $request))
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -571,7 +572,7 @@ class AdminWalletController extends Controller
         ));
     }
 
-    public function exportList(Request $request, AuditLogger $audit): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function exportList(Request $request, AuditLogger $audit): StreamedResponse
     {
         $search = trim((string) $request->query('q'));
         $minBalance = (int) $request->query('min_balance', 0);
@@ -627,7 +628,7 @@ class AdminWalletController extends Controller
             ->when($search !== '', fn (Builder $q) => $q->where('description', 'like', '%'.$search.'%'))
             ->when($request->query('from') || $request->query('to'), fn (Builder $q) => $this->applyDateRange($q, $request))
             ->latest('id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [

@@ -40,15 +40,27 @@ final class NominationService
             throw ValidationException::withMessages(['name' => ['Name the artist or work you are nominating.']]);
         }
 
+        // Seconding an existing name spends the same allowance as raising a new one. The old
+        // count looked only at rows the member created, so a campaign that pointed everybody at
+        // a single artist never hit the ceiling at all — and each fan could push it again and
+        // again. Supports are rows now, so both halves of the allowance are the same query.
         $used = AwardNominee::query()
             ->where('user_id', $user->id)
             ->whereIn('status', [AwardNominee::STATUS_NOMINATED, AwardNominee::STATUS_SHORTLISTED])
             ->whereHas('category', fn ($query) => $query->where('award_edition_id', $edition->id))
             ->count();
 
-        if ($used >= max(1, (int) $edition->max_nominations_per_member)) {
+        $supported = AwardNominee::query()
+            ->whereIn('status', [AwardNominee::STATUS_NOMINATED, AwardNominee::STATUS_SHORTLISTED])
+            ->whereHas('category', fn ($query) => $query->where('award_edition_id', $edition->id))
+            ->whereHas('supports', fn ($query) => $query->where('user_id', $user->id))
+            ->count();
+
+        $allowance = max(1, (int) $edition->max_nominations_per_member);
+
+        if ($used + $supported >= $allowance) {
             throw ValidationException::withMessages([
-                'nomination' => ['You have used all '.$edition->max_nominations_per_member.' of your nominations for this award.'],
+                'nomination' => ['You have used all '.$allowance.' of your nominations for this award.'],
             ]);
         }
 
@@ -61,6 +73,15 @@ final class NominationService
             // A second suggestion for the same nominee is support for that entry, not a
             // rival entry — that is what makes "most nominated" mean anything.
             if ($existing !== null) {
+                $already = $existing->supports()->where('user_id', $user->id)->exists();
+
+                if ($already) {
+                    throw ValidationException::withMessages([
+                        'nomination' => ['You have already nominated '.$name.' for this award.'],
+                    ]);
+                }
+
+                $existing->supports()->create(['user_id' => $user->id]);
                 $existing->increment('nominations_count');
 
                 return $existing;
@@ -70,6 +91,7 @@ final class NominationService
                 'award_category_id' => $category->id,
                 'vendor_id' => isset($data['vendor_id']) ? (int) $data['vendor_id'] : null,
                 'user_id' => $user->id,
+                'subject_user_id' => isset($data['subject_user_id']) ? (int) $data['subject_user_id'] : null,
                 'name' => Str::limit($name, 160, ''),
                 'name_myanmar' => isset($data['name_myanmar']) ? Str::limit((string) $data['name_myanmar'], 160, '') : null,
                 'work_title' => isset($data['work_title']) ? Str::limit((string) $data['work_title'], 200, '') : null,

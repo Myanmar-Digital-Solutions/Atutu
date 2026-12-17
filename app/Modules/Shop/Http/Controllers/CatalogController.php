@@ -21,8 +21,20 @@ class CatalogController extends Controller
 {
     public const CATEGORIES_CACHE_KEY = 'atutu.shop.categories.v2';
 
-    public function __construct(private readonly ShopCatalogService $catalog)
+    public function __construct(private readonly ShopCatalogService $catalog) {}
+
+    /**
+     * Type-filtered category lists are cached under their own key, so forgetting only
+     * the base key left the Music, Ebook and Physical tabs serving counts from before
+     * an admin edit. Every writer goes through here to drop them together.
+     */
+    public static function forgetCategories(): void
     {
+        Cache::forget(self::CATEGORIES_CACHE_KEY);
+
+        foreach (Product::TYPES as $type) {
+            Cache::forget(self::CATEGORIES_CACHE_KEY.'.'.$type);
+        }
     }
 
     public function categories(Request $request): JsonResponse
@@ -70,7 +82,7 @@ class CatalogController extends Controller
             'limit' => ['nullable', 'integer', 'min:1', 'max:60'],
         ]);
 
-        $brands = $this->visibleProducts()
+        $brands = $this->catalog->shelfProducts()
             ->whereNotNull('brand')
             ->where('brand', '<>', '')
             ->selectRaw('brand, COUNT(*) AS products_count')
@@ -128,8 +140,10 @@ class CatalogController extends Controller
             'vendor' => ['nullable', 'string', 'max:160'],
             'type' => ['nullable', Rule::in(Product::TYPES)],
             'q' => ['nullable', 'string', 'max:100'],
-            'sort' => ['nullable', Rule::in(['newest', 'price_asc', 'price_desc', 'name', 'rating', 'popular'])],
+            'sort' => ['nullable', Rule::in(['newest', 'price_asc', 'price_desc', 'name', 'rating', 'popular', 'read', 'size_asc', 'size_desc'])],
             'in_stock' => ['nullable', 'boolean'],
+            'free' => ['nullable', 'boolean'],
+            'format' => ['nullable', Rule::in(['pdf', 'epub'])],
             'price_min' => ['nullable', 'integer', 'min:0'],
             'price_max' => ['nullable', 'integer', 'min:0'],
             'brand' => ['nullable', 'string', 'max:120'],
@@ -178,6 +192,7 @@ class CatalogController extends Controller
             $query->where(function ($query) use ($term): void {
                 $query->where('name', 'like', $term)
                     ->orWhere('description', 'like', $term)
+                    ->orWhere('author_name', 'like', $term)
                     ->orWhere('sku', 'like', $term);
             });
         }
@@ -218,6 +233,21 @@ class CatalogController extends Controller
             $query->whereRaw($this->effectivePriceSql().' < price', [now()]);
         }
 
+        // A free title is a shelf, not a price bracket: 0 is the only value that
+        // means "the seller opened it up", and a sale to zero counts too.
+        if ($request->boolean('free')) {
+            $query->whereRaw($this->effectivePriceSql().' = 0', [now()]);
+        }
+
+        if (isset($validated['format'])) {
+            // The format is read off the stored file the same way Product::digitalMimeIsEpub()
+            // reads it, so a filter can never disagree with the badge on the card.
+            $isEpub = "lower(coalesce(digital_mime, '')) like '%epub%' or lower(coalesce(digital_file_name, '')) like '%.epub'";
+
+            $query->where('product_type', Product::TYPE_EBOOK)
+                ->whereRaw(($validated['format'] === 'epub' ? '' : 'not ')."({$isEpub})");
+        }
+
         $this->applySort($query, $sort);
         $usesOffset = isset($validated['page']) || $sort !== 'newest';
 
@@ -252,6 +282,11 @@ class CatalogController extends Controller
             'price_desc' => $query->orderByRaw($this->effectivePriceSql().' desc', [now()])->orderByDesc('id'),
             'name' => $query->orderBy('name')->orderByDesc('id'),
             'popular' => $query->orderByDesc('play_count')->orderByDesc('id'),
+            'read' => $query->orderByDesc(
+                ProductView::query()->selectRaw('count(*)')->whereColumn('product_id', 'products.id'),
+            )->orderByDesc('id'),
+            'size_asc' => $query->orderByRaw('coalesce(digital_size, 0) asc')->orderByDesc('id'),
+            'size_desc' => $query->orderByRaw('coalesce(digital_size, 0) desc')->orderByDesc('id'),
             'rating' => $query->orderByDesc(
                 ProductReview::query()
                     ->selectRaw('AVG(rating)')

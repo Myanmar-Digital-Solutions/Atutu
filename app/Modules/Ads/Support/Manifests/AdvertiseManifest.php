@@ -22,7 +22,7 @@ final class AdvertiseManifest extends AbstractMiniAppModule
 
     protected string $icon = 'campaign';
 
-    protected string $color = '#C2410C';
+    protected string $color = '#7C3AED';
 
     protected int $position = 20;
 

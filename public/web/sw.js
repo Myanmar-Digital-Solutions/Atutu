@@ -1,17 +1,38 @@
-/* Atutu service worker — app shell plus read-only public catalogue cache. */
-const SHELL_CACHE = 'atutu-shell-v176';
+/*
+ * Atutu service worker — app shell plus read-only public catalogue cache.
+ *
+ * The worker is registered from /web, so its scope is /web, but it still sees
+ * every request the shell makes — including the /api ones — because scope
+ * decides which pages a worker controls, not which requests it is handed. What
+ * it cannot know is where the app sits: this box serves Atutu from /Atutu as
+ * well as from a domain root, so every prefix below is built from the script's
+ * own URL rather than written as an absolute /api path.
+ */
+const SHELL_CACHE = 'atutu-shell-v202';
 const API_CACHE = 'atutu-api-v1';
-const PUBLIC_API_PATHS = /\/api\/v1\/(weather|public-services|markets|market|prices|currencies|donation-campaigns|stays|events|dining|cinema|tours|wellness|mingalarpar\/market|job-shares\/)/;
+
+// This script sits at <app>/web/sw.js, so peeling it back names the app root.
+const APP_BASE = self.location.pathname.replace(/\/web\/sw\.js$/, '');
+const SHELL_ROOT = `${APP_BASE}/web/`;
+const API_ROOT = `${APP_BASE}/api/`;
+
+// Catalogue paths, matched against whatever follows API_ROOT. The shell calls
+// /api/<path> and /api/v1/<path> is the same route table, so both spellings are
+// accepted; every path listed here is a GET route with no auth middleware, so
+// one member's cached copy is never another member's private payload.
+const PUBLIC_API_PATHS = /^(v1\/)?(weather|public-services|markets|market|prices|currencies|donation-campaigns|stays|events|dining|cinema|tours|wellness|mingalarpar\/market|job-shares\/)/;
 const SHELL_ASSETS = [
     './',
     './index.html',
     './boot-guard.js?v=20261120-bootguard',
     './vendor/leaflet/leaflet.css?v=1.9.4',
     './vendor/leaflet/leaflet.js?v=1.9.4',
-    './styles.css?v=20261121-crm-desk',
+    './styles.css?v=20261124-grabit',
     './hire.css?v=20261107-earnings',
     './qrcode.js?v=20261107-moments',
-    './app.js?v=20261121-crm-desk',
+    './vendor/jsqr/jsQR.min.js?v=1.4.0-atutu1',
+    './app.js?v=20261125-osm',
+    './map-basemap.js?v=20261125-osm',
     './icons/icon-192.png',
     './icons/icon-512.png',
     './icons/icon-maskable-192.png',
@@ -52,29 +73,37 @@ function parseTarget(value) {
 }
 
 self.addEventListener('push', (event) => {
-    let payload = {};
-    try {
-        payload = event.data ? event.data.json() : {};
-    } catch (error) {
-        payload = {};
-    }
-    const notification = payload.notification || {};
-    const data = payload.data || {};
-    const title = notification.title || data.title || 'Atutu';
-    const target = parseTarget(data.target) || (data.screen
-        ? { screen: data.screen, params: data }
-        : null);
-    const options = {
-        body: notification.body || data.body || '',
-        icon: './icons/icon-192.png',
-        badge: './icons/icon-192.png',
-        data: {
-            url: data.url || './',
-            target,
-        },
-    };
-    if (data.tag) options.tag = data.tag;
-    event.waitUntil(self.registration.showNotification(title, options));
+    event.waitUntil((async () => {
+        let payload = {};
+        try {
+            payload = event.data ? event.data.json() : {};
+        } catch (error) {
+            payload = {};
+        }
+        const notification = payload.notification || {};
+        const data = payload.data || {};
+        const title = notification.title || data.title || 'Atutu';
+        const target = parseTarget(data.target) || (data.screen
+            ? { screen: data.screen, params: data }
+            : null);
+
+        // An open, visible tab gets the same fact over the realtime socket and
+        // paints its own banner, so a second one here would be a duplicate.
+        const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        if (clients.some((client) => client.visibilityState === 'visible')) return;
+
+        const options = {
+            body: notification.body || data.body || '',
+            icon: './icons/icon-192.png',
+            badge: './icons/icon-192.png',
+            tag: data.tag || `atutu-notification-${data.notification_id || title}`,
+            data: {
+                url: data.url || './',
+                target,
+            },
+        };
+        await self.registration.showNotification(title, options);
+    })());
 });
 
 self.addEventListener('notificationclick', (event) => {
@@ -102,14 +131,19 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 function isApiRequest(url) {
-    return /\/api(\/|$)/.test(url.pathname)
-        || /\/broadcasting(\/|$)/.test(url.pathname)
-        || /\/sanctum(\/|$)/.test(url.pathname)
-        || /\/manifest\.webmanifest$/.test(url.pathname);
+    const path = url.pathname;
+
+    return path.startsWith(API_ROOT)
+        || path.startsWith(`${APP_BASE}/sanctum`)
+        || path.startsWith(`${APP_BASE}/broadcasting/`)
+        || path.startsWith(`${APP_BASE}/back-office/`)
+        || /\/manifest\.webmanifest$/.test(path);
 }
 
 function isPublicApiRequest(url) {
-    return url.pathname.startsWith('/api/v1/') && PUBLIC_API_PATHS.test(url.pathname);
+    if (!url.pathname.startsWith(API_ROOT)) return false;
+
+    return PUBLIC_API_PATHS.test(url.pathname.slice(API_ROOT.length));
 }
 
 /**
@@ -175,6 +209,10 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     if (isApiRequest(url)) return;
+    // Anything else outside the shell directory — a signed media URL, another
+    // app on this Apache origin — must not be filed into the shell cache, which
+    // is version-keyed and replayed offline. Let the browser handle it.
+    if (!url.pathname.startsWith(SHELL_ROOT)) return;
     if (request.headers.has('range')) return;
 
     if (request.mode === 'navigate') {

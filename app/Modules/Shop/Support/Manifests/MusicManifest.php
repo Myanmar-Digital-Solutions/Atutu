@@ -21,7 +21,7 @@ final class MusicManifest extends AbstractMiniAppModule
 
     protected string $icon = 'music_note';
 
-    protected string $color = '#E11D48';
+    protected string $color = '#8B5CF6';
 
     protected int $position = 2;
 

@@ -23,22 +23,22 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('crm_activities') || Schema::hasColumn('crm_activities', 'subject_type')) {
+        if (! Schema::connection('business')->hasTable('crm_activities') || Schema::connection('business')->hasColumn('crm_activities', 'subject_type')) {
             return;
         }
 
-        Schema::table('crm_activities', function (Blueprint $table): void {
+        Schema::connection('business')->table('crm_activities', function (Blueprint $table): void {
             $table->string('subject_type', 40)->nullable()->after('notes');
             $table->unsignedBigInteger('subject_id')->nullable()->after('subject_type');
             $table->index(['workspace_id', 'subject_type', 'subject_id'], 'crm_activities_subject_index');
         });
 
         // A deal is the money in play, so an activity on both points at the deal.
-        DB::table('crm_activities')
+        DB::connection('business')->table('crm_activities')
             ->whereNotNull('deal_id')
             ->update(['subject_type' => 'deal', 'subject_id' => DB::raw('deal_id')]);
 
-        DB::table('crm_activities')
+        DB::connection('business')->table('crm_activities')
             ->whereNull('deal_id')
             ->whereNotNull('lead_id')
             ->update(['subject_type' => 'lead', 'subject_id' => DB::raw('lead_id')]);
@@ -46,11 +46,11 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (! Schema::hasTable('crm_activities') || ! Schema::hasColumn('crm_activities', 'subject_type')) {
+        if (! Schema::connection('business')->hasTable('crm_activities') || ! Schema::connection('business')->hasColumn('crm_activities', 'subject_type')) {
             return;
         }
 
-        Schema::table('crm_activities', function (Blueprint $table): void {
+        Schema::connection('business')->table('crm_activities', function (Blueprint $table): void {
             $table->dropIndex('crm_activities_subject_index');
             $table->dropColumn(['subject_type', 'subject_id']);
         });

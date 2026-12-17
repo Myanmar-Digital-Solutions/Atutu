@@ -135,7 +135,7 @@ class AdminAdCampaignController extends Controller
             ->with('user')
             ->orderBy($sortColumn, $sortDirection)
             ->orderByDesc('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $counts = $this->statusCounts();
@@ -171,7 +171,7 @@ class AdminAdCampaignController extends Controller
             ->where('status', AdCampaign::STATUS_PENDING)
             ->when($search !== '', fn (Builder $query) => $this->searchCampaigns($query, $search))
             ->oldest('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $today = now()->startOfDay();
@@ -234,7 +234,7 @@ class AdminAdCampaignController extends Controller
                 });
             })
             ->orderByDesc($sorts[$sort])
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -302,7 +302,7 @@ class AdminAdCampaignController extends Controller
             ->when($clicked === 'yes', fn (Builder $query) => $query->whereNotNull('clicked_at'))
             ->when($clicked === 'no', fn (Builder $query) => $query->whereNull('clicked_at'))
             ->orderByDesc('first_seen_at')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $total = AdViewer::query()->count();
@@ -495,7 +495,7 @@ class AdminAdCampaignController extends Controller
                 });
             })
             ->orderByDesc('first_seen_at')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [

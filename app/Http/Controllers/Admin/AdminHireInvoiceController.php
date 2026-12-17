@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\InteractsWithAdminPanel;
 use App\Modules\HireMe\Models\HireInvoice;
+use App\Modules\HireMe\Models\HireRequestEvent;
 use App\Modules\HireMe\Services\HireAdminMetrics;
 use App\Modules\HireMe\Services\HireSettlementService;
 use App\Modules\Security\Services\AuditLogger;
@@ -28,7 +29,7 @@ class AdminHireInvoiceController extends Controller
         $invoices = $this->query($request)
             ->with(['serviceRequest', 'customer', 'professional', 'payment'])
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $metrics = app(HireAdminMetrics::class);
@@ -54,7 +55,7 @@ class AdminHireInvoiceController extends Controller
                     });
             })
             ->latest('disputed_at')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $metrics = app(HireAdminMetrics::class);
@@ -220,7 +221,7 @@ class AdminHireInvoiceController extends Controller
     }
 
     /**
-     * @return Collection<int, \App\Modules\HireMe\Models\HireRequestEvent>
+     * @return Collection<int, HireRequestEvent>
      */
     private function invoiceEvents(HireInvoice $invoice): Collection
     {

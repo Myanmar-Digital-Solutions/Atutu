@@ -24,7 +24,7 @@ final class TradeManifest extends AbstractMiniAppModule
 
     protected string $icon = 'handshake';
 
-    protected string $color = '#047857';
+    protected string $color = '#0F766E';
 
     protected int $position = 18;
 

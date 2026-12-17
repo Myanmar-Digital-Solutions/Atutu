@@ -22,7 +22,7 @@ final class CinemaManifest extends AbstractMiniAppModule
 
     protected string $icon = 'movie';
 
-    protected string $color = '#9333EA';
+    protected string $color = '#7C3AED';
 
     protected int $position = 27;
 

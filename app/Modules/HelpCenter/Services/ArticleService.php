@@ -144,7 +144,7 @@ class ArticleService
      */
     private function count(int $articleId, string $column): void
     {
-        DB::table('help_articles')->where('id', $articleId)->increment($column);
+        DB::connection('business')->table('help_articles')->where('id', $articleId)->increment($column);
     }
 
     private function category(SuiteWorkspace $workspace, mixed $id): int

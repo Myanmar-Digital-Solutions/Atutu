@@ -47,6 +47,28 @@ class BackendHardeningTest extends TestCase
         $this->assertCount(2, $third->json('data'));
     }
 
+    public function test_type_filtered_category_lists_are_invalidated_with_the_base_cache(): void
+    {
+        ShopCategory::query()->create([
+            'name' => 'Music',
+            'slug' => 'music',
+            'position' => 0,
+            'is_active' => true,
+        ]);
+
+        Sanctum::actingAs(User::factory()->create());
+
+        $typedKey = CatalogController::CATEGORIES_CACHE_KEY.'.music';
+        $this->getJson('/api/shop/categories?type=music')->assertOk();
+        $this->assertTrue(Cache::has($typedKey));
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->post('/admin/shop/categories', ['name' => 'Drinks'])
+            ->assertRedirect();
+
+        $this->assertFalse(Cache::has($typedKey));
+    }
+
     public function test_membership_plans_are_cached_and_invalidated_by_admin_changes(): void
     {
         $plan = MembershipPlan::query()->create([

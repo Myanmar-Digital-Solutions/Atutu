@@ -1,0 +1,200 @@
+{
+  "shell": {
+    "deskMenu": {
+      "books": true,
+      "crm": true
+    },
+    "deskButton": {
+      "books": true,
+      "crm": true
+    },
+    "deskOverflow": {
+      "books": true,
+      "crm": true
+    },
+    "deskFilterBar": {
+      "books": false,
+      "crm": false
+    },
+    "deskSearchInput": {
+      "books": true,
+      "crm": true
+    },
+    "deskSegmented": {
+      "books": true,
+      "crm": true
+    },
+    "deskDateStep": {
+      "books": true,
+      "crm": true
+    },
+    "deskPeriod": {
+      "books": true,
+      "crm": true
+    },
+    "deskPeriodLabel": {
+      "books": true,
+      "crm": true
+    },
+    "deskCaption": {
+      "books": true,
+      "crm": true
+    },
+    "deskTable": {
+      "books": true,
+      "crm": true
+    },
+    "deskCell": {
+      "books": true,
+      "crm": true
+    },
+    "deskMoney": {
+      "books": true,
+      "crm": true
+    },
+    "deskActions": {
+      "books": true,
+      "crm": true
+    },
+    "suiteTabs": {
+      "books": true,
+      "crm": true
+    },
+    "DESK_RAIL_KEY": {
+      "books": true,
+      "crm": true
+    },
+    "suite-desk-head": {
+      "books": true,
+      "crm": true
+    },
+    "suite-desk-tabs": {
+      "books": true,
+      "crm": true
+    },
+    "suite-desk-body": {
+      "books": true,
+      "crm": true
+    },
+    "suite-desk-main": {
+      "books": true,
+      "crm": true
+    }
+  },
+  "unstyled": [
+    "desk-work"
+  ],
+  "onlyInBooks": [],
+  "api": [
+    {
+      "path": "/suite/crm",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/activities",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/activities/{id}/complete",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/activities/{id}/reopen",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/assignment-rules",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/assignment-rules/balance",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/assignment-rules/reorder",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/assignment-rules/{id}",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/deals",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/forecast",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/forecast/targets/{id}",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/leads",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/leads/duplicates",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/leads/options",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/leads/{id}/merge",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/pipelines",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/reports/funnel",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/reports/summary",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/stage-gates",
+      "hit": true
+    },
+    {
+      "path": "/suite/crm/stage-gates/{id}",
+      "hit": true
+    }
+  ],
+  "views": [
+    {
+      "name": "suite-activity",
+      "hit": true
+    },
+    {
+      "name": "suite-activity-form",
+      "hit": true
+    },
+    {
+      "name": "suite-deal",
+      "hit": true
+    },
+    {
+      "name": "suite-deal-form",
+      "hit": true
+    },
+    {
+      "name": "suite-lead",
+      "hit": true
+    },
+    {
+      "name": "suite-lead-form",
+      "hit": true
+    }
+  ],
+  "leftovers": [
+    "root is desk: true",
+    "root is old wrap: false"
+  ]
+}

@@ -26,16 +26,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('crm_leads')) {
+        if (! Schema::connection('business')->hasTable('crm_leads')) {
             return;
         }
 
-        if (! Schema::hasTable('crm_lead_history')) {
-            Schema::create('crm_lead_history', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('crm_lead_history')) {
+            Schema::connection('business')->create('crm_lead_history', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->foreignId('lead_id')->constrained('crm_leads')->cascadeOnDelete();
-                $table->foreignId('actor_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+                $table->unsignedBigInteger('actor_member_id')->nullable();
                 $table->string('action', 30);
                 $table->string('field', 60)->nullable();
                 $table->string('old_value', 300)->nullable();
@@ -45,36 +45,38 @@ return new class extends Migration
 
                 $table->index(['workspace_id', 'lead_id', 'id'], 'crm_lead_history_lead_index');
                 $table->index(['workspace_id', 'action', 'created_at'], 'crm_lead_history_action_time_index');
+                $table->index('actor_member_id');
             });
         }
 
-        if (! Schema::hasTable('crm_lead_conversions')) {
-            Schema::create('crm_lead_conversions', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('crm_lead_conversions')) {
+            Schema::connection('business')->create('crm_lead_conversions', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->foreignId('lead_id')->constrained('crm_leads')->cascadeOnDelete();
                 $table->foreignId('party_id')->nullable()->constrained('accounting_parties')->nullOnDelete();
                 $table->foreignId('deal_id')->nullable()->constrained('crm_deals')->nullOnDelete();
-                $table->foreignId('actor_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+                $table->unsignedBigInteger('actor_member_id')->nullable();
                 $table->timestamp('converted_at');
                 $table->timestamps();
 
                 $table->unique(['workspace_id', 'lead_id'], 'crm_lead_conversions_workspace_lead_unique');
                 $table->index(['workspace_id', 'party_id'], 'crm_lead_conversions_party_index');
                 $table->index(['workspace_id', 'converted_at'], 'crm_lead_conversions_time_index');
+                $table->index('actor_member_id');
             });
 
             // Conversions that already happened stay evidence, not a gap in the
             // record: a lead that already carries a contact gets its row backfilled.
-            DB::table('crm_leads')
+            DB::connection('business')->table('crm_leads')
                 ->whereNotNull('party_id')
                 ->whereNotNull('converted_at')
                 ->orderBy('id')
                 ->get(['id', 'workspace_id', 'party_id', 'converted_at', 'created_by'])
                 ->each(static function (object $lead): void {
-                    $deal = DB::table('crm_deals')->where('lead_id', $lead->id)->orderBy('id')->value('id');
+                    $deal = DB::connection('business')->table('crm_deals')->where('lead_id', $lead->id)->orderBy('id')->value('id');
 
-                    DB::table('crm_lead_conversions')->insert([
+                    DB::connection('business')->table('crm_lead_conversions')->insert([
                         'workspace_id' => $lead->workspace_id,
                         'lead_id' => $lead->id,
                         'party_id' => $lead->party_id,
@@ -90,7 +92,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('crm_lead_conversions');
-        Schema::dropIfExists('crm_lead_history');
+        Schema::connection('business')->dropIfExists('crm_lead_conversions');
+        Schema::connection('business')->dropIfExists('crm_lead_history');
     }
 };

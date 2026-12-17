@@ -15,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminReportController extends Controller
 {
@@ -52,10 +53,10 @@ class AdminReportController extends Controller
         }
 
         $reports = $status === 'overview'
-            ? Report::query()->whereRaw('1 = 0')->paginate(25)
+            ? Report::query()->whereRaw('1 = 0')->paginate(100)
             : $this->filteredReports($request, $status, $category, $targetType, $search, $targetTypes)
                 ->when($sort === 'oldest', fn (Builder $q) => $q->orderBy('id'), fn (Builder $q) => $q->orderByDesc('id'))
-                ->paginate(25)
+                ->paginate(100)
                 ->withQueryString();
 
         $counts = Report::query()
@@ -111,7 +112,7 @@ class AdminReportController extends Controller
         ));
     }
 
-    public function exportList(Request $request, AuditLogger $audit): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function exportList(Request $request, AuditLogger $audit): StreamedResponse
     {
         $status = (string) $request->query('status', 'all');
         $category = (string) $request->query('category', 'all');

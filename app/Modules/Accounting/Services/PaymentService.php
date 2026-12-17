@@ -13,10 +13,10 @@ use App\Modules\Accounting\Models\PaymentAllocation;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
 use App\Modules\Suite\Services\SequenceService;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Wallet\Support\Money;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Money that actually moved, and how it settles the documents.
@@ -90,7 +90,7 @@ class PaymentService
             ]);
         }
 
-        $payment = DB::transaction(function () use ($workspace, $actor, $attributes, $kind, $method, $party, $account, $paidOn, $amount, $applied): Payment {
+        $payment = BusinessSchema::transaction(function () use ($workspace, $actor, $attributes, $kind, $method, $party, $account, $paidOn, $amount, $applied): Payment {
             $payment = Payment::query()->create([
                 'workspace_id' => $workspace->id,
                 'kind' => $kind,
@@ -140,7 +140,7 @@ class PaymentService
 
         $documents = $payment->allocations()->with('document')->get();
 
-        DB::transaction(function () use ($workspace, $payment, $documents, $userId): void {
+        BusinessSchema::transaction(function () use ($workspace, $payment, $documents, $userId): void {
             if ($payment->journal_id !== null) {
                 $journal = Journal::query()->find($payment->journal_id);
 

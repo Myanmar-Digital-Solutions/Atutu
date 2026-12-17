@@ -4,12 +4,16 @@ namespace App\Modules\Economy\Services;
 
 use App\Modules\Bookings\Models\BookingEvent;
 use App\Modules\Bookings\Models\BookingProperty;
+use App\Modules\Dictionary\Models\DictionaryEntry;
 use App\Modules\HireMe\Models\HireProfile;
 use App\Modules\Jobs\Models\JobPosting;
 use App\Modules\Jobs\Models\JobTeam;
 use App\Modules\Learning\Models\Course;
 use App\Modules\Marketplace\Models\MarketplaceListing;
+use App\Modules\MarketPrices\Models\MarketPriceItem;
+use App\Modules\MarketPrices\Services\MarketPriceService;
 use App\Modules\MiniApps\Models\Business;
+use App\Modules\MiniApps\Models\BusRoute;
 use App\Modules\Shared\Support\SearchText;
 use App\Modules\Shop\Models\Product;
 use App\Modules\Shop\Models\Vendor;
@@ -20,8 +24,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Universal search across the whole Atutu economy. One query reaches jobs,
- * crews, professionals, businesses, products, listings, courses, events,
- * stays, tours, wellness venues and music artists.
+ * crews, professionals, businesses, products, listings, prices, courses,
+ * words, events, stays, tours, bus lines, wellness venues and music artists.
  */
 class DiscoveryService
 {
@@ -35,11 +39,14 @@ class DiscoveryService
         'business' => ['label' => 'Businesses', 'group' => 'business'],
         'product' => ['label' => 'Products', 'group' => 'business'],
         'listing' => ['label' => 'Marketplace', 'group' => 'business'],
+        'price' => ['label' => 'Market prices', 'group' => 'reference'],
         'course' => ['label' => 'Courses', 'group' => 'learn'],
+        'word' => ['label' => 'Dictionary', 'group' => 'reference'],
         'event' => ['label' => 'Events', 'group' => 'places'],
         'stay' => ['label' => 'Stays', 'group' => 'places'],
         'tour' => ['label' => 'Tours', 'group' => 'places'],
         'wellness' => ['label' => 'Wellness', 'group' => 'places'],
+        'bus_route' => ['label' => 'Bus lines', 'group' => 'reference'],
         'artist' => ['label' => 'Artists', 'group' => 'creator'],
     ];
 
@@ -48,10 +55,14 @@ class DiscoveryService
         'business' => ['label' => 'Business & shopping', 'types' => ['business', 'product', 'listing']],
         'learn' => ['label' => 'Learning', 'types' => ['course']],
         'places' => ['label' => 'Places & experiences', 'types' => ['event', 'stay', 'tour', 'wellness']],
+        'reference' => ['label' => 'Prices, routes & words', 'types' => ['price', 'bus_route', 'word']],
         'creator' => ['label' => 'Creators', 'types' => ['artist']],
     ];
 
-    public function __construct(private readonly ShopCatalogService $shop) {}
+    public function __construct(
+        private readonly ShopCatalogService $shop,
+        private readonly MarketPriceService $market,
+    ) {}
 
     /**
      * @param  list<string>  $types
@@ -162,11 +173,14 @@ class DiscoveryService
             'business' => $this->businesses($like, $limit),
             'product' => $this->products($like, $limit),
             'listing' => $this->listings($like, $limit),
+            'price' => $this->prices($term, $limit),
             'course' => $this->courses($like, $limit),
+            'word' => $this->words($term, $limit),
             'event' => $this->events($like, $limit),
             'stay' => $this->stays($like, $limit),
             'tour' => $this->tours($like, $limit),
             'wellness' => $this->wellness($like, $limit),
+            'bus_route' => $this->busRoutes($term, $limit),
             'artist' => $this->artists($like, $limit),
             default => [],
         };
@@ -395,6 +409,122 @@ class DiscoveryService
                 $listing->is_featured ? 'Featured' : null,
                 slug: $listing->slug,
             ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Market price rows are looked up by their own scope so the mini app and
+     * universal search agree on what a term matches; the card is built by the
+     * price service so the amount shown here is the same quote the price app
+     * publishes, not a second guess at it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function prices(string $term, int $limit): array
+    {
+        $items = MarketPriceItem::query()
+            ->active()
+            ->with('category')
+            ->search($term)
+            ->orderByDesc('is_featured')
+            ->orderBy('position')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
+
+        if ($items->isEmpty()) {
+            return [];
+        }
+
+        return collect($this->market->cardsFor($items))
+            ->map(function (array $card): array {
+                $change = (float) ($card['change_percent'] ?? 0);
+
+                return $this->item(
+                    'price',
+                    (int) $card['id'],
+                    (string) $card['name'],
+                    $card['category']['label'] ?? null,
+                    array_values(array_filter([
+                        $card['unit'] ?? null,
+                        $card['price'] === null
+                            ? 'No price reported yet'
+                            : ($change > 0 ? '+'.number_format($change, 1).'% this week' : ($change < 0 ? number_format($change, 1).'% this week' : 'Steady this week')),
+                        $card['shop_count'] > 0 ? $card['shop_count'].' shops' : null,
+                    ])),
+                    $card['price'] === null ? null : (int) $card['price'],
+                    $card['currency'],
+                    $card['image_url'],
+                    $card['is_featured'] ? 'Featured' : null,
+                    slug: (string) $card['slug'],
+                );
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function words(string $term, int $limit): array
+    {
+        return DictionaryEntry::query()
+            ->search($term)
+            ->orderByDesc('is_featured')
+            ->orderByDesc('frequency')
+            ->orderBy('word')
+            ->limit($limit)
+            ->get()
+            ->map(fn (DictionaryEntry $entry): array => $this->item(
+                'word',
+                $entry->id,
+                $entry->word,
+                $entry->myanmar,
+                array_values(array_filter([
+                    $entry->part_of_speech ? $this->label($entry->part_of_speech) : null,
+                    $entry->pronunciation,
+                    $entry->category ? (DictionaryEntry::CATEGORIES[$entry->category] ?? $this->label($entry->category)) : null,
+                ])),
+                null,
+                null,
+                null,
+                $entry->is_featured ? 'Featured' : null,
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function busRoutes(string $term, int $limit): array
+    {
+        return BusRoute::query()
+            ->active()
+            ->search($term)
+            ->ordered()
+            ->limit($limit)
+            ->get()
+            ->map(function (BusRoute $route): array {
+                $stops = count($route->stopList());
+
+                return $this->item(
+                    'bus_route',
+                    $route->id,
+                    'Line '.$route->line_number,
+                    trim(($route->origin ?? '').' → '.($route->destination ?? '')),
+                    array_values(array_filter([
+                        $route->fare !== null ? number_format((int) $route->fare).' Ks fare' : 'Fare varies',
+                        $stops > 0 ? $stops.' stops' : null,
+                        $route->service_start && $route->service_end ? $route->service_start.'–'.$route->service_end : null,
+                    ])),
+                    $route->fare === null ? null : (int) $route->fare,
+                    'MMK',
+                    null,
+                    null,
+                );
+            })
             ->values()
             ->all();
     }

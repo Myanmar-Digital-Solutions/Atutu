@@ -28,7 +28,7 @@ final class ShortsManifest extends AbstractMiniAppModule
 
     protected string $icon = 'shorts';
 
-    protected string $color = '#111827';
+    protected string $color = '#DB2777';
 
     protected int $position = 44;
 

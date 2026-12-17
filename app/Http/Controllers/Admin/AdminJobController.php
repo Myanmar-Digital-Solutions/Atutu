@@ -99,7 +99,7 @@ class AdminJobController extends Controller
             ->when($sort === 'salary', fn (Builder $q) => $q->orderByDesc('salary_max')->orderByDesc('salary_min'))
             ->when($sort === 'ending', fn (Builder $q) => $q->orderByRaw('expires_at IS NULL')->orderBy('expires_at'))
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = $this->jobStats();
@@ -132,7 +132,7 @@ class AdminJobController extends Controller
             ->when($search !== '', fn (Builder $query) => $query->matchingSearch($search))
             ->orderByDesc('postings_count')
             ->orderBy('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $employerIds = $employers->getCollection()->modelKeys();
@@ -244,7 +244,7 @@ class AdminJobController extends Controller
             ->orderByDesc('open_postings_count')
             ->orderByDesc('follows_count')
             ->orderBy('name')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $industries = JobCompany::query()
@@ -474,7 +474,7 @@ class AdminJobController extends Controller
 
         $applications = $this->filteredApplications($request, $search, $status, $jobId)
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $statusCounts = JobApplication::query()
@@ -601,7 +601,7 @@ class AdminJobController extends Controller
             ->with('user')
             ->when($status !== 'all', fn (Builder $query) => $query->where('status', $status))
             ->latest('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $statusCounts = $job->applications()

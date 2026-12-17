@@ -51,7 +51,7 @@ class AdminWebhookController extends Controller
 
         $deliveries = $this->filteredDeliveries($request)
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $events = WebhookDelivery::query()
@@ -132,7 +132,7 @@ class AdminWebhookController extends Controller
             'deliveries' => WebhookDelivery::query()
                 ->where('status', 'failed')
                 ->latest('id')
-                ->paginate(25),
+                ->paginate(100),
             'stats' => $this->statusCounts(),
         ]);
     }

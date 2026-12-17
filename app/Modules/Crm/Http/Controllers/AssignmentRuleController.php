@@ -196,7 +196,7 @@ class AssignmentRuleController extends CrmController
      */
     private function seats(SuiteWorkspace $workspace, string $subject): array
     {
-        $held = $this->held($workspace, $subject);
+        $held = $this->rules->tally($workspace, $subject);
 
         return SuiteMember::query()
             ->with('user')
@@ -215,38 +215,6 @@ class AssignmentRuleController extends CrmController
             ])
             ->values()
             ->all();
-    }
-
-    /**
-     * How much of this kind each seat is holding right now, keyed by seat id.
-     *
-     * @return array<int, int>
-     */
-    private function held(SuiteWorkspace $workspace, string $subject): array
-    {
-        $rows = $subject === AssignmentRule::SUBJECT_DEAL
-            ? Deal::query()
-                ->where('workspace_id', $workspace->id)
-                ->where('status', Deal::STATUS_OPEN)
-                ->whereNotNull('owner_member_id')
-                ->selectRaw('owner_member_id, count(*) as aggregate')
-                ->groupBy('owner_member_id')
-                ->get()
-            : Lead::query()
-                ->where('workspace_id', $workspace->id)
-                ->whereIn('status', Lead::WORKABLE_STATUSES)
-                ->whereNotNull('owner_member_id')
-                ->selectRaw('owner_member_id, count(*) as aggregate')
-                ->groupBy('owner_member_id')
-                ->get();
-
-        $out = [];
-
-        foreach ($rows as $row) {
-            $out[(int) $row->owner_member_id] = (int) $row->aggregate;
-        }
-
-        return $out;
     }
 
     /**

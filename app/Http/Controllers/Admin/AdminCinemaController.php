@@ -26,39 +26,54 @@ class AdminCinemaController extends Controller
     use InteractsWithAdminPanel;
     use ManagesCatalogInputs;
 
-    public function index(Request $request): View
+    public function index(): View
+    {
+        return view('admin.cinema.index', [
+            'stats' => $this->stats(),
+            'recentOrders' => CinemaOrder::query()
+                ->with(['showtime.movie', 'buyer'])
+                ->latest('id')
+                ->take(8)
+                ->get(),
+            'recentTickets' => CinemaTicket::query()
+                ->with(['showtime.movie', 'showtime.venue'])
+                ->latest('id')
+                ->take(8)
+                ->get(),
+        ]);
+    }
+
+    public function venues(): View
+    {
+        return view('admin.cinema.venues', [
+            'venues' => CinemaVenue::query()
+                ->withCount(['showtimes', 'showtimes as upcoming_showtimes_count' => fn ($query) => $query->upcoming()])
+                ->latest('id')
+                ->paginate(100)
+                ->withQueryString(),
+            'statuses' => CinemaVenue::STATUSES,
+        ]);
+    }
+
+    public function movies(): View
+    {
+        return view('admin.cinema.movies', [
+            'movies' => CinemaMovie::query()
+                ->withCount(['showtimes as upcoming_showtimes_count' => fn ($query) => $query->upcoming()])
+                ->latest('id')
+                ->paginate(100)
+                ->withQueryString(),
+            'ageRatings' => CinemaMovie::AGE_RATINGS,
+        ]);
+    }
+
+    public function showtimes(Request $request): View
     {
         $filters = $request->validate([
             'venue_id' => ['nullable', 'integer', 'min:1'],
             'movie_id' => ['nullable', 'integer', 'min:1'],
             'showtime_status' => ['nullable', Rule::in(CinemaShowtime::STATUSES)],
         ]);
-
-        $stats = [
-            'movies' => CinemaMovie::query()->count(),
-            'published' => CinemaMovie::query()->published()->count(),
-            'venues' => CinemaVenue::query()->count(),
-            'upcoming' => CinemaShowtime::query()->upcoming()->where('status', CinemaShowtime::STATUS_SCHEDULED)->count(),
-            'cancelled' => CinemaShowtime::query()->where('status', CinemaShowtime::STATUS_CANCELLED)->count(),
-            'tickets' => CinemaTicket::query()->whereIn('status', [CinemaTicket::STATUS_VALID, CinemaTicket::STATUS_USED])->count(),
-            'today_tickets' => CinemaTicket::query()->whereDate('issued_at', now()->toDateString())->count(),
-            'revenue' => (int) CinemaOrder::query()->where('status', CinemaOrder::STATUS_PAID)->sum('total'),
-            'unsettled' => CinemaOrder::query()->where('status', CinemaOrder::STATUS_PAID)->whereNull('settled_at')->count(),
-            'waitlist' => CinemaWaitlistEntry::query()->open()->count(),
-            'watchlist' => CinemaWatchlistEntry::query()->count(),
-        ];
-
-        $movies = CinemaMovie::query()
-            ->withCount(['showtimes as upcoming_showtimes_count' => fn ($query) => $query->upcoming()])
-            ->latest('id')
-            ->limit(40)
-            ->get();
-
-        $venues = CinemaVenue::query()
-            ->withCount(['showtimes', 'showtimes as upcoming_showtimes_count' => fn ($query) => $query->upcoming()])
-            ->latest('id')
-            ->limit(40)
-            ->get();
 
         $showtimes = CinemaShowtime::query()
             ->with(['movie', 'venue'])
@@ -67,39 +82,49 @@ class AdminCinemaController extends Controller
             ->when(isset($filters['movie_id']), fn (Builder $query) => $query->where('cinema_movie_id', (int) $filters['movie_id']))
             ->when(isset($filters['showtime_status']), fn (Builder $query) => $query->where('status', $filters['showtime_status']))
             ->orderByDesc('starts_at')
-            ->limit(40)
-            ->get();
+            ->paginate(100)
+            ->withQueryString();
 
-        $orders = CinemaOrder::query()
-            ->with(['showtime.movie', 'buyer', 'tickets'])
-            ->latest('id')
-            ->limit(40)
-            ->get();
-
-        $tickets = CinemaTicket::query()
-            ->with(['showtime.movie', 'showtime.venue'])
-            ->latest('id')
-            ->limit(30)
-            ->get();
-
-        $waitlist = CinemaWaitlistEntry::query()
-            ->with(['showtime.movie', 'user'])
-            ->open()
-            ->latest('id')
-            ->limit(30)
-            ->get();
-
-        return view('admin.cinema.index', [
-            'stats' => $stats,
-            'movies' => $movies,
-            'venues' => $venues,
+        return view('admin.cinema.showtimes', [
             'showtimes' => $showtimes,
-            'orders' => $orders,
-            'tickets' => $tickets,
-            'waitlist' => $waitlist,
             'filters' => $filters,
-            'ageRatings' => CinemaMovie::AGE_RATINGS,
-            'statuses' => CinemaVenue::STATUSES,
+            'venues' => CinemaVenue::query()->orderBy('name')->limit(250)->get(),
+            'movies' => CinemaMovie::query()->orderBy('title')->limit(250)->get(),
+        ]);
+    }
+
+    public function sales(): View
+    {
+        return view('admin.cinema.sales', [
+            'orders' => CinemaOrder::query()
+                ->with(['showtime.movie', 'buyer', 'tickets'])
+                ->latest('id')
+                ->paginate(100, ['*'], 'orders_page')
+                ->withQueryString(),
+        ]);
+    }
+
+    public function tickets(): View
+    {
+        return view('admin.cinema.tickets', [
+            'tickets' => CinemaTicket::query()
+                ->with(['showtime.movie', 'showtime.venue'])
+                ->latest('id')
+                ->paginate(100, ['*'], 'tickets_page')
+                ->withQueryString(),
+            'waitlist' => CinemaWaitlistEntry::query()
+                ->with(['showtime.movie', 'user'])
+                ->open()
+                ->latest('id')
+                ->paginate(100, ['*'], 'waitlist_page')
+                ->withQueryString(),
+            'checkInShowtimes' => CinemaShowtime::query()
+                ->with('movie')
+                ->upcoming()
+                ->where('status', CinemaShowtime::STATUS_SCHEDULED)
+                ->orderBy('starts_at')
+                ->limit(50)
+                ->get(),
         ]);
     }
 
@@ -113,7 +138,7 @@ class AdminCinemaController extends Controller
 
         CinemaVenue::query()->create($validated);
 
-        return redirect()->route('admin.cinema.index')->with('status', 'Cinema venue created.');
+        return redirect()->route('admin.cinema.venues')->with('status', 'Cinema venue created.');
     }
 
     public function updateVenue(Request $request, CinemaVenue $venue): RedirectResponse
@@ -132,7 +157,7 @@ class AdminCinemaController extends Controller
 
         $venue->fill($validated)->save();
 
-        return redirect()->route('admin.cinema.index')->with('status', 'Cinema venue updated.');
+        return redirect()->route('admin.cinema.venues')->with('status', 'Cinema venue updated.');
     }
 
     public function venueStatus(Request $request, CinemaVenue $venue): RedirectResponse
@@ -146,7 +171,7 @@ class AdminCinemaController extends Controller
             'published_at' => $validated['status'] === CinemaVenue::STATUS_PUBLISHED ? ($venue->published_at ?? now()) : null,
         ])->save();
 
-        return redirect()->route('admin.cinema.index')->with('status', 'Cinema venue status updated.');
+        return redirect()->route('admin.cinema.venues')->with('status', 'Cinema venue status updated.');
     }
 
     public function storeMovie(Request $request): RedirectResponse
@@ -158,7 +183,7 @@ class AdminCinemaController extends Controller
 
         CinemaMovie::query()->create($validated);
 
-        return redirect()->route('admin.cinema.index')->with('status', 'Movie created.');
+        return redirect()->route('admin.cinema.movies')->with('status', 'Movie created.');
     }
 
     public function updateMovie(Request $request, CinemaMovie $movie): RedirectResponse
@@ -177,7 +202,7 @@ class AdminCinemaController extends Controller
 
         $movie->fill($validated)->save();
 
-        return redirect()->route('admin.cinema.index')->with('status', 'Movie updated.');
+        return redirect()->route('admin.cinema.movies')->with('status', 'Movie updated.');
     }
 
     public function movieStatus(Request $request, CinemaMovie $movie): RedirectResponse
@@ -191,7 +216,7 @@ class AdminCinemaController extends Controller
             'published_at' => $validated['status'] === CinemaMovie::STATUS_PUBLISHED ? ($movie->published_at ?? now()) : null,
         ])->save();
 
-        return redirect()->route('admin.cinema.index')->with('status', 'Movie status updated.');
+        return redirect()->route('admin.cinema.movies')->with('status', 'Movie status updated.');
     }
 
     public function storeShowtime(Request $request, CinemaTicketingService $cinema): RedirectResponse
@@ -219,7 +244,7 @@ class AdminCinemaController extends Controller
 
         $cinema->createShowtime($validated, $request->user());
 
-        return redirect()->route('admin.cinema.index')->with('status', 'Showtime scheduled.');
+        return redirect()->route('admin.cinema.showtimes')->with('status', 'Showtime scheduled.');
     }
 
     public function rescheduleShowtime(Request $request, CinemaShowtime $showtime, CinemaTicketingService $cinema): RedirectResponse
@@ -232,7 +257,7 @@ class AdminCinemaController extends Controller
 
         $cinema->rescheduleShowtime($showtime, $validated, $request->user());
 
-        return redirect()->route('admin.cinema.index')->with('status', 'Showtime rescheduled and buyers notified.');
+        return redirect()->route('admin.cinema.showtimes')->with('status', 'Showtime rescheduled and buyers notified.');
     }
 
     public function cancelShowtime(Request $request, CinemaShowtime $showtime, CinemaTicketingService $cinema): RedirectResponse
@@ -243,7 +268,7 @@ class AdminCinemaController extends Controller
 
         $result = $cinema->cancelShowtime($showtime, $request->user(), $validated['reason'] ?? null);
 
-        return redirect()->route('admin.cinema.index')->with(
+        return redirect()->route('admin.cinema.showtimes')->with(
             'status',
             'Showtime cancelled. '.$result['orders_cancelled'].' order(s) refunded ('
                 .Money::format($result['refund_total'], $showtime->currency).').',
@@ -261,7 +286,7 @@ class AdminCinemaController extends Controller
         $showtime = CinemaShowtime::query()->findOrFail((int) $validated['cinema_showtime_id']);
         $ticket = $cinema->checkIn($showtime, $validated['code'], $request->user());
 
-        return redirect()->route('admin.cinema.index')->with(
+        return redirect()->route('admin.cinema.tickets')->with(
             'status',
             'Ticket '.$ticket->code.' checked in'.($ticket->seat !== null ? ' (seat '.$ticket->seat.')' : '').'.',
         );
@@ -275,7 +300,27 @@ class AdminCinemaController extends Controller
 
         $cinema->cancel($order, $request->user(), $validated['reason'] ?? null, true);
 
-        return redirect()->route('admin.cinema.index')->with('status', 'Cinema order refunded.');
+        return redirect()->route('admin.cinema.sales')->with('status', 'Cinema order refunded.');
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function stats(): array
+    {
+        return [
+            'movies' => CinemaMovie::query()->count(),
+            'published' => CinemaMovie::query()->published()->count(),
+            'venues' => CinemaVenue::query()->count(),
+            'upcoming' => CinemaShowtime::query()->upcoming()->where('status', CinemaShowtime::STATUS_SCHEDULED)->count(),
+            'cancelled' => CinemaShowtime::query()->where('status', CinemaShowtime::STATUS_CANCELLED)->count(),
+            'tickets' => CinemaTicket::query()->whereIn('status', [CinemaTicket::STATUS_VALID, CinemaTicket::STATUS_USED])->count(),
+            'today_tickets' => CinemaTicket::query()->whereDate('issued_at', now()->toDateString())->count(),
+            'revenue' => (int) CinemaOrder::query()->where('status', CinemaOrder::STATUS_PAID)->sum('total'),
+            'unsettled' => CinemaOrder::query()->where('status', CinemaOrder::STATUS_PAID)->whereNull('settled_at')->count(),
+            'waitlist' => CinemaWaitlistEntry::query()->open()->count(),
+            'watchlist' => CinemaWatchlistEntry::query()->count(),
+        ];
     }
 
     /**

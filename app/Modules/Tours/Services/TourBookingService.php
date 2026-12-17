@@ -10,6 +10,7 @@ use App\Modules\Users\Models\User;
 use App\Modules\Wallet\Models\WalletTransaction;
 use App\Modules\Wallet\Services\WalletService;
 use App\Modules\Wallet\Support\Money;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -277,9 +278,138 @@ class TourBookingService
         return $settled;
     }
 
+    /**
+     * Move a departure and, when the start time changed, tell every traveller
+     * holding a seat so the meeting point is not missed.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function reschedule(TourDeparture $departure, array $data): TourDeparture
+    {
+        if ($departure->status === TourDeparture::STATUS_CANCELLED) {
+            throw ValidationException::withMessages([
+                'status' => ['A cancelled departure cannot be rescheduled.'],
+            ]);
+        }
+
+        $departure->loadMissing('tour');
+
+        $startsAt = $this->dateTime($data, 'starts_at') ?? $departure->starts_at;
+        $endsAt = $this->dateTime($data, 'ends_at')
+            ?? $startsAt?->copy()->addMinutes((int) ($departure->tour?->duration_minutes ?? 0));
+
+        if ($startsAt !== null && $endsAt !== null && $endsAt->lt($startsAt)) {
+            throw ValidationException::withMessages([
+                'ends_at' => ['The end time must come after the start time.'],
+            ]);
+        }
+
+        $capacity = isset($data['capacity']) && $data['capacity'] !== null && $data['capacity'] !== ''
+            ? max(1, (int) $data['capacity'])
+            : (int) $departure->capacity;
+
+        if ($capacity < (int) $departure->participants) {
+            throw ValidationException::withMessages([
+                'capacity' => ['Capacity cannot fall below the '.(int) $departure->participants.' seat(s) already sold.'],
+            ]);
+        }
+
+        $changed = $departure->starts_at?->ne($startsAt) || $departure->ends_at?->ne($endsAt);
+
+        $departure->forceFill([
+            'starts_at' => $startsAt,
+            'ends_at' => $endsAt,
+            'capacity' => $capacity,
+            'price' => $this->money($data, 'price', $departure->price),
+            'sales_start_at' => array_key_exists('sales_start_at', $data)
+                ? $this->dateTime($data, 'sales_start_at')
+                : $departure->sales_start_at,
+            'sales_end_at' => array_key_exists('sales_end_at', $data)
+                ? $this->dateTime($data, 'sales_end_at')
+                : $departure->sales_end_at,
+        ])->save();
+
+        $departure->refresh()->load('tour');
+
+        if ($changed) {
+            $guests = $departure->bookings()
+                ->where('status', TourBooking::STATUS_CONFIRMED)
+                ->pluck('user_id')
+                ->unique()
+                ->values()
+                ->all();
+
+            $this->notifications->notifyMany(
+                $guests,
+                'tour.rescheduled',
+                'Tour departure moved',
+                ($departure->tour?->title ?? 'Your tour').' now starts '
+                    .optional($departure->starts_at)->format('M j, Y H:i').'.',
+                ['departure_id' => $departure->id],
+            );
+        }
+
+        return $departure;
+    }
+
+    /**
+     * @return array{bookings_cancelled: int, refund_total: int}
+     */
+    public function cancelDeparture(TourDeparture $departure, User $actor, ?string $reason = null): array
+    {
+        if ($departure->status === TourDeparture::STATUS_CANCELLED) {
+            return ['bookings_cancelled' => 0, 'refund_total' => 0];
+        }
+
+        $departure->forceFill(['status' => TourDeparture::STATUS_CANCELLED])->save();
+
+        $refundTotal = 0;
+        $cancelled = 0;
+
+        $departure->loadMissing('tour');
+
+        foreach ($departure->bookings()->where('status', TourBooking::STATUS_CONFIRMED)->get() as $booking) {
+            $refunded = $this->cancel(
+                $booking,
+                $actor,
+                ($reason !== null && trim($reason) !== '') ? $reason : 'Departure cancelled',
+                true,
+            );
+
+            $refundTotal += (int) $refunded->refund_amount;
+            $cancelled++;
+        }
+
+        $departure->refresh();
+
+        return ['bookings_cancelled' => $cancelled, 'refund_total' => $refundTotal];
+    }
+
     public function reference(): string
     {
         return 'TRB-'.now()->format('ymd').'-'.Str::upper(Str::random(6));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function dateTime(array $data, string $key): ?Carbon
+    {
+        $value = $data[$key] ?? null;
+
+        return is_string($value) && trim($value) !== '' ? Carbon::parse($value) : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function money(array $data, string $key, ?int $fallback): ?int
+    {
+        if (! array_key_exists($key, $data) || $data[$key] === null || $data[$key] === '') {
+            return $fallback;
+        }
+
+        return max(0, (int) $data[$key]);
     }
 
     private function assertBookable(Tour $tour, TourDeparture $departure, int $participants): void

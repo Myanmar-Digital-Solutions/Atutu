@@ -3,14 +3,18 @@
 namespace Tests\Feature;
 
 use App\Modules\MarketPrices\Models\MarketPriceAlert;
+use App\Modules\MarketPrices\Models\MarketPriceCategory;
 use App\Modules\MarketPrices\Models\MarketPriceItem;
 use App\Modules\MarketPrices\Models\MarketPriceQuote;
+use App\Modules\MarketPrices\Services\MarketPriceService;
 use App\Modules\MiniApps\Models\Business;
 use App\Modules\MiniApps\Models\BusRoute;
+use App\Modules\Notifications\Models\UserNotification;
 use App\Modules\Users\Models\User;
 use Database\Seeders\MarketPricesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -82,6 +86,30 @@ class MarketPricesTest extends TestCase
         $paginated = $this->getJson('/api/prices/items?limit=5&page=2')->assertOk();
         $this->assertSame(2, $paginated->json('meta.page'));
         $this->assertTrue($paginated->json('meta.has_more'));
+    }
+
+    public function test_default_and_name_orders_page_without_gaps_or_repeats(): void
+    {
+        foreach (['featured', 'name'] as $sort) {
+            $first = $this->getJson('/api/prices/items?sort='.$sort.'&limit=5&page=1')->assertOk();
+            $second = $this->getJson('/api/prices/items?sort='.$sort.'&limit=5&page=2')->assertOk();
+
+            $firstIds = array_column($first->json('data'), 'id');
+            $secondIds = array_column($second->json('data'), 'id');
+
+            $this->assertCount(5, $firstIds);
+            $this->assertCount(5, $secondIds);
+            $this->assertSame([], array_intersect($firstIds, $secondIds), $sort.' pages overlap');
+            $this->assertSame($first->json('meta.total'), $second->json('meta.total'));
+
+            if ($sort === 'name') {
+                $names = array_column($first->json('data'), 'name');
+                $expected = $names;
+                usort($expected, 'strnatcasecmp');
+
+                $this->assertSame($expected, $names);
+            }
+        }
     }
 
     public function test_items_reject_unknown_region_and_sort(): void
@@ -436,6 +464,123 @@ class MarketPricesTest extends TestCase
         $this->assertSame(MarketPriceQuote::STATUS_APPROVED, $quote->status);
         $this->assertSame($admin->id, $quote->reviewed_by);
         $this->assertNotNull($quote->reviewed_at);
+    }
+
+    /**
+     * The alert fan-out is the one place a single quote write can cost hundreds of
+     * queries, so it is pinned here from both sides: everyone who matches is reached
+     * exactly once, and the two who must not be notified stay un-stamped.
+     */
+    public function test_a_published_quote_notifies_every_matching_alert_once(): void
+    {
+        $service = app(MarketPriceService::class);
+
+        $item = MarketPriceItem::query()->create([
+            'category_id' => MarketPriceCategory::query()->value('id'),
+            'slug' => 'lychee-probe',
+            'name' => 'Lychee',
+            'unit' => 'basket',
+        ]);
+
+        $admin = User::factory()->admin()->create();
+        $watchers = User::factory()->count(4)->create();
+
+        foreach ($watchers as $user) {
+            MarketPriceAlert::query()->create([
+                'user_id' => $user->id,
+                'item_id' => $item->id,
+                'region' => 'yangon',
+                'direction' => MarketPriceAlert::DIRECTION_UP,
+                'threshold_percent' => 10,
+            ]);
+        }
+
+        $wrongDirection = User::factory()->create();
+        MarketPriceAlert::query()->create([
+            'user_id' => $wrongDirection->id,
+            'item_id' => $item->id,
+            'region' => 'yangon',
+            'direction' => MarketPriceAlert::DIRECTION_DOWN,
+            'threshold_percent' => 5,
+        ]);
+
+        $aboveThreshold = User::factory()->create();
+        MarketPriceAlert::query()->create([
+            'user_id' => $aboveThreshold->id,
+            'item_id' => $item->id,
+            'region' => 'yangon',
+            'direction' => MarketPriceAlert::DIRECTION_ANY,
+            'threshold_percent' => 25,
+        ]);
+
+        $service->recordQuote([
+            'item_id' => $item->id,
+            'region' => 'yangon',
+            'price' => 1000,
+            'recorded_on' => now()->subDay()->toDateString(),
+        ], $admin);
+
+        // One dated price has no previous day to move against, so nothing is due.
+        $this->assertSame(0, UserNotification::query()->where('type', 'price_alert')->count());
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $second = $service->recordQuote([
+            'item_id' => $item->id,
+            'region' => 'yangon',
+            'price' => 1200,
+            'recorded_on' => now()->toDateString(),
+        ], $admin);
+
+        // The fan-out is one statement for the whole list, not one per subscriber:
+        // this endpoint runs inside the request that approves the quote. SQLite gets
+        // "insert or ignore into", so only the table and verb are matched.
+        $inboxWrites = array_filter(
+            DB::getQueryLog(),
+            fn (array $log): bool => str_contains(mb_strtolower($log['query']), 'insert')
+                && str_contains(mb_strtolower($log['query']), 'user_notifications'),
+        );
+
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+
+        $this->assertCount(1, $inboxWrites);
+        $notified = UserNotification::query()->where('type', 'price_alert')->get();
+
+        $this->assertCount(4, $notified);
+        $this->assertSame(
+            $watchers->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all(),
+            $notified->pluck('user_id')->map(fn ($id) => (int) $id)->sort()->values()->all(),
+        );
+        $this->assertSame('Lychee price up 20.0%', $notified->first()->title);
+        $this->assertStringContainsString('1,200 MMK per basket', (string) $notified->first()->body);
+        $this->assertSame('lychee-probe', $notified->first()->data['slug']);
+        $this->assertSame(20.0, (float) $notified->first()->data['change_percent']);
+        $this->assertSame(MarketPriceAlert::DIRECTION_UP, $notified->first()->data['direction']);
+
+        $this->assertSame((int) $second->id, (int) MarketPriceAlert::query()
+            ->where('user_id', $watchers->first()->id)
+            ->value('last_notified_quote_id'));
+        $this->assertNotNull(MarketPriceAlert::query()->where('user_id', $watchers->first()->id)->value('last_notified_at'));
+
+        foreach ([$wrongDirection, $aboveThreshold] as $untouched) {
+            $this->assertNull(MarketPriceAlert::query()->where('user_id', $untouched->id)->value('last_notified_at'));
+        }
+
+        // A second quote that leaves the day's average where it was must not repeat
+        // the news, but the stamp still moves to the newest quote.
+        $third = $service->recordQuote([
+            'item_id' => $item->id,
+            'region' => 'yangon',
+            'price' => 1200,
+            'recorded_on' => now()->toDateString(),
+        ], $admin);
+
+        $this->assertSame(4, UserNotification::query()->where('type', 'price_alert')->count());
+        $this->assertSame((int) $third->id, (int) MarketPriceAlert::query()
+            ->where('user_id', $watchers->first()->id)
+            ->value('last_notified_quote_id'));
     }
 
     public function test_admin_can_reject_pending_reports_with_a_reason(): void

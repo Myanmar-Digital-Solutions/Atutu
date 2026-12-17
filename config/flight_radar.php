@@ -29,8 +29,10 @@ return [
     'enabled' => (bool) env('ATUTU_FLIGHT_RADAR_ENABLED', true),
 
     'endpoint' => env('ATUTU_FLIGHT_RADAR_ENDPOINT', 'https://opensky-network.org/api/states/all'),
-    'token_endpoint' => env('ATUTU_FLIGHT_RADAR_TOKEN_ENDPOINT', 'https://auth.opensky-network.org/auth/realms/opensky/protocol/openid-connect/token'),
+    'token_endpoint' => env('ATUTU_FLIGHT_RADAR_TOKEN_ENDPOINT', 'https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token'),
 
+    // OpenSky dropped basic auth: this pair is the client_id and client_secret of
+    // an API client created on the account's My OpenSky page, not a login.
     // Registered credentials lift the ceiling from ~400 to ~4,000 calls/day.
     'username' => env('ATUTU_OPENSKY_USERNAME'),
     'password' => env('ATUTU_OPENSKY_PASSWORD'),
@@ -67,7 +69,8 @@ return [
     /*
      * Basemap layers. The client draws tiles itself, so only public, key-free
      * endpoints belong here — a provider token would have to ship in the
-     * browser. Satellite is Esri World Imagery with a label overlay on top.
+     * browser. OpenStreetMap is the only source: there is no satellite layer,
+     * because imagery of that kind does not come from OSM.
      */
     'map' => [
         'min_zoom' => (int) env('ATUTU_FLIGHT_RADAR_MIN_ZOOM', 4),
@@ -81,21 +84,9 @@ return [
             [
                 'key' => 'street',
                 'name' => 'Map',
-                'url' => env('ATUTU_FLIGHT_RADAR_STREET_TILE_URL', 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'),
-                'attribution' => '© OpenStreetMap contributors © CARTO',
+                'url' => env('ATUTU_FLIGHT_RADAR_STREET_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+                'attribution' => '© OpenStreetMap contributors',
                 'max_zoom' => 19,
-            ],
-            [
-                'key' => 'satellite',
-                'name' => 'Satellite',
-                'url' => env('ATUTU_FLIGHT_RADAR_SATELLITE_TILE_URL', 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'),
-                'attribution' => 'Imagery © Esri, Maxar, Earthstar Geographics',
-                'max_zoom' => 18,
-                'overlay' => [
-                    'url' => env('ATUTU_FLIGHT_RADAR_LABEL_TILE_URL', 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'),
-                    'attribution' => 'Labels © Esri',
-                    'max_zoom' => 18,
-                ],
             ],
         ],
     ],

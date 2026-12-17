@@ -62,9 +62,10 @@ A feature is never labelled **WORKING** merely because a route or a table exists
 | Item | Observed value |
 | --- | --- |
 | Framework | Laravel 12.70.2 (`composer.json`, `php artisan --version`) |
-| PHP | 8.2.12 local CLI; `composer.json` requires `^8.3` (mismatch, see technical debt) |
-| Database | MariaDB via XAMPP, database `atutu` — **187 tables** at end of Phase 1 (trade order tables added) |
-| Test database | SQLite `:memory:` (`phpunit.xml`); MariaDB lane in `phpunit.mysql.xml` |
+| PHP | 8.4.27 on `PATH` (winget) and 8.5.12 at `C:\xampp\php\php.exe`; `composer.json` requires `^8.3` and `.github/workflows/ci.yml` pins 8.4. The older "local CLI is 8.2.12" note was stale — see TD-39 for the 8.4/8.5 spread that is left |
+| Database | MariaDB via XAMPP — `atutu` has 370 tables and `atutu_business` 101 (471 in the baseline snapshot), and since 2026-11-23 both carry the **complete** migration set (`migrate:status` reports nothing pending). The "187 tables" figure some older pages still carry was the Phase 1 platform half |
+| Test database | SQLite `:memory:` (`phpunit.xml`); MariaDB lane in `phpunit.mysql.xml` — it needs two empty scratch schemas, so run `bash scripts/ci/reset-mysql-test-databases.sh` before it and never a bare `artisan test -c phpunit.mysql.xml` |
+| Gate runner | `bash scripts/ci/run-all.sh` (`--full`, `--mysql`, `--rebuild`, `--everything`) — the local equivalent of `.github/workflows/ci.yml`, which cannot run here because the repository has no remote. The fast set is four gates: destructive-migration guard, applied-migration immutability (`scripts/ci/check-migration-immutability.php` against `docs/atutu/schema-baseline/applied-migrations.json`, TD-41), OpenAPI contract, Pint |
 | Queue / cache (local) | `sync` / `file`; `.env.example` targets Redis |
 | Realtime | Laravel Reverb 1.12, proxied at `/app/` |
 | API auth | Sanctum bearer tokens, 12-hour expiry |

@@ -17,6 +17,7 @@ use App\Modules\Wallet\Models\Wallet;
 use App\Modules\Wallet\Models\WalletTransaction;
 use App\Modules\Wallet\Services\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -432,6 +433,65 @@ class CinemaModuleTest extends TestCase
             ->assertJsonPath('data.refund_total', 0);
     }
 
+    /**
+     * A cancelled screening closes the whole waitlist with one sentence, so the
+     * closure is one bulk write; the entry that already bought its seat is left
+     * alone because its order carries the news.
+     */
+    public function test_cancelling_a_showtime_closes_the_waitlist_in_one_write(): void
+    {
+        $provider = User::factory()->create();
+        [, $movie, $showtime] = $this->cinemaSetup(['total_seats' => 1], $provider);
+
+        $waiting = User::factory()->create();
+        $notified = User::factory()->create();
+        $converted = User::factory()->create();
+
+        foreach ([[$waiting, CinemaWaitlistEntry::STATUS_WAITING], [$notified, CinemaWaitlistEntry::STATUS_NOTIFIED], [$converted, CinemaWaitlistEntry::STATUS_CONVERTED]] as [$user, $status]) {
+            CinemaWaitlistEntry::query()->create([
+                'user_id' => $user->id,
+                'cinema_showtime_id' => $showtime->id,
+                'quantity' => 1,
+                'status' => $status,
+            ]);
+        }
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        app(CinemaTicketingService::class)->cancelShowtime($showtime, $provider, 'Projector failure');
+
+        $bulkWrites = array_filter(
+            DB::getQueryLog(),
+            fn (array $log): bool => str_contains(mb_strtolower($log['query']), 'insert or ignore')
+                && str_contains(mb_strtolower($log['query']), 'user_notifications'),
+        );
+
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+
+        $this->assertCount(1, $bulkWrites);
+
+        $this->assertSame(CinemaWaitlistEntry::STATUS_CANCELLED, CinemaWaitlistEntry::query()
+            ->where('user_id', $waiting->id)
+            ->value('status'));
+        $this->assertSame(CinemaWaitlistEntry::STATUS_CANCELLED, CinemaWaitlistEntry::query()
+            ->where('user_id', $notified->id)
+            ->value('status'));
+        $this->assertSame(CinemaWaitlistEntry::STATUS_CONVERTED, CinemaWaitlistEntry::query()
+            ->where('user_id', $converted->id)
+            ->value('status'));
+
+        $alerts = UserNotification::query()->where('type', 'cinema.waitlist_cancelled')->get();
+
+        $this->assertCount(2, $alerts);
+        $this->assertStringContainsString($movie->title, (string) $alerts->first()->body);
+        $this->assertSame(
+            [$waiting->id, $notified->id],
+            $alerts->pluck('user_id')->sort()->values()->all(),
+        );
+    }
+
     public function test_provider_check_in_flow_and_authorization(): void
     {
         $provider = User::factory()->create();
@@ -581,7 +641,15 @@ class CinemaModuleTest extends TestCase
 
         $this->actingAs($admin);
 
-        $this->get(route('admin.cinema.index'))->assertOk();
+        $this->get(route('admin.cinema.index'))
+            ->assertOk()
+            ->assertSee('Cinema sections', false);
+
+        foreach (['venues', 'movies', 'showtimes', 'sales', 'tickets'] as $tab) {
+            $this->get(route('admin.cinema.'.$tab))
+                ->assertOk()
+                ->assertSee('Cinema sections', false);
+        }
 
         $this->post(route('admin.cinema.venues.store'), [
             'name' => 'Downtown Cineplex',

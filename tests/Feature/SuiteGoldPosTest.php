@@ -470,6 +470,52 @@ class SuiteGoldPosTest extends TestCase
         $this->assertSame(1_200_000, $screen['card']['sell']['rows'][0]['sell']['price_per_kyattha']);
     }
 
+    /**
+     * The desk's Lists row hands a saved view back to the ticket book, so the
+     * view has to narrow the rows and lead their order — a list that only looks
+     * saved is a list a counter stops trusting the second time it is opened.
+     */
+    public function test_a_saved_list_narrows_and_orders_the_ticket_book(): void
+    {
+        [, $owner] = $this->shop();
+        Sanctum::actingAs($owner);
+        $this->publishRates();
+
+        $lot = $this->buyLot('Suspended necklace', '1.0000');
+
+        $this->postJson($this->gold('tickets'), [
+            'kind' => 'sell',
+            'payment_method' => 'cash',
+            'lines' => [['lot_id' => $lot['id'], 'quantity' => '0.5000']],
+        ])->assertCreated();
+
+        $buys = $this->postJson('/api/v1/suite/views', [
+            'subject' => 'gold_ticket',
+            'name' => 'Only what came in',
+            'filters' => [['field' => 'kind', 'op' => 'eq', 'value' => 'buy']],
+        ])->assertCreated()->json('data.view.id');
+
+        $listed = $this->getJson($this->gold('tickets?view='.$buys))->assertOk()->json('data');
+
+        $this->assertSame(['buy'], array_column($listed, 'kind'));
+
+        $byNumber = $this->postJson('/api/v1/suite/views', [
+            'subject' => 'gold_ticket',
+            'name' => 'Oldest slip first',
+            'sort_by' => 'number',
+            'sort_dir' => 'asc',
+        ])->assertCreated()->json('data.view.id');
+
+        $ordered = $this->getJson($this->gold('tickets?view='.$byNumber))->assertOk()->json('data');
+
+        // Without the view the counter's own habit answers: newest slip first.
+        $this->assertSame(['GT-0001', 'GT-0002'], array_column($ordered, 'number'));
+        $this->assertSame(
+            ['GT-0002', 'GT-0001'],
+            array_column($this->getJson($this->gold('tickets'))->assertOk()->json('data'), 'number'),
+        );
+    }
+
     private function publishRates(\DateTimeInterface|string|null $on = null): void
     {
         $date = $on instanceof \DateTimeInterface ? $on->format('Y-m-d') : (string) $on;

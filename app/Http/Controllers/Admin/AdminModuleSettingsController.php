@@ -20,6 +20,7 @@ class AdminModuleSettingsController extends Controller
         'conversations' => 'Conversations',
         'devices' => 'Devices',
         'donations' => 'Donations',
+        'harvest' => 'Internet harvest',
         'hireme' => 'HireMe',
         'learning' => 'Learning',
         'locations' => 'Locations',

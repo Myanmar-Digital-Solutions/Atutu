@@ -14,19 +14,19 @@ use App\Modules\People\Services\LeaveService;
 use App\Modules\Security\Services\AuditLogger;
 use App\Modules\Shared\Http\Controllers\Controller;
 use App\Modules\Suite\Models\SuiteMember;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteAccess;
 use App\Modules\Suite\Support\SuiteApps;
 use App\Modules\Suite\Support\SuiteContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class PeopleController extends Controller
 {
-    public function dashboard(SuiteContext $context, AttendanceService $attendance): JsonResponse
+    public function dashboard(SuiteContext $context, AttendanceService $attendance, LeaveService $leaves): JsonResponse
     {
         $employee = $this->ownEmployee($context);
         $canView = $this->allowed($context, 'employees.view');
@@ -35,6 +35,7 @@ class PeopleController extends Controller
         $tz = $attendance->timezone($context);
         $today = $attendance->today($context);
         $day = $canViewAttendance ? $attendance->day($context, $today) : null;
+        $onLeave = $leaves->approvedOn($today);
 
         return $this->reply([
             'employee' => $employee ? $this->employeePayload($employee) : null,
@@ -47,7 +48,8 @@ class PeopleController extends Controller
             'checked_in' => $employee ? AttendanceRecord::query()->where('employee_profile_id', $employee->id)->whereNull('checked_out_at')->exists() : false,
             'summary' => $canView ? [
                 'headcount' => EmployeeProfile::query()->where('status', EmployeeProfile::STATUS_ACTIVE)->count(),
-                'on_leave' => LeaveRequest::query()->where('status', 'approved')->whereDate('from_date', '<=', $today)->whereDate('to_date', '>=', $today)->distinct()->count('employee_profile_id'),
+                'on_leave' => $onLeave['count'],
+                'on_leave_window' => $onLeave['predicate'],
                 'pending_leave' => $canReview ? LeaveRequest::query()->where('status', 'pending')->count() : null,
             ] : null,
             'attendance' => $day ? ['date' => $day['date'], 'settings' => $day['settings'], 'timezone' => $tz, 'counts' => $day['counts']] : null,
@@ -112,7 +114,7 @@ class PeopleController extends Controller
             ]);
         }
 
-        $rows = $query->simplePaginate(50);
+        $rows = $query->simplePaginate(100);
 
         return $this->reply([
             'employees' => collect($rows->items())->map(fn ($row) => $this->employeePayload($row)),
@@ -162,7 +164,7 @@ class PeopleController extends Controller
         $this->requirePermission($context, 'employees.manage');
         $data = $request->validate($this->employeeRules($context));
         unset($data['status']);
-        $employee = DB::transaction(function () use ($context, $data) {
+        $employee = BusinessSchema::transaction(function () use ($context, $data) {
             $member = SuiteMember::query()->where('workspace_id', $context->id())->whereKey($data['member_id'])->lockForUpdate()->firstOrFail();
             if ($member->status !== SuiteMember::STATUS_ACTIVE) {
                 throw ValidationException::withMessages(['member_id' => ['Choose an active workspace member.']]);
@@ -249,7 +251,7 @@ class PeopleController extends Controller
             ->where('employee_profile_id', $employee?->id ?? 0)
             ->latest('checked_in_at')
             ->orderByDesc('id')
-            ->simplePaginate(50);
+            ->simplePaginate(100);
 
         return $this->reply([
             'mode' => 'self',
@@ -280,7 +282,7 @@ class PeopleController extends Controller
         ]);
         $employee = EmployeeProfile::query()->whereKey($data['employee_profile_id'])->firstOrFail();
 
-        $record = DB::transaction(fn () => $attendance->mark($context, $employee, $data));
+        $record = BusinessSchema::transaction(fn () => $attendance->mark($context, $employee, $data));
         $audit->log('people.attendance.marked', subject: $record, metadata: ['workspace_id' => $context->id(), 'employee_profile_id' => $employee->id]);
 
         return $this->reply(['record' => $this->attendancePayload($record->load('employee.user'))], 201);
@@ -292,7 +294,7 @@ class PeopleController extends Controller
         $data = $request->validate([
             'workday_start' => ['required', 'date_format:H:i'],
             'workday_hours' => ['required', 'integer', 'min:1', 'max:24'],
-            'late_grace_minutes' => ['required', 'integer', 'min:0', 'max:120'],
+            'late_grace_minutes' => ['required', 'integer', 'min:0', 'max:'.AttendanceService::MAX_GRACE_MINUTES],
         ]);
         $context->putSettings('people', $data);
         $audit->log('people.attendance.settings', subject: $context->workspace(), metadata: ['workspace_id' => $context->id()] + $data);
@@ -303,7 +305,7 @@ class PeopleController extends Controller
     public function checkIn(SuiteContext $context, AuditLogger $audit): JsonResponse
     {
         $employee = $this->activeEmployee($context);
-        $record = DB::transaction(function () use ($employee) {
+        $record = BusinessSchema::transaction(function () use ($employee) {
             $lockedEmployee = EmployeeProfile::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
             abort_unless($lockedEmployee->status === EmployeeProfile::STATUS_ACTIVE, 403, 'An active employee profile is required.');
             if (AttendanceRecord::query()->where('employee_profile_id', $employee->id)->whereNull('checked_out_at')->exists()) {
@@ -324,7 +326,7 @@ class PeopleController extends Controller
     public function checkOut(SuiteContext $context, AuditLogger $audit): JsonResponse
     {
         $employee = $this->activeEmployee($context);
-        $record = DB::transaction(function () use ($employee) {
+        $record = BusinessSchema::transaction(function () use ($employee) {
             $lockedEmployee = EmployeeProfile::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
             abort_unless($lockedEmployee->status === EmployeeProfile::STATUS_ACTIVE, 403, 'An active employee profile is required.');
             $record = AttendanceRecord::query()->where('employee_profile_id', $employee->id)->whereNull('checked_out_at')->first();
@@ -355,7 +357,7 @@ class PeopleController extends Controller
     {
         $this->requirePermission($context, 'leave.types.manage');
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:100', Rule::unique('hr_leave_types', 'name')->where('workspace_id', $context->id())],
+            'name' => ['required', 'string', 'max:100', Rule::unique('business.hr_leave_types', 'name')->where('workspace_id', $context->id())],
             'paid' => ['required', 'boolean'],
             'annual_allowance' => ['nullable', 'integer', 'min:0', 'max:366'],
         ]);
@@ -370,7 +372,7 @@ class PeopleController extends Controller
         $this->requirePermission($context, 'leave.types.manage');
         $row = LeaveType::query()->whereKey($type)->firstOrFail();
         $data = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:100', Rule::unique('hr_leave_types', 'name')->where('workspace_id', $context->id())->ignore($row->id)],
+            'name' => ['sometimes', 'required', 'string', 'max:100', Rule::unique('business.hr_leave_types', 'name')->where('workspace_id', $context->id())->ignore($row->id)],
             'paid' => ['sometimes', 'required', 'boolean'],
             'annual_allowance' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:366'],
             'is_active' => ['sometimes', 'required', 'boolean'],
@@ -397,7 +399,7 @@ class PeopleController extends Controller
             $query->where('status', $request->query('status'));
         }
         $audit->log('people.leave.view', subject: $context->workspace(), metadata: ['workspace_id' => $context->id(), 'team' => $canReview]);
-        $rows = $query->simplePaginate(50);
+        $rows = $query->simplePaginate(100);
 
         return $this->reply(['requests' => collect($rows->items())->map(fn ($row) => $this->leavePayload($row, $context)), 'page' => $rows->currentPage(), 'has_more' => $rows->hasMorePages()]);
     }
@@ -429,7 +431,7 @@ class PeopleController extends Controller
     {
         $employee = $this->activeEmployee($context);
         $data = $request->validate([
-            'leave_type_id' => ['required', 'integer', Rule::exists('hr_leave_types', 'id')->where('workspace_id', $context->id())->where('is_active', true)],
+            'leave_type_id' => ['required', 'integer', Rule::exists('business.hr_leave_types', 'id')->where('workspace_id', $context->id())->where('is_active', true)],
             'from_date' => ['required', 'date_format:Y-m-d'],
             'to_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:from_date'],
             'reason' => ['nullable', 'string', 'max:1000'],
@@ -441,7 +443,7 @@ class PeopleController extends Controller
         }
         $type = LeaveType::query()->whereKey($data['leave_type_id'])->firstOrFail();
 
-        $leave = DB::transaction(function () use ($employee, $data, $leaves, $type, $from, $to) {
+        $leave = BusinessSchema::transaction(function () use ($employee, $data, $leaves, $type, $from, $to) {
             $lockedEmployee = EmployeeProfile::query()->whereKey($employee->id)->lockForUpdate()->firstOrFail();
             abort_unless($lockedEmployee->status === EmployeeProfile::STATUS_ACTIVE, 403, 'An active employee profile is required.');
             $leaves->assertNoOverlap($lockedEmployee, $from, $to);
@@ -458,7 +460,7 @@ class PeopleController extends Controller
     {
         $this->requirePermission($context, 'leave.review');
         $data = $request->validate(['status' => ['required', Rule::in(['approved', 'rejected'])]]);
-        $row = DB::transaction(function () use ($context, $leave, $data, $leaves) {
+        $row = BusinessSchema::transaction(function () use ($context, $leave, $data, $leaves) {
             $row = LeaveRequest::query()->with('employee.user', 'type')->whereKey($leave)->lockForUpdate()->firstOrFail();
             abort_if((int) $row->employee->user_id === (int) $context->member()->user_id, 403, 'You cannot review your own request.');
             if ($row->status !== 'pending') {
@@ -489,7 +491,7 @@ class PeopleController extends Controller
                 'integer',
                 Rule::exists('suite_members', 'id')->where('workspace_id', $context->id())->where('status', SuiteMember::STATUS_ACTIVE),
             ]),
-            'employee_code' => ['nullable', 'string', 'max:40', Rule::unique('employee_profiles', 'employee_code')->where('workspace_id', $context->id())->ignore($existing?->id)],
+            'employee_code' => ['nullable', 'string', 'max:40', Rule::unique('business.employee_profiles', 'employee_code')->where('workspace_id', $context->id())->ignore($existing?->id)],
             'job_title' => ['nullable', 'string', 'max:120'],
             'job_grade' => ['nullable', 'string', 'max:40'],
             'local_name' => ['nullable', 'string', 'max:120'],
@@ -499,8 +501,8 @@ class PeopleController extends Controller
             'gender' => ['nullable', Rule::in(EmployeeProfile::GENDERS)],
             'home_address' => ['nullable', 'string', 'max:1000'],
             'nationality' => ['nullable', 'string', 'max:64'],
-            'department_id' => ['nullable', 'integer', Rule::exists('organization_departments', 'id')->where('workspace_id', $context->id())],
-            'branch_id' => ['nullable', 'integer', Rule::exists('organization_branches', 'id')->where('workspace_id', $context->id())],
+            'department_id' => ['nullable', 'integer', Rule::exists('business.organization_departments', 'id')->where('workspace_id', $context->id())],
+            'branch_id' => ['nullable', 'integer', Rule::exists('business.organization_branches', 'id')->where('workspace_id', $context->id())],
             'reports_to_member_id' => ['nullable', 'integer', Rule::exists('suite_members', 'id')->where('workspace_id', $context->id())],
             'employment_type' => [$existing ? 'sometimes' : 'required', Rule::in(EmployeeProfile::TYPES)],
             'hired_at' => ['nullable', 'date_format:Y-m-d'],

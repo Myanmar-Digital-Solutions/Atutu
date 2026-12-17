@@ -35,7 +35,7 @@ class AdminPublisherController extends Controller
             ))
             ->when($status !== 'all', fn ($query) => $query->where('status', $status))
             ->orderBy('name')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.shop.publishers.index', [

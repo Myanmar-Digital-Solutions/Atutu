@@ -13,9 +13,11 @@ use App\Modules\Awards\Models\AwardVote;
 use App\Modules\Awards\Services\NominationService;
 use App\Modules\Awards\Services\ResultService;
 use App\Modules\Bookings\Models\BookingEvent;
+use App\Modules\Security\Services\AuditLogger;
 use App\Modules\Shared\Http\Controllers\Controller;
 use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -35,6 +37,19 @@ use Illuminate\View\View;
 class AdminAwardsController extends Controller
 {
     use InteractsWithAdminPanel;
+
+    /**
+     * Every write this console makes is recorded with the operator, the row and the phase.
+     *
+     * A helper rather than seventeen method-injected parameters because the point is that none
+     * of them can be forgotten: a controller that has to remember to ask for the logger is one
+     * refactor away from a decision nobody can trace, which is exactly what an awards result
+     * cannot afford to be.
+     */
+    private function audit(Request $request, string $action, ?Model $subject = null, array $meta = []): void
+    {
+        app(AuditLogger::class)->log($action, $request->user(), $subject, $meta);
+    }
 
     public function index(Request $request): View
     {
@@ -59,7 +74,7 @@ class AdminAwardsController extends Controller
                 ->orWhere('slug', 'like', "%{$search}%"))
             ->latest('year')
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.awards.index', [
@@ -99,6 +114,8 @@ class AdminAwardsController extends Controller
             'timezone' => ($validated['timezone'] ?? null) ?: 'Asia/Yangon',
             'created_by' => $request->user()->id,
         ]);
+
+        $this->audit($request, 'admin.awards.edition_created', $edition, ['slug' => $edition->slug]);
 
         return redirect()
             ->route('admin.awards.editions.show', $edition)
@@ -186,6 +203,8 @@ class AdminAwardsController extends Controller
             'max_nominations_per_member' => (int) ($validated['max_nominations_per_member'] ?? 5),
         ]);
 
+        $this->audit($request, 'admin.awards.edition_updated', $edition);
+
         return back()->with('status', 'Ceremony details saved.');
     }
 
@@ -224,12 +243,16 @@ class AdminAwardsController extends Controller
         if ($target === AwardEdition::STATUS_REVEALED) {
             $opened = app(ResultService::class)->revealEdition($edition, $request->user());
 
+            $this->audit($request, 'admin.awards.nomination_opened', $edition, ['rounds' => $opened ?? 0]);
+
             return back()->with('status', $opened > 0
                 ? "{$opened} sealed result".($opened === 1 ? '' : 's').' published to the public.'
                 : 'Nothing to reveal yet — seal a category first.');
         }
 
         $edition->forceFill(['status' => $target])->save();
+
+        $this->audit($request, 'admin.awards.edition_status', $edition, ['status' => $target]);
 
         return back()->with('status', 'Ceremony is now '.str_replace('_', ' ', $target).'.');
     }
@@ -268,6 +291,8 @@ class AdminAwardsController extends Controller
             'voting_ends_at' => $round->ends_at,
         ])->save();
 
+        $this->audit($request, 'admin.awards.ballot_opened', $round, ['edition' => $edition->id]);
+
         return back()->with('status', 'Ballot open in “'.$round->name.'”. Fans can vote from the Awards screen now.');
     }
 
@@ -293,6 +318,8 @@ class AdminAwardsController extends Controller
             default => ['status' => $validated['status']],
         })->save();
 
+        $this->audit($request, 'admin.awards.round_status', $round, ['status' => $validated['status']]);
+
         return back()->with('status', 'Round “'.$round->name.'” is '.$validated['status'].'.');
     }
 
@@ -312,13 +339,15 @@ class AdminAwardsController extends Controller
             'status' => ['nullable', Rule::in(AwardCategory::STATUSES)],
         ]);
 
-        AwardCategory::query()->create($validated + [
+        $category = AwardCategory::query()->create($validated + [
             'award_edition_id' => $edition->id,
             'position' => $this->nextPosition('award_categories', ['award_edition_id' => $edition->id]) + 1,
             'jury_weight_bps' => (int) ($validated['jury_weight_bps'] ?? 0),
             'max_nominees' => (int) ($validated['max_nominees'] ?? 10),
             'status' => $validated['status'] ?? AwardCategory::STATUS_PUBLISHED,
         ]);
+
+        $this->audit($request, 'admin.awards.category_created', $category, ['edition' => $edition->id]);
 
         return back()->with('status', 'Award added to the ceremony.');
     }
@@ -343,6 +372,8 @@ class AdminAwardsController extends Controller
             'position' => (int) ($validated['position'] ?? $category->position),
         ]);
 
+        $this->audit($request, 'admin.awards.category_updated', $category);
+
         return back()->with('status', 'Award saved.');
     }
 
@@ -356,7 +387,10 @@ class AdminAwardsController extends Controller
             return back()->withErrors(['category' => 'This award already has sealed results. Reveal or re-seal it instead of deleting.']);
         }
 
+        $deleted_category = $category->id;
         $category->delete();
+
+        $this->audit($request, 'admin.awards.category_deleted', null, ['award_category_id' => $deleted_category]);
 
         return redirect()
             ->route('admin.awards.editions.show', $edition)
@@ -382,10 +416,12 @@ class AdminAwardsController extends Controller
             return back()->withErrors(['nominee' => 'This award takes '.$category->max_nominees.' nominees at most — withdraw one first.']);
         }
 
-        AwardNominee::query()->create($validated + [
+        $nominee = AwardNominee::query()->create($validated + [
             'award_category_id' => $category->id,
             'position' => $this->nextPosition('award_nominees', ['award_category_id' => $category->id]) + 1,
         ]);
+
+        $this->audit($request, 'admin.awards.nominee_created', $nominee, ['category' => $category->id]);
 
         return back()->with('status', 'Nominee added.');
     }
@@ -414,6 +450,8 @@ class AdminAwardsController extends Controller
 
         $nominee->update($validated + ['position' => (int) ($validated['position'] ?? $nominee->position)]);
 
+        $this->audit($request, 'admin.awards.nominee_updated', $nominee, ['status' => $validated['status']]);
+
         return back()->with('status', 'Nominee saved.');
     }
 
@@ -425,6 +463,8 @@ class AdminAwardsController extends Controller
         $this->authorizeAdmin($request);
 
         $nominations->shortlist($nominee);
+
+        $this->audit($request, 'admin.awards.nominee_shortlisted', $nominee);
 
         return back()->with('status', $nominee->name.' is on the shortlist.');
     }
@@ -438,7 +478,13 @@ class AdminAwardsController extends Controller
         }
 
         $category = $nominee->award_category_id;
+        $name = $nominee->name;
         $nominee->delete();
+
+        $this->audit($request, 'admin.awards.nominee_deleted', null, [
+            'award_category_id' => $category,
+            'name' => $name,
+        ]);
 
         return redirect()
             ->route('admin.awards.editions.show', AwardCategory::query()->findOrFail($category)->award_edition_id)
@@ -480,6 +526,12 @@ class AdminAwardsController extends Controller
 
         $nominee->forceFill(['jury_score' => $this->juryAverage($nominee)])->save();
 
+        $this->audit($request, 'admin.awards.jury_score_recorded', $nominee, [
+            'round' => $round->id,
+            'juror' => (int) $validated['juror_id'],
+            'score' => (float) $validated['score'],
+        ]);
+
         return back()->with('status', 'Jury mark recorded for '.$nominee->name.'.');
     }
 
@@ -492,6 +544,8 @@ class AdminAwardsController extends Controller
 
         $sealed = $results->seal($category, null, $request->user());
 
+        $this->audit($request, 'admin.awards.category_sealed', $category, ['placements' => $sealed->count()]);
+
         return back()->with('status', 'Sealed '.$sealed->count().' placements for '.$category->name.'. Nobody can see them until you reveal.');
     }
 
@@ -501,6 +555,8 @@ class AdminAwardsController extends Controller
 
         $results->reveal($result, $request->user());
 
+        $this->audit($request, 'admin.awards.result_revealed', $result);
+
         return back()->with('status', 'Result published.');
     }
 
@@ -509,6 +565,8 @@ class AdminAwardsController extends Controller
         $this->authorizeAdmin($request);
 
         $count = $results->revealEdition($edition, $request->user());
+
+        $this->audit($request, 'admin.awards.edition_revealed', $edition, ['revealed' => $count]);
 
         return back()->with('status', $count > 0
             ? "{$count} result".($count === 1 ? '' : 's').' published — the ceremony is revealed.'
@@ -532,6 +590,8 @@ class AdminAwardsController extends Controller
         if ($split['collected'] === 0) {
             return back()->with('status', 'No boosted-vote revenue to settle.');
         }
+
+        $this->audit($request, 'admin.awards.edition_settled', $edition, $split);
 
         return back()->with('status', $split['organizer'] > 0
             ? 'Settled '.$split['collected'].' '.$currency.': '.number_format($split['organizer']).' to the organizer, '.number_format($split['platform']).' platform fee.'

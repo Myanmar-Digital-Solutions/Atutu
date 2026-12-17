@@ -27,7 +27,7 @@ use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class MomentController extends Controller
 {
@@ -378,14 +378,14 @@ class MomentController extends Controller
         MomentMediaModel $media,
         MomentVisibility $visibility,
         MomentMedia $storage,
-    ): StreamedResponse {
+    ): BinaryFileResponse {
         $moment = $media->moment;
 
         if ($moment === null || ! $visibility->canView($moment, $request->user())) {
             abort(404);
         }
 
-        $response = $storage->response($media->path);
+        $response = $storage->response($media->path, $media->mime);
 
         abort_if($response === null, 404);
 

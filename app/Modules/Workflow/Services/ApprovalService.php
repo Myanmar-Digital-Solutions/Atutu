@@ -4,6 +4,7 @@ namespace App\Modules\Workflow\Services;
 
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteApps;
 use App\Modules\Workflow\Models\Approval;
 use App\Modules\Workflow\Models\ApprovalAction;
@@ -38,7 +39,7 @@ class ApprovalService
             throw ValidationException::withMessages(['steps' => ['An approval needs at least one step.']]);
         }
 
-        return \Illuminate\Support\Facades\DB::transaction(function () use ($workspace, $app, $subjectType, $subjectId, $title, $stepDefinitions, $requester): Approval {
+        return BusinessSchema::transaction(function () use ($workspace, $app, $subjectType, $subjectId, $title, $stepDefinitions, $requester): Approval {
             $approval = Approval::query()->create([
                 'app' => $app,
                 'subject_type' => $subjectType,

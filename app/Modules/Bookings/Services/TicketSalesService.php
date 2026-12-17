@@ -6,6 +6,7 @@ use App\Modules\Bookings\Models\BookingEvent;
 use App\Modules\Bookings\Models\BookingTicket;
 use App\Modules\Bookings\Models\BookingTicketOrder;
 use App\Modules\Bookings\Models\BookingTicketType;
+use App\Modules\MiniApps\Platform\PlatformEventBus;
 use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Users\Models\User;
 use App\Modules\Wallet\Models\WalletTransaction;
@@ -21,6 +22,7 @@ class TicketSalesService
     public function __construct(
         private readonly WalletService $wallets,
         private readonly NotificationService $notifications,
+        private readonly PlatformEventBus $events,
     ) {}
 
     /**
@@ -273,6 +275,8 @@ class TicketSalesService
             ['order_id' => $order->id, 'reference' => $order->reference],
         );
 
+        $this->publish($order, 'events.ticket.purchased', $buyer);
+
         return $order;
     }
 
@@ -343,7 +347,29 @@ class TicketSalesService
             ['order_id' => $cancelled->id, 'refund_amount' => (int) $cancelled->refund_amount],
         );
 
+        $this->publish($cancelled, 'events.ticket.cancelled', $actor);
+
         return $cancelled;
+    }
+
+    /**
+     * Tell the platform what just happened to this order. Trip Alerts is the app
+     * that turns a dated place into a journey, so it reads this instead of every
+     * ticket flow having to know about it.
+     */
+    private function publish(BookingTicketOrder $order, string $fact, ?User $actor): void
+    {
+        $this->events->publish($fact, [
+            'order_id' => (int) $order->id,
+            'event_id' => (int) $order->booking_event_id,
+            'buyer_id' => (int) $order->user_id,
+            'reference' => $order->reference,
+            'status' => $order->status,
+            'quantity' => $order->quantity(),
+            'total' => (int) $order->total,
+            'currency' => $order->currency,
+            'starts_at' => optional($order->event?->starts_at)->toIso8601String(),
+        ], $actor, 'events');
     }
 
     public function checkIn(BookingEvent $event, string $code, User $actor): BookingTicket

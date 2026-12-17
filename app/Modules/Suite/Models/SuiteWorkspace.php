@@ -3,6 +3,7 @@
 namespace App\Modules\Suite\Models;
 
 use App\Modules\MiniApps\Models\Business;
+use App\Modules\Shared\Models\Concerns\KeepsPlatformConnection;
 use App\Modules\Shop\Models\Vendor;
 use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,9 +20,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class SuiteWorkspace extends Model
 {
+    use KeepsPlatformConnection;
+
     public const STATUS_ACTIVE = 'active';
 
     public const STATUS_SUSPENDED = 'suspended';
+
+    /**
+     * What the platform may hold a workspace at. A workspace recorded as suspended
+     * is refused by both suite gates, so the switch on the operator console is the
+     * merchant's lock-out and not a label.
+     *
+     * @var list<string>
+     */
+    public const STATUSES = [self::STATUS_ACTIVE, self::STATUS_SUSPENDED];
 
     public const CATEGORIES = [
         'retail', 'wholesale', 'food', 'services', 'manufacturing', 'logistics',
@@ -99,6 +111,15 @@ class SuiteWorkspace extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_ACTIVE);
+    }
+
+    /**
+     * Only an explicit suspension locks the tenant: a row written without a status,
+     * which is what the backfill and the fixtures leave, is a workspace in business.
+     */
+    public function isSuspended(): bool
+    {
+        return $this->status === self::STATUS_SUSPENDED;
     }
 
     public function fiscalYearStartMonth(): int

@@ -126,7 +126,9 @@ was red, which meant it no longer signalled new regressions.
 `/trade/orders/{order}/reviews` and `/trade/reviews/{review}/reply`. `ApiDocsTest` is green
 (4 tests, 19 assertions) and runs in CI.
 
-**Remaining:** route churn is still manual — a pre-commit check would catch it earlier.
+**Remaining:** route churn is still manual — a pre-commit check would catch it earlier. The
+prediction came true on 2026-11-23: `POST /api/v1/prices/scan` (the Prices AI scanner) shipped
+undocumented and the gate was red again until it was described in `docs/openapi.yaml`.
 
 ### TD-08 · Payments and biller are mock-only with no inbound webhooks
 
@@ -211,8 +213,8 @@ are few), then UI dictionaries. No UI rewrite required.
 | ID | Debt | Evidence | Remediation | Cost |
 | --- | --- | --- | --- | --- |
 | TD-15 | Monolithic 1.1 MB `app.js` | 24,722 lines, 309 API calls, 207 view branches, no modules | Introduce ES modules per view group; no framework change | L |
-| TD-16 | SQLite-only test lane | `phpunit.xml` uses `:memory:`; masked TD-01 | Second suite against MariaDB for migrations + ledger | M |
-| TD-17 | No CI/CD | no pipeline config | GitHub Actions: tests, Pint, OpenAPI gate, MySQL migration lane | M |
+| TD-16 | SQLite-only test lane — closed on the engine half | `phpunit.mysql.xml` runs against both scratch schemas (`scripts/ci/reset-mysql-test-databases.sh`) and measured 61 → **0** MySQL-only defects on 2026-11-23 (2,625 passed / 5 failed / 2 skipped in 1,990 s). The five left fail identically on SQLite: Harvest, Go cockpit and income-catalogue work other agents had mid-flight, not engine divergence | Apply the 5 pending migrations to live `atutu`; the three feature owners settle their own assertions | S |
+| TD-17 | No CI/CD — workflow authored, unobservable | `.github/workflows/ci.yml` (Pint, schema, contract, SQLite, MariaDB) exists as of 2026-11-23; the repo has no git remote so no run has ever executed | Push to a host and confirm the five jobs; until then `scripts/ci/run-all.sh` is the gate | S |
 | TD-18 | No static analysis | none observed | PHPStan level 5+ incremental on new code | M |
 | TD-19 | 11-minute test suite | 683 s | Parallel test runner; split integration vs unit | S |
 | TD-20 | Fire-and-forget events | no outbox table; broadcasts/webhooks best-effort | `outbox_events` + relay worker | L |
@@ -231,11 +233,12 @@ are few), then UI dictionaries. No UI rewrite required.
 | TD-33 | Commerce and Trade never exercised with data | 0 orders, 0 Trade rows | Seeded end-to-end scenario + smoke test | M |
 | TD-34 | Merchant portal is 9 routes | no crew, KYB, campaigns, offer editing | Phase 6/10/11 follow-ups | L |
 | TD-35 | `adjustments` contra account at −853M | migration seed | Document as seed, never present unlabelled | S |
-| TD-36 | Stale docs | `STATE.md` says Trade v2 design-only (runtime exists); old audit says 1,344 routes | Rewrite STATE.md against this audit | S |
-| TD-37 | Migration drift observed | six migrations flipped Pending→Ran mid-audit | `migrate:fresh --seed` reproducibility gate | S |
+| TD-36 | Stale docs | `STATE.md` says Trade v2 design-only (runtime exists); old audit says 1,344 routes; its Phase 1 block claimed an 187-table baseline, a green reproducibility gate and a `ci.yml` that was not in the tree — corrected 2026-11-23 | Rewrite STATE.md against this audit | S |
+| TD-37 | Reproducibility gate real; live schema now current | The gate could never pass: `schema:baseline` dumped the default connection only, so the suite tables were absent from the snapshot (471 tables now, 370 + 101). Rebuild compares clean after the 2026-11-23 regeneration from a scratch database. The same day the 5 pending migrations plus the `award_votes` rescope below (6 in all) were applied to live `atutu` + `atutu_business` after full `mysqldump` backups, so production now matches the reviewed migration set. `schema:baseline --check` **against live** still reports 62 index *names* that differ (`…_index` on a fresh build, `…_foreign` where the FK auto-created the backing index years ago) plus 3 redundant indexes live carries — same columns, same coverage. Compare a scratch rebuild, not a long-lived database | Decide whether to rename the 62 indexes for cosmetics (each rename is an `ALTER TABLE` on a live table) or record the naming rule and leave them | S |
 | TD-38 | No deprecation policy | OpenAPI has none | Add policy + `Deprecation`/`Sunset` headers | S |
-| TD-39 | PHP version mismatch | `composer.json` requires `^8.3`, local runtime 8.2.12 | Align dev image to 8.3 | S |
+| TD-39 | PHP version mismatch — resolved on the CLI | `composer.json` requires `^8.3`. The shell `php` is 8.4.27 (winget), `C:\xampp\php\php.exe` 8.5.12, and `.github/workflows/ci.yml` pins 8.4. Nothing runs 8.2 any more, so the old "local 8.2.12" note was stale. What is left is the spread between the Apache runtime (8.5) and CI (8.4) | Pin the XAMPP Apache module to the same 8.4 CI exercises, or raise CI to 8.5 and record which one is authoritative | S |
 | TD-40 | Orphan tables with no writer | `app_banners`, `app_slots`, `trade_units`, `trade_incoterms`, `trade_currencies`, `market_settings` | Confirm writer or label DESIGN-ONLY | S |
+| TD-41 | Migrations were edited after they had run — gate now blocks it | `migrations` stores a file *name*, so an edited migration is never replayed and the database quietly keeps the old shape. Found while bringing live up to date 2026-11-23: `award_votes_idempotency_unique` was still `(idempotency_key)` although `2027_03_09_000002` had declared `(user_id, idempotency_key)` for weeks — a second member reusing a client-invented key took a duplicate-key error on a vote the code says is legal. `2027_05_10_000001_rescope_award_vote_idempotency_unique_to_member.php` rebuilt it on live (174 rows intact), and `scripts/ci/check-migration-immutability.php` + `docs/atutu/schema-baseline/applied-migrations.json` now fail CI when a recorded migration's statements change; adding a new migration is always allowed, `--record` re-baselines deliberately | Anyone tempted to re-edit `2027_03_09_000002`: write the follow-up migration instead. Nothing forces the gate on hosts that ignore `ci.yml`, so the manifest hash is the only memory that an applied file changed | S |
 
 ---
 

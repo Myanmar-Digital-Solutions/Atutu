@@ -2,6 +2,7 @@
 
 namespace App\Modules\Suite\Models;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -51,6 +52,8 @@ class CustomField extends Model
 
     /** Longest stored answer; the type decides the shape, this decides the size. */
     public const MAX_VALUE_LENGTH = 2000;
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'suite_custom_fields';
 

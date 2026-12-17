@@ -228,6 +228,24 @@ class MiniAppsTest extends TestCase
             ->assertJsonPath('data.1.business_count', 0);
     }
 
+    public function test_the_area_directory_is_not_served_stale_after_a_listing_or_area_changes(): void
+    {
+        $downtown = $this->area('downtown');
+        $business = $this->business(['area_id' => $downtown->id]);
+
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson('/api/v1/areas')->assertJsonPath('data.0.business_count', 1);
+
+        $business->forceFill(['is_active' => false])->save();
+
+        $this->getJson('/api/v1/areas')->assertJsonPath('data.0.business_count', 0);
+
+        $downtown->forceFill(['name' => 'Downtown Yangon'])->save();
+
+        $this->getJson('/api/v1/areas')->assertJsonPath('data.0.name', 'Downtown Yangon');
+    }
+
     public function test_nearby_sorts_by_distance_and_respects_the_radius(): void
     {
         $near = $this->business(['name' => 'Near Cafe', 'latitude' => 16.7750, 'longitude' => 96.1598]);

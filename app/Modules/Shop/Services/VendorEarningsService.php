@@ -17,6 +17,7 @@ class VendorEarningsService
         private readonly WalletService $wallets,
         private readonly NotificationService $notifications,
         private readonly RoyaltyService $royalties,
+        private readonly ResellerService $resellers,
     ) {}
 
     public function creditForOrder(Order $order): void
@@ -121,6 +122,10 @@ class VendorEarningsService
         }
 
         $this->royalties->creditForOrder($order);
+
+        // The commission was already carved out of each vendor payout above, so
+        // paying the reseller here releases money the shop never received.
+        $this->resellers->creditForOrder($order);
     }
 
     public function reverseForOrder(Order $order, string $reason): void

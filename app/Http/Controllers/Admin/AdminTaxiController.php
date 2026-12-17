@@ -93,7 +93,7 @@ class AdminTaxiController extends Controller
             })
             ->orderByRaw("case when status = 'pending' then 0 else 1 end")
             ->latest('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -130,7 +130,7 @@ class AdminTaxiController extends Controller
                 });
             })
             ->orderByDesc('rides_count')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -218,7 +218,7 @@ class AdminTaxiController extends Controller
         $invoices = (clone $base)
             ->with(['rider', 'driver.user'])
             ->latest('completed_at')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.taxi.invoices', compact('invoices', 'stats', 'search'));
@@ -332,7 +332,7 @@ class AdminTaxiController extends Controller
 
         $rides = $this->filteredRides($request)
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -445,7 +445,7 @@ class AdminTaxiController extends Controller
             ->when($state === 'hidden', fn ($query) => $query->where('is_active', false))
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [

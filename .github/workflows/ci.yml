@@ -1,0 +1,252 @@
+name: CI
+
+# One gate for all three layers, so a pull request cannot merge a schema, a
+# response shape or a screen that the next commit has to undo.
+#
+#   Backend  — migrations rebuild reproducibly and none of them deletes data.
+#   API      — every /api/v1 route is in the published OpenAPI contract.
+#   Web      — the Blade surfaces run on the same services the API does, so the
+#              feature suite that renders them is the SQLite and MariaDB lanes.
+#
+# PHP is pinned to 8.4: that is the runtime this repository is developed and
+# measured on. composer.json accepts ^8.3, but 8.3 is not exercised anywhere
+# yet, so declaring it here would light the gate red on arrival (TD-07). Run
+# `php -v` against the floor before switching the version.
+#
+# The MariaDB lane and the reproducibility gate both need a server. They get
+# one per job, and each writes only to its own scratch schemas.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The scratch schemas the lane is allowed to rebuild. Never a live name.
+  TEST_DATABASE: atutu_test
+  TEST_BUSINESS_DATABASE: atutu_business_test
+
+jobs:
+  style:
+    name: Style (Pint, enforced paths)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-php8.4-${{ hashFiles('composer.lock') }}
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      # A repo-wide pass is deliberately not claimed: the pre-Phase-1 tree is
+      # not clean under Pint, and a rule that fails everything proves nothing.
+      # Widen this list as each area is brought into shape.
+      - run: |
+          vendor/bin/pint --test \
+            app/Modules/Shared \
+            app/Modules/Security \
+            app/Modules/Wallet/Console \
+            app/Modules/Suite/Support \
+            scripts/ci \
+            tests/TestCase.php \
+            tests/Feature/ProductionGuardsTest.php \
+            tests/Feature/IdentitySafeguardsTest.php \
+            tests/Unit/DestructiveMigrationScannerTest.php \
+            tests/Unit/MigrationImmutabilityScannerTest.php
+
+  schema:
+    name: Backend — migrations additive and reproducible
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'true'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-php8.4-${{ hashFiles('composer.lock') }}
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Application environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          # .env.example aims the session, cache and queue at redis. Artisan runs
+          # outside phpunit too, so nothing may reach for a server this job
+          # does not start.
+          printf '\nSESSION_DRIVER=array\nCACHE_STORE=array\nQUEUE_CONNECTION=sync\n' >> .env
+
+      # TD-01: a migration that drops a column or a foreign key in up() is a
+      # data-loss event that the SQLite lane cannot see.
+      - name: Destructive migration guard
+        run: php scripts/ci/check-destructive-migrations.php
+
+      # TD-41: `migrations` records a file name, not its content, so editing a
+      # migration that already ran leaves that database holding a schema no file
+      # in the tree describes. The 2026-11-23 audit found live award_votes still
+      # unique on one column after 2027_03_09_000002 had declared two.
+      - name: Applied migrations are not edited
+        run: php scripts/ci/check-migration-immutability.php
+
+      # TD-37: the committed baseline is the schema a deployment gets. Rebuild
+      # it from an empty database and fail on any drift.
+      - name: Migration reproducibility
+        run: bash scripts/ci/verify-migrations.sh
+
+  api:
+    name: API — OpenAPI contract gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: sqlite3, pdo_sqlite
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-php8.4-${{ hashFiles('composer.lock') }}
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Application environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          # .env.example aims the session, cache and queue at redis. Artisan runs
+          # outside phpunit too, so nothing may reach for a server this job
+          # does not start.
+          printf '\nSESSION_DRIVER=array\nCACHE_STORE=array\nQUEUE_CONNECTION=sync\n' >> .env
+
+      # Every /api/v1 route and verb must appear in docs/openapi.yaml, each with
+      # a unique operationId. The suite is the gate — it fails on route churn.
+      - name: OpenAPI contract
+        run: php artisan test --filter ApiDocsTest
+
+  sqlite:
+    name: Web + API — feature suite (SQLite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: sqlite3, pdo_sqlite, bcmath, intl
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-php8.4-${{ hashFiles('composer.lock') }}
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Application environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          # .env.example aims the session, cache and queue at redis. Artisan runs
+          # outside phpunit too, so nothing may reach for a server this job
+          # does not start.
+          printf '\nSESSION_DRIVER=array\nCACHE_STORE=array\nQUEUE_CONNECTION=sync\n' >> .env
+
+      - name: Run
+        run: php artisan test
+
+  mariadb:
+    name: Backend — schema and ledger on MariaDB
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: [sqlite]
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'true'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: pdo_mysql, mysqli, bcmath, intl, zip
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-php8.4-${{ hashFiles('composer.lock') }}
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Application environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          # .env.example aims the session, cache and queue at redis. Artisan runs
+          # outside phpunit too, so nothing may reach for a server this job
+          # does not start.
+          printf '\nSESSION_DRIVER=array\nCACHE_STORE=array\nQUEUE_CONNECTION=sync\n' >> .env
+
+      - name: Empty the scratch schemas
+        run: bash scripts/ci/reset-mysql-test-databases.sh
+
+      # TD-16: SQLite makes dropForeign a no-op and skips generated columns,
+      # index-length limits and strict-mode rejections. This is the lane that
+      # sees what a deployment on MariaDB actually gets. The schemas must be
+      # empty first: migrate:fresh only resets the default connection, so suite
+      # tables left behind make every Feature test error out.
+      - name: Run
+        run: php artisan test -c phpunit.mysql.xml

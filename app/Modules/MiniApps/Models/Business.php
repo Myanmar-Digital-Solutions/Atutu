@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 
 class Business extends Model
 {
@@ -537,12 +538,37 @@ class Business extends Model
         return $this->belongsTo(Area::class);
     }
 
+    /**
+     * The cached area directory counts places and restaurants per township, so any
+     * change to a listing's area, category or visibility makes that count wrong.
+     */
+    protected static function booted(): void
+    {
+        $forget = fn () => Cache::forget(Area::CACHE_KEY);
+
+        static::saved($forget);
+        static::deleted($forget);
+    }
+
     public function promotions(): HasMany
     {
         return $this->hasMany(Promotion::class);
     }
 
+    /**
+     * The reviews a member is allowed to see and that count toward the rating.
+     * Every member-facing aggregate reads through here, so hiding a review is all
+     * moderation needs.
+     */
     public function reviews(): HasMany
+    {
+        return $this->allReviews()->where('is_hidden', false);
+    }
+
+    /**
+     * Everything a member has written, including what an admin pulled.
+     */
+    public function allReviews(): HasMany
     {
         return $this->hasMany(BusinessReview::class);
     }
@@ -1260,6 +1286,7 @@ class Business extends Model
 
             if ($this->isAllDayValue($part)) {
                 $slots[] = [0, 1440];
+
                 continue;
             }
 
@@ -1268,6 +1295,7 @@ class Business extends Model
                     ((int) $matches[1]) * 60 + (int) $matches[2],
                     ((int) $matches[3]) * 60 + (int) $matches[4],
                 );
+
                 continue;
             }
 

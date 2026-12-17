@@ -12,10 +12,10 @@ use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
 use App\Modules\Suite\Services\AutomationService;
 use App\Modules\Suite\Services\CustomFieldService;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteSubjects;
 use App\Modules\Wallet\Support\Money;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -239,7 +239,7 @@ class DealService
         // arguing afterwards.
         $this->gates->assert($workspace, $deal, $stage, $actor, $attributes);
 
-        $won = DB::transaction(function () use ($workspace, $deal, $actor, $attributes, $bill, $stage): Deal {
+        $won = BusinessSchema::transaction(function () use ($workspace, $deal, $actor, $attributes, $bill, $stage): Deal {
             $document = $bill ? $this->bill($workspace, $deal, $actor, $attributes) : null;
 
             $deal->forceFill([

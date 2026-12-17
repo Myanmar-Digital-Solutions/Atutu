@@ -10,6 +10,10 @@ use Illuminate\Database\Seeder;
  *
  * Source: https://yangonbusroute.com (community-maintained, retrieved 2026-11-04).
  * Lines with multiple variants are stored as separate rows.
+ *
+ * The fare is the YBS standard cash fare of 400 Ks for a ride on any line; a
+ * YPS card pays 350 Ks for the same ride. The route source does not publish a
+ * per-line fare, so every row carries the standard fare the guide quotes.
  */
 class BusRoutesSeeder extends Seeder
 {
@@ -160,17 +164,24 @@ class BusRoutesSeeder extends Seeder
         ];
 
         foreach ($routes as $position => [$line, $origin, $destination]) {
-            BusRoute::query()->updateOrCreate(
-                [
-                    'line_number' => $line,
-                    'origin' => $origin,
-                    'destination' => $destination,
-                ],
-                [
-                    'position' => $position,
-                    'is_active' => true,
-                ],
-            );
+            $route = BusRoute::query()->firstOrNew([
+                'line_number' => $line,
+                'origin' => $origin,
+                'destination' => $destination,
+            ]);
+
+            $route->fill([
+                'position' => $position,
+                'is_active' => true,
+            ]);
+
+            // A line whose fare an admin already set keeps it; only a line that
+            // has never carried a fare gets the standard one.
+            if ($route->fare === null || (int) $route->fare <= 0) {
+                $route->fare = 400;
+            }
+
+            $route->save();
         }
     }
 }

@@ -12,6 +12,7 @@ use App\Modules\Workflow\Models\WorkflowRun;
 use App\Modules\Workflow\Services\ApprovalService;
 use App\Modules\Workflow\Services\WorkflowRunner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class WorkflowApprovalTest extends TestCase
@@ -131,7 +132,7 @@ class WorkflowApprovalTest extends TestCase
             'subject_type' => 'lead',
             'subject_id' => $lead->id,
             'status' => Approval::STATUS_PENDING,
-        ]);
+        ], 'business');
     }
 
     public function test_an_approval_chain_advances_step_by_step(): void
@@ -159,7 +160,7 @@ class WorkflowApprovalTest extends TestCase
         try {
             $service->decide($approval, $this->agent, true);
             $this->fail('The requester approved their own request.');
-        } catch (\Illuminate\Validation\ValidationException) {
+        } catch (ValidationException) {
             $this->assertTrue(true);
         }
 

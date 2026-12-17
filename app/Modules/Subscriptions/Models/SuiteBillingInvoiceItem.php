@@ -2,11 +2,14 @@
 
 namespace App\Modules\Subscriptions\Models;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SuiteBillingInvoiceItem extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     protected $table = 'suite_billing_invoice_items';
 
     protected $fillable = [

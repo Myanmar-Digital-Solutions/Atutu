@@ -5,6 +5,7 @@ namespace App\Modules\GoldPos\Models;
 use App\Modules\Accounting\Models\Journal;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -27,6 +28,8 @@ class PawnPayment extends Model
     public const KINDS = [self::KIND_INTEREST, self::KIND_PRINCIPAL, self::KIND_RENEWAL_FEE];
 
     public const PAYMENT_METHODS = ['cash', 'bank', 'wallet', 'card'];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'gold_pos_pawn_payments';
 

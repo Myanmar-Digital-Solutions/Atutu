@@ -22,16 +22,16 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (! Schema::hasTable('accounting_documents')) {
+        if (! Schema::connection('business')->hasTable('accounting_documents')) {
             return;
         }
 
-        Schema::table('accounting_documents', function (Blueprint $table): void {
-            if (! Schema::hasColumn('accounting_documents', 'expected_on')) {
+        Schema::connection('business')->table('accounting_documents', function (Blueprint $table): void {
+            if (! Schema::connection('business')->hasColumn('accounting_documents', 'expected_on')) {
                 $table->date('expected_on')->nullable()->after('due_date');
             }
 
-            if (! Schema::hasColumn('accounting_documents', 'converted_from_document_id')) {
+            if (! Schema::connection('business')->hasColumn('accounting_documents', 'converted_from_document_id')) {
                 $table->foreignId('converted_from_document_id')
                     ->nullable()
                     ->after('reverses_document_id')
@@ -39,7 +39,7 @@ return new class extends Migration
                     ->nullOnDelete();
             }
 
-            if (! Schema::hasColumn('accounting_documents', 'converted_document_id')) {
+            if (! Schema::connection('business')->hasColumn('accounting_documents', 'converted_document_id')) {
                 $table->foreignId('converted_document_id')
                     ->nullable()
                     ->after('converted_from_document_id')
@@ -47,7 +47,7 @@ return new class extends Migration
                     ->nullOnDelete();
             }
 
-            if (! Schema::hasColumn('accounting_documents', 'converted_at')) {
+            if (! Schema::connection('business')->hasColumn('accounting_documents', 'converted_at')) {
                 $table->timestamp('converted_at')->nullable()->after('converted_document_id');
             }
         });
@@ -55,23 +55,23 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (! Schema::hasTable('accounting_documents')) {
+        if (! Schema::connection('business')->hasTable('accounting_documents')) {
             return;
         }
 
         // MySQL refuses to drop a column a foreign key still needs, so the
         // constraints go first and only then the columns.
         foreach (self::COLUMNS as $column => $name) {
-            if (Schema::hasColumn('accounting_documents', $column) && $this->hasForeignKey($name)) {
-                Schema::table('accounting_documents', function (Blueprint $table) use ($name): void {
+            if (Schema::connection('business')->hasColumn('accounting_documents', $column) && $this->hasForeignKey($name)) {
+                Schema::connection('business')->table('accounting_documents', function (Blueprint $table) use ($name): void {
                     $table->dropForeign($name);
                 });
             }
         }
 
-        Schema::table('accounting_documents', function (Blueprint $table): void {
+        Schema::connection('business')->table('accounting_documents', function (Blueprint $table): void {
             foreach ([...array_keys(self::COLUMNS), 'converted_at', 'expected_on'] as $column) {
-                if (Schema::hasColumn('accounting_documents', $column)) {
+                if (Schema::connection('business')->hasColumn('accounting_documents', $column)) {
                     $table->dropColumn($column);
                 }
             }

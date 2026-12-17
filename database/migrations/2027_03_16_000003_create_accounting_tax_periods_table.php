@@ -18,13 +18,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('accounting_tax_periods')) {
+        if (Schema::connection('business')->hasTable('accounting_tax_periods')) {
             return;
         }
 
-        Schema::create('accounting_tax_periods', function (Blueprint $table): void {
+        Schema::connection('business')->create('accounting_tax_periods', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->date('start_on');
             $table->date('end_on');
             $table->bigInteger('output_tax')->default(0);
@@ -37,17 +37,19 @@ return new class extends Migration
             $table->bigInteger('reported_tax')->nullable();
             $table->unsignedInteger('filings')->default(0);
             $table->string('notes', 500)->nullable();
-            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->foreignId('filed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('filed_by')->nullable();
             $table->timestamps();
 
             $table->unique(['workspace_id', 'start_on', 'end_on']);
             $table->index(['workspace_id', 'status', 'end_on']);
+            $table->index('filed_by');
+            $table->index('created_by');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('accounting_tax_periods');
+        Schema::connection('business')->dropIfExists('accounting_tax_periods');
     }
 };

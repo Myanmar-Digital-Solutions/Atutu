@@ -3,7 +3,6 @@
 namespace App\Modules\GoldPos\Services;
 
 use App\Modules\Accounting\Models\Party;
-use App\Modules\GoldPos\Models\Branch;
 use App\Modules\GoldPos\Models\Lot;
 use App\Modules\GoldPos\Models\Pawn;
 use App\Modules\GoldPos\Models\PawnPayment;
@@ -15,12 +14,12 @@ use App\Modules\GoldPos\Support\GoldUnits;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
 use App\Modules\Suite\Services\AutomationService;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteApps;
 use App\Modules\Suite\Support\SuiteContext;
 use App\Modules\Suite\Support\SuiteSubjects;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -129,7 +128,7 @@ class PawnService
             ]);
         }
 
-        $pawn = DB::transaction(function () use ($workspace, $branch, $party, $attributes, $weight, $fineness, $valuation, $principal, $method, $start, $terms, $actor): Pawn {
+        $pawn = BusinessSchema::transaction(function () use ($workspace, $branch, $party, $attributes, $weight, $fineness, $valuation, $principal, $method, $start, $terms, $actor): Pawn {
             $pawn = Pawn::query()->create([
                 'workspace_id' => $workspace->id,
                 'branch_id' => $branch->id,
@@ -216,7 +215,7 @@ class PawnService
 
         $method = $this->method((string) ($attributes['payment_method'] ?? 'cash'));
 
-        return DB::transaction(function () use ($workspace, $pawn, $kind, $amount, $on, $method, $attributes, $actor): PawnPayment {
+        return BusinessSchema::transaction(function () use ($workspace, $pawn, $kind, $amount, $on, $method, $attributes, $actor): PawnPayment {
             $payment = PawnPayment::query()->create([
                 'workspace_id' => $workspace->id,
                 'pawn_id' => $pawn->id,
@@ -355,7 +354,7 @@ class PawnService
         $card = $this->rates->priceFor($workspace, Rate::KIND_BUY, (int) $pawn->branch_id, (int) $pawn->fineness, $on);
         $stockValue = GoldUnits::value((int) $pawn->weight_ug, (int) $pawn->fineness, $card['price_per_kyattha'], $card['rate_fineness']);
 
-        return DB::transaction(function () use ($workspace, $pawn, $on, $stockValue, $reason, $actor): Pawn {
+        return BusinessSchema::transaction(function () use ($workspace, $pawn, $on, $stockValue, $reason, $actor): Pawn {
             // The piece was never the shop's, so it arrives on the shelf now, at
             // what it is worth to buy today — not at what was lent against it.
             $lot = $this->forgeLot($workspace, $pawn, $stockValue);
@@ -483,7 +482,7 @@ class PawnService
     /**
      * @param  array<string, mixed>  $filters
      */
-    public function list(SuiteWorkspace $workspace, array $filters = [], int $perPage = 30, int $page = 1): LengthAwarePaginator
+    public function list(SuiteWorkspace $workspace, array $filters = [], int $perPage = 100, int $page = 1): LengthAwarePaginator
     {
         $today = Carbon::today()->toDateString();
 

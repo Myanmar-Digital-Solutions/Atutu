@@ -43,6 +43,21 @@ class AwardNominee extends Model
     ];
 
     /**
+     * Fail closed. The column used to default to `shortlisted`, so a row created without a
+     * deliberate status landed straight on a public ballot — the exact outcome a review step
+     * exists to prevent. `nominated` means "on the record, off the ballot".
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => self::STATUS_NOMINATED,
+        'source' => self::SOURCE_ADMIN,
+        'votes_count' => 0,
+        'nominations_count' => 0,
+        'supports_count' => 0,
+    ];
+
+    /**
      * @var list<string>
      */
     protected $fillable = [
@@ -115,6 +130,17 @@ class AwardNominee extends Model
     public function supporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * The members who seconded this name. A unique index on (nominee, member) in this
+     * relation is what stopped one fan from adding unlimited support to one artist.
+     *
+     * @return HasMany<AwardApplicationSupport>
+     */
+    public function supports(): HasMany
+    {
+        return $this->hasMany(AwardApplicationSupport::class, 'award_nominee_id');
     }
 
     /** Who the award is actually about, when they hold an Atutu account. */

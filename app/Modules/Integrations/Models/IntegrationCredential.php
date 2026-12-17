@@ -2,11 +2,14 @@
 
 namespace App\Modules\Integrations\Models;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class IntegrationCredential extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     protected $table = 'integration_credentials';
 
     protected $fillable = [

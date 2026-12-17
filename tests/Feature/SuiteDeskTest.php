@@ -212,7 +212,7 @@ class SuiteDeskTest extends TestCase
         $ticketId = (int) $this->postJson($this->desk('tickets'), [
             'subject' => 'Only my shop can see this',
             'party_id' => $this->party('Golden Valley'),
-        ])->assertCreated()->json('data.ticket');
+        ])->assertCreated()->json('data.ticket')['id'];
 
         $threadId = (int) $this->postJson($this->desk('tickets/'.$ticketId.'/threads'), [
             'body' => 'Working on it.',

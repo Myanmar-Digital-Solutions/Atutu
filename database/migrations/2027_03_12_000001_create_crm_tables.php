@@ -17,13 +17,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('crm_pipelines')) {
+        if (Schema::connection('business')->hasTable('crm_pipelines')) {
             return;
         }
 
-        Schema::create('crm_pipelines', function (Blueprint $table): void {
+        Schema::connection('business')->create('crm_pipelines', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('name', 80);
             $table->string('description', 300)->nullable();
             $table->boolean('is_default')->default(false);
@@ -32,7 +32,7 @@ return new class extends Migration
             $table->unique(['workspace_id', 'name']);
         });
 
-        Schema::create('crm_stages', function (Blueprint $table): void {
+        Schema::connection('business')->create('crm_stages', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('pipeline_id')->constrained('crm_pipelines')->cascadeOnDelete();
             $table->string('name', 80);
@@ -46,9 +46,9 @@ return new class extends Migration
             $table->index(['pipeline_id', 'is_won', 'is_lost']);
         });
 
-        Schema::create('crm_leads', function (Blueprint $table): void {
+        Schema::connection('business')->create('crm_leads', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('name', 160);
             $table->string('company', 160)->nullable();
             $table->string('email', 160)->nullable();
@@ -59,26 +59,28 @@ return new class extends Migration
             $table->bigInteger('value')->default(0);
             $table->string('currency', 3)->default('MMK');
             $table->text('notes')->nullable();
-            $table->foreignId('owner_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('owner_member_id')->nullable();
             $table->foreignId('party_id')->nullable()->constrained('accounting_parties')->nullOnDelete();
             $table->timestamp('converted_at')->nullable();
-            $table->foreignId('created_by')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamps();
 
             $table->index(['workspace_id', 'status']);
             $table->index(['workspace_id', 'source']);
             $table->index(['workspace_id', 'converted_at']);
+            $table->index('created_by');
+            $table->index('owner_member_id');
         });
 
-        Schema::create('crm_deals', function (Blueprint $table): void {
+        Schema::connection('business')->create('crm_deals', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('name', 160);
             $table->foreignId('pipeline_id')->constrained('crm_pipelines')->cascadeOnDelete();
             $table->foreignId('stage_id')->constrained('crm_stages')->restrictOnDelete();
             $table->foreignId('lead_id')->nullable()->constrained('crm_leads')->nullOnDelete();
             $table->foreignId('party_id')->nullable()->constrained('accounting_parties')->nullOnDelete();
-            $table->foreignId('owner_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('owner_member_id')->nullable();
             $table->bigInteger('amount')->default(0);
             $table->string('currency', 3)->default('MMK');
             $table->unsignedTinyInteger('probability')->default(0);
@@ -88,41 +90,45 @@ return new class extends Migration
             $table->foreignId('won_document_id')->nullable()->constrained('accounting_documents')->nullOnDelete();
             $table->text('notes')->nullable();
             $table->timestamp('closed_at')->nullable();
-            $table->foreignId('created_by')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamps();
 
             $table->index(['workspace_id', 'status']);
             $table->index(['stage_id', 'status']);
             $table->index(['workspace_id', 'expected_close_on']);
             $table->index(['workspace_id', 'party_id']);
+            $table->index('created_by');
+            $table->index('owner_member_id');
         });
 
-        Schema::create('crm_activities', function (Blueprint $table): void {
+        Schema::connection('business')->create('crm_activities', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('kind', 20)->default('task');
             $table->string('title', 200);
             $table->text('notes')->nullable();
             $table->foreignId('deal_id')->nullable()->constrained('crm_deals')->cascadeOnDelete();
             $table->foreignId('lead_id')->nullable()->constrained('crm_leads')->cascadeOnDelete();
-            $table->foreignId('assigned_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('assigned_member_id')->nullable();
             $table->dateTime('due_at')->nullable();
             $table->dateTime('done_at')->nullable();
-            $table->foreignId('created_by')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamps();
 
             $table->index(['workspace_id', 'kind', 'done_at']);
             $table->index(['workspace_id', 'due_at']);
             $table->index(['deal_id', 'done_at']);
+            $table->index('created_by');
+            $table->index('assigned_member_id');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('crm_activities');
-        Schema::dropIfExists('crm_deals');
-        Schema::dropIfExists('crm_leads');
-        Schema::dropIfExists('crm_stages');
-        Schema::dropIfExists('crm_pipelines');
+        Schema::connection('business')->dropIfExists('crm_activities');
+        Schema::connection('business')->dropIfExists('crm_deals');
+        Schema::connection('business')->dropIfExists('crm_leads');
+        Schema::connection('business')->dropIfExists('crm_stages');
+        Schema::connection('business')->dropIfExists('crm_pipelines');
     }
 };

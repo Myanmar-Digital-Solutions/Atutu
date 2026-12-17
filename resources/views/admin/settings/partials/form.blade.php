@@ -2,7 +2,7 @@
     <div class="error-box">Please fix the highlighted fields and try again.</div>
 @endif
 
-<form method="POST" action="{{ $actionRoute }}">
+<form method="POST" action="{{ $actionRoute }}" enctype="multipart/form-data">
     @csrf
     @method('PUT')
 

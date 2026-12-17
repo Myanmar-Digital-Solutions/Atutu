@@ -451,7 +451,67 @@ class CallTest extends TestCase
         $this->postJson("/api/calls/{$callId}/reject")
             ->assertOk()
             ->assertJsonPath('status', 'ended')
-            ->assertJsonPath('ended_reason', 'no_answer');
+            ->assertJsonPath('ended_reason', 'no_answer')
+            ->assertJsonPath('outcome', Call::OUTCOME_DECLINED);
+    }
+
+    public function test_call_history_labels_outcomes_for_both_sides_of_a_call(): void
+    {
+        $caller = User::factory()->create();
+        $callee = User::factory()->create();
+        $conversationId = $this->conversationBetween($caller, $callee);
+
+        Sanctum::actingAs($caller);
+        $answered = $this->postJson("/api/conversations/{$conversationId}/calls")
+            ->assertCreated()
+            ->assertJsonPath('outcome', Call::OUTCOME_LIVE)
+            ->json('id');
+
+        Sanctum::actingAs($callee);
+        $this->postJson("/api/calls/{$answered}/accept")->assertOk();
+        Call::findOrFail($answered)
+            ->forceFill(['answered_at' => now()->subSeconds(95)])
+            ->save();
+
+        $this->postJson("/api/calls/{$answered}/end")
+            ->assertOk()
+            ->assertJsonPath('outcome', Call::OUTCOME_ANSWERED)
+            ->assertJsonPath('duration_seconds', 95);
+
+        Sanctum::actingAs($caller);
+        $dialled = $this->postJson("/api/conversations/{$conversationId}/calls", ['media' => 'video'])
+            ->assertCreated()
+            ->json('id');
+        $this->postJson("/api/calls/{$dialled}/end")
+            ->assertOk()
+            ->assertJsonPath('ended_reason', 'cancelled')
+            ->assertJsonPath('outcome', Call::OUTCOME_MISSED)
+            ->assertJsonPath('media', 'video')
+            ->assertJsonPath('duration_seconds', null);
+
+        Sanctum::actingAs($callee);
+        $this->getJson("/api/calls/{$dialled}")
+            ->assertOk()
+            ->assertJsonPath('outcome', Call::OUTCOME_MISSED);
+
+        Sanctum::actingAs($caller);
+        $declined = $this->postJson("/api/conversations/{$conversationId}/calls")
+            ->assertCreated()
+            ->json('id');
+
+        Sanctum::actingAs($callee);
+        $this->postJson("/api/calls/{$declined}/reject")
+            ->assertOk()
+            ->assertJsonPath('outcome', Call::OUTCOME_DECLINED);
+
+        Sanctum::actingAs($caller);
+        $this->getJson('/api/calls')
+            ->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('data.0.id', $declined)
+            ->assertJsonPath('data.1.id', $dialled)
+            ->assertJsonPath('data.2.id', $answered)
+            ->assertJsonPath('data.2.duration_seconds', 95);
     }
 
     public function test_group_call_history_is_visible_to_every_invited_member(): void

@@ -24,7 +24,7 @@ final class SuiteManifest extends AbstractMiniAppModule
 
     protected string $icon = 'workspace_premium';
 
-    protected string $color = '#1D4ED8';
+    protected string $color = '#334155';
 
     protected int $position = 41;
 

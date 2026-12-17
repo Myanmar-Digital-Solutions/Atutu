@@ -84,10 +84,28 @@ class MiniAppAccentTest extends TestCase
 
         $this->assertSame($accent, strtoupper((string) $jobs['color']));
         $this->assertSame($accent, strtoupper((string) $jobs['gradient'][0]));
+
+        $accents = MiniAppPalette::normalized();
+        $custom = [];
+
+        foreach ((array) $response->json('data') as $tile) {
+            $slug = (string) $tile['slug'];
+            $color = strtoupper((string) $tile['color']);
+
+            if (isset($accents[$slug])) {
+                $this->assertSame($accents[$slug], $color, "Tile [{$slug}] is served another module accent.");
+
+                continue;
+            }
+
+            $this->assertNotContains($color, array_values($accents), "Custom tile [{$slug}] borrows a module accent.");
+            $custom[$slug] = $color;
+        }
+
         $this->assertSame(
-            array_values(array_unique(array_map('strtoupper', array_column($response->json('data'), 'color')))),
-            array_column($response->json('data'), 'color'),
-            'Two modules were served the same accent colour.',
+            count($custom),
+            count(array_unique(array_values($custom))),
+            'Two custom tiles share an accent colour.',
         );
     }
 
@@ -151,16 +169,23 @@ class MiniAppAccentTest extends TestCase
 
         foreach (app(ManifestRegistry::class)->all() as $manifest) {
             $slug = $manifest->slug();
-            $owner = array_search(strtoupper($manifest->color()), $accents, true);
+            $color = strtoupper($manifest->color());
+            $home = $sameDomain[$slug] ?? $slug;
 
-            if ($owner === false || $owner === $slug) {
+            if (! isset($accents[$home])) {
+                $this->assertNotContains(
+                    $color,
+                    array_values($accents),
+                    "Module [{$slug}] borrows a pinned accent.",
+                );
+
                 continue;
             }
 
             $this->assertSame(
-                $sameDomain[$slug] ?? '',
-                $owner,
-                "Module [{$slug}] is painted with the [{$owner}] accent.",
+                $accents[$home],
+                $color,
+                "Module [{$slug}] is painted outside the [{$home}] accent.",
             );
         }
     }
@@ -174,12 +199,15 @@ class MiniAppAccentTest extends TestCase
 
         preg_match_all("/'(#[0-9a-fA-F]{6})'/", $match[1], $hexes);
         $accents = MiniAppPalette::normalized();
+        $own = strtoupper((string) ($accents['bills'] ?? ''));
+        $foreign = array_diff_key($accents, ['bills' => null]);
 
         foreach ($hexes[1] as $hex) {
-            $owner = array_search(strtoupper($hex), $accents, true);
+            $hex = strtoupper($hex);
+            $owner = array_search($hex, $foreign, true);
 
             $this->assertTrue(
-                $owner === false || $owner === 'bills',
+                $hex === $own || $owner === false,
                 "BILL_CATEGORY_COLORS paints bills tiles with the [{$owner}] accent.",
             );
         }
@@ -243,8 +271,10 @@ class MiniAppAccentTest extends TestCase
                 continue;
             }
 
+            $own = $accents[$home] ?? '';
+
             foreach ($accents as $slug => $hex) {
-                if ($slug === $home) {
+                if ($slug === $home || $hex === $own) {
                     continue;
                 }
 

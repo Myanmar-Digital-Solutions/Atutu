@@ -14,10 +14,10 @@ use App\Modules\Suite\Models\SuiteWorkspace;
 use App\Modules\Suite\Services\AutomationService;
 use App\Modules\Suite\Services\CustomFieldService;
 use App\Modules\Suite\Services\SequenceService;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteSubjects;
 use App\Modules\Wallet\Support\Money;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -203,7 +203,7 @@ class LeadService
         $fromParty = $lead->party_id === null ? null : (int) $lead->party_id;
 
         try {
-            $result = DB::transaction(function () use ($workspace, $lead, $actor, $attributes, $existing, $fromStatus, $fromParty): array {
+            $result = BusinessSchema::transaction(function () use ($workspace, $lead, $actor, $attributes, $existing, $fromStatus, $fromParty): array {
                 $party = $existing ?? $this->parties->save($workspace, [
                     'kind' => 'customer',
                     'name' => (string) ($attributes['name'] ?? $lead->name),

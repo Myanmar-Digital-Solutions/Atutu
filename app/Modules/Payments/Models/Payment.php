@@ -2,14 +2,18 @@
 
 namespace App\Modules\Payments\Models;
 
+use App\Modules\Shared\Models\Concerns\KeepsPlatformConnection;
 use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Str;
 
 class Payment extends Model
 {
+    use KeepsPlatformConnection;
+
     public const STATUS_PENDING = 'pending';
 
     public const STATUS_SUCCEEDED = 'succeeded';
@@ -102,6 +106,11 @@ class Payment extends Model
     public function paymentMethod(): BelongsTo
     {
         return $this->belongsTo(PaymentMethod::class);
+    }
+
+    public function settlement(): HasOne
+    {
+        return $this->hasOne(PaymentSettlement::class);
     }
 
     public function subject(): MorphTo

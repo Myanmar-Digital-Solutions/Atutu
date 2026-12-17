@@ -43,7 +43,7 @@ class AdminConversationController extends Controller
             ->when(in_array($sort, ['newest', 'oldest'], true), fn (Builder $q) => $q->orderBy($column, $direction))
             ->when(! in_array($sort, ['newest', 'oldest'], true), fn (Builder $q) => $q->orderBy($column, $direction))
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -151,7 +151,7 @@ class AdminConversationController extends Controller
 
         $messages = (clone $base)
             ->orderByDesc('id')
-            ->paginate(50)
+            ->paginate(100)
             ->withQueryString();
 
         $messagesByType = (clone $base)

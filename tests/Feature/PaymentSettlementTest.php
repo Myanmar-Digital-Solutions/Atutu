@@ -64,7 +64,7 @@ class PaymentSettlementTest extends TestCase
         $this->assertSame(150000, $settlement->amount);
         $this->assertNotNull($settlement->settled_at);
 
-        $this->assertDatabaseHas('webhook_deliveries', ['event' => 'order.settled']);
+        $this->assertDatabaseHas('webhook_deliveries', ['event' => 'order.settled'], 'business');
 
         $payment->update([
             'status' => Payment::STATUS_REFUNDED,
@@ -72,7 +72,7 @@ class PaymentSettlementTest extends TestCase
         ]);
 
         $this->assertSame(PaymentSettlement::STATUS_REFUNDED, $settlement->refresh()->status);
-        $this->assertDatabaseHas('webhook_deliveries', ['event' => 'shop.refunded']);
+        $this->assertDatabaseHas('webhook_deliveries', ['event' => 'shop.refunded'], 'business');
 
         $failed = $this->payment($user, [
             'status' => Payment::STATUS_FAILED,
@@ -85,7 +85,7 @@ class PaymentSettlementTest extends TestCase
             'status' => PaymentSettlement::STATUS_FAILED,
             'error' => 'Provider declined',
         ]);
-        $this->assertDatabaseHas('webhook_deliveries', ['event' => 'shop.settlement_failed']);
+        $this->assertDatabaseHas('webhook_deliveries', ['event' => 'shop.settlement_failed'], 'business');
     }
 
     public function test_user_sees_only_their_own_settlements(): void
@@ -188,7 +188,7 @@ class PaymentSettlementTest extends TestCase
         ]);
 
         $serviceRequest = HireServiceRequest::query()->create([
-            'code' => 'HIR-SETTLE-'.uniqid(),
+            'code' => 'HIR-SETTLE-'.substr(uniqid(), -8),
             'customer_id' => $customer->id,
             'professional_id' => $professional->id,
             'profession' => HireProfile::PROFESSION_ENGINEER,

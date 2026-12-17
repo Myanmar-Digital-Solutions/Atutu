@@ -73,10 +73,18 @@ Schedule::command('payments:retry-settlement')->everyFiveMinutes()->withoutOverl
 
 Schedule::command('ledger:reconcile --json')->dailyAt('03:00')->withoutOverlapping();
 
+// Reconcile moves the day on; verify proves the result still nets to zero. A
+// failing run exits non-zero, which is the alarm — so it runs even though it
+// changes nothing itself.
+Schedule::command('ledger:verify --json')->dailyAt('03:10')->withoutOverlapping();
+
 // Books follows the money: the wallet feed is mirrored hourly so a merchant's
 // ledger is never a day behind, and due dates are swept once a day.
 Schedule::command('books:sync')->hourlyAt(35)->withoutOverlapping();
 Schedule::command('books:mark-overdue')->dailyAt('00:20')->withoutOverlapping();
+// Chasing a debt only makes sense once the day knows which debts are late, so
+// the reminders run after the overdue sweep rather than beside it.
+Schedule::command('books:send-reminders')->dailyAt('07:30')->withoutOverlapping();
 // Recurring billing runs after the overdue sweep, so a document it raises today
 // is dated and numbered alongside the ones the day just closed.
 Schedule::command('books:run-recurring')->dailyAt('00:35')->withoutOverlapping();
@@ -110,8 +118,30 @@ Schedule::command('live:import-fixtures')->cron('25 5,17 * * *')->withoutOverlap
 
 Schedule::command('lost-found:expire')->everyTenMinutes()->withoutOverlapping();
 
+// Each source says how often it may be polled; --due runs the ones whose clock is
+// up. Nothing here is published — collecting only fills the approval queue.
+Schedule::command('harvest:run --due')->hourlyAt(47)->withoutOverlapping(55);
+
+// Proposal history is kept for the audit trail, then retired; decided rows stay.
+Schedule::command('harvest:prune')->weeklyOn(1, '3:30')->withoutOverlapping();
+
+// Every pass is bounded by grabit.limits.pump_seconds, so a tick that overruns simply
+// leaves the file on the queue: the next one resumes at the offset already written
+// rather than starting the download again. The mutex expires in five minutes, which is
+// longer than any pass can take and short enough that a killed worker is forgotten.
+Schedule::command('grabit:pump --limit=2')->everyMinute()->withoutOverlapping(5);
+
+// A stored copy is temporary: retention expires, a dead worker's claim is released, and
+// part files nothing points at are deleted.
+Schedule::command('grabit:sweep')->hourlyAt(35)->withoutOverlapping();
+
 // The command refuses to spend AI calls while atutu.ai_layout.enabled is off.
 Schedule::command('ai:layouts:generate --queue')->hourly()->withoutOverlapping();
+
+// Workspace scheduled tasks carry only their next run time, so the dispatcher is
+// polled every minute; a due task is caught up rather than kept waiting for an
+// hourly window it was never pinned to.
+Schedule::command('workflow:dispatch-scheduled-tasks')->everyMinute()->withoutOverlapping();
 
 Schedule::command('sanctum:prune-expired --hours=48')->daily();
 

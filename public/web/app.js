@@ -64,6 +64,10 @@
     }
 
     const ICONS = {
+        scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg>',
+        flashlight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 4 1.6 1.5a2 2 0 0 1 .6 1.4V20a1 1 0 0 1-1 1H9.8a1 1 0 0 1-1-1V9.9a2 2 0 0 1 .6-1.4L11 7Z"/><path d="M10 12.5h4M10 16h4"/></svg>',
+        flip_camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V7.5A2.5 2.5 0 0 1 6.5 5h2L10 3h4l1.5 2h2A2.5 2.5 0 0 1 20 7.5V9"/><path d="M20 15v1.5A2.5 2.5 0 0 1 17.5 19h-2L14 21h-4l-1.5-2h-2A2.5 2.5 0 0 1 4 16.5V15"/><path d="M8.5 12H16m0 0-2-2m2 2-2 2"/><circle cx="12" cy="12" r="8.6" opacity=".38"/></svg>',
+        camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h2.2l1.3-2h7l1.3 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13.5" r="3.6"/></svg>',
         video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="2.5"/><path d="m15 10.5 5.2-3.1a.8.8 0 0 1 1.3.7v7.8a.8.8 0 0 1-1.3.7L15 13.5Z"/></svg>',
         video_off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="2.5"/><path d="m15 10.5 5.2-3.1a.8.8 0 0 1 1.3.7v7.8a.8.8 0 0 1-1.3.7L15 13.5Z"/><path d="m3 3 18 18"/></svg>',
         mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/></svg>',
@@ -72,6 +76,7 @@
         user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
         plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
         search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+        gavel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.12 2.12 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/></svg>',
         moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
         sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
         logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
@@ -107,6 +112,7 @@
         share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/></svg>',
         receipt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>',
         receipt_long: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14v20l-3-2-2.5 2L11 20l-3 2-3-2Z"/><path d="M9 6h6M9 10h6M9 14h3"/></svg>',
+        barcode: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M6.5 5v14M10 5v9M10 18v1M13.5 5v14M17 5v9M17 18v1M20.5 5v14"/></svg>',
         smartphone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
         wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5a16 16 0 0 1 19 0"/><path d="M5.5 12a11.5 11.5 0 0 1 13 0"/><path d="M8.5 15.5a7 7 0 0 1 7 0"/><path d="M12 19h.01"/></svg>',
         bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/></svg>',
@@ -456,9 +462,11 @@
         spa: 'self_improvement',
         trophy: 'trophy',
         search: 'search',
+        gavel: 'gavel',
         sports: 'sports',
         shorts: 'shorts',
         games: 'games',
+        download: 'download',
     };
 
     const BUSINESS_CATEGORIES = {
@@ -1096,7 +1104,9 @@
             this.manual = false;
             this.retries = 0;
             this.reconnectTimer = null;
+            this.connectTimer = null;
             this.heartbeat = null;
+            this.lastSignal = 0;
             this.channel = null;
             this.followed = new Set();
         }
@@ -1125,9 +1135,26 @@
             }
             this.socket = socket;
 
-            socket.addEventListener('open', () => {});
-            socket.addEventListener('message', (event) => this.handleMessage(event));
+            // A socket that never finishes the handshake looks CONNECTING for as long
+            // as the phone keeps the tab alive; closing it makes the close handler
+            // schedule the retry instead of leaving calls dark until a manual reload.
+            clearTimeout(this.connectTimer);
+            this.connectTimer = setTimeout(() => {
+                if (this.socket === socket && socket.readyState !== WebSocket.OPEN) {
+                    try { socket.close(); } catch {}
+                }
+            }, 15000);
+
+            socket.addEventListener('open', () => {
+                this.lastSignal = Date.now();
+                clearTimeout(this.connectTimer);
+            });
+            socket.addEventListener('message', (event) => {
+                this.lastSignal = Date.now();
+                this.handleMessage(event);
+            });
             socket.addEventListener('close', () => {
+                clearTimeout(this.connectTimer);
                 this.socket = null;
                 this.socketId = null;
                 this.channel = null;
@@ -1143,6 +1170,7 @@
         disconnect() {
             this.manual = true;
             clearTimeout(this.reconnectTimer);
+            clearTimeout(this.connectTimer);
             this.reconnectTimer = null;
             this.stopHeartbeat();
             if (this.socket) {
@@ -1246,9 +1274,15 @@
         startHeartbeat() {
             this.stopHeartbeat();
             this.heartbeat = setInterval(() => {
-                if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-                    this.send({ event: 'pusher:ping', data: {} });
+                if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+                // Reverb answers every ping with pusher:pong. Three missed heartbeats
+                // means the connection is half-open — the browser still reports OPEN
+                // after a network change — so close it and let the close handler retry.
+                if (Date.now() - this.lastSignal > 70000) {
+                    try { this.socket.close(); } catch {}
+                    return;
                 }
+                this.send({ event: 'pusher:ping', data: {} });
             }, 25000);
         }
 
@@ -1276,7 +1310,7 @@
         session: null,
         starting: false,
         pendingSignals: [],
-        ringtone: { ctx: null, timer: null },
+        ringtone: { ctx: null, timer: null, kind: null, nodes: [], previewTimer: null },
     };
 
     function callSettings() {
@@ -1377,6 +1411,251 @@
         });
     }
 
+    /**
+     * The one camera decoder every "point at a code" screen shares.
+     *
+     * Formats belong to the caller on purpose: an AtutuPay code is only ever a QR,
+     * and a wallet screen that also took a supermarket barcode would post a product
+     * number to the resolver as if it were a person. A code is handed to onCode as
+     * soon as it is read; the preview is torn down before that call, so a screen
+     * that stays open afterwards is not still holding the camera.
+     *
+     * Hardware is asked for, never assumed: the torch and the second lens only
+     * report themselves once a live track has been handed the constraints, because a
+     * control that does nothing on a laptop is worse than no control. And when this
+     * build cannot decode the requested symbology at all, `readStill` lets the caller
+     * answer from a single frame instead of telling the member to type it out.
+     */
+    function startCodeScanner({ video, status, formats, hint, onCode, readStill, buzz = true }) {
+        const say = (text) => {
+            if (status) status.textContent = text;
+        };
+        let stream = null;
+        let timer = null;
+        let facing = 'environment';
+        let torch = false;
+        let caps = { torch: false, lenses: false };
+
+        const stop = () => {
+            if (timer) clearInterval(timer);
+            timer = null;
+            stopStream(stream);
+            stream = null;
+            video.srcObject = null;
+            video.hidden = true;
+        };
+
+        /** The one exit for a decoded code: release the camera, say so, hand it over. */
+        const accept = (value, meta) => {
+            stop();
+            // A market stall is loud and a phone is in one hand while the other holds
+            // the pack, so the read has to be felt. It is also the only sign a member
+            // gets that the app heard anything before the next screen replaces this one.
+            if (buzz) padedVibrate([26]);
+            onCode(value, meta || {});
+        };
+
+        const setTorch = async (on) => {
+            const track = stream?.getVideoTracks?.()[0] || null;
+            if (!track || !caps.torch) return false;
+            try {
+                await track.applyConstraints({ advanced: [{ torch: on }] });
+                torch = on;
+            } catch {
+                // Some builds list torch as a capability and refuse it anyway. The
+                // button then simply stays where it was rather than lying about it.
+            }
+            return torch;
+        };
+
+        const start = async () => {
+            // The same rule the call screen runs into: an http:// address hides
+            // getUserMedia, and saying "permission denied" there blames the person
+            // for what the address did.
+            if (!window.isSecureContext) {
+                say('The camera needs an https address — this page is open over http://, so the browser hides it. Enter the code by hand instead.');
+                return false;
+            }
+            if (!navigator.mediaDevices?.getUserMedia) {
+                say('This browser cannot open a camera. Enter the code by hand instead.');
+                return false;
+            }
+            stop();
+            say('Allow camera access…');
+            // `ideal`, never `exact`: a laptop with one webcam throws OverconstrainedError
+            // on an exact facingMode, and that would read as a broken camera.
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: facing } },
+                    audio: false,
+                });
+            } catch {
+                stream = null;
+                say('Camera access was refused. Enter the code by hand instead.');
+                return false;
+            }
+            video.srcObject = stream;
+            video.hidden = false;
+            await video.play().catch(() => {});
+
+            let capabilities = {};
+            try {
+                capabilities = stream.getVideoTracks()[0]?.getCapabilities?.() || {};
+            } catch {}
+            caps = { ...caps, torch: Boolean(capabilities.torch) };
+            try {
+                const lenses = (await navigator.mediaDevices.enumerateDevices())
+                    .filter((device) => device.kind === 'videoinput');
+                caps = { ...caps, lenses: lenses.length > 1 };
+            } catch {}
+            torch = false;
+
+            // Asking for a symbology this build does not ship throws, and the throw
+            // would land as a dead camera rather than a message. Chromium's Linux
+            // build, for instance, has no EAN reader at all.
+            let usable = [];
+            if (typeof window.BarcodeDetector === 'function') {
+                try {
+                    const supported = await window.BarcodeDetector.getSupportedFormats();
+                    usable = formats.filter((format) => supported.includes(format));
+                } catch {
+                    // A browser that cannot say what it reads cannot read it either.
+                }
+            }
+            if (usable.length) {
+                const detector = new window.BarcodeDetector({ formats: usable });
+                let busy = false;
+                timer = setInterval(async () => {
+                    if (busy || video.readyState < 2) return;
+                    busy = true;
+                    try {
+                        const codes = await detector.detect(video);
+                        const code = codes?.[0];
+                        if (code?.rawValue) accept(code.rawValue, { format: code.format, native: true });
+                    } catch {}
+                    busy = false;
+                }, 500);
+                say(hint || 'Point the camera at the code.');
+                return true;
+            }
+
+            // No native reader for this kind of code. A frame is worth one try before
+            // the screen gives up: Firefox ships no BarcodeDetector at all, and the
+            // preview is otherwise a live picture the member is asked to read aloud.
+            if (readStill) {
+                let busy = false;
+                timer = setInterval(async () => {
+                    if (busy || video.readyState < 2) return;
+                    busy = true;
+                    try {
+                        const found = await readStill(video);
+                        if (found?.value) accept(found.value, { format: found.format, native: false });
+                    } catch {}
+                    busy = false;
+                }, 900);
+                say(`${hint || 'Point the camera at the code.'} (this browser reads it from a still frame, so hold it a moment longer)`);
+                return true;
+            }
+
+            if (typeof window.BarcodeDetector !== 'function') {
+                say('Camera preview started, but this browser cannot read a code automatically. Enter it by hand.');
+            } else {
+                say('This browser cannot read that kind of code. Enter it by hand below.');
+            }
+            return true;
+        };
+
+        const toggleTorch = async () => setTorch(!torch);
+
+        const flip = async () => {
+            if (!caps.lenses) return facing;
+            const wasLive = Boolean(stream);
+            stop();
+            facing = facing === 'environment' ? 'user' : 'environment';
+            if (wasLive) await start();
+            return facing;
+        };
+
+        return {
+            start,
+            stop,
+            toggleTorch,
+            flip,
+            // Read after `start()` resolves: nothing is known about the hardware until
+            // a track exists.
+            hardware: () => ({ ...caps, torch, facing }),
+        };
+    }
+
+    /* ------------------------- reading a code by hand ------------------------- */
+
+    /*
+     * A QR the camera preview cannot decode on its own. 720 px is where jsQR stops
+     * buying accuracy with time: a phone frame at full size took long enough that the
+     * member had already moved the phone, and a printed QR is legible well under this.
+     */
+    const QR_STILL_MAX_EDGE = 720;
+    let qrDecoderLoad = null;
+
+    /**
+     * The vendored decoder, fetched only when a frame actually has to be read by hand.
+     *
+     * It is 130 KB, and the browsers that need it — Firefox, Chromium's Linux build —
+     * are the minority, so the shell does not carry it on every load.
+     */
+    function ensureQrDecoder() {
+        if (typeof window.jsQR === 'function') return Promise.resolve(window.jsQR);
+        if (!qrDecoderLoad) {
+            qrDecoderLoad = new Promise((resolve, reject) => {
+                const fail = (error) => {
+                    qrDecoderLoad = null;
+                    reject(error);
+                };
+                const script = document.createElement('script');
+                script.src = 'vendor/jsqr/jsQR.min.js?v=1.4.0-atutu1';
+                script.onload = () => (typeof window.jsQR === 'function'
+                    ? resolve(window.jsQR)
+                    : fail(new Error('The code reader loaded but did not expose itself.')));
+                script.onerror = () => fail(new Error('The code reader could not be fetched.'));
+                document.head.appendChild(script);
+            });
+        }
+        return qrDecoderLoad;
+    }
+
+    async function qrFromFrame(source) {
+        const jsQR = await ensureQrDecoder();
+        const width = source.videoWidth || source.naturalWidth || 0;
+        const height = source.videoHeight || source.naturalHeight || 0;
+        if (!width || !height) return null;
+
+        const scale = Math.min(1, QR_STILL_MAX_EDGE / Math.max(width, height));
+        const w = Math.max(1, Math.round(width * scale));
+        const n = Math.max(1, Math.round(height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = n;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(source, 0, 0, w, n);
+
+        // dontInvert: a pass on a screen or a printed page is dark-on-light, and
+        // scanning both polarities doubles the time for a case that never happens.
+        const found = jsQR(ctx.getImageData(0, 0, w, n).data, w, n, { inversionAttempts: 'dontInvert' });
+        return found?.data ? { value: found.data, format: found.type || 'qr_code' } : null;
+    }
+
+    /**
+     * The fallback a scanner screen hands to startCodeScanner.
+     *
+     * Only QR travels this path: jsQR reads no barcodes, and an printed EAN is worth
+     * one camera frame sent to the price reader, which asks for the digits and refuses
+     * them unless the check digit adds up. A mode with no fallback keeps its typed box.
+     */
+    function codeStillReader(formats) {
+        if (!formats.includes('qr_code')) return null;
+        return (video) => qrFromFrame(video).catch(() => null);
+    }
+
     function createCallSession(callData, media, direction) {
         return {
             call: callData,
@@ -1468,45 +1747,123 @@
         }, seconds * 1000);
     }
 
-    function startRingtone() {
-        stopRingtone();
-        if (navigator.vibrate) {
-            try { navigator.vibrate([320, 220, 320]); } catch {}
+    const RING_STYLES = {
+        classic: { ring: 2400, ringback: 2500 },
+        modern: { ring: 2400, ringback: 2300 },
+    };
+
+    function ringtoneStyle() {
+        const style = state.me?.ringtone_style;
+        return RING_STYLES[style] ? style : 'classic';
+    }
+
+    function ringerContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!callCenter.ringtone.ctx) {
+            try { callCenter.ringtone.ctx = new AudioCtx(); } catch { return null; }
         }
-        try {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return;
-            const ctx = new AudioCtx();
-            const beep = () => {
-                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-                [0, 0.5].forEach((offset) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    const start = ctx.currentTime + offset;
-                    osc.type = 'sine';
-                    osc.frequency.value = 760;
-                    gain.gain.setValueAtTime(0.0001, start);
-                    gain.gain.exponentialRampToValueAtTime(0.05, start + 0.03);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
-                    osc.connect(gain).connect(ctx.destination);
-                    osc.start(start);
-                    osc.stop(start + 0.34);
-                });
-            };
-            beep();
-            callCenter.ringtone.ctx = ctx;
-            callCenter.ringtone.timer = setInterval(beep, 2600);
-        } catch {}
+        const ctx = callCenter.ringtone.ctx;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+    }
+
+    // Browsers only hand out audio after a tap, and an incoming call over the
+    // socket is not a tap — so the context is created inside the first gesture.
+    function primeRingerAudio() {
+        ['pointerdown', 'keydown'].forEach((type) => {
+            window.addEventListener(type, ringerContext, { once: true, capture: true, passive: true });
+        });
+    }
+
+    function ringerNote(ctx, freq, start, length, level, type = 'sine') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(level, start + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + length + 0.02);
+        callCenter.ringtone.nodes.push(osc, gain);
+    }
+
+    function bellCycle(ctx, start) {
+        // Two gongs struck in fast alternation: the electromechanical trill of an
+        // old desk phone, heard as "brang-brang" before the pause.
+        [0, 0.62].forEach((burst) => {
+            for (let strike = 0; strike < 7; strike += 1) {
+                const freq = strike % 2 === 0 ? 640 : 850;
+                ringerNote(ctx, freq, start + burst + (strike * 0.078), 0.3, 0.055);
+            }
+        });
+    }
+
+    function melodyCycle(ctx, start) {
+        // A plucked rising-and-falling figure, the shape of a smartphone ringtone.
+        [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25].forEach((freq, index) => {
+            ringerNote(ctx, freq, start + (index * 0.22), 0.34, 0.07, 'triangle');
+        });
+    }
+
+    function exchangeCycle(ctx, start) {
+        // The exchange's pair of sine tones while the other line is being rung.
+        [440, 480].forEach((freq) => ringerNote(ctx, freq, start, 0.94, 0.05));
+    }
+
+    function waitingCycle(ctx, start) {
+        [0, 0.46].forEach((offset) => ringerNote(ctx, 740, start + offset, 0.3, 0.045));
+    }
+
+    function startRinger(kind) {
+        stopRingtone();
+        const style = ringtoneStyle();
+        const pattern = kind === 'ringback'
+            ? (style === 'modern' ? waitingCycle : exchangeCycle)
+            : (style === 'modern' ? melodyCycle : bellCycle);
+        const cycleMs = RING_STYLES[style][kind];
+        const ctx = ringerContext();
+        if (!ctx) return;
+        callCenter.ringtone.kind = kind;
+        const tick = () => {
+            if (ctx.state === 'suspended') {
+                // A ring that arrives over the socket has no tap behind it; wait for
+                // the unlock to land instead of stacking silent cycles up ahead.
+                ctx.resume().catch(() => {});
+                return;
+            }
+            if (kind === 'ring' && navigator.vibrate) {
+                try { navigator.vibrate([320, 220, 320]); } catch {}
+            }
+            pattern(ctx, ctx.currentTime + 0.02);
+        };
+        tick();
+        callCenter.ringtone.timer = setInterval(tick, cycleMs);
+    }
+
+    function previewRingtone() {
+        if (callCenter.session && !callCenter.session.closed) return;
+        startRinger('ring');
+        clearTimeout(callCenter.ringtone.previewTimer);
+        callCenter.ringtone.previewTimer = setTimeout(() => {
+            if (callCenter.session && !callCenter.session.closed) return;
+            stopRingtone();
+        }, RING_STYLES[ringtoneStyle()].ring + 400);
     }
 
     function stopRingtone() {
         clearInterval(callCenter.ringtone.timer);
+        clearTimeout(callCenter.ringtone.previewTimer);
         callCenter.ringtone.timer = null;
-        const ctx = callCenter.ringtone.ctx;
-        callCenter.ringtone.ctx = null;
-        if (ctx) {
-            try { ctx.close(); } catch {}
-        }
+        callCenter.ringtone.kind = null;
+        const nodes = callCenter.ringtone.nodes;
+        callCenter.ringtone.nodes = [];
+        nodes.forEach((node) => {
+            try { node.stop(); } catch {}
+            try { node.disconnect(); } catch {}
+        });
         if (navigator.vibrate) {
             try { navigator.vibrate(0); } catch {}
         }
@@ -1932,6 +2289,7 @@
         showCallOverlay(session);
         attachLocalPreview(session);
         startRingingTimeout(session);
+        startRinger('ringback');
         renderCallUI(session);
         applyQueuedCallSignals(session);
     }
@@ -1964,7 +2322,7 @@
         callCenter.session = session;
         showCallOverlay(session);
         startRingingTimeout(session);
-        startRingtone();
+        startRinger('ring');
     }
 
     async function acceptIncomingCall() {
@@ -2171,6 +2529,7 @@
         loadSidebarAd();
         loadCallConfig().catch(() => {}).finally(() => {
             resumeIncomingCall();
+            syncBrowserAlerts();
             if (state.realtime) {
                 state.realtime.disconnect();
                 state.realtime.connect();
@@ -2802,6 +3161,7 @@
     }
 
     async function logout() {
+        await unregisterWebPush();
         try { await api('/auth/logout', { method: 'POST' }); } catch {}
         clearSession();
         showAuth('phone');
@@ -3278,6 +3638,11 @@
             SIDEBAR_SEARCH.appsLoaded = true;
         } catch {
             SIDEBAR_SEARCH.apps = [];
+        }
+        // The camera is a rail destination, not a registry row, so the server cannot
+        // list it. Searching "scan a ticket" should still find the shutter.
+        if (!SIDEBAR_SEARCH.apps.some((app) => app.slug === CAMERA_APP.slug)) {
+            SIDEBAR_SEARCH.apps = [...SIDEBAR_SEARCH.apps, CAMERA_APP];
         }
         return SIDEBAR_SEARCH.apps;
     }
@@ -5708,6 +6073,7 @@
 
         els.messagePrivacy.value = me.message_privacy || 'everyone';
         els.callPrivacy.value = me.call_privacy || 'everyone';
+        els.ringtoneStyle.value = ringtoneStyle();
         els.lastSeenVisibility.value = me.last_seen_visibility || 'everyone';
         els.photoVisibility.value = me.profile_photo_visibility || 'everyone';
         els.momentsVisibility.value = String(me.moments_visible_days ?? 0);
@@ -5755,6 +6121,7 @@
             read_receipts: els.readReceiptsToggle.checked,
             message_privacy: els.messagePrivacy.value,
             call_privacy: els.callPrivacy.value,
+            ringtone_style: els.ringtoneStyle.value,
             last_seen_visibility: els.lastSeenVisibility.value,
             profile_photo_visibility: els.photoVisibility.value,
             moments_visible_days: Number(els.momentsVisibility.value) || 0,
@@ -6281,6 +6648,7 @@
             els.panelBackdrop.classList.add('open');
         });
         renderNotificationFilters();
+        renderAlertsButton();
         if (notificationFeed.loaded) {
             renderNotifications();
             refreshNotificationBadge();
@@ -6463,6 +6831,10 @@
                 return params.post_id
                     ? { name: 'lost-found-post', title: 'Lost & Found', subtitle: 'Item details', params: { id: params.post_id } }
                     : lostFoundView();
+            case 'legal-matter':
+                return params.matter_id
+                    ? legalMatterView(Number(params.matter_id))
+                    : legalView();
             case 'hire_request':
             case 'hire_offer':
             case 'hire_session':
@@ -6622,17 +6994,137 @@
         } catch {}
     }
 
+    /* ------------------------------------------------------------------ *
+     * Browser alerts
+     * ------------------------------------------------------------------ */
+
+    const alerts = { registered: false, syncing: false };
+
+    function alertsPermission() {
+        return typeof window.Notification === 'function' ? window.Notification.permission : 'unsupported';
+    }
+
+    function renderAlertsButton() {
+        const button = els.notifAlerts;
+        if (!button) return;
+        const permission = alertsPermission();
+
+        if (permission === 'unsupported') {
+            button.hidden = true;
+            return;
+        }
+
+        button.hidden = false;
+        button.dataset.state = permission;
+        button.disabled = permission !== 'default';
+        button.textContent = permission === 'granted'
+            ? 'Alerts on'
+            : (permission === 'denied' ? 'Alerts blocked' : 'Turn on alerts');
+        button.title = permission === 'granted'
+            ? 'Banners appear while Atutu is in the background. Turn them off in the browser site settings.'
+            : (permission === 'denied'
+                ? 'The browser blocks notifications for Atutu. Allow them in the site settings.'
+                : 'Show a banner when a message or call arrives while this tab is in the background.');
+    }
+
+    function syncBrowserAlerts() {
+        renderAlertsButton();
+        if (!alerts.registered && alertsPermission() === 'granted') registerWebPush();
+    }
+
+    async function enableBrowserAlerts() {
+        if (alertsPermission() !== 'default') return;
+        let permission = 'default';
+        try {
+            permission = await window.Notification.requestPermission();
+        } catch {
+            return;
+        }
+        renderAlertsButton();
+        if (permission === 'granted') registerWebPush();
+    }
+
+    /**
+     * A push subscription is only useful when no tab is open to receive the
+     * socket event, so it is registered best-effort and never blocks the app.
+     */
+    async function registerWebPush() {
+        const key = callCenter.config?.push?.vapid_public_key;
+        if (!key || alertsPermission() !== 'granted' || !('serviceWorker' in navigator) || alerts.syncing) return;
+
+        alerts.syncing = true;
+        try {
+            const registration = await navigator.serviceWorker.ready;
+            let subscription = await registration.pushManager.getSubscription();
+            if (!subscription) {
+                subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(key),
+                });
+            }
+            const json = subscription.toJSON();
+            if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return;
+            await api('/web-push/subscriptions', {
+                method: 'POST',
+                body: {
+                    endpoint: json.endpoint,
+                    p256: json.keys.p256dh,
+                    auth: json.keys.auth,
+                },
+            });
+            alerts.registered = true;
+        } catch {
+            // Some browsers refuse a push service without an install, and that is
+            // not a reason to stop showing banners from the open socket.
+        } finally {
+            alerts.syncing = false;
+        }
+    }
+
+    async function unregisterWebPush() {
+        if (!('serviceWorker' in navigator)) return;
+        try {
+            const registration = await navigator.serviceWorker.getRegistration();
+            const subscription = await registration?.pushManager.getSubscription();
+            if (!subscription) return;
+            await api('/web-push/subscriptions', { method: 'DELETE', body: { endpoint: subscription.endpoint } }).catch(() => {});
+            await subscription.unsubscribe();
+            alerts.registered = false;
+        } catch {}
+    }
+
+    function urlBase64ToUint8Array(value) {
+        const padded = value + '='.repeat((4 - (value.length % 4)) % 4);
+        const binary = atob(padded.replace(/-/g, '+').replace(/_/g, '/'));
+        return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    }
+
     function notifyNewNotification(notification) {
         if (!notification) return;
         if (notification.type === 'message') {
             const conversationId = notification.data?.conversation_id;
             if (state.activeId && Number(state.activeId) === Number(conversationId)) return;
         }
+        playAlertChime();
         if (document.visibilityState !== 'visible') {
             showSystemNotification(notification);
             return;
         }
         showNotificationToast(notification);
+    }
+
+    // Two short notes: enough to notice without stepping on the ringer, which
+    // already owns the audio while a call is up.
+    function playAlertChime() {
+        if (callCenter.session && !callCenter.session.closed) return;
+        const ctx = ringerContext();
+        if (!ctx || ctx.state !== 'running') return;
+        const start = ctx.currentTime + 0.01;
+        ringerNote(ctx, 988, start, 0.1, 0.04);
+        ringerNote(ctx, 1319, start + 0.11, 0.14, 0.04);
+        if (navigator.vibrate) {
+            try { navigator.vibrate([70, 50, 70]); } catch {}
+        }
     }
 
     function handleNotificationCreated(payload) {
@@ -6698,6 +7190,9 @@
         stopPolling();
         state.pollTimer = setInterval(() => {
             if (!state.token) return;
+            // A hidden tab refreshes on visibilitychange; polling it every 12s
+            // only spends battery and quota on a screen nobody is looking at.
+            if (document.hidden) return;
             const realtimeOn = els.connDot.dataset.state === 'on';
             if (!realtimeOn) {
                 loadConversations({ silent: true });
@@ -6952,7 +7447,7 @@
             my: 'အပန်းဖြေ ရုပ်ရှင် ခရီးစဉ် စားသောက် ကျန်းမာရေး',
             icon: 'movie',
             color: '#9333EA',
-            slugs: ['dining', 'cinema', 'tours', 'wellness', 'moments', 'events', 'stays', 'music', 'games', 'awards', 'live', 'shorts'],
+            slugs: ['dining', 'cinema', 'tours', 'wellness', 'moments', 'events', 'stays', 'music', 'games', 'awards', 'live', 'shorts', 'grabit'],
         },
         {
             key: 'money',
@@ -6970,7 +7465,7 @@
             my: 'ဝင်ငွေ အလုပ် ရောင်းချ ဆုလာဘ်',
             icon: 'work',
             color: '#0B6BCB',
-            slugs: ['jobs', 'hireme', 'income', 'go', 'resell', 'rewards', 'music', 'trade', 'marketplace'],
+            slugs: ['jobs', 'hireme', 'income', 'go', 'resell', 'rewards', 'music', 'trade', 'marketplace', 'legal'],
         },
         {
             key: 'learn',
@@ -7004,6 +7499,7 @@
         nearby: 'အနီးအနား အနီး နေရာ ရှာဖွေ',
         businesses: 'စီးပွားရေး လုပ်ငန်း ဆိုင် ဝန်ဆောင်မှု',
         locations: 'နေရာ မြို့နယ် ရပ်ကွက် မြို့',
+        'atutu-camera': 'ကင်မရာ စကင် ဘားကုဒ် ကုဒ် QR ငွေရှင်း လက်မှတ် ပေါက်ကတ်',
         'bus-guide': 'ဘတ်စ်ကား ယာဉ်လိုင်း ကား လမ်းကြောင်း မှတ်တိုင် YBS',
         coupons: 'ကူပွန် လျှော့စျေး ကုဒ် ပရိုမိုကုဒ်',
         membership: 'အဖွဲ့ဝင် အသင်းဝင် အထူးအခွင့်အရေး',
@@ -7033,11 +7529,13 @@
         weather: 'မိုးလေဝသ ရာသီဥတု မုန်တိုင်း ရေကြီး သတိပေးချက် ငလျင် ဆူနာမီ မီးတောင် မြေပြစ်ကျ လေထု အပူ အေး',
         delivery: 'ပို့ဆောင် ပါဆယ် ကုန်ပို့ ပို့ချ ကားတွဲ',
         dictionary: 'အဘိဓာန် စကားလုံး မြန်မာ အင်္ဂလိပ် အသံထွက် ဘာသာပြန်',
+        grabit: 'ဒေါင်း ဒေါင်းလုဒ် ဗီဒီယို သီချင်း သိမ်း ကူးယူ လင့်ခ် mp4 mp3',
         'market-prices': 'ဈေးနှုန်း ဈေး ရွှေ ဆီ ငှက်ပျောသီး နေ့စဉ်ဈေး ကုန်ဈေးနှုန်း',
         moments: 'အခိုက်အတန့် ဓာတ်ပုံ မျှဝေ မိတ်ဆွေ',
         'public-services': 'အများပြည်သူ ဝန်ဆောင်မှု ဆေးရုံ ရဲစခန်း မီးသတ် အရေးပေါ်',
         'trip-alerts': 'ခရီးသတိပေးချက် ဆိုက်ရောက် သတိပေး ခရီးစဉ် ကား ဘတ်စ်ကား ရောက်ရှိ',
         'lost-found': 'ပျောက်ဆုံး ပစ္စည်း ပြန်တွေ့ ရှာဖွေ ဆုလာဘ် ရပ်ကွက် လက်ဆောင်',
+        legal: 'တရား ရှေ့နေ အမှု တရားရုံး ဥပဒေ သက်သေ ကာကွယ် မိန့်',
         'flight-radar': 'လေယာဉ် လေကြောင်း လေဆိပ် ခရီးသည် တည်နေရာ ပျံသန်း',
         awards: 'ဆု ဂီတဆု ဆုပေးပွဲ မဲပေး မဲအားပေး အားပေး အနုပညာရှင် ဆန်ခါတင် ရင်ခုန်ဖွယ် ရလဒ်',
         suite: 'လုပ်ငန်းစီမံ စာရင်း ဝန်ထမ်း အဖွဲ့ အသင်း ဖောက်သည် လက်မှတ် မေးမြန်း ဖြေကြား',
@@ -7072,6 +7570,13 @@
         const next = [app.slug, ...miniRecentSlugs().filter((slug) => slug !== app.slug)].slice(0, 8);
         storage.set(MINI_RECENT_KEY, JSON.stringify(next));
         if (els.railDynamic) renderRailShortcuts();
+        // A destination the registry does not hold (the camera) has no launch endpoint
+        // to answer it, so its place in the row comes from this device alone.
+        if (app.local) {
+            recentAppRow = [app, ...recentAppRow.filter((entry) => entry.slug !== app.slug)].slice(0, RECENT_APPS_LIMIT);
+            renderRecentApps();
+            return;
+        }
         trackMiniAppLaunch(app);
     }
 
@@ -7098,9 +7603,33 @@
         renderRecentApps();
     }
 
+    /**
+     * The server's "Jump back in", with this device's camera use put back.
+     *
+     * The camera is a destination and not a registry row, so the endpoint cannot
+     * remember it. This device already records every app it opened, which is enough to
+     * place the camera where it actually belongs instead of pinned in front of a row it
+     * does not own.
+     */
+    function recentRows() {
+        const rows = recentAppRow.slice(0, RECENT_APPS_LIMIT);
+        const local = miniRecentSlugs();
+        const used = local.indexOf(CAMERA_APP.slug);
+        if (used < 0 || rows.some((app) => app.slug === CAMERA_APP.slug)) return rows;
+        let index = rows.length;
+        for (const [position, app] of rows.entries()) {
+            const at = local.indexOf(app.slug);
+            if (at >= 0 && at > used) {
+                index = position;
+                break;
+            }
+        }
+        return [...rows.slice(0, index), CAMERA_APP, ...rows.slice(index)];
+    }
+
     function renderRecentApps() {
         if (!els.recentRail || !els.recentRailList) return;
-        const rows = recentAppRow.slice(0, RECENT_APPS_LIMIT);
+        const rows = recentRows();
         els.recentRail.hidden = !rows.length;
         els.recentRailList.replaceChildren(...rows.map((app) => h('button', {
             class: 'recent-app',
@@ -7203,25 +7732,27 @@
         'mindfulness-meditation', 'mindfulness-meditation-session', 'mindfulness-ai', 'mindfulness-qa',
         'mindfulness-profile',
         'mindfulness-contribute',
-        'events', 'event-detail', 'tickets-mine',
+        'events', 'event-detail', 'tickets-mine', 'ticket-checkin',
         'dining', 'dining-detail', 'dining-mine',
         'cinema', 'cinema-detail', 'cinema-mine', 'cinema-venues', 'cinema-venue', 'cinema-watchlist',
         'books-home', 'books-shelf', 'books-authors', 'books-author', 'book',
         'tours', 'tour-detail', 'tours-mine',
         'wellness', 'wellness-detail', 'wellness-mine',
-        'prices', 'price-detail', 'price-report', 'price-alerts', 'price-nearby',
+        'prices', 'price-scan', 'price-detail', 'price-report', 'price-alerts', 'price-nearby',
         'trip-alerts',
         'lost-found', 'lost-found-post', 'lost-found-form', 'lost-found-claim-form',
         'lost-found-mine', 'lost-found-claims', 'lost-found-post-claims', 'lost-found-claim',
+        'legal', 'legal-matter', 'legal-form', 'legal-update-form', 'legal-close-form',
         'pointbid', 'pointbid-auctions', 'pointbid-auction', 'pointbid-deals', 'pointbid-deal',
         'pointbid-reviews', 'pointbid-disputes', 'pointbid-dispute', 'pointbid-trust',
         'pointbid-seller', 'pointbid-leaderboard',
         'suite', 'suite-app', 'suite-workspace', 'suite-members',
         'suite-people-employee', 'suite-people-employee-form', 'suite-people-leave-form', 'suite-people-type-form',
         'suite-people-attendance-form', 'suite-people-settings-form',
-        'suite-document', 'suite-document-form', 'suite-party', 'suite-party-form', 'suite-payment-form',
+        'suite-document', 'suite-document-form', 'suite-document-send', 'suite-document-event', 'suite-party', 'suite-party-form', 'suite-payment-form',
+        'suite-item', 'suite-item-form', 'suite-item-adopt', 'suite-price-list-form', 'suite-stock-adjust',
         'suite-order', 'suite-order-form', 'suite-bank-rule-form', 'suite-recurring-form', 'suite-portal-link-form',
-        'suite-portal-link-issued', 'suite-tax-file-form',
+        'suite-portal-link-issued', 'suite-tax-file-form', 'suite-template-form', 'suite-budget-form',
         'suite-lead', 'suite-lead-form', 'suite-convert-form', 'suite-deal', 'suite-deal-form',
         'suite-activity', 'suite-activity-form',
         'suite-crm-rule-form', 'suite-crm-gate-form', 'suite-crm-target-form',
@@ -7274,7 +7805,7 @@
      * own params, because every other param is copied through untouched.
      */
     const shellNav = { applying: false, ready: false, path: [], pendingChat: null, incoming: null };
-    const NAV_KEYS = ['chat', 'mini', 'q'];
+    const NAV_KEYS = ['chat', 'mini', 'q', 'mode', 'region'];
 
     function navSerializeView(view) {
         if (!view || !view.name) return null;
@@ -7314,6 +7845,12 @@
             if (slug) params.set('mini', slug);
             // A search screen is only worth a link if the link carries the term.
             if (top && top.name === 'discover' && top.params?.q) params.set('q', top.params.q);
+            // The camera's link is only worth sending if it says which job to open on,
+            // otherwise the "scan my pass" message lands on whatever was scanned last.
+            if (top && top.name === 'atutu-camera') {
+                if (top.params?.mode) params.set('mode', top.params.mode);
+                if (top.params?.region) params.set('region', top.params.region);
+            }
         } else if (snap.chat) {
             params.set('chat', String(snap.chat));
         }
@@ -7384,7 +7921,12 @@
         const mini = params.get('mini');
         if (mini === 'home') return { pane: 'mini', stage: 'apps', stack: [miniHome()] };
         if (mini && MINI_NAV_PARAMLESS.has(mini)) {
-            return { pane: 'mini', stage: 'apps', stack: [miniHome(), { name: mini, params: {} }] };
+            // The camera is the one paramless screen with a job to open on, so a shared
+            // "scan your pass" link keeps its mode instead of whatever was last used.
+            const view = mini === 'atutu-camera'
+                ? atutuCameraView({ mode: params.get('mode'), region: params.get('region') })
+                : { name: mini, params: {} };
+            return { pane: 'mini', stage: view.stage || 'apps', stack: [miniHome(), view] };
         }
         return null;
     }
@@ -7395,7 +7937,7 @@
         'shop-home', 'cart', 'addresses', 'restaurants', 'promotions', 'nearby',
         'businesses', 'locations', 'jobs', 'trade', 'marketplace', 'learning',
         'mindfulness', 'taxi', 'stays', 'events', 'dining', 'cinema', 'tours',
-        'wellness', 'weather', 'bus-guide', 'miniapps',
+        'wellness', 'weather', 'bus-guide', 'miniapps', 'atutu-camera',
     ]);
 
     function watchShellHistory() {
@@ -7475,6 +8017,9 @@
 
     function updatePaneEntries() {
         const open = els.miniappsPane && !els.miniappsPane.hidden;
+        if (els.cameraEntry) {
+            els.cameraEntry.classList.toggle('active', open && mini.stage === 'camera');
+        }
         els.miniappsEntry.classList.toggle('active', open && mini.stage === 'apps');
         if (els.suiteEntry) {
             els.suiteEntry.classList.toggle('active', open && mini.stage === 'suite');
@@ -7510,6 +8055,62 @@
         els.shell.classList.remove('chat-open');
         updatePaneEntries();
         renderMini();
+    }
+
+    /**
+     * The camera view, from the rail, from a Scan button or from a pasted link.
+     *
+     * One factory so the header always has its title and a shared link cannot smuggle
+     * a mode or a region the screen does not know.
+     */
+    function atutuCameraView({ mode = '', region = '' } = {}) {
+        const view = {
+            name: 'atutu-camera',
+            title: 'Atutu Camera',
+            subtitle: 'One camera for prices, product codes, payments and tickets',
+            stage: 'camera',
+            params: {},
+        };
+        if (CAMERA_MODES.some((entry) => entry.key === mode)) view.params.mode = mode;
+        if (/^[a-z][a-z0-9_-]{1,23}$/.test(String(region || ''))) view.params.region = String(region);
+        return view;
+    }
+
+    /**
+     * The camera as a place of its own, not an app inside Mini apps.
+     *
+     * It carries nothing with it but which job to open on. From the rail it is the
+     * whole stage — one entry, so the header cross ends the job and a second tap on
+     * the lit icon closes it. From a screen that already has a stack under it (Wallet,
+     * Events, Market Prices) it is pushed on top of that stack instead, because the
+     * member who tapped Scan in the wallet came from the wallet and expects the back
+     * arrow to take them there, not out of the pane.
+     */
+    function openAtutuCamera(options = {}) {
+        if (!state.me) return;
+        const view = atutuCameraView(options);
+        // Opening the shutter is a launch like any other: the row and search history
+        // should know the member came here.
+        rememberMiniApp(CAMERA_APP);
+
+        const onTop = () => mini.stack[mini.stack.length - 1]?.name === 'atutu-camera';
+        const opening = els.miniappsPane.hidden;
+        mini.stage = 'camera';
+        els.chatPane.hidden = true;
+        els.miniappsPane.hidden = false;
+        els.shell.classList.remove('chat-open');
+        updatePaneEntries();
+        if (opening) {
+            // Alone on the stack, so the header cross ends the job.
+            mini.stack = [view];
+            renderMini();
+        } else if (onTop()) {
+            // Already looking at it: only the job may have changed.
+            mini.stack[mini.stack.length - 1] = view;
+            renderMini();
+        } else {
+            miniGo(view);
+        }
     }
 
     function showWalletHome() {
@@ -8144,6 +8745,21 @@
                 case 'lost-found-claim':
                     node = await buildLostFoundClaim(view);
                     break;
+                case 'legal':
+                    node = await buildLegal(view);
+                    break;
+                case 'legal-matter':
+                    node = await buildLegalMatter(view);
+                    break;
+                case 'legal-form':
+                    node = await buildLegalForm(view);
+                    break;
+                case 'legal-update-form':
+                    node = await buildLegalUpdateForm(view);
+                    break;
+                case 'legal-close-form':
+                    node = await buildLegalCloseForm(view);
+                    break;
                 case 'taxi-book':
                     node = await buildTaxiBook(view);
                     break;
@@ -8294,6 +8910,9 @@
                 case 'tickets-mine':
                     node = await buildTicketsMine(view);
                     break;
+                case 'ticket-checkin':
+                    node = await buildTicketCheckIn(view);
+                    break;
                 case 'dining':
                     node = await buildDining(view);
                     break;
@@ -8341,6 +8960,12 @@
                     break;
                 case 'prices':
                     node = await buildPrices(view);
+                    break;
+                case 'atutu-camera':
+                    node = await buildAtutuCamera(view);
+                    break;
+                case 'price-scan':
+                    node = await buildPriceScan(view);
                     break;
                 case 'price-detail':
                     node = await buildPriceDetail(view);
@@ -8529,7 +9154,7 @@
                     node = await buildWalletReceive();
                     break;
                 case 'wallet-scan':
-                    node = await buildWalletScan();
+                    node = await buildWalletScan(view);
                     break;
                 case 'wallet-methods':
                     node = await buildWalletMethods();
@@ -8591,11 +9216,32 @@
                 case 'suite-document-form':
                     node = await buildSuiteDocumentForm(view);
                     break;
+                case 'suite-document-send':
+                    node = await buildSuiteDocumentSend(view);
+                    break;
+                case 'suite-document-event':
+                    node = buildSuiteDocumentEvent(view);
+                    break;
                 case 'suite-party':
                     node = await buildSuiteParty(view);
                     break;
                 case 'suite-party-form':
                     node = await buildSuitePartyForm(view);
+                    break;
+                case 'suite-item':
+                    node = await buildSuiteItem(view);
+                    break;
+                case 'suite-item-form':
+                    node = await buildSuiteItemForm(view);
+                    break;
+                case 'suite-item-adopt':
+                    node = await buildSuiteItemAdopt(view);
+                    break;
+                case 'suite-price-list-form':
+                    node = await buildSuitePriceListForm(view);
+                    break;
+                case 'suite-stock-adjust':
+                    node = await buildSuiteStockAdjust(view);
                     break;
                 case 'suite-payment-form':
                     node = await buildSuitePaymentForm(view);
@@ -8611,6 +9257,12 @@
                     break;
                 case 'suite-recurring-form':
                     node = await buildSuiteRecurringForm(view);
+                    break;
+                case 'suite-template-form':
+                    node = await buildSuiteTemplateForm(view);
+                    break;
+                case 'suite-budget-form':
+                    node = await buildSuiteBudgetForm(view);
                     break;
                 case 'suite-portal-link-form':
                     node = await buildSuitePortalLinkForm(view);
@@ -8825,6 +9477,42 @@
         return api(path, { ...options, headers: suiteHeaders() });
     }
 
+    /*
+     * A PDF is the one thing the desk hands to the browser as a file rather than
+     * as JSON, and the bearer token cannot ride along in a plain link — so it is
+     * fetched the same way every other suite call is and turned into a blob the
+     * browser can open or save.
+     */
+    async function suitePdf(path, query = '') {
+        const response = await fetch(`${API_BASE}${path}${query}`, {
+            headers: { Authorization: `Bearer ${state.token}`, Accept: 'application/pdf' },
+        });
+
+        if (!response.ok) throw new Error('The PDF could not be made.');
+
+        return response.blob();
+    }
+
+    function suiteOpenPdf(blob, filename, { save = false } = {}) {
+        const url = URL.createObjectURL(blob);
+
+        if (save) {
+            const link = document.createElement('a');
+
+            link.href = url;
+            link.download = filename;
+            document.body.append(link);
+            link.click();
+            link.remove();
+        } else {
+            const tab = window.open(url, '_blank');
+
+            if (!tab) toast('The preview was blocked — use Save as PDF instead.', 'warn');
+        }
+
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+
     function suiteAppEntry(key) {
         return (suiteState().home?.apps || []).find((app) => app.key === key) || null;
     }
@@ -8848,6 +9536,7 @@
     const SUITE_QUICK = [
         { app: 'accounting', label: 'New invoice', view: () => suiteDocumentFormView('invoice') },
         { app: 'accounting', label: 'New bill', view: () => suiteDocumentFormView('bill') },
+        { app: 'accounting', label: 'Record an expense', view: () => suiteDocumentFormView('expense') },
         { app: 'accounting', label: 'New contact', view: () => suitePartyFormView() },
         { app: 'crm', label: 'New lead', view: () => ({ name: 'suite-lead-form', title: 'New lead', subtitle: 'Where did they come from?' }) },
         { app: 'crm', label: 'New deal', view: () => ({ name: 'suite-deal-form', title: 'New deal', subtitle: 'What are you selling, and for how much?' }) },
@@ -12176,13 +12865,24 @@
 
     async function buildSuiteBooks(view) {
         const st = view.state || (view.state = {
-            tab: 'documents',
+            tab: view.params?.tab || 'dashboard',
             status: 'open',
             kind: '',
             q: '',
             pkind: '',
             pstatus: 'active',
             ostatus: 'ordered',
+            ikind: '',
+            istatus: 'active',
+            iq: '',
+            plstatus: 'active',
+            plq: '',
+            stkstate: 'all',
+            stkq: '',
+            xstatus: 'open',
+            xq: '',
+            tq: '',
+            tkeep: 'active',
             periodDate: deskDayPart(new Date()),
             periodMode: 'month',
             report: 'trial-balance',
@@ -12191,17 +12891,27 @@
 
         /*
          * The parts of Books, in the order the ledger is asked of them: what
-         * was owed, who owes it, what settled it, what was asked of a supplier,
-         * what the bank says, what repeats, what the tax year owes, what a
-         * customer may see for themselves, and the two views of the whole.
+         * the whole set of books looks like today, what was owed, what may be
+         * put on a line, what money went out unasked, who owes it, what
+         * settled it, what was asked of a supplier, what the bank says, what
+         * repeats, what it is said in, what was meant to happen, what the tax
+         * year owes, what a customer may see for themselves, and the two views
+         * of the whole.
          */
         const PARTS = [
+            { value: 'dashboard', label: 'Dashboard', icon: 'apps' },
             { value: 'documents', label: 'Documents', icon: 'receipt' },
+            { value: 'items', label: 'Items', icon: 'tag' },
+            { value: 'price-lists', label: 'Price Lists', icon: 'sell' },
+            { value: 'stock', label: 'Stock', icon: 'inventory' },
+            { value: 'expenses', label: 'Expenses', icon: 'card' },
             { value: 'parties', label: 'Contacts', icon: 'users' },
             { value: 'payments', label: 'Payments', icon: 'account_balance' },
             { value: 'orders', label: 'Purchases', icon: 'local_shipping' },
             { value: 'banking', label: 'Banking', icon: 'bank' },
             { value: 'recurring', label: 'Recurring', icon: 'refresh' },
+            { value: 'templates', label: 'Templates', icon: 'file' },
+            { value: 'budgets', label: 'Budgets', icon: 'checklist' },
             { value: 'tax', label: 'Tax', icon: 'sell' },
             { value: 'portal', label: 'Portal', icon: 'share' },
             { value: 'chart', label: 'Chart of accounts', icon: 'menu_book' },
@@ -12209,7 +12919,7 @@
         ];
 
         /*
-         * The five reports the ledger can answer. `controls` says which knobs a
+         * The reports the ledger can answer. `controls` says which knobs a
          * report actually reads: a window, a single day, or one side of the debt.
          */
         const REPORT_CHOICES = [
@@ -12218,6 +12928,13 @@
             { value: 'balance-sheet', label: 'Balance sheet', controls: 'as-of' },
             { value: 'aged', label: 'Aged debts', controls: 'side' },
             { value: 'cash-flow', label: 'Cash flow', controls: 'range' },
+            { value: 'budget-vs-actual', label: 'Budget vs actual', controls: 'range' },
+            { value: 'sales-by-item', label: 'Sales by item', controls: 'range' },
+            { value: 'sales-by-customer', label: 'Sales by customer', controls: 'range' },
+            { value: 'purchases-by-vendor', label: 'Purchases by vendor', controls: 'range' },
+            { value: 'expenses-by-account', label: 'Expenses by account', controls: 'range' },
+            { value: 'payments', label: 'Payments', controls: 'range' },
+            { value: 'wallet-reconciliation', label: 'Wallet reconciliation', controls: 'range' },
         ];
 
         const AGED_SIDES = [
@@ -12235,47 +12952,79 @@
 
         const reportDef = () => REPORT_CHOICES.find((entry) => entry.value === st.report) || REPORT_CHOICES[0];
 
-        const DOCUMENT_COLUMNS = [
-            { label: 'Document' },
-            { label: 'Contact' },
-            { group: 'Dates', label: 'Issued' },
-            { group: 'Dates', label: 'Due' },
-            { group: 'Value', label: 'Gross', align: 'right' },
-            { group: 'Value', label: 'Paid', align: 'right' },
-            { group: 'Owed', label: 'Balance', align: 'right' },
-            { group: 'Owed', label: 'Late by' },
-            { label: 'Reference' },
-            { label: 'Status' },
-        ];
+        /*
+         * Zoho names each money grid after the document it holds, and Atutu reads
+         * every kind through one table, so the header follows the kind filter the
+         * merchant is already using. The shape of the grid does not change.
+         */
+        const documentColumns = () => {
+            const kind = st.view_document ? '' : st.kind;
+            const customer = ['invoice', 'credit_note', 'retainer', 'estimate'].includes(kind);
+            const vendor = ['bill', 'debit_note', 'expense', 'order'].includes(kind);
+            const names = {
+                invoice: 'Invoice#',
+                bill: 'Bill#',
+                estimate: 'Estimate Number',
+                credit_note: 'Credit Note#',
+                debit_note: 'Debit Note#',
+                retainer: 'Retainer#',
+                order: 'Order#',
+                expense: 'Expense#',
+            };
 
-        const PARTY_COLUMNS = [
-            { label: 'Contact' },
-            { label: 'Kind' },
-            { label: 'Identifier' },
-            { label: 'City' },
-            { group: 'Balance', label: 'To collect', align: 'right' },
-            { group: 'Balance', label: 'To pay', align: 'right' },
-            { label: 'Terms' },
-            { label: 'Status' },
-        ];
+            return [
+                { label: 'Date' },
+                { label: names[kind] || 'Document#' },
+                { label: kind === 'estimate' || vendor ? 'Reference#' : 'Order Number' },
+                { label: customer ? 'Customer Name' : vendor ? 'Vendor Name' : 'Contact' },
+                { label: kind === 'estimate' ? 'Estimate Status' : 'Status' },
+                { label: 'Due Date' },
+                { label: kind === 'estimate' ? 'Total' : 'Amount', align: 'right' },
+                { label: 'Balance Due', align: 'right' },
+            ];
+        };
+
+        /*
+         * Zoho keeps customers and vendors as two lists whose only difference is
+         * the money column: a customer is read for what they owe, a vendor for what
+         * they are owed. Atutu holds one contact table, so the kind filter decides
+         * which side of the debt the list shows.
+         */
+        const partyColumns = () => {
+            const kind = st.view_party ? '' : st.pkind;
+            const owed = [];
+
+            if (kind !== 'vendor') owed.push({ label: 'Receivables', align: 'right' });
+            if (kind !== 'customer') owed.push({ label: 'Payables', align: 'right' });
+
+            return [
+                { label: 'Name' },
+                { label: 'Company Name' },
+                { label: 'Email' },
+                { label: 'Work Phone' },
+                ...owed,
+            ];
+        };
 
         const PAYMENT_COLUMNS = [
-            { label: 'Payment' },
-            { label: 'Contact' },
-            { label: 'Paid on' },
-            { label: 'Method' },
-            { label: 'Account' },
-            { group: 'Applied', label: 'Allocated', align: 'right' },
-            { group: 'Applied', label: 'Unapplied', align: 'right' },
+            { label: 'Date' },
+            { label: 'Payment #' },
+            { label: 'Type' },
+            { label: 'Reference number' },
+            { label: 'Contact Name' },
+            { label: 'Paid Through' },
+            { label: 'Mode' },
             { label: 'Amount', align: 'right' },
+            { label: 'Allocated', align: 'right' },
+            { label: 'Unused Amount', align: 'right' },
             { label: 'Status' },
         ];
 
         const ORDER_COLUMNS = [
             { label: 'Order' },
             { label: 'Vendor' },
-            { group: 'Dates', label: 'Raised' },
-            { group: 'Dates', label: 'Expected' },
+            { label: 'Raised' },
+            { label: 'Expected' },
             { label: 'Total', align: 'right' },
             { label: 'Still owed', align: 'right' },
             { label: 'Reference' },
@@ -12283,12 +13032,12 @@
         ];
 
         const BANK_ACCOUNT_COLUMNS = [
-            { label: 'Account' },
+            { label: 'Account Details' },
             { label: 'Kind' },
             { label: 'Bank' },
             { label: 'Last four' },
-            { group: 'Money', label: 'Opened with', align: 'right' },
-            { group: 'Money', label: 'Now', align: 'right' },
+            { label: 'Opened with', align: 'right' },
+            { label: 'Amount in Bank', align: 'right' },
             { label: 'Status' },
         ];
 
@@ -12308,8 +13057,8 @@
             { label: 'Document' },
             { label: 'Contact' },
             { label: 'Frequency' },
-            { group: 'Runs', label: 'Raised' },
-            { group: 'Runs', label: 'Limit' },
+            { label: 'Raised' },
+            { label: 'Limit' },
             { label: 'Next' },
             { label: 'Last' },
             { label: 'Status' },
@@ -12318,9 +13067,9 @@
 
         const TAX_COLUMNS = [
             { label: 'Period' },
-            { group: 'On the ledger', label: 'Charged', align: 'right' },
-            { group: 'On the ledger', label: 'Paid in', align: 'right' },
-            { group: 'On the ledger', label: 'Net due', align: 'right' },
+            { label: 'Charged', align: 'right' },
+            { label: 'Paid in', align: 'right' },
+            { label: 'Net due', align: 'right' },
             { label: 'Reported', align: 'right' },
             { label: 'Filed on' },
             { label: 'Reference' },
@@ -12333,23 +13082,171 @@
             { label: 'Contact' },
             { label: 'Label' },
             { label: 'Opens' },
-            { group: 'Visits', label: 'Times' },
-            { group: 'Visits', label: 'Last seen' },
+            { label: 'Times' },
+            { label: 'Last seen' },
             { label: 'Expires' },
             { label: 'Status' },
             { label: 'Actions', align: 'right' },
         ];
 
-        const CHART_COLUMNS = [
-            { label: 'Code' },
+        /*
+         * Zoho Books keeps the wording of a document separate from the document:
+         * one template speaks for every invoice of its kind, and the chase notes
+         * live beside it. The columns are what a merchant judges it by — whose
+         * kind it covers, whether it is the one that gets used, and how hard it
+         * asks for the money.
+         */
+        const TEMPLATE_COLUMNS = [
+            { label: 'Template' },
+            { label: 'For' },
+            { label: 'Subject' },
+            { label: 'Paper' },
+            { label: 'First reminder' },
+            { label: 'Then every' },
+            { label: 'Chases' },
+            { label: 'Standing' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        /*
+         * A plan is judged by four things: what was said it would cost, what the
+         * ledger says it did, the gap, and how much of the plan the gap has used.
+         * The months are the plan's own shape, so they are the sub-line rather
+         * than another table.
+         */
+        const BUDGET_COLUMNS = [
             { label: 'Account' },
-            { group: 'Class', label: 'Type' },
-            { group: 'Class', label: 'Subtype' },
+            { label: 'Planned for' },
+            { label: 'Budget', align: 'right' },
+            { label: 'Actual', align: 'right' },
+            { label: 'Variance', align: 'right' },
+            { label: 'Used' },
+            { label: 'Notes' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const BUDGET_REPORT_COLUMNS = [
+            { label: 'Account' },
+            { label: 'Planned for' },
+            { label: 'Budget', align: 'right' },
+            { label: 'Actual', align: 'right' },
+            { label: 'Variance', align: 'right' },
+            { label: 'Used' },
+        ];
+
+        const SALES_ITEM_COLUMNS = [
+            { label: 'Item' },
+            { label: 'Code' },
+            { label: 'Quantity', align: 'right' },
+            { label: 'Documents' },
+            { label: 'Amount', align: 'right' },
+        ];
+
+        const CUSTOMER_COLUMNS = [
+            { label: 'Customer' },
+            { label: 'Documents' },
+            { label: 'Amount', align: 'right' },
+            { label: 'Still owed', align: 'right' },
+        ];
+
+        const VENDOR_COLUMNS = [
+            { label: 'Supplier' },
+            { label: 'Documents' },
+            { label: 'Amount', align: 'right' },
+            { label: 'Still owed', align: 'right' },
+        ];
+
+        const EXPENSE_REPORT_COLUMNS = [
+            { label: 'Account' },
+            { label: 'Code' },
+            { label: 'Documents' },
+            { label: 'Amount', align: 'right' },
+        ];
+
+        const PAYMENT_MOVE_COLUMNS = [
+            { label: 'Way it moved' },
+            { label: 'Payments' },
+            { label: 'In', align: 'right' },
+            { label: 'Out', align: 'right' },
+            { label: 'Net', align: 'right' },
+        ];
+
+        const PAYMENT_RECENT_COLUMNS = [
+            { label: 'Date' },
+            { label: 'Payment' },
+            { label: 'Contact' },
+            { label: 'Method' },
+            { label: 'Kind' },
+            { label: 'Amount', align: 'right' },
+        ];
+
+        const WALLET_MOVE_COLUMNS = [
+            { label: 'Movement' },
+            { label: 'Reason' },
+            { label: 'Moved on' },
+            { label: 'Amount', align: 'right' },
+            { label: 'In the books' },
+        ];
+
+        const CHART_COLUMNS = [
+            { label: 'Account Name' },
+            { label: 'Account Code' },
+            { label: 'Account Type' },
+            { label: 'Subtype' },
             { label: 'Normal side' },
             { label: 'Currency' },
-            { group: 'Movement', label: 'Debit', align: 'right' },
-            { group: 'Movement', label: 'Credit', align: 'right' },
+            { label: 'Debit', align: 'right' },
+            { label: 'Credit', align: 'right' },
             { label: 'Balance', align: 'right' },
+        ];
+
+        const ITEM_COLUMNS = [
+            { label: 'Name' },
+            { label: 'Code' },
+            { label: 'Side' },
+            { label: 'Usage Unit' },
+            { label: 'Qty on Hand', align: 'right' },
+            { label: 'Rate', align: 'right' },
+            { label: 'Purchase Rate', align: 'right' },
+            { label: 'Income' },
+            { label: 'Purchase' },
+            { label: 'Tax' },
+            { label: 'Lines', align: 'right' },
+            { label: 'Status' },
+        ];
+
+        const STOCK_COLUMNS = [
+            { label: 'Item' },
+            { label: 'Code' },
+            { label: 'On Hand', align: 'right' },
+            { label: 'Unit' },
+            { label: 'Cost', align: 'right' },
+            { label: 'Stock Value', align: 'right' },
+            { label: 'Reorder At', align: 'right' },
+            { label: 'Standing' },
+            { label: 'Count it' },
+        ];
+
+        const PRICE_LIST_COLUMNS = [
+            { label: 'Price list' },
+            { label: 'Customer' },
+            { label: 'Valid from' },
+            { label: 'Valid to' },
+            { label: 'Items', align: 'right' },
+            { label: 'Currency' },
+            { label: 'Status' },
+        ];
+
+        const EXPENSE_COLUMNS = [
+            { label: 'Date' },
+            { label: 'Expense#' },
+            { label: 'Expense Account' },
+            { label: 'Reference#' },
+            { label: 'Vendor Name' },
+            { label: 'Paid Through' },
+            { label: 'Amount', align: 'right' },
+            { label: 'Tax', align: 'right' },
+            { label: 'Status' },
         ];
 
         let book;
@@ -12376,6 +13273,13 @@
         if (d.suspense) flags.push({ text: `${money(d.suspense, currency)} sitting in suspense` });
         if (d.overdue_count) flags.push({ text: `${d.overdue_count} bill(s) late` });
 
+        /*
+         * A shelf is counted in the same grain as a document line — three places
+         * — but the zeros are not part of the answer: 4.000 is four, not four to
+         * the millilitre.
+         */
+        const showQuantity = (value) => (value === null || value === undefined ? '—' : String(Number(Number(value).toFixed(3))));
+
         const daysLate = (value) => {
             if (!value) return null;
 
@@ -12391,27 +13295,147 @@
 
         const filters = h('div', { class: 'desk-filterbar' });
         const work = h('div', { class: 'desk-work' });
-        const partTitle = h('h2', {}, 'Documents');
+        const partTitle = h('h2', {}, 'Dashboard');
 
-        const tabRow = suiteTabs(PARTS, st, 'tab', () => {
-            const part = PARTS.find((entry) => entry.value === st.tab) || PARTS[0];
+        /*
+         * Zoho's rail is two tiers: you open the side of the business you are in
+         * and find the screens that belong to it. Atutu answers every one of those
+         * from the same parts, so an entry names the part and the filter that makes
+         * it that screen — Invoices and Bills are one table read two ways. This
+         * rail belongs to Books alone; CRM and Gold POS keep the flat deskMenu.
+         */
+        const NAV_GROUPS = [
+            { label: 'Home', icon: 'apps', items: [{ part: 'dashboard', label: 'Dashboard' }] },
+            {
+                label: 'Items', icon: 'tag', items: [
+                    { part: 'items', label: 'Items' },
+                    { part: 'price-lists', label: 'Price Lists' },
+                    { part: 'stock', label: 'Stock on Hand' },
+                ],
+            },
+            {
+                label: 'Sales', icon: 'receipt', items: [
+                    { part: 'parties', label: 'Customers', patch: { pkind: 'customer' } },
+                    { part: 'documents', label: 'Estimates', patch: { kind: 'estimate' } },
+                    { part: 'documents', label: 'Invoices', patch: { kind: 'invoice' } },
+                    { part: 'payments', label: 'Payments Received', patch: { paykind: 'receipt' } },
+                    { part: 'documents', label: 'Credit Notes', patch: { kind: 'credit_note' } },
+                    { part: 'recurring', label: 'Recurring Invoices' },
+                    { part: 'portal', label: 'Payment Links' },
+                ],
+            },
+            {
+                label: 'Purchases', icon: 'local_shipping', items: [
+                    { part: 'parties', label: 'Vendors', patch: { pkind: 'vendor' } },
+                    { part: 'documents', label: 'Bills', patch: { kind: 'bill' } },
+                    { part: 'expenses', label: 'Expenses' },
+                    { part: 'orders', label: 'Purchase Orders' },
+                ],
+            },
+            { label: 'Banking', icon: 'bank', items: [{ part: 'banking', label: 'Banking' }] },
+            {
+                label: 'Accountant', icon: 'menu_book', items: [
+                    { part: 'chart', label: 'Chart of Accounts' },
+                    { part: 'tax', label: 'Taxes' },
+                ],
+            },
+            { label: 'Reports', icon: 'trending_up', items: [{ part: 'reports', label: 'Reports' }] },
+            {
+                label: 'Documents', icon: 'file', items: [
+                    { part: 'documents', label: 'All Documents', patch: { kind: '' } },
+                    { part: 'templates', label: 'Templates' },
+                ],
+            },
+        ];
 
-            partTitle.textContent = part.label;
-            st.q = '';
+        /*
+         * A screen is the part plus the filter it was opened with, so Invoices and
+         * Credit Notes never both light up just because they share the documents
+         * table. A jump that names no filter — a tile, a deep link — is matched on
+         * the part alone, which is what the merchant actually asked for.
+         */
+        const isActive = (entry) => entry.part === st.tab
+            && Object.entries(entry.patch || {}).every(([key, value]) => String(st[key] ?? '') === String(value));
+
+        let openGroup = null;
+
+        const openPart = (entry) => {
+            const part = PARTS.find((row) => row.value === entry.part) || PARTS[0];
+
+            Object.assign(st, { tab: entry.part, q: '' }, entry.patch || {});
+            partTitle.textContent = entry.label || part.label;
             menu.draw();
             drawControls();
             reload();
-        }, { nav: true, label: 'Parts of Books', panel: work });
+        };
 
-        const menu = deskMenu(
-            'Books',
-            'bank',
-            PARTS,
-            () => PARTS.findIndex((entry) => entry.value === st.tab),
-            (index) => tabRow.children[index].click(),
-            h('button', { class: 'desk-nav-item', type: 'button', onclick: () => closeMiniApps() },
-                svgIcon('back'), h('span', {}, 'Back to the chats')),
-        );
+        const navList = h('nav', { class: 'suite-desk-nav desk-nav-groups', 'aria-label': 'Books sections' });
+
+        const navItem = (entry, icon) => h('button', {
+            class: `desk-nav-item${isActive(entry) ? ' active' : ''}`,
+            type: 'button',
+            title: entry.label,
+            'aria-current': isActive(entry) ? 'page' : null,
+            onclick: () => { if (!isActive(entry)) openPart(entry); },
+        }, icon ? svgIcon(icon) : null, h('span', {}, entry.label));
+
+        const navGroup = (group) => {
+            if (group.items.length === 1) return navItem(group.items[0], group.icon);
+
+            const open = group.items.some(isActive) || openGroup === group.label;
+
+            return h('div', { class: 'desk-nav-block' },
+                h('button', {
+                    class: `desk-nav-group${open ? ' open' : ''}`,
+                    type: 'button',
+                    'aria-expanded': String(open),
+                    onclick: () => {
+                        openGroup = open ? null : group.label;
+                        navDraw();
+                    },
+                }, svgIcon(group.icon), h('span', {}, group.label), h('i', { class: 'desk-nav-caret', 'aria-hidden': 'true' })),
+                ...(open ? group.items.map((entry) => navItem(entry)) : []));
+        };
+
+        const navDraw = () => navList.replaceChildren(...NAV_GROUPS.map(navGroup));
+
+        const menu = (() => {
+            const head = h('header', { class: 'suite-desk-menu-head' },
+                h('span', { class: 'suite-desk-mark' }, svgIcon('bank')),
+                h('h3', {}, 'Books'));
+            const aside = h('aside', { class: 'suite-desk-menu' },
+                head,
+                navList,
+                h('div', { class: 'suite-desk-menu-foot' },
+                    h('button', { class: 'desk-nav-item', type: 'button', onclick: () => closeMiniApps() },
+                        svgIcon('back'), h('span', {}, 'Back to the chats'))));
+
+            /*
+             * Open it is a rail you can read; folded it is icons only, so a narrow
+             * laptop still gets the whole ledger back. The choice is the desk's and
+             * is remembered per browser, not written onto the workspace.
+             */
+            const collapse = h('button', {
+                class: 'icon-btn',
+                type: 'button',
+                title: 'Collapse this menu',
+                'aria-label': 'Collapse this menu',
+                'aria-expanded': 'true',
+            }, svgIcon('chevron_left'));
+
+            collapse.onclick = () => {
+                const railed = aside.closest('.suite-desk').classList.toggle('is-rail');
+
+                storage.set(DESK_RAIL_KEY, railed ? '1' : '0');
+                collapse.setAttribute('aria-expanded', String(!railed));
+                collapse.title = railed ? 'Expand this menu' : 'Collapse this menu';
+            };
+
+            head.append(collapse);
+            navDraw();
+
+            return { el: aside, draw: navDraw };
+        })();
 
         const headActions = [];
 
@@ -12424,6 +13448,11 @@
 
         headActions.push(deskOverflow([
             canWrite ? { label: 'New estimate', icon: 'receipt_long', run: () => miniGo(suiteDocumentFormView('estimate')) } : null,
+            canWrite ? { label: 'New retainer', icon: 'receipt_long', run: () => miniGo(suiteDocumentFormView('retainer')) } : null,
+            canWrite ? { label: 'Record an expense', icon: 'card', run: () => miniGo(suiteDocumentFormView('expense')) } : null,
+            canWrite ? { label: 'Add an item', icon: 'tag', run: () => miniGo(suiteItemFormView()) } : null,
+            canWrite ? { label: 'Write a template', icon: 'file', run: () => miniGo(suiteTemplateFormView()) } : null,
+            canWrite ? { label: 'Plan an account', icon: 'checklist', run: () => miniGo(suiteBudgetFormView()) } : null,
             canWrite ? { label: 'New contact', icon: 'user', run: () => miniGo(suitePartyFormView()) } : null,
             { label: 'Read the books again', icon: 'refresh', run: () => reload() },
         ]));
@@ -12468,7 +13497,72 @@
             const line = [];
             const rows = [];
 
-            if (st.tab === 'documents') {
+            if (st.tab === 'items') {
+                line.push(
+                    canWrite ? deskButton('Add an item', () => miniGo(suiteItemFormView()), { icon: 'plus', primary: true }) : null,
+                    canWrite ? deskButton('Adopt from the catalogue', () => miniGo(suiteItemAdoptView()), { icon: 'storefront' }) : null,
+                    deskSearchInput('Search name or code', (value) => {
+                        st.iq = value;
+                        loadItems();
+                    }, st.iq),
+                );
+                rows.push(
+                    chipRow('Side', suiteTabs([
+                        { value: '', label: 'Any' },
+                        { value: 'sales', label: 'Sold' },
+                        { value: 'purchase', label: 'Bought in' },
+                        { value: 'both', label: 'Both' },
+                    ], st, 'ikind', loadItems, { label: 'Which side of the trade' })),
+                    chipRow('Kept', suiteTabs([
+                        { value: 'active', label: 'Active' },
+                        { value: 'archived', label: 'Archived' },
+                        { value: 'all', label: 'Everything' },
+                    ], st, 'istatus', loadItems, { label: 'Active or archived' })),
+                );
+            } else if (st.tab === 'price-lists') {
+                line.push(
+                    canWrite ? deskButton('New price list', () => miniGo(suitePriceListFormView()), { icon: 'plus', primary: true }) : null,
+                    deskSearchInput('Search price lists', (value) => {
+                        st.plq = value;
+                        loadPriceLists();
+                    }, st.plq),
+                );
+                rows.push(chipRow('Standing', suiteTabs([
+                    { value: 'active', label: 'Active' },
+                    { value: 'archived', label: 'Archived' },
+                    { value: 'all', label: 'All' },
+                ], st, 'plstatus', loadPriceLists, { label: 'Active or archived' })));
+            } else if (st.tab === 'stock') {
+                line.push(
+                    canWrite ? deskButton('Count the shelf', () => miniGo(suiteStockAdjustView()), { icon: 'add_shopping_cart', primary: true }) : null,
+                    deskSearchInput('Search item or code', (value) => {
+                        st.stkq = value;
+                        loadStock();
+                    }, st.stkq),
+                );
+                rows.push(chipRow('Shelf', suiteTabs([
+                    { value: 'all', label: 'Everything' },
+                    { value: 'low', label: 'Needs buying' },
+                    { value: 'out', label: 'Empty' },
+                    { value: 'ok', label: 'In stock' },
+                ], st, 'stkstate', loadStock, { label: 'Which shelves' })));
+            } else if (st.tab === 'expenses') {
+                line.push(
+                    canWrite ? deskButton('Record an expense', () => miniGo(suiteDocumentFormView('expense')), { icon: 'plus', primary: true }) : null,
+                    deskSearchInput('Search number, reference or who was paid', (value) => {
+                        st.xq = value;
+                        loadExpenses();
+                    }, st.xq),
+                    ...periodControls(loadExpenses),
+                );
+                rows.push(chipRow('Standing', suiteTabs([
+                    { value: 'open', label: 'Unsettled' },
+                    { value: 'paid', label: 'Paid' },
+                    { value: 'draft', label: 'Drafts' },
+                    { value: 'void', label: 'Void' },
+                    { value: 'all', label: 'All' },
+                ], st, 'xstatus', loadExpenses, { label: 'Which expenses' })));
+            } else if (st.tab === 'documents') {
                 line.push(
                     deskSearchInput('Search number, reference or contact', (value) => {
                         st.q = value;
@@ -12489,7 +13583,9 @@
                         { value: 'invoice', label: 'Invoices' },
                         { value: 'bill', label: 'Bills' },
                         { value: 'estimate', label: 'Estimates' },
+                        { value: 'retainer', label: 'Retainers' },
                         { value: 'credit_note', label: 'Credit notes' },
+                        { value: 'debit_note', label: 'Debit notes' },
                     ], st, 'kind', () => { st.view_document = null; loadDocuments(); }, { label: 'Which kind' })),
                     chipRow('Lists', suiteViewsBar('document', st, loadDocuments, () => [
                         { field: 'status', value: st.status },
@@ -12572,6 +13668,29 @@
                         loadRecurring();
                     }, { icon: 'sell' }) : null,
                 );
+            } else if (st.tab === 'templates') {
+                line.push(
+                    canWrite ? deskButton('New template', () => miniGo(suiteTemplateFormView()), { icon: 'plus', primary: true }) : null,
+                    deskSearchInput('Search names, subjects or terms', (value) => {
+                        st.tq = value;
+                        loadTemplates();
+                    }, st.tq),
+                    deskSegmented([
+                        { value: 'active', label: 'In use' },
+                        { value: 'archived', label: 'Archived' },
+                        { value: 'all', label: 'Everything' },
+                    ], st, 'tkeep', () => loadTemplates(), 'Which templates to show'),
+                );
+                rows.push(h('div', { class: 'desk-filter-row' },
+                    h('span', { class: 'desk-filter-row-label' }, 'Sending'),
+                    h('span', { class: 'muted small' }, 'A document with no template of its own is sent in the default for its kind, and chases the money on the rhythm that template sets.')));
+            } else if (st.tab === 'budgets') {
+                line.push(
+                    canWrite ? deskButton('Plan an account', () => miniGo(suiteBudgetFormView()), { icon: 'plus', primary: true }) : null,
+                );
+                rows.push(h('div', { class: 'desk-filter-row' },
+                    h('span', { class: 'desk-filter-row-label' }, 'Plans'),
+                    h('span', { class: 'muted small' }, 'A plan is a promise about a number, so it never posts: the actual beside it is what the book already holds, over the months of the plan that have gone.')));
             } else if (st.tab === 'portal') {
                 line.push(canWrite
                     ? deskButton('Open a link for a contact', () => miniGo(suitePortalLinkFormView()), { icon: 'share', primary: true })
@@ -12607,6 +13726,341 @@
          * table below it is a picture of, then the table.
          * ------------------------------------------------------------------ */
 
+        /* ------------------------------------------------------------------
+         * The front page. Books is opened to ask three questions — is the
+         * money in, is the money out, is anything wrong — so the tiles answer
+         * them before any table is shown. They read the numbers the workspace
+         * call already carried, so the page costs one small extra request.
+         * ------------------------------------------------------------------ */
+        const goPart = (value, patch) => {
+            if (!PARTS.some((entry) => entry.value === value)) return;
+
+            openPart({ part: value, patch });
+        };
+
+        const tile = (label, value, sub, run) => h(run ? 'button' : 'div', {
+            class: 'desk-tile',
+            type: run ? 'button' : undefined,
+            onclick: run || undefined,
+        },
+            h('span', { class: 'desk-tile-label' }, label),
+            h('strong', { class: 'desk-tile-value' }, value),
+            h('span', { class: 'desk-tile-sub' }, sub));
+
+        const barPair = (rows) => {
+            const max = Math.max(1, ...rows.map((row) => Math.max(Number(row.income) || 0, Number(row.expenses) || 0)));
+
+            return h('div', { class: 'desk-bars' }, ...rows.map((row) => {
+                const income = Number(row.income) || 0;
+                const expenses = Number(row.expenses) || 0;
+
+                return h('div', { class: 'desk-bar-row' },
+                    h('div', { class: 'desk-bar-stack' },
+                        h('span', { class: 'desk-bar is-income', style: { height: `${Math.round((income / max) * 100)}%` }, title: `${money(income, currency)} in` }),
+                        h('span', { class: 'desk-bar is-expense', style: { height: `${Math.round((expenses / max) * 100)}%` }, title: `${money(expenses, currency)} out` })),
+                    h('span', { class: 'desk-bar-month' }, new Date(`${row.month}-01T00:00:00`).toLocaleDateString(undefined, { month: 'short' })),
+                    h('span', { class: 'desk-bar-net' }, money(row.net, currency)));
+            }));
+        };
+
+        const panel = (title, ...body) => h('section', { class: 'desk-panel' }, h('h3', {}, title), ...body);
+
+        const LATE_COLUMNS = [
+            { label: 'Document' },
+            { label: 'Contact' },
+            { label: 'Due' },
+            { label: 'Late by' },
+            { label: 'Still owed', align: 'right' },
+        ];
+
+        /*
+         * Zoho reads the money owed in both directions and says how much of each
+         * has already gone late, so a merchant learns who is waiting on them
+         * before opening any list. The bar is the late share of that debt; the
+         * amount opens the list, and New starts the document on the right side.
+         */
+        const debtCard = (title, sub, total, late, count, kind) => h('div', { class: 'desk-debt' },
+            h('header', {},
+                h('h3', {}, title),
+                canWrite ? h('button', {
+                    class: 'desk-debt-new',
+                    type: 'button',
+                    onclick: () => miniGo(suiteDocumentFormView(kind)),
+                }, h('span', {}, '+ New')) : null),
+            h('p', { class: 'desk-debt-sub' }, sub),
+            h('button', {
+                class: 'desk-debt-total',
+                type: 'button',
+                title: `Open the ${kind} list`,
+                onclick: () => goPart('documents', { kind, status: 'open' }),
+            }, money(total, currency)),
+            h('span', { class: 'desk-debt-bar', 'aria-hidden': 'true' },
+                h('i', { style: { width: `${total > 0 ? Math.round((late / total) * 100) : 0}%` } })),
+            h('span', { class: 'desk-debt-legend' },
+                h('span', {}, h('b', { class: 'desk-debt-dot current' }), 'Current : ',
+                    h('strong', {}, money(Math.max(0, total - late), currency))),
+                h('span', {}, h('b', { class: 'desk-debt-dot late' }), 'Overdue : ',
+                    h('strong', {}, money(late, currency))),
+                h('span', { class: 'muted small' }, `${count} unpaid`)));
+
+        /*
+         * A cash line, not a bar chart: what a merchant reads off it is the shape
+         * of the run, and whether the trend is going the wrong way. The figure is
+         * handed over as markup because h() builds HTML elements, and an SVG built
+         * that way never paints.
+         */
+        const cashChart = (rows) => {
+            const width = 640;
+            const tall = 190;
+            const pad = 10;
+            const values = rows.map((row) => row.cash);
+            const low = Math.min(...values);
+            const high = Math.max(...values);
+            const span = high - low || 1;
+            const at = (index) => pad + (index * (width - pad * 2)) / Math.max(1, rows.length - 1);
+            const level = (value) => tall - pad - (((value - low) / span) * (tall - pad * 2));
+            const line = values.map((value, index) => `${at(index).toFixed(1)},${level(value).toFixed(1)}`).join(' ');
+            const dots = values
+                .map((value, index) => `<circle class="desk-line-dot" cx="${at(index).toFixed(1)}" cy="${level(value).toFixed(1)}" r="3.5"/>`)
+                .join('');
+
+            const box = h('div', { class: 'desk-line' });
+
+            box.innerHTML = `<svg viewBox="0 0 ${width} ${tall}" preserveAspectRatio="none" role="img" aria-label="Cash held, month by month">`
+                + `<polygon class="desk-line-fill" points="${pad},${tall - pad} ${line} ${width - pad},${tall - pad}"/>`
+                + `<polyline class="desk-line-path" points="${line}"/>${dots}</svg>`;
+
+            return box;
+        };
+
+        const cashPanel = (rows) => {
+            const moved = (key) => rows.reduce((sum, row) => sum + (Number(row[key]) || 0), 0);
+
+            return panel('Cash flow · last 12 months', h('div', { class: 'desk-flow' },
+                cashChart(rows),
+                h('div', { class: 'desk-flow-side' },
+                    h('p', {}, h('span', {}, `Cash as on ${shortDate(`${rows[0].month}-01`)}`),
+                        h('strong', {}, money(d.cash_opening || 0, currency))),
+                    h('p', {}, h('span', {}, 'Money in'), h('strong', { class: 'up' }, `+${money(moved('in'), currency)}`)),
+                    h('p', {}, h('span', {}, 'Money out'), h('strong', { class: 'down' }, `-${money(moved('out'), currency)}`)),
+                    h('p', {}, h('span', {}, `Cash as on ${shortDate(d.as_of)}`),
+                        h('strong', {}, money(d.cash_now || 0, currency)))),
+                ),
+                h('p', { class: 'muted small' },
+                    'Only posted movements through the cash, wallet and bank accounts. The line ends at the money held, so it cannot drift from the ledger.'));
+        };
+
+        const loadDashboard = () => suiteLoad(work, view, async () => {
+            const late = await suiteApi('/suite/accounting/documents', {
+                query: { status: 'overdue', per_page: 5 },
+            }).catch(() => null);
+            const health = d.health || {};
+            const trend = d.trend || [];
+            const cash = d.cash_series || [];
+
+            const tiles = [
+                tile('Money held', money(d.money_held || 0, currency), 'bank, cash and wallet accounts', () => goPart('banking')),
+                tile('To collect', money(d.receivable || 0, currency), `${d.unpaid_count || 0} document(s) unpaid`, () => goPart('documents', { status: 'open', kind: 'invoice' })),
+                tile('To pay', money(d.payable || 0, currency), 'what suppliers are owed', () => goPart('documents', { status: 'open', kind: 'bill' })),
+                tile('Tax due', money(d.tax_due || 0, currency), 'charged less paid in', () => goPart('tax')),
+                tile('Retainers held', money(d.advances_held || 0, currency), 'taken but not yet earned', () => goPart('documents', { status: 'all', kind: 'retainer' })),
+                tile('In suspense', money(d.suspense || 0, currency), 'movements the books could not explain', () => goPart('banking')),
+                tile('Income this month', money(d.month_income || 0, currency), 'issued invoices', () => goPart('reports', { report: 'profit-and-loss' })),
+                tile('Spent this month', money(d.month_expenses || 0, currency), 'bills and expenses', () => goPart('expenses')),
+                tile(Number(d.month_net) < 0 ? 'Loss this month' : 'Net this month', money(d.month_net || 0, currency), 'income less what was spent', () => goPart('reports', { report: 'profit-and-loss' })),
+            ];
+
+            const nodes = [
+                deskCaption([
+                    `Where ${book.workspace?.name || 'these books'} stand on ${shortDate(d.as_of)} — `,
+                    h('span', { class: 'muted small' }, `${d.party_count || 0} contact(s), ${book.accounts} accounts, ${money(d.overdue_amount || 0, currency)} already late.`),
+                ], flags),
+                h('div', { class: 'desk-debt-row' },
+                    debtCard('Total Receivables', 'Total unpaid invoices',
+                        d.receivable || 0, d.receivable_late || 0, d.receivable_unpaid || 0, 'invoice'),
+                    debtCard('Total Payables', 'Total unpaid bills',
+                        d.payable || 0, d.payable_late || 0, d.payable_unpaid || 0, 'bill')),
+                h('div', { class: 'desk-tiles' }, ...tiles),
+            ];
+
+            if (cash.length) nodes.push(cashPanel(cash));
+
+            if (trend.length) {
+                nodes.push(panel('Income against expenses, six months', barPair(trend),
+                    h('p', { class: 'muted small' }, 'Only issued documents count, and a retainer is held rather than earned, so it is not in the income line.')));
+            }
+
+            const lateRows = (late?.data || []).map((doc) => ({
+                onclick: () => miniGo({ name: 'suite-document', title: doc.number, subtitle: doc.party?.name || '', params: { id: doc.id } }),
+                cells: [
+                    deskCell(doc.number, { sub: humanLabel(doc.kind), strong: true }),
+                    deskPerson(doc.party?.name || 'No contact', doc.party?.company),
+                    deskCell(shortDate(doc.due_date)),
+                    deskCell(`${daysLate(doc.due_date) || 0} day(s)`),
+                    deskMoney(doc.balance, doc.currency),
+                ],
+            }));
+
+            nodes.push(lateRows.length
+                ? panel(`The five longest waits · ${d.overdue_count || 0} late in all`, deskTable(LATE_COLUMNS, lateRows, { empty: '' }))
+                : panel('Nothing is late', h('p', { class: 'desk-note' }, 'Every issued document is either paid or has not reached its day.')));
+
+            nodes.push(h('p', { class: 'desk-note' }, health.unbalanced_journals
+                ? `${health.unbalanced_journals} of the last 200 postings do not balance — the chart will show which account is out.`
+                : `Every recent posting balances. The wallet feed is mirrored through movement ${health.wallet_synced_through ? `#${health.wallet_synced_through}` : 'nothing yet'}.`));
+
+            return nodes;
+        }, 'The books have nothing to report yet.');
+
+        const loadItems = () => suiteLoad(work, view, async () => {
+            const result = await suiteApi('/suite/accounting/items', {
+                query: { kind: st.ikind || 'all', status: st.istatus || 'active', q: st.iq || undefined },
+            });
+            const rows = (result.data || []).map((item) => ({
+                onclick: () => miniGo({ name: 'suite-item', title: item.name, subtitle: item.code || '', params: { id: item.id } }),
+                cells: [
+                    deskCell(item.name, { sub: item.master_name ? `From the Atutu catalogue: ${item.master_name}` : null, strong: true }),
+                    deskCell(item.code),
+                    deskCell(humanLabel(item.kind)),
+                    deskCell(item.unit),
+                    h('td', { class: 'is-right' }, item.track_stock
+                        ? pill(showQuantity(item.quantity_on_hand), item.stock_state === 'ok' ? 'green' : (item.stock_state === 'low' ? 'orange' : 'red'))
+                        : h('span', { class: 'muted' }, 'Not counted')),
+                    deskMoney(item.sales_price, currency),
+                    deskMoney(item.purchase_price, currency),
+                    deskCell(item.income_account),
+                    deskCell(item.purchase_account),
+                    deskCell(item.tax_label),
+                    deskCell(String(item.lines_used ?? 0)),
+                    h('td', {}, item.is_active ? pill('Active', 'green') : pill('Archived', 'gray')),
+                ],
+            }));
+            const sold = (result.data || []).filter((item) => item.kind !== 'purchase').length;
+
+            return [
+                deskCaption([
+                    `${rows.length} item(s) a document may put on a line — `,
+                    h('span', { class: 'muted small' }, `${sold} sellable, ${rows.length - sold} purchasable. Prices here fill the line; changing one never rewrites a document already issued.`),
+                ], flags),
+                deskTable(ITEM_COLUMNS, rows, { empty: 'No item matches this filter — add one, or adopt something Atutu already describes.' }),
+            ];
+        }, 'No items yet.');
+
+        const loadPriceLists = () => suiteLoad(work, view, async () => {
+            const result = await suiteApi('/suite/accounting/price-lists', {
+                query: { status: st.plstatus || 'active', q: st.plq || undefined },
+            });
+            const rows = (result.data || []).map((list) => ({
+                cells: [
+                    deskCell(list.name, { sub: list.is_party_specific ? 'Customer-specific' : 'Default prices', strong: true }),
+                    deskCell(list.party?.name || 'Every customer'),
+                    deskCell(shortDate(list.starts_at)),
+                    deskCell(shortDate(list.ends_at)),
+                    deskCell(String((list.items || []).length)),
+                    deskCell(list.currency),
+                    h('td', {}, list.status === 'active' ? pill('Active', 'green') : pill('Archived', 'gray')),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${result.meta?.total || rows.length} price list(s) — `,
+                    h('span', { class: 'muted small' }, 'Customer-specific prices take priority over the default list; quantity tiers use the highest matching minimum.'),
+                ], flags),
+                deskTable(PRICE_LIST_COLUMNS, rows, { empty: 'No price lists yet — add one to keep customer pricing consistent.' }),
+            ];
+        }, 'No price lists yet.');
+
+        /*
+         * The shelf, read from the papers rather than kept by hand. Quantities
+         * are shown to three places because a line is counted in the same grain;
+         * the value beside them is the count at the cost the catalogue records,
+         * and no part of this screen writes a journal.
+         */
+        const loadStock = () => suiteLoad(work, view, async () => {
+            const result = await suiteApi('/suite/accounting/stock', {
+                query: { state: st.stkstate || 'all', q: st.stkq || undefined },
+            });
+            const shelf = { ok: ['In stock', 'green'], low: ['Needs buying', 'orange'], out: ['Empty', 'red'] };
+            const rows = (result.data || []).map((row) => ({
+                onclick: () => miniGo({ name: 'suite-item', title: row.name, subtitle: row.code || '', params: { id: row.id } }),
+                cells: [
+                    deskCell(row.name, { strong: true }),
+                    deskCell(row.code),
+                    deskCell(showQuantity(row.quantity_on_hand), { strong: true }),
+                    deskCell(row.unit),
+                    deskMoney(row.purchase_price, currency),
+                    deskMoney(row.stock_value, currency),
+                    deskCell(row.reorder_point ? showQuantity(row.reorder_point) : '—'),
+                    h('td', {}, pill(...(shelf[row.stock_state] || ['—', 'gray']))),
+                    h('td', { onclick: (event) => event.stopPropagation() }, canWrite
+                        ? deskButton('Count it', () => miniGo(suiteStockAdjustView(row)), { icon: 'add_shopping_cart', title: `Count ${row.name}` })
+                        : null),
+                ],
+            }));
+            const totals = result.meta?.totals || {};
+
+            return [
+                deskCaption([
+                    `${totals.shown_items || rows.length} of ${totals.tracked_items || 0} counted item(s) — `,
+                    h('span', { class: 'muted small' }, 'Goods leave on an invoice, arrive on a receipt or a bill, and come back on a credit note. A count that disagrees with the papers is corrected here, with the reason kept.'),
+                ], flags),
+                deskTable(STOCK_COLUMNS, rows, {
+                    empty: 'Nothing is counted yet — turn stock keeping on for an item, or count the shelf.',
+                    meta: `${totals.low_stock || 0} to rebuy, ${totals.out_of_stock || 0} empty`,
+                    foot: [
+                        deskCell('Everything counted'),
+                        deskCell(null),
+                        deskCell(null),
+                        deskCell(null),
+                        deskCell(null),
+                        deskMoney(totals.stock_value || 0, result.meta?.currency || currency),
+                        deskCell(null),
+                        deskCell(null),
+                        deskCell(null),
+                    ],
+                }),
+            ];
+        }, 'No stock counts yet.');
+
+        const loadExpenses = () => suiteLoad(work, view, async () => {
+            const period = deskPeriod(st);
+            const result = await suiteApi('/suite/accounting/documents', {
+                query: {
+                    kind: 'expense',
+                    status: st.xstatus || 'all',
+                    q: st.xq || undefined,
+                    from: period.from,
+                    to: period.to,
+                    per_page: 100,
+                },
+            });
+            const meta = result.meta || {};
+
+            const rows = (result.data || []).map((doc) => ({
+                onclick: () => miniGo({ name: 'suite-document', title: doc.number, subtitle: doc.party?.name || '', params: { id: doc.id } }),
+                cells: [
+                    deskCell(shortDate(doc.issue_date)),
+                    deskCell(doc.number, { sub: (doc.items || [])[0]?.description, strong: true }),
+                    deskCell((doc.categories || []).join(', ') || null),
+                    deskCell(doc.reference),
+                    deskPerson(doc.party?.name || 'No one named', doc.party?.company),
+                    deskCell(doc.paid_account),
+                    deskMoney(doc.grand_total, doc.currency),
+                    deskMoney(doc.tax_total, doc.currency),
+                    h('td', {}, statusPill(doc.status)),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${meta.total || rows.length} expense(s) recorded ${deskPeriodLabel({ from: meta.from || period.from, to: meta.to || period.to })} — `,
+                    h('span', { class: 'muted small' }, `${money(meta.value || 0, currency)} went out. An expense is posted the moment it is issued: the money has already left.`),
+                ], flags),
+                deskTable(EXPENSE_COLUMNS, rows, { empty: 'Nothing was spent in this window.' }),
+            ];
+        }, 'Nothing was spent in this window.');
+
         const loadDocuments = () => suiteLoad(work, view, async () => {
             const period = deskPeriod(st);
             const kept = st.view_document
@@ -12623,26 +14077,43 @@
                 return {
                     onclick: () => miniGo({ name: 'suite-document', title: doc.number, subtitle: doc.party?.name || '', params: { id: doc.id } }),
                     cells: [
-                        deskCell(doc.number, { sub: humanLabel(doc.kind), strong: true }),
-                        deskPerson(doc.party?.name || 'No contact', [doc.party?.company, doc.party?.city].filter(Boolean).join(' · ')),
                         deskCell(shortDate(doc.issue_date)),
+                        deskCell(doc.number, { sub: humanLabel(doc.kind), strong: true }),
+                        deskCell(doc.reference),
+                        deskPerson(doc.party?.name || 'No contact', [doc.party?.company, doc.party?.city].filter(Boolean).join(' · ')),
+                        h('td', {},
+                            statusPill(doc.status),
+                            late ? pill(`Overdue by ${late} day(s)`, 'red') : null,
+                            // The status column says what is owed; these two say what
+                            // the desk has already done about it, so nobody re-sends
+                            // a document that went out last week.
+                            doc.mailed_at ? pill(`Sent ${shortDate(doc.mailed_at)}`, 'blue') : null,
+                            Number(doc.reminder_count) > 0 ? pill(`Chased ${doc.reminder_count}`, 'orange') : null),
                         deskCell(doc.due_date ? shortDate(doc.due_date) : null),
                         deskMoney(doc.grand_total, doc.currency),
-                        deskMoney(doc.amount_paid, doc.currency),
                         deskMoney(doc.balance, doc.currency),
-                        deskCell(late ? `${late} day(s)` : null),
-                        deskCell(doc.reference),
-                        h('td', {}, statusPill(doc.status), doc.is_overdue ? pill('Overdue', 'red') : null),
                     ],
                 };
             });
 
+            const stillOwed = (value) => () => {
+                st.view_document = null;
+                st.status = value;
+                drawControls();
+                loadDocuments();
+            };
+
             return [
                 deskCaption([
                     `${meta.total || 0} document(s) issued ${deskPeriodLabel({ from: meta.from || period.from, to: meta.to || period.to })} — `,
-                    h('span', { class: 'muted small' }, `${money(meta.value || 0, currency)} of value, ${money(meta.outstanding || 0, currency)} still owed.`),
+                    h('span', { class: 'muted small' }, `${money(meta.value || 0, currency)} of value.`),
                 ], flags),
-                deskTable(DOCUMENT_COLUMNS, rows, { empty: 'No document matches this filter.' }),
+                h('div', { class: 'desk-tiles' },
+                    tile('Still owed', money(meta.outstanding || 0, currency), 'unsettled in this window', stillOwed('open')),
+                    tile('Due today', money(meta.due_today?.amount || 0, currency), `${meta.due_today?.documents || 0} reach their day`),
+                    tile('Due within 30 days', money(meta.due_soon?.amount || 0, currency), `${meta.due_soon?.documents || 0} coming up`),
+                    tile('Late', money(meta.overdue?.amount || 0, currency), `${meta.overdue?.documents || 0} past due`, stillOwed('overdue'))),
+                deskTable(documentColumns(), rows, { empty: 'No document matches this filter.' }),
             ];
         }, 'No document matches this filter.');
 
@@ -12652,17 +14123,18 @@
                 : { kind: st.pkind || undefined, status: st.pstatus || 'active' };
             const result = await suiteApi('/suite/accounting/parties', { query: { ...kept, q: st.q || undefined, per_page: 100 } });
 
+            const columns = partyColumns();
+            const shows = (label) => columns.some((column) => column.label === label);
+
             const rows = (result.data || []).map((party) => ({
                 onclick: () => miniGo({ name: 'suite-party', title: party.name || `Contact ${party.id}`, subtitle: humanLabel(party.kind), params: { id: party.id } }),
                 cells: [
-                    deskPerson(party.name || `Contact ${party.id}`, party.company),
-                    deskCell(humanLabel(party.kind)),
-                    deskCell(party.identifier),
-                    deskCell(party.city),
-                    deskMoney(party.receivable, party.currency || currency),
-                    deskMoney(party.payable, party.currency || currency),
-                    deskCell(`${party.terms_days} days`),
-                    h('td', {}, statusPill(party.status)),
+                    deskCell(party.name || `Contact ${party.id}`, { strong: true }),
+                    deskCell(party.company),
+                    deskCell(party.email),
+                    deskCell(party.phone),
+                    ...(shows('Receivables') ? [deskMoney(party.receivable, party.currency || currency)] : []),
+                    ...(shows('Payables') ? [deskMoney(party.payable, party.currency || currency)] : []),
                 ],
             }));
 
@@ -12671,7 +14143,7 @@
                     `${result.meta?.total ?? rows.length} contact(s) — `,
                     h('span', { class: 'muted small' }, 'who you bill, and who you pay.'),
                 ], flags),
-                deskTable(PARTY_COLUMNS, rows, { empty: 'No contacts yet — add the people you bill and the ones you pay.' }),
+                deskTable(columns, rows, { empty: 'No contacts yet — add the people you bill and the ones you pay.' }),
             ];
         }, 'No contacts yet.');
 
@@ -12688,14 +14160,16 @@
 
             const rows = (result.data || []).map((payment) => ({
                 cells: [
-                    deskCell(payment.number || humanLabel(payment.kind), { sub: payment.reference, strong: true }),
-                    deskPerson(payment.party?.name || 'No contact', payment.party?.company),
                     deskCell(shortDate(payment.paid_on)),
-                    deskCell(humanLabel(payment.method)),
+                    deskCell(payment.number || humanLabel(payment.kind), { strong: true }),
+                    deskCell(humanLabel(payment.kind)),
+                    deskCell(payment.reference),
+                    deskPerson(payment.party?.name || 'No contact', payment.party?.company),
                     deskCell(payment.account?.name),
+                    deskCell(humanLabel(payment.method)),
+                    deskMoney(payment.amount, payment.currency),
                     deskMoney(payment.allocated, payment.currency),
                     deskMoney(Number(payment.amount) - Number(payment.allocated || 0), payment.currency),
-                    deskMoney(payment.amount, payment.currency),
                     h('td', {}, statusPill(payment.status)),
                 ],
             }));
@@ -12820,6 +14294,118 @@
             ];
         }, 'Nothing repeats yet.');
 
+        const loadTemplates = () => suiteLoad(work, view, async () => {
+            const result = await suiteApi('/suite/accounting/templates', {
+                query: { q: st.tq || undefined, status: st.tkeep },
+            });
+            const rows = (result.data || []).map((template) => ({
+                cells: [
+                    deskCell(template.name, {
+                        sub: template.is_default ? 'The one this kind is sent in' : 'Chosen only when named',
+                        strong: true,
+                    }),
+                    deskCell(template.kind === 'any' ? 'Every kind' : humanLabel(template.kind)),
+                    deskCell(template.subject || 'The document type and number', { sub: (template.body || '').slice(0, 46) || null }),
+                    deskCell(`${String(template.paper_size || 'a4').toUpperCase()} · ${humanLabel(template.layout || 'classic')}`),
+                    deskCell(Number(template.remind_before) > 0 ? `${template.remind_before} days before` : 'On the day'),
+                    deskCell(`${template.remind_every} days`),
+                    deskCell(Number(template.reminders_max) === 0 ? 'Never chases' : `Up to ${template.reminders_max}`),
+                    h('td', {}, statusPill(template.is_active ? 'active' : 'archived'), template.is_default ? pill('Default', 'blue') : null),
+                    deskActions([
+                        canWrite ? deskButton('Edit', () => miniGo(suiteTemplateFormView(template))) : null,
+                        canWrite && template.is_active
+                            ? deskButton('Archive', async () => {
+                                await suiteApi(`/suite/accounting/templates/${template.id}`, { method: 'DELETE' });
+                                toast('Archived. Documents already sent keep their words.');
+                                loadTemplates();
+                            }, { icon: 'trash' })
+                            : null,
+                    ]),
+                ],
+            }));
+            const defaults = (result.data || []).filter((template) => template.is_default).length;
+
+            return [
+                deskCaption([
+                    `${rows.length} template(s) · ${defaults} marked as the default — `,
+                    h('span', { class: 'muted small' }, 'braces like {number}, {total} or {due_date} are filled from the document as it is sent.'),
+                ], flags),
+                deskTable(TEMPLATE_COLUMNS, rows, {
+                    meta: `${result.meta?.total ?? rows.length} written · ${result.meta?.max || 20} allowed`,
+                    empty: 'No wording is kept yet, so every document is sent in the plain words Atutu writes for it.',
+                }),
+            ];
+        }, 'No templates yet — every document will be sent in the default wording.');
+
+        /*
+         * The plans, each one read against the ledger in the same row. The desk
+         * asks the variance report rather than the budgets endpoint because a
+         * plan on its own is only half of what a merchant opens this part to see,
+         * and the other half belongs to the book, not to the plan.
+         */
+        const loadBudgets = () => suiteLoad(work, view, async () => {
+            const result = await suiteApi('/suite/accounting/reports/budget-vs-actual');
+            const rows = (result.rows || []).map((row) => ({
+                cells: [
+                    deskCell(row.name, { sub: `${row.code} · ${humanLabel(row.type)}`, strong: true }),
+                    deskCell(`${shortDate(row.period_start)} → ${shortDate(row.period_end)}`, {
+                        sub: row.is_split
+                            ? 'The months were written out'
+                            : 'Spread evenly across the months',
+                    }),
+                    deskMoney(row.budget, currency, {
+                        sub: Number(row.plan) > Number(row.budget) ? `${money(row.plan, currency)} for the whole plan` : null,
+                    }),
+                    deskMoney(row.actual, currency),
+                    h('td', { class: 'is-right' },
+                        h('span', { class: 'is-strong' }, money(row.variance, currency)),
+                        ' ',
+                        row.budget > 0
+                            ? pill(row.is_over ? (row.type === 'income' ? 'Under plan' : 'Over plan') : 'Within plan', row.is_over ? 'red' : 'green')
+                            : null),
+                    row.used_percent == null
+                        ? deskCell(h('span', { class: 'is-plain' }, 'Nothing planned to weigh against'))
+                        : deskCell(h('div', { class: 'progress-track' },
+                            h('span', {
+                                class: 'progress-fill',
+                                style: `width:${Math.min(100, row.used_percent)}%${row.is_over ? ';background:var(--danger)' : ''}`,
+                            })), { sub: `${row.used_percent}% of the plan` }),
+                    deskCell(row.notes ? h('span', { class: 'muted small' }, row.notes) : null),
+                    deskActions([
+                        canWrite ? deskButton('Change', () => miniGo(suiteBudgetFormView(row))) : null,
+                        canWrite ? deskButton('Delete', async () => {
+                            await suiteApi(`/suite/accounting/budgets/${row.budget_id}`, { method: 'DELETE' });
+                            toast('The plan is gone. Nothing booked changed.');
+                            loadBudgets();
+                        }, { icon: 'trash' }) : null,
+                    ]),
+                ],
+            }));
+            const over = (result.rows || []).filter((row) => row.is_over).length;
+
+            return [
+                deskCaption([
+                    `${rows.length} plan(s) — `,
+                    h('span', { class: 'muted small' }, 'a plan never moves the ledger, and it is measured over the months of its own period that have already gone.'),
+                ], over ? [...flags, { text: `${over} account(s) off their plan`, bad: true }] : flags),
+                deskTable(BUDGET_COLUMNS, rows, {
+                    title: 'Budget vs actual',
+                    meta: `${money(result.budget || 0, currency)} planned · ${money(result.actual || 0, currency)} booked`,
+                    empty: 'Nothing was planned yet, so the ledger has no promise to be measured against.',
+                    foot: [
+                        deskCell('Every plan'),
+                        deskCell(null),
+                        deskMoney(result.budget, currency),
+                        deskMoney(result.actual, currency),
+                        deskMoney(result.variance, currency),
+                        deskCell(null),
+                        deskCell(null),
+                        deskCell(null),
+                    ],
+                }),
+            ];
+        }, 'No budgets yet — plan what a month was meant to cost and this table will answer it.');
+
         const loadTax = () => suiteLoad(work, view, async () => {
             const body = await suiteApi('/suite/accounting/tax-periods');
             const summary = body.summary || {};
@@ -12889,8 +14475,8 @@
 
             const rows = (result.data || []).map((account) => ({
                 cells: [
-                    deskCell(account.code, { strong: true }),
-                    deskCell(account.name, { sub: account.description }),
+                    deskCell(account.name, { sub: account.description, strong: true }),
+                    deskCell(account.code),
                     deskCell(humanLabel(account.type)),
                     deskCell(account.subtype ? humanLabel(account.subtype) : humanLabel(account.normal_balance)),
                     deskCell(humanLabel(account.normal_balance)),
@@ -13092,6 +14678,198 @@
                 ];
             }
 
+            if (report === 'budget-vs-actual') {
+                const result = await suiteApi('/suite/accounting/reports/budget-vs-actual', { query: period });
+                const rows = (result.rows || []).map((row) => ({
+                    cells: [
+                        deskCell(row.name, { sub: `${row.code} · ${humanLabel(row.type)}`, strong: true }),
+                        deskCell(`${shortDate(row.period_start)} → ${shortDate(row.period_end)}`, {
+                            sub: row.is_split ? 'The months were written out' : 'Spread evenly across the months',
+                        }),
+                        deskMoney(row.budget, currency),
+                        deskMoney(row.actual, currency),
+                        h('td', { class: 'is-right' },
+                            h('span', { class: 'is-strong' }, money(row.variance, currency)),
+                            ' ',
+                            row.budget > 0
+                                ? pill(row.is_over ? (row.type === 'income' ? 'Under plan' : 'Over plan') : 'Within plan', row.is_over ? 'red' : 'green')
+                                : null),
+                        row.used_percent == null
+                            ? deskCell(h('span', { class: 'is-plain' }, 'Nothing planned to weigh against'))
+                            : deskCell(h('div', { class: 'progress-track' },
+                                h('span', {
+                                    class: 'progress-fill',
+                                    style: `width:${Math.min(100, row.used_percent)}%${row.is_over ? ';background:var(--danger)' : ''}`,
+                                })), { sub: `${row.used_percent}% of the plan` }),
+                    ],
+                }));
+                const over = (result.rows || []).filter((row) => row.is_over).length;
+
+                return [
+                    deskCaption([
+                        `${rows.length} plan(s) measured over ${deskPeriodLabel(period)} — `,
+                        h('span', { class: 'muted small' }, 'the plan is what was meant, the actual is what the book holds.'),
+                    ], over ? [...flags, { text: `${over} account(s) off their plan`, bad: true }] : flags),
+                    deskTable(BUDGET_REPORT_COLUMNS, rows, {
+                        title: 'Budget vs actual',
+                        meta: `${money(result.budget || 0, currency)} planned · ${money(result.actual || 0, currency)} booked`,
+                        empty: 'Nothing was planned for these months, so the ledger has no promise to be measured against.',
+                        foot: [
+                            deskCell('The window'),
+                            deskCell(null),
+                            deskMoney(result.budget, currency),
+                            deskMoney(result.actual, currency),
+                            deskMoney(result.variance, currency),
+                            deskCell(null),
+                        ],
+                    }),
+                ];
+            }
+
+            if (report === 'sales-by-item') {
+                const result = await suiteApi('/suite/accounting/reports/sales-by-item', { query: period });
+                const rows = (result.rows || []).map((line) => ({
+                    cells: [
+                        deskCell(line.name || 'Unnamed item', { sub: line.unit ? `Unit: ${line.unit}` : null, strong: true }),
+                        deskCell(line.code),
+                        deskCell(Number(line.quantity || 0).toLocaleString()),
+                        deskCell(line.documents),
+                        deskMoney(line.amount, currency),
+                    ],
+                }));
+
+                return [
+                    deskCaption([
+                        `${result.documents || 0} issued sale document(s) — `,
+                        h('span', { class: 'muted small' }, 'credit notes reduce both the quantity and amount shown here.'),
+                    ], flags),
+                    deskTable(SALES_ITEM_COLUMNS, rows, {
+                        title: 'Sales by item',
+                        meta: `${money(result.total || 0, currency)} sold`,
+                        empty: 'No issued sales lines were found in this window.',
+                        foot: [deskCell('Total'), deskCell(null), deskCell(null), deskCell(null), deskMoney(result.total, currency)],
+                    }),
+                ];
+            }
+
+            if (report === 'sales-by-customer' || report === 'purchases-by-vendor') {
+                const sales = report === 'sales-by-customer';
+                const result = await suiteApi(`/suite/accounting/reports/${sales ? 'sales-by-customer' : 'purchases-by-vendor'}`, { query: period });
+                const rows = (result.rows || []).map((line) => ({
+                    cells: [
+                        deskCell(line.name, { sub: line.kind ? humanLabel(line.kind) : null, strong: true }),
+                        deskCell(line.documents),
+                        deskMoney(line.amount, currency),
+                        deskMoney(line.owed, currency),
+                    ],
+                }));
+
+                return [
+                    deskCaption([
+                        `${result.documents || 0} issued ${sales ? 'sale' : 'purchase'} document(s) — `,
+                        h('span', { class: 'muted small' }, sales ? 'what customers were invoiced for, and what remains open.' : 'what suppliers billed, and what remains to be settled.'),
+                    ], flags),
+                    deskTable(sales ? CUSTOMER_COLUMNS : VENDOR_COLUMNS, rows, {
+                        title: sales ? 'Sales by customer' : 'Purchases by vendor',
+                        meta: `${money(result.total || 0, currency)} total · ${money(result.owed || 0, currency)} still owed`,
+                        empty: `No issued ${sales ? 'sales' : 'purchases'} were found in this window.`,
+                        foot: [deskCell('Total'), deskCell(result.documents || 0), deskMoney(result.total, currency), deskMoney(result.owed, currency)],
+                    }),
+                ];
+            }
+
+            if (report === 'expenses-by-account') {
+                const result = await suiteApi('/suite/accounting/reports/expenses-by-account', { query: period });
+                const rows = (result.rows || []).map((line) => ({
+                    cells: [
+                        deskCell(line.name, { strong: true }),
+                        deskCell(line.code),
+                        deskCell(line.documents),
+                        deskMoney(line.amount, currency),
+                    ],
+                }));
+
+                return [
+                    deskCaption([
+                        `${result.documents || 0} issued purchase document(s) — `,
+                        h('span', { class: 'muted small' }, 'each line is grouped under the expense account chosen on the document.'),
+                    ], flags),
+                    deskTable(EXPENSE_REPORT_COLUMNS, rows, {
+                        title: 'Expenses by account',
+                        meta: `${money(result.total || 0, currency)} spent`,
+                        empty: 'No issued expenses were found in this window.',
+                        foot: [deskCell('Total'), deskCell(null), deskCell(result.documents || 0), deskMoney(result.total, currency)],
+                    }),
+                ];
+            }
+
+            if (report === 'payments') {
+                const result = await suiteApi('/suite/accounting/reports/payments', { query: period });
+                const rows = (result.rows || []).map((line) => ({
+                    cells: [
+                        deskCell(humanLabel(line.method), { strong: true }),
+                        deskCell(line.payments),
+                        deskMoney(line.in, currency),
+                        deskMoney(line.out, currency),
+                        deskMoney(line.net, currency),
+                    ],
+                }));
+                const recent = (result.recent || []).map((line) => ({
+                    cells: [
+                        deskCell(line.paid_on ? shortDate(line.paid_on) : null),
+                        deskCell(line.number || `Payment ${line.id}`, { strong: true }),
+                        deskCell(line.party || 'No contact'),
+                        deskCell(humanLabel(line.method)),
+                        deskCell(humanLabel(line.kind)),
+                        deskMoney(line.amount, currency),
+                    ],
+                }));
+
+                return [
+                    deskCaption([
+                        `${result.payments || 0} recorded payment(s) — `,
+                        h('span', { class: 'muted small' }, `${money(result.in || 0, currency)} came in and ${money(result.out || 0, currency)} went out.`),
+                    ], flags),
+                    deskTable(PAYMENT_MOVE_COLUMNS, rows, {
+                        title: 'Payments by method',
+                        meta: `${money(result.net || 0, currency)} net`,
+                        empty: 'No recorded payments were found in this window.',
+                        foot: [deskCell('Total'), deskCell(result.payments || 0), deskMoney(result.in, currency), deskMoney(result.out, currency), deskMoney(result.net, currency)],
+                    }),
+                    deskTable(PAYMENT_RECENT_COLUMNS, recent, {
+                        title: 'Payment history',
+                        meta: 'Recorded movements in date order',
+                        empty: 'No payment history to show.',
+                    }),
+                ];
+            }
+
+            if (report === 'wallet-reconciliation') {
+                const result = await suiteApi('/suite/accounting/reports/wallet-reconciliation', { query: period });
+                const rows = (result.rows || []).map((line) => ({
+                    cells: [
+                        deskCell(humanLabel(line.type), { sub: line.description || null, strong: true }),
+                        deskCell(humanLabel(line.reason)),
+                        deskCell(line.moved_on ? shortDate(line.moved_on) : null),
+                        deskMoney(line.type === 'credit' ? line.amount : -line.amount, currency),
+                        line.is_booked ? pill('Booked', 'green') : pill('Not booked', 'orange'),
+                    ],
+                }));
+
+                return [
+                    deskCaption([
+                        result.linked ? `${rows.length} wallet movement(s) checked — ` : 'No wallet is linked to this workspace — ',
+                        h('span', { class: 'muted small' }, result.linked ? 'booked movements have a matching wallet journal; the rest wait for sync.' : 'there is nothing to compare yet.'),
+                    ], result.unbooked_count ? [...flags, { text: `${result.unbooked_count} movement(s) not in Books`, bad: true }] : flags),
+                    deskTable(WALLET_MOVE_COLUMNS, rows, {
+                        title: 'Wallet to Books reconciliation',
+                        meta: `${money(result.unbooked || 0, currency)} net not booked`,
+                        empty: 'No wallet movements were found in this window.',
+                        foot: [deskCell('Wallet in'), deskCell(null), deskCell(null), deskMoney(result.wallet_in, currency), deskCell(`${money(result.booked_in || 0, currency)} booked in`, { plain: true })],
+                    }),
+                ];
+            }
+
             const result = await suiteApi('/suite/accounting/reports/cash-flow', { query: period });
             const rows = (result.lines || []).map((line) => ({
                 cells: [
@@ -13124,12 +14902,19 @@
         const drawReport = () => suiteLoad(work, view, () => deskReport(st.report || 'trial-balance'), 'No report lines yet.');
 
         const reload = () => {
+            if (st.tab === 'dashboard') return loadDashboard();
+            if (st.tab === 'items') return loadItems();
+            if (st.tab === 'price-lists') return loadPriceLists();
+            if (st.tab === 'stock') return loadStock();
+            if (st.tab === 'expenses') return loadExpenses();
             if (st.tab === 'documents') return loadDocuments();
             if (st.tab === 'parties') return loadParties();
             if (st.tab === 'payments') return loadPayments();
             if (st.tab === 'orders') return loadOrders();
             if (st.tab === 'banking') return loadBanking();
             if (st.tab === 'recurring') return loadRecurring();
+            if (st.tab === 'templates') return loadTemplates();
+            if (st.tab === 'budgets') return loadBudgets();
             if (st.tab === 'tax') return loadTax();
             if (st.tab === 'portal') return loadPortal();
             if (st.tab === 'chart') return loadChart();
@@ -13139,7 +14924,6 @@
 
         const main = h('div', { class: 'suite-desk-main' },
             head,
-            h('div', { class: 'suite-desk-tabs' }, tabRow),
             h('div', { class: 'suite-desk-body' }, filters, work));
 
         const root = h('div', { class: `suite-desk${storage.get(DESK_RAIL_KEY) === '1' ? ' is-rail' : ''}` }, menu.el, main);
@@ -13150,39 +14934,101 @@
         return root;
     }
 
-    function suiteDocumentFormView(kind) {
+    /*
+     * What each document kind is called at the counter, who stands on the
+     * other side of it, and which way the money runs. The ledger itself is
+     * the server's business; this table only decides what the form asks.
+     */
+    const DOC_KINDS = {
+        invoice: { label: 'Invoice', party: 'customer', side: 'in', heading: 'Money you are asking for', payee: 'Bill to' },
+        estimate: { label: 'Estimate', party: 'customer', side: 'in', heading: 'A price offered, not yet owed', payee: 'Bill to' },
+        retainer: { label: 'Retainer', party: 'customer', side: 'in', heading: 'Money taken before the work is earned', payee: 'Bill to' },
+        bill: { label: 'Bill', party: 'vendor', side: 'out', heading: 'What a supplier is asking', payee: 'Supplier' },
+        expense: { label: 'Expense', party: 'vendor', side: 'out', heading: 'Money that went out', payee: 'Paid to (optional)' },
+    };
+
+    function suiteDocumentFormView(kind, doc = null) {
+        const words = DOC_KINDS[kind] || DOC_KINDS.invoice;
+
         return {
             name: 'suite-document-form',
-            title: kind === 'bill' ? 'New bill' : (kind === 'estimate' ? 'New estimate' : 'New invoice'),
+            title: doc ? `Change ${doc.number}` : `New ${words.label.toLowerCase()}`,
             subtitle: 'One line at a time; the totals and the journal come from them',
-            params: { kind },
+            params: { kind, id: doc?.id },
         };
     }
 
     async function buildSuiteDocumentForm(view) {
         const kind = view.params?.kind || 'invoice';
+        const words = DOC_KINDS[kind] || DOC_KINDS.invoice;
+        const buying = words.side === 'out';
+        let editing;
         let parties;
         let rates;
+        let accounts;
+        let catalogue;
+        let assets;
+        let priceLists;
 
         try {
-            [parties, rates] = await Promise.all([
-                suitePartyOptions(kind === 'bill' ? 'vendor' : 'customer'),
+            if (view.params?.id) editing = (await suiteApi(`/suite/accounting/documents/${view.params.id}`)).document;
+
+            [parties, rates, accounts, catalogue, assets, priceLists] = await Promise.all([
+                suitePartyOptions(words.party),
                 suiteApi('/suite/accounting/tax-rates').then((r) => (r.data || []).map((rate) => ({
                     value: rate.id,
                     label: `${rate.name} (${rate.rate_percent}%)`,
                 }))),
+                suiteAccountChoices(buying ? ['expense'] : ['income']),
+                suiteApi('/suite/accounting/items/options', { query: { direction: words.side } }).then((r) => r.data || []),
+                kind === 'expense' ? suiteAccountChoices(['asset']) : Promise.resolve([]),
+                buying ? Promise.resolve([]) : suiteApi('/suite/accounting/price-lists', { query: { status: 'active' } }).then((r) => r.data || []),
             ]);
         } catch (error) {
             return h('div', { class: 'mini-wrap' }, miniError(error.message, () => renderMini()));
         }
 
-        const lines = [];
+        const currency = suiteCurrency();
+        const lines = (editing?.items || []).map((item) => ({
+            accounting_item_id: item.accounting_item_id ? String(item.accounting_item_id) : '',
+            description: item.description || '',
+            quantity: String(item.quantity ?? '1'),
+            unit_price: String(item.unit_price ?? ''),
+            tax_rate_id: item.tax_rate_id ? String(item.tax_rate_id) : '',
+            account_id: String((buying ? item.expense_account_id : item.income_account_id) || ''),
+        }));
+
+        if (!lines.length) lines.push({ accounting_item_id: '', description: '', quantity: '1', unit_price: '', tax_rate_id: '', account_id: '' });
+
         const linesNode = h('div', { class: 'suite-lines' });
         const totalsNode = h('div', { class: 'suite-totals' });
-        const currency = suiteCurrency();
+        const itemChoices = catalogue.map((row) => ({ value: row.id, label: row.code ? `${row.name} · ${row.code}` : row.name }));
+        const blankLine = () => ({ accounting_item_id: '', description: '', quantity: '1', unit_price: '', tax_rate_id: '', account_id: '' });
 
         const redraw = () => {
             linesNode.replaceChildren(...lines.map((line, index) => h('div', { class: 'suite-line-row' },
+                itemChoices.length ? suiteFieldInput({
+                    type: 'select',
+                    options: itemChoices,
+                    placeholder: 'A typed line',
+                    value: line.accounting_item_id,
+                }, (value) => {
+                    // Picking an item carries its price, tax and account along
+                    // with it; the merchant may still change any of the three.
+                    const picked = catalogue.find((row) => String(row.id) === String(value));
+
+                    line.accounting_item_id = value;
+
+                    if (!picked) return;
+
+                    if (!line.description.trim()) line.description = picked.name;
+                    if (!line.unit_price) line.unit_price = String(picked.price || '');
+                    if (!line.tax_rate_id && picked.tax_rate_id) line.tax_rate_id = String(picked.tax_rate_id);
+                    if (!line.account_id && picked.account_id) line.account_id = String(picked.account_id);
+
+                    recompute();
+                    redraw();
+                }) : null,
                 h('input', {
                     class: 'mini-input',
                     type: 'text',
@@ -13208,6 +15054,12 @@
                     value: line.unit_price,
                     oninput: (event) => { line.unit_price = event.target.value; recompute(); },
                 }),
+                suiteFieldInput({
+                    type: 'select',
+                    options: accounts,
+                    placeholder: buying ? 'Category' : 'Income account',
+                    value: line.account_id,
+                }, (value) => { line.account_id = value; }),
                 rates.length ? suiteFieldInput({
                     type: 'select',
                     options: rates,
@@ -13226,54 +15078,101 @@
             linesNode.append(h('button', {
                 class: 'link-btn',
                 type: 'button',
-                onclick: () => { lines.push({ description: '', quantity: '1', unit_price: '', tax_rate_id: '' }); redraw(); },
+                onclick: () => { lines.push(blankLine()); redraw(); },
             }, '+ Add a line'));
         };
 
         const recompute = () => {
             let subtotal = 0;
+            let untaxed = 0;
 
             lines.forEach((line) => {
                 subtotal += Math.round((Number(line.unit_price) || 0) * (Number(line.quantity) || 1));
+                if (!line.tax_rate_id) untaxed += 1;
             });
 
             totalsNode.replaceChildren(h('span', {},
-                `${lines.length} line(s) · ${money(subtotal, currency)} before tax; the tax and the journal are worked out when the document is saved.`));
+                `${lines.length} line(s) · ${money(subtotal, currency)} before tax`
+                + `${untaxed ? `, ${untaxed} untaxed` : ''}`
+                + '; the tax and the journal are worked out when the document is saved.'));
         };
 
-        lines.push({ description: '', quantity: '1', unit_price: '', tax_rate_id: '' });
         redraw();
         recompute();
 
+        const fields = [
+            { key: 'party_id', label: words.payee, type: 'select', required: kind !== 'expense', options: parties, placeholder: 'Choose a contact', value: editing?.party?.id },
+            { key: 'issue_date', label: 'Issued on', type: 'date', value: editing?.issue_date },
+            kind === 'expense'
+                ? { key: 'paid_account_id', label: 'Paid out of', type: 'select', required: true, options: assets, placeholder: 'Cash, bank or wallet account', value: editing?.paid_account_id }
+                : null,
+            !buying && priceLists.length ? {
+                key: 'price_list_id',
+                label: 'Price list',
+                type: 'select',
+                options: priceLists.map((list) => ({ value: list.id, label: `${list.name}${list.party ? ` · ${list.party.name}` : ' · Default'}` })),
+                placeholder: 'Use item catalogue prices',
+                value: editing?.price_list_id,
+            } : null,
+            kind === 'expense' ? null : { key: 'due_date', label: 'Due by', type: 'date', value: editing?.due_date },
+            { key: 'reference', label: 'Their reference', placeholder: 'PO, quote or waybill number', value: editing?.reference },
+            { key: 'discount', label: `Discount off the total (${currencyLabel(currency)})`, type: 'money', value: editing?.discount },
+            { key: 'notes', label: 'Notes on the document', type: 'textarea', placeholder: 'Terms, delivery, anything they should read', value: editing?.notes },
+            ['expense', 'retainer'].includes(kind) ? {
+                key: 'issue_now',
+                label: 'Straight to the ledger?',
+                type: 'select',
+                value: '1',
+                options: [
+                    { value: '1', label: kind === 'expense' ? 'Issue it — the money has already left' : 'Issue it — hold the money as unearned' },
+                    { value: '0', label: 'Keep it a draft to look at first' },
+                ],
+            } : null,
+        ].filter(Boolean);
+
         return suiteForm({
-            title: kind === 'bill' ? 'A bill from a supplier' : 'Money you are asking for',
-            done: kind === 'bill' ? 'Bill drafted.' : 'Invoice drafted.',
-            fields: [
-                { key: 'party_id', label: kind === 'bill' ? 'Supplier' : 'Bill to', type: 'select', required: true, options: parties, placeholder: 'Choose a contact' },
-                { key: 'issue_date', label: 'Issued on', type: 'date' },
-                { key: 'due_date', label: 'Due by', type: 'date' },
-                { key: 'reference', label: 'Their reference', placeholder: 'PO, quote or waybill number' },
-                { key: 'notes', label: 'Notes on the document', type: 'textarea', placeholder: 'Terms, delivery, anything they should read' },
-            ],
+            title: editing ? `Change ${editing.number}` : words.heading,
+            done: editing
+                ? 'Saved. A draft still waits outside the ledger until it is issued.'
+                : `${words.label} drafted.`,
+            fields,
             extra: h('div', {},
                 h('p', { class: 'field-label' }, 'Lines'),
                 linesNode,
                 totalsNode,
+                h('p', { class: 'muted small' },
+                    catalogue.length
+                        ? 'Picking an item brings its price, tax and account with it; a typed line lands in the default account and may still be given one.'
+                        : 'Nothing is in the item catalogue yet, so every line is typed. Add items under Books → Items and lines price themselves.'),
                 rates.length ? h('p', { class: 'muted small' }, 'A line with no tax rate is untaxed.') : null,
             ),
             read: (body) => {
                 body.kind = kind;
                 body.items = lines
-                    .filter((line) => line.description.trim() && Number(line.unit_price) > 0)
-                    .map((line) => ({
+                    .filter((line) => line.description.trim() && (Number(line.unit_price) > 0 || line.accounting_item_id))
+                    .map((line) => Object.assign({
                         description: line.description.trim(),
                         quantity: Number(line.quantity) || 1,
-                        unit_price: Math.round(Number(line.unit_price)),
+                        unit_price: Math.round(Number(line.unit_price) || 0),
                         tax_rate_id: line.tax_rate_id ? Number(line.tax_rate_id) : null,
-                    }));
+                        accounting_item_id: line.accounting_item_id ? Number(line.accounting_item_id) : null,
+                    }, buying
+                        ? { expense_account_id: line.account_id ? Number(line.account_id) : null }
+                        : { income_account_id: line.account_id ? Number(line.account_id) : null }));
+
+                if (body.issue_now !== undefined) {
+                    body.issue = body.issue_now === '1';
+                    delete body.issue_now;
+                }
             },
             submit: async (body) => {
-                if (!body.items.length) throw new Error('At least one line needs a description and a price.');
+                if (!body.items.length) throw new Error('At least one line needs a description and a price, or an item that already carries one.');
+
+                if (editing) {
+                    const result = await suiteApi(`/suite/accounting/documents/${editing.id}`, { method: 'PATCH', body });
+
+                    return result.document;
+                }
 
                 const result = await suiteApi('/suite/accounting/documents', { method: 'POST', body });
 
@@ -13285,7 +15184,7 @@
                 subtitle: doc.party?.name || '',
                 params: { id: doc.id },
             }, { replace: true }),
-        }, 'Draft the document');
+        }, editing ? 'Save the changes' : 'Draft the document');
     }
 
     function suitePartyFormView(party = null) {
@@ -13325,13 +15224,622 @@
         }, editing ? 'Save the contact' : 'Add the contact');
     }
 
+    /* ------------------------------------------------------------------
+     * The item catalogue: one description of a thing, with its prices and
+     * its accounts decided once, so a document line is filled rather than
+     * argued out every time.
+     * ------------------------------------------------------------------ */
+    function suiteItemFormView(item = null, options = {}) {
+        return {
+            name: 'suite-item-form',
+            title: item ? `Change ${item.name}` : 'New item',
+            subtitle: 'What a line is priced as, and which accounts it lands in',
+            params: { id: item?.id, prefill: options.prefill || null },
+        };
+    }
+
+    function suiteItemAdoptView() {
+        return {
+            name: 'suite-item-adopt',
+            title: 'Adopt from the catalogue',
+            subtitle: 'Things Atutu already describes, ready to be priced',
+        };
+    }
+
+    function suitePriceListFormView(priceList = null) {
+        return {
+            name: 'suite-price-list-form',
+            title: priceList ? `Change ${priceList.name}` : 'New price list',
+            subtitle: 'Keep customer pricing and quantity breaks in one place',
+            params: { id: priceList?.id },
+        };
+    }
+
+    function suiteStockAdjustView(item = null) {
+        return {
+            name: 'suite-stock-adjust',
+            title: item ? `Count ${item.name}` : 'Count the shelf',
+            subtitle: 'Say what you found, and why it differs from the papers',
+            params: { id: item?.id || null },
+        };
+    }
+
+    // The accounts a line may point at, narrowed to the classes that make
+    // sense for the side of the trade being taken.
+    async function suiteAccountChoices(types = []) {
+        const result = await suiteApi('/suite/accounting/accounts');
+
+        return (result.data || [])
+            .filter((account) => !account.is_archived && (!types.length || types.includes(account.type)))
+            .map((account) => ({ value: account.id, label: `${account.name} · ${account.code}` }));
+    }
+
+    async function buildSuiteItemForm(view) {
+        const seed = view.params?.prefill || {};
+        const editing = view.params?.id ? (await suiteApi(`/suite/accounting/items/${view.params.id}`)).item : null;
+        const currency = suiteCurrency();
+        let sellAccounts;
+        let buyAccounts;
+        let taxOptions;
+
+        try {
+            [sellAccounts, buyAccounts, taxOptions] = await Promise.all([
+                suiteAccountChoices(['income']),
+                suiteAccountChoices(['expense']),
+                suiteApi('/suite/accounting/tax-rates').then((r) => (r.data || []).map((rate) => ({
+                    value: rate.id,
+                    label: `${rate.name} (${rate.rate_percent}%)`,
+                }))),
+            ]);
+        } catch (error) {
+            return h('div', { class: 'mini-wrap' }, miniError(error.message, () => renderMini()));
+        }
+
+        const starting = editing || seed;
+
+        return suiteForm({
+            title: editing ? 'What has changed about this item?' : 'A thing you sell, buy, or both',
+            done: editing ? 'Item updated. Documents already issued keep the lines they were written with.' : 'Item added.',
+            fields: [
+                { key: 'name', label: 'Name', required: true, value: starting.name, maxlength: 160 },
+                { key: 'code', label: 'Code', value: starting.code, maxlength: 32, placeholder: 'Left blank, Books numbers it' },
+                {
+                    key: 'kind',
+                    label: 'Which side of the trade?',
+                    type: 'select',
+                    required: true,
+                    value: starting.kind,
+                    options: [
+                        { value: 'sales', label: 'Only sold to customers' },
+                        { value: 'purchase', label: 'Only bought from suppliers' },
+                        { value: 'both', label: 'Both' },
+                    ],
+                },
+                { key: 'unit', label: 'Unit', value: starting.unit, maxlength: 40, placeholder: 'piece, hour, kg…' },
+                {
+                    key: 'track_stock',
+                    label: 'Keep a count of it?',
+                    type: 'select',
+                    value: starting.track_stock ? '1' : '0',
+                    options: [
+                        { value: '0', label: 'No — a service, or something I do not count' },
+                        { value: '1', label: 'Yes — count what is on the shelf' },
+                    ],
+                },
+                { key: 'reorder_point', label: 'Warn me below', value: starting.reorder_point, placeholder: 'e.g. 4 — blank to only say when it is empty' },
+                editing ? null : { key: 'opening_quantity', label: 'On the shelf today', value: seed.opening_quantity, placeholder: 'Count it; decimals are welcome' },
+                editing ? null : { key: 'opening_on', label: 'The count was taken on', type: 'date' },
+                { key: 'sales_price', label: `Sells at (${currencyLabel(currency)})`, type: 'money', value: starting.sales_price },
+                { key: 'purchase_price', label: `Costs (${currencyLabel(currency)})`, type: 'money', value: starting.purchase_price },
+                { key: 'income_account_id', label: 'Income goes to', type: 'select', options: sellAccounts, value: starting.income_account_id, placeholder: 'Whatever Sales Revenue is here' },
+                { key: 'purchase_account_id', label: 'Cost goes to', type: 'select', options: buyAccounts, value: starting.purchase_account_id, placeholder: 'Whatever cost of goods is here' },
+                { key: 'tax_rate_id', label: 'Default tax', type: 'select', options: taxOptions, value: starting.tax_rate_id, placeholder: 'No tax' },
+                { key: 'description', label: 'What a reader sees', type: 'textarea', rows: 3, value: starting.description },
+            ].filter(Boolean),
+            extra: h('p', { class: 'muted small' },
+                'A document line copies these when it is written. Changing the item afterwards never rewrites an invoice a customer already holds. Stock counts follow the papers from the day you set them: turning counting on later does not re-read the past, so count the shelf and Books will carry on from there.'),
+            read: (body) => {
+                // The catalogue link is only ever set by an adoption; typing an
+                // item by hand must not drop the link a previous save made.
+                if (seed.item_id) body.item_id = seed.item_id;
+            },
+            submit: async (body) => {
+                if (editing) {
+                    const result = await suiteApi(`/suite/accounting/items/${editing.id}`, { method: 'PATCH', body });
+
+                    return result.item;
+                }
+
+                const result = await suiteApi('/suite/accounting/items', { method: 'POST', body });
+
+                return result.item;
+            },
+            after: (item) => miniGo({
+                name: 'suite-item',
+                title: item.name,
+                subtitle: item.code || '',
+                params: { id: item.id },
+            }, { replace: true }),
+        }, editing ? 'Save the item' : 'Add the item');
+    }
+
+    async function buildSuitePriceListForm(view) {
+        let editing = null;
+        let customers = [];
+        let items = [];
+
+        try {
+            [editing, customers, items] = await Promise.all([
+                view.params?.id ? suiteApi(`/suite/accounting/price-lists/${view.params.id}`).then((result) => result.price_list) : null,
+                suiteApi('/suite/accounting/parties', { query: { kind: 'customer', status: 'active', per_page: 200 } }).then((result) => result.data || []),
+                suiteApi('/suite/accounting/items/options', { query: { direction: 'in' } }).then((result) => result.data || []),
+            ]);
+        } catch (error) {
+            return h('div', { class: 'mini-wrap' }, miniError(error.message, () => renderMini()));
+        }
+
+        const lines = (editing?.items || []).map((line) => `${line.item_id},${line.unit_amount},${line.min_quantity}`).join('\\n');
+
+        return suiteForm({
+            title: editing ? 'What has changed about this price list?' : 'A customer price list',
+            done: editing ? 'Price list updated.' : 'Price list added.',
+            fields: [
+                { key: 'name', label: 'Name', required: true, value: editing?.name, maxlength: 120, placeholder: 'Retail customers' },
+                {
+                    key: 'party_id', label: 'Customer (optional)', type: 'select', value: editing?.party_id,
+                    options: customers.map((party) => ({ value: party.id, label: party.company || party.name })),
+                    placeholder: 'Every customer',
+                },
+                { key: 'starts_at', label: 'Starts on', type: 'date', value: editing?.starts_at },
+                { key: 'ends_at', label: 'Ends on', type: 'date', value: editing?.ends_at },
+                {
+                    key: 'item_lines', label: 'Prices', type: 'textarea', rows: 8, value: lines,
+                    placeholder: 'Item ID, unit price, minimum quantity\\n12,9500,1\\n12,9000,10',
+                },
+                ...(editing ? [{
+                    key: 'status', label: 'Standing', type: 'select', value: editing.status,
+                    options: [{ value: 'active', label: 'Active' }, { value: 'archived', label: 'Archived' }],
+                }] : []),
+            ],
+            extra: h('p', { class: 'muted small' }, [
+                'Use one line per tier: ', h('strong', {}, 'item ID, unit price, minimum quantity'), '. ',
+                `${items.length} active sales item(s) are available. The highest minimum quantity not above the line quantity wins.`,
+            ]),
+            read: (body) => {
+                body.items = String(body.item_lines || '').split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+                    const [itemId, amount, minimum] = line.split(',').map((part) => Number(part.trim()));
+
+                    if (!Number.isInteger(itemId) || !Number.isInteger(amount) || !Number.isInteger(minimum || 1)) {
+                        throw new Error('Each price line must be item ID, unit price, minimum quantity.');
+                    }
+
+                    return { item_id: itemId, unit_amount: amount, min_quantity: minimum || 1 };
+                });
+                delete body.item_lines;
+            },
+            submit: async (body) => {
+                const result = await suiteApi(editing ? `/suite/accounting/price-lists/${editing.id}` : '/suite/accounting/price-lists', {
+                    method: editing ? 'PATCH' : 'POST',
+                    body,
+                });
+
+                return result.price_list;
+            },
+            after: () => miniGo({ name: 'suite-app', title: 'Price Lists', params: { app: 'accounting', tab: 'price-lists' } }, { replace: true }),
+        }, editing ? 'Save the price list' : 'Add the price list');
+    }
+
+    /*
+     * The one screen that puts a figure on a shelf without a document behind it.
+     * Every other movement is caused by papers; this is the merchant standing in
+     * front of the goods and saying what is actually there. Because that is the
+     * least trustworthy number in Books, the reason is demanded and the papers
+     * beside it are shown, so a count can be argued about rather than merely
+     * overwritten.
+     */
+    async function buildSuiteStockAdjust(view) {
+        let shelves = [];
+        let chosen = null;
+        let moves = [];
+
+        try {
+            shelves = (await suiteApi('/suite/accounting/stock')).data || [];
+            chosen = view.params?.id ? shelves.find((row) => String(row.id) === String(view.params.id)) : null;
+
+            if (chosen) {
+                moves = (await suiteApi(`/suite/accounting/items/${chosen.id}/stock-moves`, { query: { limit: 12 } })).data || [];
+            }
+        } catch (error) {
+            return h('div', { class: 'mini-wrap' }, miniError(error.message, () => renderMini()));
+        }
+
+        if (!shelves.length) {
+            return h('div', { class: 'mini-wrap' }, miniError(
+                'Nothing keeps a count yet. Open an item, answer "Keep a count of it?" with Yes, and the shelf starts from the number you give it.',
+                () => renderMini(),
+            ));
+        }
+
+        const amount = (value) => String(Number(Number(value || 0).toFixed(3)));
+        const MOVE_COLUMNS = [
+            { label: 'Day' },
+            { label: 'What happened' },
+            { label: 'Quantity', align: 'right' },
+            { label: 'Why' },
+            { label: 'Paper' },
+        ];
+
+        const form = suiteForm({
+            title: chosen ? `What did you find against ${chosen.name}?` : 'Count the shelf',
+            done: 'The count is on the shelf.',
+            fields: [
+                {
+                    key: 'item_id',
+                    label: 'Which item?',
+                    type: 'select',
+                    required: true,
+                    value: chosen?.id,
+                    placeholder: 'Choose the item you counted',
+                    options: shelves.map((row) => ({ value: row.id, label: `${row.name} · ${amount(row.quantity_on_hand)} on hand` })),
+                },
+                {
+                    key: 'direction',
+                    label: 'Which way?',
+                    type: 'select',
+                    required: true,
+                    value: 'in',
+                    options: [
+                        { value: 'in', label: 'Add — there are more than the papers say' },
+                        { value: 'out', label: 'Take off — there are fewer than the papers say' },
+                    ],
+                },
+                { key: 'quantity', label: 'How many?', required: true, placeholder: 'e.g. 3, or 1.5' },
+                { key: 'reason', label: 'Why?', required: true, maxlength: 255, placeholder: 'Broken in the shop, found behind a shelf, miscounted on delivery…' },
+                { key: 'on', label: 'The count was taken on', type: 'date' },
+            ],
+            extra: h('p', { class: 'muted small' },
+                'A count adds a correction beside the papers rather than rewriting them, so the figure can still be read back through what happened.'),
+            read: (body) => {
+                const counted = Number(body.quantity);
+
+                if (!Number.isFinite(counted) || counted <= 0) {
+                    throw new Error('Say how many you found — a quantity above zero.');
+                }
+
+                body.quantity = body.direction === 'out' ? -counted : counted;
+                delete body.direction;
+            },
+            submit: async (body) => {
+                const itemId = body.item_id;
+
+                delete body.item_id;
+
+                return (await suiteApi(`/suite/accounting/items/${itemId}/stock-adjustment`, { method: 'POST', body })).quantity_on_hand;
+            },
+            after: () => miniGo({ name: 'suite-app', title: 'Stock', params: { app: 'accounting', tab: 'stock' } }, { replace: true }),
+        }, 'Save the count');
+
+        const root = h('div', { class: 'mini-wrap' });
+
+        root.append(form);
+
+        if (chosen) {
+            root.append(miniSection(`How ${chosen.name} came to ${amount(chosen.quantity_on_hand)} on hand`, moves.length
+                ? deskTable(MOVE_COLUMNS, moves.map((move) => ({
+                    cells: [
+                        deskCell(shortDate(move.on)),
+                        deskCell(move.source_label, { strong: true }),
+                        h('td', { class: 'is-right' }, pill(`${move.quantity > 0 ? '+' : '−'}${amount(Math.abs(move.quantity))}`, move.quantity > 0 ? 'green' : 'orange')),
+                        deskCell(move.reason),
+                        move.document_id
+                            ? h('td', {}, h('button', {
+                                class: 'link-btn',
+                                type: 'button',
+                                onclick: () => miniGo({ name: 'suite-document', title: move.document_number, params: { id: move.document_id } }),
+                            }, move.document_number))
+                            : deskCell('—'),
+                    ],
+                })))
+                : h('p', { class: 'muted small' }, 'Nothing has moved it since counting began.')));
+        }
+
+        return root;
+    }
+
+    async function buildSuiteItemAdopt() {
+        const list = h('div', { class: 'svc-list' }, h('p', { class: 'muted small' }, 'Type what you sell and the catalogue will answer.'));
+        const search = h('input', { class: 'mini-input', type: 'text', placeholder: 'Search by name, in English or Burmese' });
+
+        const ask = async () => {
+            list.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+
+            let rows;
+
+            try {
+                rows = (await suiteApi('/suite/accounting/item-master', { query: { q: search.value.trim() || undefined } })).data || [];
+            } catch (error) {
+                list.replaceChildren(miniError(error.message, () => renderMini()));
+
+                return;
+            }
+
+            if (!rows.length) {
+                list.replaceChildren(h('p', { class: 'muted small' }, 'Nothing in the catalogue matches that yet.'));
+
+                return;
+            }
+
+            list.replaceChildren(...rows.map((row) => svcCard({
+                thumb: svcThumb(null, 'tag', MODULE_COLORS.accounting),
+                title: row.name,
+                subtitle: [row.name_myanmar, row.category, row.unit].filter(Boolean).join(' · '),
+                onclick: async () => {
+                    try {
+                        const prefill = (await suiteApi(`/suite/accounting/item-master/${row.id}/preview`)).item;
+
+                        miniGo({
+                            name: 'suite-item-form',
+                            title: `Adopt ${prefill.name}`,
+                            subtitle: 'Prices and accounts are yours to set; the rest came from the catalogue',
+                            params: { prefill },
+                        }, { replace: true });
+                    } catch (error) {
+                        toast(error.errors?.item_id || error.message || 'That one could not be read.', 'error');
+                    }
+                },
+            })));
+        };
+
+        search.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') ask();
+        });
+
+        const root = h('div', { class: 'mini-wrap' });
+
+        root.append(miniSection('From the Atutu catalogue', h('div', {},
+            h('div', { class: 'chip-row' },
+                search,
+                suiteActionButton('Search', ask),
+                suiteActionButton('Describe it yourself', () => miniGo(suiteItemFormView(), { replace: true }))),
+            h('p', { class: 'muted small' }, 'Adopting copies the name, the unit and the description, and links the entry back to the catalogue item, so a price the platform knows about stays findable. Books still decides the accounts and the selling price.'),
+            list,
+        )));
+
+        return root;
+    }
+
+    async function buildSuiteItem(view) {
+        const root = h('div', { class: 'mini-wrap' });
+        const canWrite = suiteAppEntry('accounting')?.can_write !== false;
+        let body;
+
+        try {
+            body = await suiteApi(`/suite/accounting/items/${view.params.id}`);
+        } catch (error) {
+            root.append(miniError(error.message, () => renderMini()));
+
+            return root;
+        }
+
+        const item = body.item;
+        const used = body.used_in || [];
+        const currency = suiteCurrency();
+        const actions = [];
+
+        if (canWrite) {
+            actions.push(suiteActionButton('Change it', () => miniGo(suiteItemFormView(item))));
+            actions.push(suiteActionButton(item.is_active ? 'Archive it' : 'Bring it back', async () => {
+                if (item.is_active && !window.confirm(`Archive ${item.name}? Documents already issued keep their lines; only new lines stop offering it.`)) return;
+
+                try {
+                    if (item.is_active) await suiteApi(`/suite/accounting/items/${item.id}`, { method: 'DELETE' });
+                    else await suiteApi(`/suite/accounting/items/${item.id}`, { method: 'PATCH', body: { is_active: true } });
+
+                    toast(item.is_active ? 'Archived.' : 'Back on the shelf.');
+                    renderMini();
+                } catch (error) {
+                    toast(error.message || 'The item did not move.', 'error');
+                }
+            }));
+        }
+
+        root.append(moduleHero({
+            icon: 'tag',
+            colors: MODULE_COLORS.accounting,
+            eyebrow: `${humanLabel(item.kind)}${item.code ? ` · ${item.code}` : ''}`,
+            title: item.name,
+            body: item.description || null,
+            tagline: [item.unit, item.master_name ? `Adopted from: ${item.master_name}` : null].filter(Boolean).join(' · ') || null,
+            actions: [h('div', { class: 'chip-row' }, item.is_active ? pill('Active', 'green') : pill('Archived', 'gray')), actions],
+        }));
+
+        root.append(statStrip([
+            ['Sells at', money(item.sales_price, currency)],
+            ['Costs', money(item.purchase_price, currency)],
+            ['Income account', item.income_account || 'Sales Revenue'],
+            ['Cost account', item.purchase_account || 'Cost of goods'],
+            ['Default tax', item.tax_label || 'None'],
+            ['Lines written', String(item.lines_used ?? used.length)],
+        ]));
+
+        const shelfState = { ok: ['Enough', 'green'], low: ['Reorder', 'orange'], out: ['Empty', 'red'] };
+        const counted = (value) => String(Number(Number(value || 0).toFixed(3)));
+        let moves = [];
+
+        if (item.track_stock) {
+            try {
+                moves = (await suiteApi(`/suite/accounting/items/${item.id}/stock-moves`, { query: { limit: 6 } })).data || [];
+            } catch (error) {
+                moves = [];
+            }
+
+            root.append(miniSection('On the shelf', h('div', {},
+                h('div', { class: 'chip-row' },
+                    pill(`${(shelfState[item.stock_state] || ['—', 'gray'])[0]} · ${counted(item.quantity_on_hand)}${item.unit ? ` ${item.unit}` : ''}`, (shelfState[item.stock_state] || ['—', 'gray'])[1]),
+                    item.reorder_point ? pill(`Reorder at ${counted(item.reorder_point)}`, 'gray') : null,
+                    item.stock_value ? pill(`Worth ${money(item.stock_value, currency)}`, 'gray') : null,
+                ),
+                h('p', { class: 'muted small' },
+                    'The count is what the documents say left and arrived, plus any count you have written in. It is a reading of the shelf, not a ledger balance — nothing here moves money.'),
+                h('div', { class: 'svc-list' }, ...moves.map((move) => svcCard({
+                    thumb: svcThumb(null, move.direction === 'in' ? 'add' : 'remove', MODULE_COLORS.accounting),
+                    title: move.source_label || 'A count',
+                    subtitle: `${move.reason || 'No reason given'} · ${shortDate(move.on)}`,
+                    price: `${move.quantity < 0 ? '' : '+'}${counted(move.quantity)}`,
+                    badges: [],
+                    onclick: move.document_id ? () => miniGo({ name: 'suite-document', title: move.document_number || '', params: { id: move.document_id } }) : null,
+                }))),
+                moves.length ? null : h('p', { class: 'muted small' }, 'Nothing has moved this item yet. Issue a document or save a count and it will show here.'),
+            ), canWrite ? () => miniGo(suiteStockAdjustView(item)) : null, canWrite ? 'Count it' : undefined));
+        }
+
+        root.append(miniSection('Where it has been used', used.length
+            ? h('div', { class: 'svc-list' }, ...used.map((line) => svcCard({
+                thumb: svcThumb(null, 'receipt', MODULE_COLORS.accounting),
+                title: `${line.number || 'A document'} · ${humanLabel(line.kind || '')}`,
+                subtitle: `${line.party || 'No contact'} · ${shortDate(line.on)} · ${line.quantity} × ${money(line.unit_price, line.currency || currency)}`,
+                price: money(line.line_total, line.currency || currency),
+                badges: line.status ? [statusPill(line.status)] : [],
+                onclick: () => miniGo({ name: 'suite-document', title: line.number || '', subtitle: line.party || '', params: { id: line.document_id } }),
+            })))
+            : h('p', { class: 'muted small' }, 'No document has carried this item yet. Put it on a line and it will show here.'),
+        canWrite ? () => miniGo(suiteDocumentFormView(item.kind === 'purchase' ? 'bill' : 'invoice')) : null,
+        canWrite ? 'Put it on a document' : undefined));
+
+        return root;
+    }
+
+    /*
+     * The document's own story, told in icons. A send that failed keeps its
+     * place in the list — the point of the trail is that both sides can read
+     * what happened, not only the parts that went well.
+     */
+    const EVENT_ICONS = {
+        issued: 'receipt',
+        sent: 'send',
+        reminded: 'bell',
+        viewed: 'search',
+        printed: 'file',
+        paid: 'check_circle',
+        voided: 'close',
+    };
+
+    // A delivered message needs no badge — the trail says "Sent" in its own
+    // title. Everything that did not leave the desk is said out loud.
+    function suiteEventPill(status) {
+        if (status === 'sent') return null;
+        if (status === 'failed') return statusPill('failed');
+        return statusPill('pending', 'Not sent yet');
+    }
+
+    function suiteDocumentSendView(doc, remind = false) {
+        return {
+            name: 'suite-document-send',
+            title: remind ? `Remind about ${doc.number}` : `Send ${doc.number}`,
+            subtitle: doc.party?.name || 'No contact',
+            params: { id: doc.id, doc, remind: remind ? 1 : 0 },
+        };
+    }
+
+    async function buildSuiteDocumentSend(view) {
+        const doc = view.params?.doc || (await suiteApi(`/suite/accounting/documents/${view.params.id}`)).document;
+        const remind = Number(view.params?.remind) === 1;
+        const templates = await suiteApi('/suite/accounting/templates', { query: { kind: doc.kind } });
+        const chosen = (templates.data || []).find((row) => row.is_default) || null;
+        const currency = doc.currency || suiteCurrency();
+
+        return suiteForm({
+            title: remind
+                ? `Ask again for ${money(doc.balance, currency)}`
+                : `Put ${doc.number} in front of ${doc.party?.name || 'them'}`,
+            done: remind ? 'The reminder went out.' : 'The document went out.',
+            fields: [
+                {
+                    key: 'template_id',
+                    label: 'Which wording?',
+                    type: 'select',
+                    value: chosen?.id || '',
+                    placeholder: chosen ? `${chosen.name} (the default)` : 'The plain words Atutu writes',
+                    options: (templates.data || []).map((row) => ({ value: row.id, label: row.name })),
+                },
+                { key: 'to', label: 'To', type: 'email', value: doc.party?.email || '', required: !remind },
+                {
+                    key: 'subject',
+                    label: 'Subject',
+                    maxlength: 240,
+                    value: '',
+                    placeholder: remind
+                        ? chosen?.reminder_subject || `Still open: ${doc.number}`
+                        : chosen?.subject || `${humanLabel(doc.kind)} ${doc.number}`,
+                },
+                {
+                    key: 'message',
+                    label: 'Say anything above it?',
+                    type: 'textarea',
+                    rows: 4,
+                    placeholder: 'Optional. The template writes the rest, with the PDF attached.',
+                },
+            ],
+            extra: h('p', { class: 'muted small' },
+                remind
+                    ? Number(chosen?.reminders_max) === 0
+                        ? `${chosen.name} never chases on its own, so this one is only as many as you send. The ledger does not move — a reminder only says something.`
+                        : `This is chase ${Number(doc.reminder_count || 0) + 1}${chosen ? ` of the ${chosen.reminders_max} ${chosen.name} allows` : ''}. The ledger does not move — a reminder only says something.`
+                    : 'The PDF is attached as it would print, so what the customer reads is what you would hand them.'),
+            submit: async (body) => {
+                await suiteApi(`/suite/accounting/documents/${doc.id}/${remind ? 'remind' : 'send'}`, { method: 'POST', body });
+            },
+            after: () => miniBack(),
+        }, remind ? 'Send the reminder' : 'Send it');
+    }
+
+    function suiteDocumentEventView(event) {
+        return {
+            name: 'suite-document-event',
+            title: event.subject || humanLabel(event.kind),
+            subtitle: `${humanLabel(event.kind)} · ${event.to || humanLabel(event.channel)}`,
+            params: { event },
+        };
+    }
+
+    function buildSuiteDocumentEvent(view) {
+        const event = view.params?.event || {};
+        const root = h('div', { class: 'mini-wrap' });
+
+        root.append(moduleHero({
+            icon: EVENT_ICONS[event.kind] || 'receipt',
+            colors: MODULE_COLORS.accounting,
+            eyebrow: `${humanLabel(event.kind)} · ${humanLabel(event.channel)}`,
+            title: event.subject || 'No subject',
+            body: event.body || null,
+            tagline: event.sent_at
+                ? `Delivered ${relativeTime(event.sent_at)}`
+                : event.error ? `Not delivered · ${event.error}` : shortDate(event.created_at),
+            actions: [h('div', { class: 'chip-row' },
+                suiteEventPill(event.status),
+                event.to ? pill(event.to, 'gray') : null)],
+        }));
+
+        if (event.error) {
+            root.append(h('p', { class: 'form-error' }, event.error));
+        }
+
+        return root;
+    }
+
     async function buildSuiteDocument(view) {
         const root = h('div', { class: 'mini-wrap' });
         const canWrite = suiteAppEntry('accounting')?.can_write !== false;
         let doc;
+        let trail = [];
+        let chosenTemplate = null;
 
         try {
-            doc = (await suiteApi(`/suite/accounting/documents/${view.params.id}`)).document;
+            const result = await suiteApi(`/suite/accounting/documents/${view.params.id}`);
+
+            doc = result.document;
+            trail = result.events || [];
+            chosenTemplate = result.template || null;
         } catch (error) {
             root.append(miniError(error.message, () => renderMini()));
             return root;
@@ -13345,8 +15853,10 @@
         }, path.kind);
         const actions = [];
 
-        if (canWrite && doc.status === 'draft' && doc.kind !== 'credit_note') {
+        // A note is already issued when it is raised, so it never waits for an issue click.
+        if (canWrite && doc.status === 'draft' && !['credit_note', 'debit_note'].includes(doc.kind)) {
             actions.push(act({ label: 'Issue it', action: 'issue', kind: 'btn-primary' }, 'Issued: the ledger now carries it.'));
+            actions.push(suiteActionButton('Change the lines', () => miniGo(suiteDocumentFormView(doc.kind, doc))));
         }
 
         if (canWrite && doc.kind === 'estimate' && doc.status !== 'void') {
@@ -13354,19 +15864,62 @@
         }
 
         if (canWrite && ['issued', 'sent', 'partial', 'overdue'].includes(doc.status)) {
-            actions.push(
-                suiteActionButton('Record a payment', () => miniGo({
+            if (['invoice', 'bill', 'retainer'].includes(doc.kind)) {
+                actions.push(suiteActionButton('Record a payment', () => miniGo({
                     name: 'suite-payment-form',
                     title: 'Payment',
                     subtitle: doc.number,
                     params: { doc },
-                })),
-                act({ label: 'Credit note', action: 'credit-note' }, 'Credit note raised.'),
-            );
+                })));
+            }
+
+            if (['invoice', 'bill', 'retainer'].includes(doc.kind)) {
+                const debit = doc.kind === 'bill';
+
+                actions.push(act({
+                    label: debit ? 'Debit note' : 'Credit note',
+                    action: 'note',
+                }, debit ? 'Debit note raised for what came back.' : 'Credit note raised.'));
+            }
         }
 
         if (canWrite && doc.status !== 'void') {
             actions.push(act({ label: 'Void it', action: 'void' }, 'Voided.'));
+        }
+
+        /*
+         * Sending is not a ledger action — nothing about the money changes — so
+         * it is offered wherever a document exists, but a draft is warned away
+         * from it: a customer should not be handed a document the books do not
+         * yet carry.
+         */
+        if (canWrite) {
+            actions.push(suiteActionButton('Send it', async () => {
+                if (doc.status === 'draft') {
+                    toast('Issue it first — a draft is not something to send.', 'warn');
+
+                    return;
+                }
+
+                miniGo(suiteDocumentSendView(doc, false));
+            }));
+
+            if (['invoice', 'bill', 'retainer', 'estimate'].includes(doc.kind) && doc.balance > 0) {
+                actions.push(suiteActionButton('Remind them', () => miniGo(suiteDocumentSendView(doc, true))));
+            }
+
+            actions.push(suiteActionButton('Print or save as PDF', async () => {
+                const blob = await suitePdf(`/suite/accounting/documents/${doc.id}/pdf`, '?record=1');
+
+                suiteOpenPdf(blob, `${doc.kind}-${doc.number}.pdf`);
+                renderMini();
+            }));
+
+            actions.push(suiteActionButton('Save the PDF', async () => {
+                const blob = await suitePdf(`/suite/accounting/documents/${doc.id}/pdf`, '');
+
+                suiteOpenPdf(blob, `${doc.kind}-${doc.number}.pdf`, { save: true });
+            }, 'btn-secondary'));
         }
 
         root.append(moduleHero({
@@ -13386,13 +15939,18 @@
             ['Total', money(doc.grand_total, currency)],
             ['Paid', money(doc.amount_paid, currency)],
             ['Balance', money(doc.balance, currency)],
+            ...(doc.kind === 'expense' ? [['Paid out of', doc.paid_account || 'Not set yet']] : []),
         ]));
 
         root.append(miniSection('Lines', h('div', { class: 'suite-lines' },
             ...(doc.items || []).map((item) => h('div', { class: 'suite-line' },
                 h('span', {}, item.description),
                 h('strong', {}, money(item.line_total, currency)),
-                h('span', { class: 'muted small' }, `${item.quantity} × ${money(item.unit_price, currency)}${item.tax_amount ? ` + ${money(item.tax_amount, currency)} tax` : ''}`),
+                h('span', { class: 'muted small' }, [
+                    `${item.quantity} × ${money(item.unit_price, currency)}`,
+                    item.tax_amount ? `+ ${money(item.tax_amount, currency)} tax` : null,
+                    item.expense_account || item.income_account || item.catalog_item || null,
+                ].filter(Boolean).join(' · ')),
             )),
         )));
 
@@ -13400,6 +15958,33 @@
             root.append(miniSection('The entry behind it', h('p', { class: 'muted small' },
                 `Journal ${doc.journal_id}. Taking it back means voiding the document, not editing the lines.`,
             )));
+        }
+
+        /*
+         * What left the desk, in the order it left. A merchant and a customer
+         * arguing about a late payment both read the same list, which is why a
+         * failed send is shown as loudly as a sent one rather than hidden.
+         */
+        root.append(miniSection('What was said about it', trail.length
+            ? h('div', { class: 'svc-list' }, ...trail.slice().reverse().map((event) => svcCard({
+                thumb: svcThumb(null, EVENT_ICONS[event.kind] || 'receipt', MODULE_COLORS.accounting),
+                title: `${humanLabel(event.kind)}${event.subject ? ` · ${event.subject}` : ''}`,
+                subtitle: [
+                    event.to || (event.channel === 'email' ? 'No address' : humanLabel(event.channel)),
+                    event.sent_at ? relativeTime(event.sent_at) : shortDate(event.created_at),
+                ].filter(Boolean).join(' · '),
+                badges: [suiteEventPill(event.status)],
+                onclick: event.body ? () => miniGo(suiteDocumentEventView(event)) : null,
+            })))
+            : h('p', { class: 'muted small' }, doc.mailed_at
+                ? 'Nothing recorded yet — sends from now on appear here.'
+                : 'This document has not left the desk yet.'),
+        ));
+
+        if (doc.reminder_count > 0) {
+            root.append(h('p', { class: 'muted small' },
+                `${doc.reminder_count} reminder(s) sent${doc.reminded_at ? `, the last ${shortDate(doc.reminded_at)}` : ''}.`,
+            ));
         }
 
         root.append(suiteRecordExtras('document', doc.id));
@@ -13914,6 +16499,193 @@
             },
             after: () => miniBack(),
         }, 'Put it on the calendar');
+    }
+
+    function suiteTemplateFormView(template = null) {
+        return {
+            name: 'suite-template-form',
+            title: template ? `Edit ${template.name}` : 'New template',
+            subtitle: 'What a document says when it leaves the desk',
+            params: { id: template?.id, template },
+        };
+    }
+
+    async function buildSuiteTemplateForm(view) {
+        const id = Number(view.params?.id) || 0;
+        const list = await suiteApi('/suite/accounting/templates', { query: { status: 'all' } });
+        const template = id ? (list.data || []).find((row) => row.id === id) : null;
+        const kinds = list.meta?.kinds || ['estimate', 'invoice', 'bill', 'credit_note', 'order', 'expense', 'debit_note', 'retainer'];
+        const fields = list.meta?.merge_fields || ['company', 'number', 'kind', 'issue_date', 'due_date', 'total', 'balance'];
+
+        return suiteForm({
+            title: template ? 'Say it differently' : 'What should your documents say?',
+            done: 'The wording is kept.',
+            fields: [
+                { key: 'name', label: 'Name this wording', maxlength: 80, value: template?.name, required: true },
+                {
+                    key: 'kind',
+                    label: 'Which document speaks these words?',
+                    type: 'select',
+                    value: template?.kind || 'any',
+                    options: [
+                        { value: 'any', label: 'Every kind' },
+                        ...kinds.map((kind) => ({ value: kind, label: humanLabel(kind) })),
+                    ],
+                },
+                { key: 'subject', label: 'Subject line', maxlength: 240, value: template?.subject, placeholder: `{kind} {number} from {company}` },
+                { key: 'greeting', label: 'Opening line', type: 'textarea', rows: 2, value: template?.greeting, placeholder: 'Hello {contact_name},' },
+                { key: 'body', label: 'The message', type: 'textarea', rows: 5, value: template?.body },
+                { key: 'terms', label: 'Terms printed under the totals', type: 'textarea', rows: 3, value: template?.terms },
+                { key: 'footer', label: 'Footer', type: 'textarea', rows: 2, value: template?.footer },
+                {
+                    key: 'layout',
+                    label: 'Layout',
+                    type: 'select',
+                    value: template?.layout || 'classic',
+                    options: list.meta?.layouts || ['classic', 'modern', 'minimal'],
+                },
+                {
+                    key: 'paper_size',
+                    label: 'Paper',
+                    type: 'select',
+                    value: template?.paper_size || 'a4',
+                    options: [
+                        { value: 'a4', label: 'A4' },
+                        { value: 'letter', label: 'Letter (US)' },
+                    ],
+                },
+                { key: 'reminder_subject', label: 'Reminder subject', maxlength: 240, value: template?.reminder_subject, placeholder: 'Still open: {number}' },
+                { key: 'reminder_body', label: 'Reminder message', type: 'textarea', rows: 3, value: template?.reminder_body },
+                { key: 'remind_before', label: 'First reminder — how many days before the due date?', type: 'number', value: template?.remind_before ?? 0 },
+                { key: 'remind_every', label: '…and then how often, in days?', type: 'number', value: template?.remind_every ?? 7 },
+                { key: 'reminders_max', label: 'How many reminders at most? (0 never chases)', type: 'number', value: template?.reminders_max ?? 2 },
+                {
+                    key: 'is_default',
+                    label: 'Use these words by default?',
+                    type: 'select',
+                    value: template?.is_default ? '1' : '',
+                    placeholder: 'Only when someone picks it',
+                    options: [{ value: '1', label: 'Yes — this is the default for its kind' }],
+                },
+            ],
+            extra: h('div', { class: 'desk-filter-row' },
+                h('span', { class: 'desk-filter-row-label' }, 'Braces'),
+                h('span', { class: 'muted small' }, 'Filled from the document as it goes out: '),
+                h('div', { class: 'chip-row' }, ...fields.map((field) => pill(`{${field}}`, 'gray')))),
+            read: (body) => {
+                body.is_default = body.is_default === '1';
+            },
+            submit: async (body) => {
+                const result = template
+                    ? await suiteApi(`/suite/accounting/templates/${template.id}`, { method: 'PATCH', body })
+                    : await suiteApi('/suite/accounting/templates', { method: 'POST', body });
+
+                return result.template;
+            },
+            after: () => miniBack(),
+        }, template ? 'Keep the wording' : 'Save the wording');
+    }
+
+    function suiteBudgetFormView(budget = null) {
+        return {
+            name: 'suite-budget-form',
+            title: budget ? `Change the plan for ${budget.name || budget.code}` : 'Plan an account',
+            subtitle: 'What a stretch of time was meant to cost',
+            params: { id: budget?.budget_id || budget?.id || null },
+        };
+    }
+
+    /*
+     * A plan is written as a stretch of months and a figure, and the two ways of
+     * writing it are not the same thing: a figure for the whole period is spread
+     * evenly over its months, while months written out one by one are the plan as
+     * it was actually meant. The form says which one is in hand, because a desk
+     * that shows an average as though it were a promise is telling a merchant
+     * something nobody promised.
+     */
+    async function buildSuiteBudgetForm(view) {
+        const id = Number(view.params?.id) || 0;
+        const currency = suiteCurrency();
+        let plan = null;
+        let accounts = [];
+
+        try {
+            accounts = await suiteAccountChoices(['expense', 'income']);
+            if (id) plan = (await suiteApi(`/suite/accounting/budgets/${id}`)).budget;
+        } catch (error) {
+            return h('div', { class: 'mini-wrap' }, miniError(error.message, () => renderMini()));
+        }
+
+        const lines = (plan?.lines || []).map((line) => ({ month: line.month || '', amount: String(line.amount ?? '') }));
+        const linesNode = h('div', { class: 'suite-lines' });
+        const blankLine = () => ({ month: '', amount: '' });
+
+        const redraw = () => {
+            linesNode.replaceChildren(...lines.map((line, index) => h('div', { class: 'suite-line-row' },
+                h('input', {
+                    class: 'mini-input',
+                    type: 'text',
+                    placeholder: '2026-04',
+                    value: line.month,
+                    oninput: (event) => { line.month = event.target.value; },
+                }),
+                h('input', {
+                    class: 'mini-input',
+                    type: 'number',
+                    min: '0',
+                    step: '1',
+                    placeholder: `Planned (${currencyLabel(currency)})`,
+                    value: line.amount,
+                    oninput: (event) => { line.amount = event.target.value; },
+                }),
+                lines.length > 1
+                    ? h('button', {
+                        class: 'link-btn',
+                        type: 'button',
+                        onclick: () => { lines.splice(index, 1); redraw(); },
+                    }, 'Remove')
+                    : null,
+            )));
+
+            linesNode.append(h('button', {
+                class: 'link-btn',
+                type: 'button',
+                onclick: () => { lines.push(blankLine()); redraw(); },
+            }, '+ Add a month'));
+        };
+
+        redraw();
+
+        return suiteForm({
+            title: plan ? `What ${plan.name} was meant to cost` : 'What was this account meant to cost?',
+            done: 'The plan is kept. Nothing in the ledger moved.',
+            fields: [
+                { key: 'account_id', label: 'Which account is this about?', type: 'select', required: true, options: accounts, value: plan?.account_id, placeholder: 'Choose an account' },
+                { key: 'period_start', label: 'From', type: 'text', required: true, maxlength: 10, value: plan?.period_start || String(new Date().getFullYear()), placeholder: '2026 or 2026-04' },
+                { key: 'period_end', label: 'Until (empty means the rest of the year)', type: 'text', maxlength: 10, value: plan?.period_end || '', placeholder: '2026 or 2026-12', clears: true },
+                { key: 'amount', label: `What it was meant to cost (${currencyLabel(currency)})`, type: 'money', value: plan?.amount, clears: true },
+                { key: 'notes', label: 'Why this figure?', type: 'textarea', rows: 2, value: plan?.notes, clears: true },
+            ],
+            extra: h('div', {},
+                h('p', { class: 'field-label' }, 'Month by month (optional)'),
+                linesNode,
+                h('p', { class: 'muted small' },
+                    'Write the months out and they become the plan; leave them empty and the figure above is spread evenly over the months of the period. '
+                        + 'A plan never posts, so nothing here can change what the book already holds.')),
+            read: (body) => {
+                body.lines = lines
+                    .filter((line) => line.month.trim())
+                    .map((line) => ({ month: line.month.trim(), amount: Math.round(Number(line.amount) || 0) }));
+            },
+            submit: async (body) => {
+                const result = plan
+                    ? await suiteApi(`/suite/accounting/budgets/${plan.id}`, { method: 'PATCH', body })
+                    : await suiteApi('/suite/accounting/budgets', { method: 'POST', body });
+
+                return result.budget;
+            },
+            after: () => miniBack(),
+        }, plan ? 'Keep the plan' : 'Keep the plan');
     }
 
     function suiteTaxFileFormView(period) {
@@ -16445,13 +19217,15 @@
 
     const GOLD_LOT_KINDS = ['ornament', 'bar', 'raw', 'flake', 'scrap'];
 
+    // `controls` says which knobs a report actually reads, so the desk never
+    // offers a window of days to a report that ignores it.
     const GOLD_REPORTS = [
-        { value: 'turnover', label: 'Turnover' },
-        { value: 'branches', label: 'By counter' },
-        { value: 'wastage', label: 'Wastage' },
-        { value: 'pawn-book', label: 'Pawn book' },
-        { value: 'methods', label: 'Payment methods' },
-        { value: 'counter', label: 'Shift by day' },
+        { value: 'turnover', label: 'Turnover', controls: 'range' },
+        { value: 'branches', label: 'By counter', controls: 'range' },
+        { value: 'wastage', label: 'Wastage', controls: 'range' },
+        { value: 'pawn-book', label: 'Pawn book', controls: 'none' },
+        { value: 'methods', label: 'Payment methods', controls: 'range' },
+        { value: 'counter', label: 'Shift by day', controls: 'range' },
     ];
 
     function goldKindInfo(kind) {
@@ -16536,636 +19310,1315 @@
     }
 
     async function buildSuiteGold(view) {
-        const root = h('div', { class: 'mini-wrap' });
         const st = view.state || (view.state = {
-            tab: 'counter', branch: '', unit: '', kind: '', status: 'posted', q: '',
-            rateKind: 'sell', pawnStatus: 'live', lotStatus: 'in_stock', report: 'turnover',
+            tab: 'tickets',
+            branch: '', unit: '', q: '',
+            kind: '', status: 'posted', mkind: '',
+            pawnStatus: 'live', lotStatus: 'in_stock', lkind: '',
+            rateKind: 'sell',
+            periodDate: deskDayPart(new Date()), periodMode: 'month',
+            report: 'turnover',
         });
         let desk;
 
         try {
             desk = await suiteApi('/suite/gold-pos');
         } catch (error) {
-            root.append(miniError(error.message, () => renderMini()));
-            return root;
+            return h('div', { class: 'mini-wrap' }, miniError(error.message, () => renderMini()));
         }
+
+        /*
+         * The parts of a gold shop, in the order the counter asks of them: what
+         * was weighed, what is owed against other people's gold, what the shelf
+         * holds, which pieces hold it, what the metal is priced at, which counters
+         * exist, what all of it adds up to, and how this shop chooses to weigh.
+         */
+        const PARTS = [
+            { value: 'tickets', label: 'Tickets', icon: 'receipt' },
+            { value: 'pawns', label: 'Pawn book', icon: 'wallet' },
+            { value: 'stock', label: 'The shelf', icon: 'bag' },
+            { value: 'lots', label: 'Pieces', icon: 'tag' },
+            { value: 'rates', label: 'Price card', icon: 'sell' },
+            { value: 'counters', label: 'Counters', icon: 'business' },
+            { value: 'reports', label: 'Reports', icon: 'trending_up' },
+            { value: 'bench', label: 'Shop weights', icon: 'handyman' },
+        ];
+
+        const reportDef = () => GOLD_REPORTS.find((entry) => entry.value === st.report) || GOLD_REPORTS[0];
+
+        const TICKET_COLUMNS = [
+            { label: 'Ticket' },
+            { label: 'Who' },
+            { group: 'Weighed', label: 'Weight' },
+            { group: 'Weighed', label: 'Fine', align: 'right' },
+            { group: 'Weighed', label: 'Wastage', align: 'right' },
+            { group: 'Money', label: 'Charged', align: 'right' },
+            { group: 'Money', label: 'Cost out', align: 'right' },
+            { group: 'Money', label: 'Taken in', align: 'right' },
+            { group: 'Money', label: 'Paid out', align: 'right' },
+            { label: 'On' },
+            { label: 'Counter' },
+            { label: 'Standing' },
+        ];
+
+        const PAWN_COLUMNS = [
+            { label: 'Ticket' },
+            { label: 'Borrower' },
+            { group: 'The gold', label: 'Weight' },
+            { group: 'The gold', label: 'Purity' },
+            { group: 'The gold', label: 'Valued', align: 'right' },
+            { group: 'The loan', label: 'Lent', align: 'right' },
+            { group: 'The loan', label: 'Repaid', align: 'right' },
+            { group: 'The loan', label: 'Owed', align: 'right' },
+            { label: 'Due' },
+            { label: 'Standing' },
+        ];
+
+        const PURITY_COLUMNS = [
+            { label: 'Purity' },
+            { label: 'Carat' },
+            { label: 'Lots', align: 'right' },
+            { label: 'Held' },
+            { label: 'Fine', align: 'right' },
+            { label: 'At cost', align: 'right' },
+        ];
+
+        const KIND_COLUMNS = [
+            { label: 'What the metal is' },
+            { label: 'Lots', align: 'right' },
+            { label: 'Held' },
+            { label: 'Fine', align: 'right' },
+            { label: 'At cost', align: 'right' },
+        ];
+
+        const MOVEMENT_COLUMNS = [
+            { label: 'Day' },
+            { label: 'Movement' },
+            { label: 'Piece' },
+            { label: 'Written by' },
+            { label: 'Counter' },
+            { label: 'Weighed' },
+            { label: 'Worth', align: 'right' },
+            { label: 'Why' },
+        ];
+
+        const RECONCILE_COLUMNS = [
+            { label: 'Lot' },
+            { label: 'Standing' },
+            { label: 'The counter carries' },
+            { label: 'Its movements add to' },
+            { label: 'Apart by' },
+        ];
+
+        const LOT_COLUMNS = [
+            { label: 'Piece' },
+            { label: 'What it is' },
+            { group: 'Weight', label: 'Purity' },
+            { group: 'Weight', label: 'Gross' },
+            { group: 'Weight', label: 'Fine', align: 'right' },
+            { group: 'Weight', label: 'Pieces', align: 'right' },
+            { label: 'Cost', align: 'right' },
+            { label: 'Came from' },
+            { label: 'Counter' },
+            { label: 'Standing' },
+        ];
+
+        const CARD_COLUMNS = [
+            { label: 'Purity' },
+            { label: 'Carat' },
+            { group: 'The shop pays', label: 'Per kyattha', align: 'right' },
+            { group: 'The shop pays', label: 'Making', align: 'right' },
+            { group: 'The shop sells', label: 'Per kyattha', align: 'right' },
+            { group: 'The shop sells', label: 'Making', align: 'right' },
+            { label: 'Spread', align: 'right' },
+            { label: 'Quoted at' },
+        ];
+
+        const WRITE_COLUMNS = [
+            { label: 'Purity' },
+            { label: 'Carat' },
+            { label: 'Price per kyattha' },
+            { label: 'Making per kyattha' },
+            { label: 'Wastage and why' },
+        ];
+
+        const RATE_HISTORY_COLUMNS = [
+            { label: 'Written on' },
+            { label: 'Purity' },
+            { label: 'Carat' },
+            { label: 'Per kyattha', align: 'right' },
+            { label: 'Making', align: 'right' },
+            { label: 'Wastage', align: 'right' },
+            { label: 'Quoted at' },
+            { label: 'Which card' },
+        ];
+
+        const BRANCH_COLUMNS = [
+            { label: 'Counter' },
+            { label: 'Code' },
+            { group: 'Holding', label: 'Lots', align: 'right' },
+            { group: 'Holding', label: 'On the shelf' },
+            { group: 'Holding', label: 'Worth today', align: 'right' },
+            { group: 'Holding', label: 'Pledged', align: 'right' },
+            { group: 'Holding', label: 'Lent out', align: 'right' },
+            { group: 'Trading', label: 'Tickets', align: 'right' },
+            { group: 'Trading', label: 'Taken in', align: 'right' },
+            { group: 'Trading', label: 'Earned', align: 'right' },
+            { label: 'Standing' },
+            { label: 'Actions', align: 'right' },
+        ];
+
+        const TURN_COLUMNS = [
+            { label: 'Kind' },
+            { label: 'Tickets', align: 'right' },
+            { group: 'Gold', label: 'Weighed' },
+            { group: 'Gold', label: 'Wastage', align: 'right' },
+            { group: 'Money', label: 'Charged', align: 'right' },
+            { group: 'Money', label: 'Cost out', align: 'right' },
+            { group: 'Money', label: 'Taken in', align: 'right' },
+            { group: 'Money', label: 'Paid out', align: 'right' },
+            { label: 'Earned', align: 'right' },
+        ];
+
+        const BRANCH_REPORT_COLUMNS = [
+            { label: 'Counter' },
+            { label: 'Head office' },
+            { group: 'Holding', label: 'Lots', align: 'right' },
+            { group: 'Holding', label: 'On the shelf' },
+            { group: 'Holding', label: 'Worth today', align: 'right' },
+            { group: 'Holding', label: 'Pledged' },
+            { group: 'Trading', label: 'Tickets', align: 'right' },
+            { group: 'Trading', label: 'Taken in', align: 'right' },
+            { group: 'Trading', label: 'Paid out', align: 'right' },
+            { group: 'Trading', label: 'Earned', align: 'right' },
+        ];
+
+        const SHIFT_COLUMNS = [
+            { label: 'Day' },
+            { label: 'Tickets', align: 'right' },
+            { group: 'Gold', label: 'Gross' },
+            { group: 'Gold', label: 'Fine', align: 'right' },
+            { group: 'Money', label: 'Taken in', align: 'right' },
+            { group: 'Money', label: 'Paid out', align: 'right' },
+            { group: 'Money', label: 'Charged', align: 'right' },
+            { label: 'Earned', align: 'right' },
+        ];
+
+        const WASTAGE_COLUMNS = [
+            { label: 'Purity' },
+            { label: 'Carat' },
+            { label: 'Tickets', align: 'right' },
+            { label: 'Lost' },
+            { label: 'Worth', align: 'right' },
+        ];
+
+        const METHOD_COLUMNS = [
+            { label: 'How it was paid' },
+            { label: 'Tickets', align: 'right' },
+            { label: 'Taken in', align: 'right' },
+            { label: 'Paid out', align: 'right' },
+            { label: 'Net', align: 'right' },
+        ];
+
+        const PAWNBOOK_COLUMNS = [
+            { label: 'Ticket' },
+            { label: 'Borrower' },
+            { label: 'Counter' },
+            { group: 'The gold', label: 'Weight' },
+            { group: 'The gold', label: 'Valued', align: 'right' },
+            { group: 'Owed', label: 'Principal', align: 'right' },
+            { group: 'Owed', label: 'Interest', align: 'right' },
+            { group: 'Owed', label: 'To redeem', align: 'right' },
+            { label: 'Due' },
+        ];
+
+        const UNIT_COLUMNS = [
+            { label: 'Unit' },
+            { label: 'Burmese' },
+            { label: 'Grams', align: 'right' },
+            { label: 'Micrograms' },
+            { label: 'What it decides' },
+        ];
+
+        const TERM_COLUMNS = [
+            { label: 'Term' },
+            { label: 'As set' },
+            { label: 'Restate' },
+            { label: 'What it decides' },
+        ];
 
         const snap = desk.snapshot || {};
         const currency = snap.currency || suiteCurrency();
         const canWrite = suiteAppEntry('gold-pos')?.can_write !== false;
         const canManage = suiteAppEntry('gold-pos')?.can_manage === true;
         const units = desk.units || [];
-        let unitValue = st.unit || 'kyattha';
         const branches = desk.branches || [];
-        const handled = snap.handled || {};
-        const actions = [];
+        const unitKey = () => st.unit || (units.find((unit) => unit.is_default)?.key || 'kyattha');
+        const caratOf = (fineness) => `${((Number(fineness) || 0) * 24 / 1000).toFixed(1)} ct`;
+
+        /*
+         * What the shop is unhappy about describes the whole drawer, not the rows
+         * on the screen, so it rides at the top of every part.
+         */
+        const goldFlags = (source) => {
+            const found = [];
+            const priced = (source.card?.sell?.rows || []).some((row) => row.sell);
+
+            if (source.out_of_step?.length) found.push({ text: `${source.out_of_step.length} lot(s) do not add up to what the counter carries`, bad: true });
+            if (source.overdue?.length) found.push({ text: `${source.overdue.length} pledge(s) past their term` });
+            if (!priced) found.push({ text: 'nothing is priced to sell at', bad: true });
+            if (!(source.branches || []).length) found.push({ text: 'no counter is registered', bad: true });
+
+            return found;
+        };
+
+        const flags = goldFlags(desk);
+
+        const daysLate = (value) => {
+            if (!value) return null;
+
+            const due = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+
+            if (Number.isNaN(due.getTime())) return null;
+
+            const now = new Date();
+
+            return Math.max(0, Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - due) / 86400000));
+        };
+
+        const filters = h('div', { class: 'desk-filterbar' });
+        const work = h('div', { class: 'desk-work' });
+        const partTitle = h('h2', {}, 'Tickets');
+        const headTag = h('span', { class: 'suite-desk-head-tag' }, '');
+
+        const sayShop = (source) => {
+            const on = source.snapshot || {};
+
+            headTag.textContent = `${(source.branches || []).length || 1} counter(s) · ${goldGrams(on.stock?.weight_ug)} on the shelf · ${money(on.valued?.value || 0, currency)} at the card · ${money(on.pawn_book?.outstanding || 0, currency)} out on pledge`;
+        };
+
+        sayShop(desk);
+
+        const tabRow = suiteTabs(PARTS, st, 'tab', () => {
+            const part = PARTS.find((entry) => entry.value === st.tab) || PARTS[0];
+
+            partTitle.textContent = part.label;
+            st.q = '';
+            menu.draw();
+            drawControls();
+            reload();
+        }, { nav: true, label: 'Parts of Gold POS', panel: work });
+
+        const menu = deskMenu(
+            'Gold POS',
+            'storefront',
+            PARTS,
+            () => PARTS.findIndex((entry) => entry.value === st.tab),
+            (index) => tabRow.children[index].click(),
+            h('button', { class: 'desk-nav-item', type: 'button', onclick: () => closeMiniApps() },
+                svgIcon('back'), h('span', {}, 'Back to the chats')),
+        );
+
+        const headActions = [];
 
         if (canWrite) {
-            actions.push(h('div', { class: 'chip-row' },
-                ...GOLD_TICKET_KINDS.map((kind) => suiteActionButton(
-                    kind.label,
-                    () => miniGo(goldTicketFormView(kind.value)),
-                    kind.value === 'sell' || kind.value === 'buy' ? 'btn-primary' : 'btn-secondary',
-                )),
-                suiteActionButton('Lend against gold', () => miniGo({
-                    name: 'suite-gold-pawn-form',
-                    title: 'A new pledge',
-                    subtitle: 'What did the customer bring in, and what is it worth?',
-                })),
-            ));
+            headActions.push(
+                deskButton('Sell a piece', () => miniGo(goldTicketFormView('sell')), { icon: 'sell' }),
+                deskButton('Weigh a buy', () => miniGo(goldTicketFormView('buy')), { icon: 'plus', primary: true }),
+            );
         }
 
-        root.append(moduleHero({
-            icon: 'workspace_premium',
-            colors: MODULE_COLORS.goldPos,
-            eyebrow: 'Gold POS',
-            title: handled.tickets ? `${handled.tickets} ticket(s) since ${shortDate(handled.since)}` : 'The counter',
-            body: 'The shelf is the sum of every movement, the pledge book is what the shop is holding for somebody else, and each figure here was decided once when a ticket was posted — never worked out again this morning.',
-            tagline: `${snap.as_of || ''} · ${snap.stock?.lots ?? 0} lot(s) on the shelf · ${goldGrams(snap.stock?.weight_ug)} of gold`,
-            actions,
-        }));
-
-        root.append(statStrip([
-            ['On the shelf', `${snap.stock?.lots ?? 0} lot(s)`],
-            ['Fine gold', goldGrams(snap.stock?.fine_weight_ug)],
-            ['Worth at the card', money(snap.valued?.value || 0, currency)],
-            ['At cost', money(snap.stock?.cost || 0, currency)],
-            ['Held for others', `${snap.custody?.lots ?? 0} pledge(s)`],
-            ['Lent out', money(snap.custody?.outstanding || 0, currency)],
-            ['Earned on metal', money(handled.margin || 0, currency)],
-            ['Out of step', `${snap.reconcile ?? desk.out_of_step?.length ?? 0} lot(s)`],
+        headActions.push(deskOverflow([
+            canWrite ? { label: 'Exchange a piece', icon: 'refresh', run: () => miniGo(goldTicketFormView('exchange')) } : null,
+            canWrite ? { label: 'Melt into a bar', icon: 'handyman', run: () => miniGo(goldTicketFormView('melt')) } : null,
+            canWrite ? { label: 'Move between counters', icon: 'local_shipping', run: () => miniGo(goldTicketFormView('transfer')) } : null,
+            canWrite ? { label: 'Take the stock', icon: 'checklist', run: () => miniGo(goldTicketFormView('adjust')) } : null,
+            canWrite ? { label: 'Lend against gold', icon: 'wallet', run: () => miniGo({
+                name: 'suite-gold-pawn-form',
+                title: 'A new pledge',
+                subtitle: 'What did the customer bring in, and what is it worth?',
+            }) } : null,
+            canManage ? { label: 'Open a counter', icon: 'business', run: () => miniGo({
+                name: 'suite-gold-branch-form',
+                title: 'A new counter',
+                subtitle: 'Where else does the shop weigh gold?',
+            }) } : null,
+            { label: 'Read the shop again', icon: 'refresh', run: () => readAgain() },
         ]));
 
-        const attention = [];
+        const head = h('header', { class: 'suite-desk-head' }, partTitle, headTag,
+            h('div', { class: 'suite-desk-head-actions' }, ...headActions));
+
+        /* ------------------------------------------------------------------
+         * Each part draws its own line of controls. The window of days belongs
+         * to the parts that read the counter by date; which counter is being
+         * spoken about, and which rung a weight is spoken in, belong to all of
+         * them, because a shop with two drawers never wants to say so twice.
+         * ------------------------------------------------------------------ */
+
+        const periodControls = (onChange) => [
+            deskDateStep(st, onChange),
+            deskSegmented(DESK_PERIOD_MODES, st, 'periodMode', onChange, 'How wide the window is'),
+        ];
+
+        const chipRow = (label, chips) => h('div', { class: 'desk-filter-row' },
+            h('span', { class: 'desk-filter-row-label' }, label), chips);
+
+        const pickRow = (label, node, note) => h('div', { class: 'desk-filter-row' },
+            h('span', { class: 'desk-filter-row-label' }, label), node,
+            note ? h('span', { class: 'muted small' }, note) : null);
+
+        const branchPicker = () => {
+            if (branches.length < 2) return null;
 
-        (desk.out_of_step || []).slice(0, 4).forEach((row) => attention.push(
-            `${row.lot?.number || 'A lot'}${row.lot?.label ? ` · ${row.lot.label}` : ''} — its movements add up to ${goldGrams(row.moved_ug)} against the ${goldGrams(row.weight_ug)} the counter carries. A stock take is the usual reason; open the piece and read its ledger.`,
-        ));
-        if (desk.overdue?.length) attention.push(`${desk.overdue.length} pledge(s) are past their term, the first falling due ${shortDate(desk.overdue[0].due_on)}.`);
-        if (!(desk.card?.sell?.rows || []).some((row) => row.sell)) attention.push('No sell price is on the card, so nothing can be sold until one is written.');
-
-        if (attention.length) {
-            root.append(miniSection('Needs attention', h('div', { class: 'suite-note' },
-                ...attention.map((line) => h('p', {}, line)),
-            )));
-        }
-
-        const tabBar = h('div', { class: 'app-tabbar' });
-        const filters = h('div', { class: 'suite-filters' });
-        const controls = h('div', { class: 'suite-controls' });
-        const list = h('div', { class: 'svc-list' });
-
-        root.append(miniSection('The shop', h('div', {}, tabBar, filters, controls, list)));
-
-        const ticketRow = (ticket) => svcCard({
-            thumb: svcThumb(null, goldKindInfo(ticket.kind)?.icon || 'workspace_premium', MODULE_COLORS.goldPos),
-            title: `${ticket.number} · ${humanLabel(ticket.kind)}`,
-            subtitle: `${shortDate(ticket.occurred_on)} · ${goldWeight(ticket)}${ticket.party?.name ? ` · ${ticket.party.name}` : ''}${ticket.branch?.name ? ` · ${ticket.branch.name}` : ''}`,
-            price: money(ticket.net_money || 0, ticket.currency || currency),
-            priceSub: ticket.net_money < 0 ? 'paid out' : 'taken in',
-            badges: [statusPill(ticket.status), ticket.lines?.length ? pill(`${ticket.lines.length} line(s)`, 'gray') : null],
-            onclick: () => miniGo(goldTicketView(ticket)),
-        });
-
-        const loadCounter = () => suiteLoad(list, view, async () => {
-            const rows = [];
-
-            if (desk.out_of_step?.length) {
-                rows.push(h('p', { class: 'muted small' },
-                    'The shelf and the movements disagree on these lots. A stock take is the usual reason — open the lot and read its ledger.'));
-                rows.push(...desk.out_of_step.slice(0, 8).map((row) => svcCard({
-                    thumb: svcThumb(null, 'warning', MODULE_COLORS.goldPos),
-                    title: `${row.lot?.number || 'Lot'} · ${row.lot?.label || ''}`,
-                    subtitle: `${humanLabel(row.status)} · carries ${goldGrams(row.weight_ug)}, movements say ${goldGrams(row.moved_ug)}`,
-                    badges: [pill(`${goldGrams(row.difference_ug)} apart`, 'red')],
-                    onclick: row.lot?.id ? () => miniGo(goldLotView(row.lot)) : null,
-                })));
-            }
-
-            if (desk.overdue?.length) {
-                rows.push(h('p', { class: 'suite-report-head' }, 'Pledges past their term'));
-                rows.push(...desk.overdue.map((pawn) => svcCard({
-                    thumb: svcThumb(null, 'redeem', MODULE_COLORS.goldPos),
-                    title: `${pawn.number} · ${pawn.party?.name || 'A borrower'}`,
-                    subtitle: `${goldWeight(pawn)} · due ${shortDate(pawn.due_on)} · ${pawn.description || 'On pledge'}`,
-                    price: money(pawn.to_redeem ?? (pawn.principal_outstanding + (pawn.interest_due || 0)), pawn.currency || currency),
-                    priceSub: 'to redeem',
-                    badges: [pill('Late', 'red')],
-                    onclick: () => miniGo(goldPawnView(pawn)),
-                })));
-            }
-
-            rows.push(h('p', { class: 'suite-report-head' }, 'Lately across the counter'));
-
-            if (!desk.recent?.length) {
-                rows.push(h('p', { class: 'muted small' }, 'Nothing has been weighed at this counter yet.'));
-            }
-
-            rows.push(...(desk.recent || []).map(ticketRow));
-
-            return rows;
-        }, 'Nothing has crossed the counter yet.');
-
-        const loadStock = () => suiteLoad(list, view, async () => {
-            const [stock, movements] = await Promise.all([
-                suiteApi('/suite/gold-pos/stock', { query: { branch_id: st.branch || undefined, unit: unitValue } }),
-                suiteApi('/suite/gold-pos/stock/movements', {
-                    query: {
-                        branch_id: st.branch || undefined, kind: st.kind || undefined, q: st.q || undefined,
-                        per_page: 100, unit: unitValue,
-                    },
-                }),
-            ]);
-            const on = stock.on_hand || {};
-            const rows = [
-                h('p', { class: 'suite-report-head' }, `Held at ${shortDate(stock.as_of)} · ${goldWeight(on)}`),
-                suiteLine('Cost of what is on the shelf', money(on.cost || 0, currency), `${on.lots ?? 0} lot(s) · ${goldGrams(on.weight_ug)} all told`),
-                suiteLine('Worth at today\'s card', money(stock.valued?.value || 0, currency), `${goldGrams(stock.valued?.fine_weight_ug)} of it is fine gold`),
-                suiteLine('Held for others', `${stock.custody?.lots ?? 0} pledge(s)`, `${goldGrams(stock.custody?.weight_ug)} of theirs · ${money(stock.custody?.outstanding || 0, currency)} lent against it`),
-            ];
-
-            rows.push(h('p', { class: 'suite-report-head' }, 'By purity'));
-            (stock.by_fineness || []).forEach((row) => rows.push(suiteLine(
-                `${goldPurity(row)}${row.lots ? ` · ${row.lots} lot(s)` : ''}`,
-                goldWeight(row),
-                `cost ${money(row.cost || 0, currency)} · ${goldGrams(row.fine_weight_ug)} of it fine`,
-            )));
-
-            rows.push(h('p', { class: 'suite-report-head' }, 'By what the metal is'));
-            (stock.by_kind || []).forEach((row) => rows.push(suiteLine(humanLabel(row.kind), goldWeight(row), `${row.lots ?? 0} lot(s) · ${money(row.cost || 0, currency)}`)));
-
-            rows.push(h('p', { class: 'suite-report-head' }, `Movements (${movements.meta?.total ?? 0})`));
-
-            if (!(movements.data || []).length) {
-                rows.push(h('p', { class: 'muted small' }, 'No movement answers this filter.'));
-            }
-
-            rows.push(...(movements.data || []).map((row) => svcCard({
-                thumb: svcThumb(null, row.weight_ug < 0 ? 'trending_down' : 'trending_up', MODULE_COLORS.goldPos),
-                title: `${humanLabel(row.kind)}${row.is_custody ? ' · custody' : ''}`,
-                subtitle: `${shortDate(row.occurred_on)} · ${goldWeight(row)}${row.lot?.number ? ` · ${row.lot.number}` : ''}${row.ticket?.number ? ` · ${row.ticket.number}` : ''}${row.pawn?.number ? ` · ${row.pawn.number}` : ''}`,
-                price: money(Math.abs(row.value || 0), currency),
-                meta: [row.reason || null, row.actor?.name ? `by ${row.actor.name}` : null],
-                onclick: row.lot?.id ? () => miniGo(goldLotView(row.lot)) : null,
-            })));
-
-            return rows;
-        }, 'The shelf is empty.');
-
-        const loadRates = () => suiteLoad(list, view, async () => {
-            const kind = st.rateKind || 'sell';
-            const [card, history] = await Promise.all([
-                suiteApi(`/suite/gold-pos/rates/${kind}`, { query: { branch_id: st.branch || undefined, unit: unitValue } }),
-                suiteApi(`/suite/gold-pos/rates/${kind}/history`, { query: { branch_id: st.branch || undefined, days: 14 } }),
-            ]);
-            const rows = [];
-            const lines = card.card?.rows || [];
-
-            if (!lines.length) {
-                rows.push(h('p', { class: 'muted small' }, 'No purity is priced. Write the card before the counter quotes anyone.'));
-            }
-
-            rows.push(h('p', { class: 'suite-report-head' }, `${humanLabel(kind)} card · ${shortDate(card.card?.effective_on)}`));
-
-            lines.forEach((row) => rows.push(h('div', { class: 'suite-line' },
-                h('span', {}, `${goldPurity(row)}${row.from ? ` · ${humanLabel(row.from)}` : ''}`),
-                h('strong', {}, money(row.buy?.price_per_kyattha ?? row.sell?.price_per_kyattha ?? 0, currency)),
-                h('span', { class: 'muted small' }, `buy ${money(row.buy?.price_per_kyattha || 0, currency)} · sell ${money(row.sell?.price_per_kyattha || 0, currency)}${row.spread != null ? ` · spread ${money(row.spread, currency)}` : ''} · making ${money(row.sell?.making_charge_per_kyattha || 0, currency)}${row.buy?.wastage_bps ? ` · wastage ${(row.buy.wastage_bps / 100).toFixed(2)}%` : ''}`),
-            )));
-
-            const purities = (desk.ladder || []).filter(Boolean);
-
-            if (canWrite && purities.length) {
-                const inputs = {};
-                const date = h('input', { class: 'mini-input', type: 'date', value: new Date().toISOString().slice(0, 10) });
-
-                purities.forEach((fineness) => {
-                    const known = lines.find((row) => Number(row.fineness) === Number(fineness));
-                    const price = h('input', {
-                        class: 'mini-input', type: 'number', min: '0', step: '1',
-                        placeholder: `Price at ${fineness}`, value: String(known?.[kind]?.price_per_kyattha ?? ''),
-                    });
-                    const making = h('input', {
-                        class: 'mini-input', type: 'number', min: '0', step: '1',
-                        placeholder: 'Making charge', value: String(known?.[kind]?.making_charge_per_kyattha ?? ''),
-                    });
-
-                    inputs[fineness] = { price, making };
-                });
-
-                const publish = suiteActionButton('Write the card', async () => {
-                    const body = {
-                        effective_on: date.value || undefined,
-                        branch_id: st.branch ? Number(st.branch) : undefined,
-                        lines: Object.entries(inputs)
-                            .filter(([, pair]) => Number(pair.price.value) > 0)
-                            .map(([fineness, pair]) => ({
-                                fineness: Number(fineness),
-                                price_per_kyattha: Math.round(Number(pair.price.value)),
-                                making_charge_per_kyattha: pair.making.value === '' ? 0 : Math.round(Number(pair.making.value)),
-                            })),
-                    };
-
-                    if (!body.lines.length) throw new Error('Price at least one purity.');
-
-                    await suiteApi(`/suite/gold-pos/rates/${kind}`, { method: 'POST', body });
-                    toast('The card is written. Every ticket from now reads it.');
-                    desk = await suiteApi('/suite/gold-pos');
-                    loadRates();
-                }, 'btn-primary');
-
-                rows.push(h('p', { class: 'suite-report-head' }, `Write today's ${kind} card`),
-                    h('div', { class: 'suite-lines' },
-                        date,
-                        ...Object.entries(inputs).map(([fineness, pair]) => h('div', { class: 'suite-line-row' },
-                            h('span', { class: 'muted small' }, `${fineness}/1000`),
-                            pair.price,
-                            pair.making,
-                        )),
-                    ),
-                    h('p', { class: 'muted small' },
-                        'A price is per kyattha at the purity the line names. Rewriting a date corrects it; the history keeps what the shop first said.'),
-                    h('div', { class: 'form-actions' }, publish));
-            }
-
-            rows.push(h('p', { class: 'suite-report-head' }, `Written lately (${history.meta?.total ?? 0})`));
-
-            if (!(history.data || []).length) {
-                rows.push(h('p', { class: 'muted small' }, 'Nothing priced in the last fortnight.'));
-            }
-
-            history.data.forEach((rate) => rows.push(suiteLine(
-                `${rate.fineness}/1000 · ${shortDate(rate.effective_on)}${rate.branch?.name ? ` · ${rate.branch.name}` : ''}`,
-                money(rate.price_per_kyattha, currency),
-                `${goldPurity(rate)} · making ${money(rate.making_charge_per_kyattha, currency)}${rate.wastage_bps ? ` · wastage ${(rate.wastage_bps / 100).toFixed(2)}%` : ''}`,
-            )));
-
-            return rows;
-        }, 'No card is priced yet.');
-
-        const loadPawns = () => suiteLoad(list, view, async () => {
-            const result = await suiteApi('/suite/gold-pos/pawns', {
-                query: { status: st.pawnStatus || 'live', branch_id: st.branch || undefined, q: st.q || undefined, per_page: 100, unit: unitValue },
-            });
-            const totals = result.meta?.totals || {};
-
-            return [
-                h('p', { class: 'muted small' },
-                    `${totals.pawns ?? result.meta?.total ?? 0} pledge(s) · ${money(totals.principal || 0, currency)} owed · ${money(totals.interest || 0, currency)} interest run · ${money(totals.valuation || 0, currency)} held`),
-                ...(result.data || []).map((pawn) => svcCard({
-                    thumb: svcThumb(null, 'redeem', MODULE_COLORS.goldPos),
-                    title: `${pawn.number} · ${pawn.party?.name || 'A borrower'}`,
-                    subtitle: `${pawn.description || 'On pledge'} · ${goldWeight(pawn)} · ${goldPurity(pawn)}`,
-                    price: money(pawn.principal_outstanding || 0, pawn.currency || currency),
-                    priceSub: `of ${money(pawn.principal || 0, pawn.currency || currency)} lent`,
-                    meta: [`due ${shortDate(pawn.due_on)}${pawn.extensions ? ` · renewed ${pawn.extensions} time(s)` : ''}`],
-                    badges: [statusPill(pawn.status), pawn.is_overdue ? pill('Late', 'red') : null],
-                    onclick: () => miniGo(goldPawnView(pawn)),
-                })),
-            ];
-        }, 'Nobody is holding gold against the shop\'s money.');
-
-        const loadLots = () => suiteLoad(list, view, async () => {
-            const result = await suiteApi('/suite/gold-pos/lots', {
-                query: {
-                    status: st.lotStatus || 'in_stock', kind: st.kind || undefined, branch_id: st.branch || undefined,
-                    q: st.q || undefined, per_page: 100, unit: unitValue,
-                },
-            });
-
-            return (result.data || []).map((lot) => svcCard({
-                thumb: svcThumb(null, lot.kind === 'bar' ? 'workspace_premium' : 'redeem', MODULE_COLORS.goldPos),
-                title: `${lot.number} · ${lot.label || 'Untitled'}`,
-                subtitle: `${humanLabel(lot.kind)} · ${goldWeight(lot)} · ${goldPurity(lot)} · ${lot.pieces ?? 1} piece(s)`,
-                price: money(lot.cost || 0, currency),
-                priceSub: lot.is_in_stock ? 'on the shelf' : humanLabel(lot.status),
-                meta: [lot.branch?.name ? `at ${lot.branch.name}` : null, `from ${humanLabel(lot.source)}`],
-                badges: [statusPill(lot.status)],
-                onclick: () => miniGo(goldLotView(lot)),
-            }));
-        }, 'No piece of gold answers this filter.');
-
-        const loadCounters = () => suiteLoad(list, view, async () => {
-            const [branchRows, byBranch] = await Promise.all([
-                suiteApi('/suite/gold-pos/branches', { query: { unit: unitValue } }),
-                suiteApi('/suite/gold-pos/reports/branches', { query: { unit: unitValue } }),
-            ]);
-            const rows = [];
-
-            (branchRows.data || []).forEach((branch) => {
-                const report = (byBranch.data || byBranch.rows || []).find((item) => Number(item.branch?.id) === Number(branch.id)) || {};
-
-                rows.push(h('div', { class: 'svc-card' },
-                    h('div', { class: 'svc-body' },
-                        h('strong', {}, `${branch.name}${branch.is_head_office ? ' · head office' : ''}`),
-                        h('p', { class: 'muted small' }, `${branch.code} · ${branch.address || 'No address kept'}${branch.phone ? ` · ${branch.phone}` : ''}`),
-                        h('p', { class: 'muted small' },
-                            `${branch.lots ?? 0} lot(s) · ${goldWeight(branch)} at cost · ${branch.custody_lots ?? 0} pledged (${money(branch.lent_out || 0, currency)} lent)`),
-                        h('p', { class: 'muted small' },
-                            `${report.tickets ?? 0} ticket(s) handled · ${money(report.handled?.money_in || 0, currency)} in, ${money(report.handled?.money_out || 0, currency)} out · ${money(report.valued?.value || 0, currency)} worth today`),
-                    ),
-                    h('div', { class: 'chip-row' },
-                        statusPill(branch.is_active ? 'active' : 'paused'),
-                        canManage ? suiteActionButton(branch.is_active ? 'Close it' : 'Reopen it', async () => {
-                            await suiteApi(`/suite/gold-pos/branches/${branch.id}`, { method: 'PATCH', body: { is_active: !branch.is_active } });
-                            toast(branch.is_active ? 'Closed — its history stays where it is.' : 'Open again.');
-                            desk = await suiteApi('/suite/gold-pos');
-                            loadCounters();
-                        }) : null,
-                    ),
-                ));
-            });
-
-            if (canManage) {
-                rows.push(h('div', { class: 'form-actions' }, suiteActionButton('Open a counter', () => miniGo({
-                    name: 'suite-gold-branch-form',
-                    title: 'A new counter',
-                    subtitle: 'Where else does the shop weigh gold?',
-                }), 'btn-primary')));
-            }
-
-            return rows;
-        }, 'No counter is registered.');
-
-        const loadReports = () => suiteLoad(list, view, async () => {
-            const name = st.report || 'turnover';
-            const result = await suiteApi(`/suite/gold-pos/reports/${name}`, {
-                query: { branch_id: st.branch || undefined, unit: unitValue },
-            });
-            const rows = [];
-
-            if (name === 'turnover') {
-                rows.push(h('p', { class: 'muted small' }, `${shortDate(result.from)} to ${shortDate(result.to)}`));
-                (result.rows || []).forEach((row) => rows.push(suiteLine(
-                    `${humanLabel(row.kind)} · ${row.tickets} ticket(s)`,
-                    money(row.margin || 0, currency),
-                    `${goldWeight(row)} · ${money(row.money_in || 0, currency)} in, ${money(row.money_out || 0, currency)} out · charged ${money(row.sell_value + row.making_charge - row.discount || 0, currency)} on ${money(row.stock_out_cost || 0, currency)} of cost`,
-                )));
-                rows.push(suiteLine('The window', money(result.totals?.margin || 0, currency),
-                    `${result.totals?.tickets || 0} ticket(s) · ${money(result.totals?.money_in || 0, currency)} in · ${money(result.totals?.money_out || 0, currency)} out`));
-            }
-
-            if (name === 'branches') {
-                (result.rows || result.data || []).forEach((row) => rows.push(suiteLine(
-                    `${row.branch?.name || 'A counter'} · ${row.tickets ?? 0} ticket(s)`,
-                    money(row.handled?.margin || 0, currency),
-                    `${goldWeight(row.stock_weight || {}, 'weight_label')} held · ${money(row.valued?.value || 0, currency)} worth · ${goldWeight(row.custody_weight || {})} pledged for ${money(row.custody?.outstanding || 0, currency)}`,
-                )));
-            }
-
-            if (name === 'wastage') {
-                rows.push(h('p', { class: 'muted small' },
-                    'What the bench and the crucible lost in this window, by the purity it was lost at. Only melting and stock takes appear here — a sale does not waste gold, it moves it.'));
-                rows.push(suiteLine('Lost in the window', goldWeight(result.wastage || {}), goldGrams(result.wastage_ug) + ' exactly'));
-                (result.by_fineness || []).forEach((row) => rows.push(suiteLine(
-                    goldPurity(row),
-                    goldWeight(row),
-                    `${row.tickets} ticket(s) · ${money(row.cost || 0, currency)} of metal`,
-                )));
-            }
-
-            if (name === 'pawn-book') {
-                (result.rows || []).forEach((row) => rows.push(suiteLine(
-                    `${row.number} · ${row.party || 'A borrower'}${row.days_overdue ? ` · ${row.days_overdue} day(s) late` : ''}`,
-                    money(row.to_redeem || 0, currency),
-                    `${row.weight_label || ''} · ${money(row.principal_outstanding || 0, currency)} owed · ${money(row.interest_due || 0, currency)} interest · ${row.branch || ''}`,
-                )));
-                rows.push(suiteLine('Out on pledge', money(result.totals?.principal || 0, currency),
-                    `${result.totals?.pawns ?? 0} loan(s) · ${result.totals?.overdue ?? 0} late · ${money(result.totals?.interest || 0, currency)} interest owed`));
-            }
-
-            if (name === 'methods') {
-                (result.data || []).forEach((row) => rows.push(suiteLine(
-                    humanLabel(row.payment_method || 'Unspecified'),
-                    money(row.net || 0, currency),
-                    `${row.tickets} ticket(s) · ${money(row.money_in || 0, currency)} in, ${money(row.money_out || 0, currency)} out`,
-                )));
-            }
-
-            if (name === 'counter') {
-                (result.data || result.rows || []).forEach((row) => rows.push(suiteLine(
-                    shortDate(row.on),
-                    money(row.margin || 0, currency),
-                    `${row.tickets ?? 0} ticket(s) · ${row.weight_label || goldWeight(row)} · ${money(row.money_in || 0, currency)} in, ${money(row.money_out || 0, currency)} out`,
-                )));
-            }
-
-            return rows;
-        }, 'Nothing was weighed in this window.');
-
-        const loadShop = () => suiteLoad(list, view, async () => {
-            const terms = desk.terms || {};
-            const ladder = desk.ladder || [];
-            const rows = [h('p', { class: 'suite-report-head' }, 'The ladder this shop weighs on')];
-
-            units.forEach((unit) => rows.push(suiteLine(
-                `${unit.burmese} · ${unit.name}`,
-                `${unit.grams} g`,
-                `one ${unit.name.toLowerCase()} is typed and read as this many grams${unit.is_default ? ' · kyattha is the rung prices are quoted against' : ''}`,
-            )));
-
-            rows.push(h('p', { class: 'suite-report-head' }, 'The purities the card is written for'));
-            rows.push(h('p', { class: 'muted small' }, ladder.map((fineness) => `${fineness}/1000`).join(' · ') || 'Nothing set yet.'));
-            rows.push(h('p', { class: 'muted small' }, 'Pledging'));
-            rows.push(suiteLine('Term', `${terms.pawn_term_days ?? 30} days`, 'a pledge falls due that many days after it starts'));
-            rows.push(suiteLine('Interest', `${((terms.pawn_interest_bps ?? 300) / 100).toFixed(2)}% a month`, 'counted by the day, over the days between'));
-            rows.push(suiteLine('Advance', `${terms.pawn_advance_pct ?? 75}%`, 'of what the shop would pay for the metal today'));
-
-            if (canManage) {
-                const rungInputs = {};
-
-                units.forEach((unit) => {
-                    rungInputs[unit.key] = h('input', {
-                        class: 'mini-input', type: 'number', min: '1', step: '1',
-                        value: String(unit.ug), placeholder: 'Micrograms',
-                    });
-                });
-
-                const ladderInput = h('input', { class: 'mini-input', type: 'text', value: ladder.join(', '), placeholder: '1000, 999, 965…' });
-                const days = h('input', { class: 'mini-input', type: 'number', min: '1', max: '3650', value: String(terms.pawn_term_days ?? 30) });
-                const bps = h('input', { class: 'mini-input', type: 'number', min: '0', max: '5000', value: String(terms.pawn_interest_bps ?? 300) });
-                const advance = h('input', { class: 'mini-input', type: 'number', min: '1', max: '100', value: String(terms.pawn_advance_pct ?? 75) });
-
-                const save = async (settings, message) => {
-                    await suiteApi('/suite/settings/gold-pos', { method: 'PATCH', body: { settings } });
-                    toast(message);
-                    desk = await suiteApi('/suite/gold-pos');
-                    loadShop();
-                };
-
-                rows.push(h('p', { class: 'suite-report-head' }, 'Restate the shop\'s own weights'));
-                rows.push(h('div', { class: 'suite-lines' },
-                    ...units.map((unit) => h('div', { class: 'suite-line-row' },
-                        h('span', { class: 'muted small' }, `${unit.burmese} · ${unit.name}`),
-                        rungInputs[unit.key],
-                    )),
-                    miniField('The purities the card carries, comma separated', ladderInput),
-                ));
-                rows.push(h('div', { class: 'form-actions' }, suiteActionButton('Weigh it my way', async () => {
-                    const ladderValues = ladderInput.value
-                        .split(',')
-                        .map((part) => Number(String(part).trim()))
-                        .filter((value) => Number.isInteger(value) && value > 0 && value <= 1000);
-
-                    if (!ladderValues.length) throw new Error('Name at least one purity the card is written for.');
-
-                    const rungSettings = {};
-
-                    Object.entries(rungInputs).forEach(([key, input]) => {
-                        const micrograms = Math.round(Number(input.value) || 0);
-
-                        if (micrograms > 0) rungSettings[key] = micrograms;
-                    });
-
-                    await save({ units: rungSettings, ladder: ladderValues }, 'The shop weighs on its own ladder now.');
-                }, 'btn-primary')));
-                rows.push(h('p', { class: 'suite-report-head' }, 'Restate the pledging terms'));
-                rows.push(h('div', { class: 'suite-lines' },
-                    miniField('Term in days', days),
-                    miniField('Interest, hundredths of a percent a month', bps),
-                    miniField('Advance against a valuation, percent', advance),
-                ));
-                rows.push(h('div', { class: 'form-actions' }, suiteActionButton('Set the terms', () => save({
-                    pawn_term_days: Math.round(Number(days.value) || 30),
-                    pawn_interest_bps: Math.round(Number(bps.value) || 0),
-                    pawn_advance_pct: Math.round(Number(advance.value) || 75),
-                }, 'The terms are set. A pledge written from now reads them; one already open keeps what it agreed.'), 'btn-primary')));
-                rows.push(h('p', { class: 'muted small' },
-                    'Nothing already written changes. A weight is kept in micrograms and a price in whole kyat, so restating a rung or a term alters only how the shop types and reads it from here — a shop that has weighed gold its own way for forty years is not corrected by software, it changes the setting.'));
-            }
-
-            return rows;
-        }, 'Nothing is restated yet.');
-
-        const drawControls = () => {
-            if (st.tab === 'counter') {
-                controls.replaceChildren(
-                    h('p', { class: 'muted small' },
-                        'What crossed the counter lately, the pledges past their term, and any lot whose movements no longer add up to its weight.'),
-                );
-                return;
-            }
-
-            if (st.tab === 'stock') {
-                controls.replaceChildren(
-                    suiteTabs([
-                        { value: '', label: 'Every movement' },
-                        { value: 'buy_in', label: 'Bought in' },
-                        { value: 'sell_out', label: 'Sold out' },
-                        { value: 'melt_in', label: 'Melted in' },
-                        { value: 'melt_out', label: 'Melted out' },
-                        { value: 'adjust_in', label: 'Found' },
-                        { value: 'adjust_out', label: 'Lost' },
-                        { value: 'forfeit_in', label: 'Forfeited in' },
-                    ], st, 'kind', loadStock, { label: 'Which movements' }),
-                    suiteSearch('Search a reason, a lot or a number', (value) => { st.q = value; loadStock(); }),
-                );
-                return;
-            }
-
-            if (st.tab === 'rates') {
-                controls.replaceChildren(
-                    suiteTabs([
-                        { value: 'sell', label: 'Sell card' },
-                        { value: 'buy', label: 'Buy card' },
-                    ], st, 'rateKind', loadRates, { label: 'Which price card' }),
-                );
-                return;
-            }
-
-            if (st.tab === 'pawns') {
-                controls.replaceChildren(
-                    suiteTabs([
-                        { value: 'live', label: 'Open' },
-                        { value: 'active', label: 'Not renewed' },
-                        { value: 'extended', label: 'Renewed' },
-                        { value: 'redeemed', label: 'Redeemed' },
-                        { value: 'forfeited', label: 'Forfeited' },
-                    ], st, 'pawnStatus', loadPawns, { label: 'Pawn status' }),
-                    suiteSearch('Search a borrower, a number or a description', (value) => { st.q = value; loadPawns(); }),
-                );
-                return;
-            }
-
-            if (st.tab === 'lots') {
-                controls.replaceChildren(
-                    suiteTabs([
-                        { value: 'in_stock', label: 'On the shelf' },
-                        { value: 'sold', label: 'Sold' },
-                        { value: 'melted', label: 'Melted' },
-                        { value: 'exchanged', label: 'Exchanged' },
-                        { value: 'frozen', label: 'Frozen' },
-                        { value: 'all', label: 'Every lot' },
-                    ], st, 'lotStatus', loadLots, { label: 'Lot status' }),
-                    suiteTabs([
-                        { value: '', label: 'Any kind' },
-                        ...GOLD_LOT_KINDS.map((kind) => ({ value: kind, label: humanLabel(kind) })),
-                    ], st, 'kind', loadLots, { label: 'Lot kind' }),
-                    suiteSearch('Search a number or a description', (value) => { st.q = value; loadLots(); }),
-                );
-                return;
-            }
-
-            if (st.tab === 'reports') {
-                controls.replaceChildren(
-                    suiteTabs(GOLD_REPORTS, st, 'report', loadReports),
-                );
-                return;
-            }
-
-            controls.replaceChildren();
-        };
-
-        const reload = () => {
-            if (st.tab === 'stock') return loadStock();
-            if (st.tab === 'rates') return loadRates();
-            if (st.tab === 'pawns') return loadPawns();
-            if (st.tab === 'lots') return loadLots();
-            if (st.tab === 'counters') return loadCounters();
-            if (st.tab === 'reports') return loadReports();
-            if (st.tab === 'shop') return loadShop();
-
-            return loadCounter();
-        };
-
-        tabBar.append(suiteTabs([
-            { value: 'counter', label: 'The counter' },
-            { value: 'stock', label: 'The shelf' },
-            { value: 'rates', label: 'Price card' },
-            { value: 'pawns', label: 'Pawn book' },
-            { value: 'lots', label: 'Pieces' },
-            { value: 'counters', label: 'Counters' },
-            { value: 'reports', label: 'Reports' },
-            { value: 'shop', label: 'How this shop weighs' },
-        ], st, 'tab', () => { st.kind = ''; drawControls(); reload(); }, { nav: true, label: 'Parts of Gold POS', panel: list }));
-
-        if (branches.length > 1) {
             const pick = h('select', { class: 'mini-select' },
                 h('option', { value: '' }, 'Every counter'),
-                ...branches.map((branch) => h('option', { value: String(branch.id) }, branch.name)),
-            );
+                ...branches.map((branch) => h('option', { value: String(branch.id) },
+                    `${branch.name}${branch.is_head_office ? ' · head office' : ''}`)));
 
             pick.value = st.branch || '';
             pick.onchange = () => {
                 st.branch = pick.value;
                 reload();
             };
-            filters.append(pick);
-        }
 
-        if (units.length > 1) {
-            const rung = h('select', { class: 'mini-select' },
-                ...units.map((unit) => h('option', { value: unit.key }, `${unit.burmese} · ${unit.name}`)),
-            );
+            return pickRow('Counter', pick);
+        };
 
-            rung.value = unitValue;
-            rung.onchange = () => {
-                unitValue = rung.value;
-                st.unit = rung.value;
+        const unitPicker = () => {
+            if (units.length < 2) return null;
+
+            const pick = h('select', { class: 'mini-select' },
+                ...units.map((unit) => h('option', { value: unit.key }, `${unit.burmese} · ${unit.name}`)));
+
+            pick.value = unitKey();
+            pick.onchange = () => {
+                st.unit = pick.value;
                 reload();
             };
-            filters.append(rung);
-        }
+
+            return pickRow('Weigh in', pick, 'what the server labels every weight with');
+        };
+
+        const filtersToggle = (rows) => {
+            const kept = rows.filter(Boolean);
+            const panel = h('div', { class: 'desk-filter-rows' }, ...kept);
+            const button = h('button', { class: 'desk-btn', type: 'button', 'aria-expanded': 'false' }, svgIcon('sort'), 'Filters');
+
+            if (!kept.length) return null;
+
+            panel.hidden = true;
+
+            button.onclick = () => {
+                panel.hidden = !panel.hidden;
+                button.setAttribute('aria-expanded', String(!panel.hidden));
+            };
+
+            return [button, panel];
+        };
+
+        const drawControls = () => {
+            const line = [];
+            const rows = [branchPicker(), unitPicker()];
+
+            if (st.tab === 'tickets') {
+                line.push(
+                    deskSearchInput('Search a ticket number or its note', (value) => {
+                        st.q = value;
+                        loadTickets();
+                    }, st.q),
+                    ...periodControls(loadTickets),
+                );
+                rows.push(
+                    chipRow('Standing', suiteTabs([
+                        { value: 'posted', label: 'Posted' },
+                        { value: 'void', label: 'Voided' },
+                        { value: '', label: 'Everything' },
+                    ], st, 'status', loadTickets, { label: 'Which tickets' })),
+                    chipRow('Kind', suiteTabs([
+                        { value: '', label: 'Any' },
+                        ...GOLD_TICKET_KINDS,
+                    ], st, 'kind', loadTickets, { label: 'Which kind of ticket' })),
+                    chipRow('Lists', suiteViewsBar('gold_ticket', st, loadTickets, () => [
+                        { field: 'kind', value: st.kind },
+                        { field: 'status', value: st.status },
+                        { field: 'branch_id', value: st.branch },
+                    ])),
+                );
+            } else if (st.tab === 'pawns') {
+                line.push(deskSearchInput('Search a borrower, a number or what was pledged', (value) => {
+                    st.q = value;
+                    loadPawns();
+                }, st.q));
+                rows.push(chipRow('Pledge', suiteTabs([
+                    { value: 'live', label: 'Open' },
+                    { value: 'active', label: 'Never renewed' },
+                    { value: 'extended', label: 'Renewed' },
+                    { value: 'redeemed', label: 'Redeemed' },
+                    { value: 'forfeited', label: 'Forfeited' },
+                ], st, 'pawnStatus', loadPawns, { label: 'Which pledges' })));
+            } else if (st.tab === 'stock') {
+                line.push(
+                    deskSearchInput('Search a reason, a lot or a number', (value) => {
+                        st.q = value;
+                        loadStock();
+                    }, st.q),
+                    deskDateStep(st, loadStock),
+                );
+                rows.push(chipRow('Movement', suiteTabs([
+                    { value: '', label: 'Every movement' },
+                    { value: 'buy_in', label: 'Bought in' },
+                    { value: 'sell_out', label: 'Sold out' },
+                    { value: 'melt_in', label: 'Melted in' },
+                    { value: 'melt_out', label: 'Melted out' },
+                    { value: 'adjust_in', label: 'Found' },
+                    { value: 'adjust_out', label: 'Lost' },
+                    { value: 'forfeit_in', label: 'Forfeited in' },
+                ], st, 'mkind', loadStock, { label: 'Which movements' })));
+            } else if (st.tab === 'lots') {
+                line.push(deskSearchInput('Search a number or a description', (value) => {
+                    st.q = value;
+                    loadLots();
+                }, st.q));
+                rows.push(
+                    chipRow('Standing', suiteTabs([
+                        { value: 'in_stock', label: 'On the shelf' },
+                        { value: 'sold', label: 'Sold' },
+                        { value: 'melted', label: 'Melted' },
+                        { value: 'exchanged', label: 'Exchanged' },
+                        { value: 'frozen', label: 'Frozen' },
+                        { value: 'all', label: 'Every lot' },
+                    ], st, 'lotStatus', loadLots, { label: 'Which pieces' })),
+                    chipRow('What it is', suiteTabs([
+                        { value: '', label: 'Any kind' },
+                        ...GOLD_LOT_KINDS.map((kind) => ({ value: kind, label: humanLabel(kind) })),
+                    ], st, 'lkind', loadLots, { label: 'What the metal is' })),
+                );
+            } else if (st.tab === 'rates') {
+                line.push(
+                    h('span', { class: 'desk-filter-row-label' }, 'Card'),
+                    suiteTabs([
+                        { value: 'sell', label: 'The sell card' },
+                        { value: 'buy', label: 'The buy card' },
+                    ], st, 'rateKind', loadRates, { label: 'Which price card' }),
+                    deskDateStep(st, loadRates),
+                );
+            } else if (st.tab === 'counters') {
+                line.push(...periodControls(loadCounters));
+                rows.push(h('div', { class: 'desk-filter-row' },
+                    h('span', { class: 'desk-filter-row-label' }, 'Counters'),
+                    h('span', { class: 'muted small' }, 'A counter is a drawer of its own: it holds gold, owes money against pledges, and can be asked on its own what it did today.')));
+            } else if (st.tab === 'reports') {
+                // Choosing a report changes the knobs beside it, so the chooser
+                // redraws the bar before it asks the server for the lines.
+                const onReport = () => {
+                    drawControls();
+                    drawReport();
+                };
+                const def = reportDef();
+
+                line.push(
+                    h('span', { class: 'desk-filter-row-label' }, 'Report'),
+                    suiteTabs(GOLD_REPORTS, st, 'report', onReport, { label: 'Which report' }),
+                );
+
+                if (def.controls === 'range') line.push(...periodControls(onReport));
+            } else if (st.tab === 'bench') {
+                rows.push(h('div', { class: 'desk-filter-row' },
+                    h('span', { class: 'desk-filter-row-label' }, 'Weights'),
+                    h('span', { class: 'muted small' }, 'Nothing already written changes. A weight is kept in micrograms and a price in whole kyat, so restating a rung alters only how this shop types and reads it from here.')));
+            }
+
+            const extras = filtersToggle(rows) || [];
+
+            filters.replaceChildren(...line.filter(Boolean), ...extras.filter(Boolean));
+        };
+
+        /* ------------------------------------------------------------------
+         * The rows. Every part reads the same way: a line saying what the table
+         * below it is a picture of, then the table that adds up under itself.
+         * ------------------------------------------------------------------ */
+
+        const loadTickets = () => suiteLoad(work, view, async () => {
+            const period = deskPeriod(st);
+            const kept = st.view_gold_ticket
+                ? { view: st.view_gold_ticket }
+                : { kind: st.kind || undefined, status: st.status || undefined };
+            const result = await suiteApi('/suite/gold-pos/tickets', {
+                query: {
+                    ...kept, branch_id: st.branch || undefined, q: st.q || undefined,
+                    from: period.from, to: period.to, per_page: 100, unit: unitKey(),
+                },
+            });
+            const list = result.data || [];
+            const add = (key) => list.reduce((sum, ticket) => sum + (Number(ticket[key]) || 0), 0);
+            const charged = (row) => (Number(row.sell_value) || 0) + (Number(row.making_charge) || 0) - (Number(row.discount) || 0);
+
+            const rows = list.map((ticket) => ({
+                onclick: () => miniGo(goldTicketView(ticket)),
+                cells: [
+                    deskCell(ticket.number, { sub: `${humanLabel(ticket.kind)}${ticket.lines?.length ? ` · ${ticket.lines.length} line(s)` : ''}`, strong: true }),
+                    deskPerson(ticket.party?.name || 'Counter sale', ticket.payment_reference || humanLabel(ticket.payment_method || 'cash')),
+                    deskCell(goldWeight(ticket), { sub: `${goldGrams(ticket.weight_ug)} exactly` }),
+                    deskCell(goldGrams(ticket.fine_weight_ug), { align: 'right' }),
+                    deskCell(ticket.wastage_ug ? goldGrams(ticket.wastage_ug) : null, { align: 'right' }),
+                    deskMoney(charged(ticket), ticket.currency || currency),
+                    deskMoney(ticket.stock_out_cost, ticket.currency || currency),
+                    deskMoney(ticket.money_in, ticket.currency || currency),
+                    deskMoney(ticket.money_out, ticket.currency || currency),
+                    deskCell(shortDate(ticket.occurred_on), { sub: ticket.created_by?.name }),
+                    deskCell(ticket.branch?.name, { sub: ticket.target_branch?.name ? `to ${ticket.target_branch.name}` : null }),
+                    h('td', {}, statusPill(ticket.status), ticket.voided_at ? pill('Reversed', 'red') : null),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${result.meta?.total || rows.length} ticket(s) ${deskPeriodLabel({ from: period.from, to: period.to })} — `,
+                    h('span', { class: 'muted small' }, `${goldGrams(add('weight_ug'))} weighed across the counter, ${money(add('money_in'), currency)} taken in and ${money(add('money_out'), currency)} paid out. ${money(add('sell_value') + add('making_charge') - add('discount') - add('stock_out_cost'), currency)} earned on the metal, which is the shop's own argument with the card, not the value of the gold.`),
+                ], flags),
+                deskTable(TICKET_COLUMNS, rows, {
+                    empty: st.status === 'void' ? 'No ticket has been reversed in this window.' : 'Nothing was weighed in this window.',
+                    foot: [
+                        deskCell('These tickets'),
+                        deskCell(null),
+                        deskCell(goldGrams(add('weight_ug'))),
+                        deskCell(goldGrams(add('fine_weight_ug')), { align: 'right' }),
+                        deskCell(goldGrams(add('wastage_ug')), { align: 'right' }),
+                        deskMoney(add('sell_value') + add('making_charge') - add('discount'), currency),
+                        deskMoney(add('stock_out_cost'), currency),
+                        deskMoney(add('money_in'), currency),
+                        deskMoney(add('money_out'), currency),
+                        deskCell(null),
+                        deskCell(null),
+                        deskCell(null),
+                    ],
+                }),
+            ];
+        }, 'No ticket has been rung up yet.');
+
+        const loadPawns = () => suiteLoad(work, view, async () => {
+            const result = await suiteApi('/suite/gold-pos/pawns', {
+                query: {
+                    status: st.pawnStatus || 'live', branch_id: st.branch || undefined,
+                    q: st.q || undefined, per_page: 100, unit: unitKey(),
+                },
+            });
+            const list = result.data || [];
+            const totals = result.meta?.totals || {};
+            const add = (key) => list.reduce((sum, pawn) => sum + (Number(pawn[key]) || 0), 0);
+
+            const rows = list.map((pawn) => {
+                const late = pawn.is_overdue ? daysLate(pawn.due_on) : null;
+
+                return {
+                    onclick: () => miniGo(goldPawnView(pawn)),
+                    cells: [
+                        deskCell(pawn.number, { sub: pawn.description || (pawn.lot?.number ? `lot ${pawn.lot.number}` : 'On pledge'), strong: true }),
+                        deskPerson(pawn.party?.name || 'A borrower', pawn.party?.phone),
+                        deskCell(goldWeight(pawn), { sub: `${goldGrams(pawn.fine_weight_ug)} fine` }),
+                        deskCell(goldPurity(pawn)),
+                        deskMoney(pawn.valuation, pawn.currency || currency),
+                        deskMoney(pawn.principal, pawn.currency || currency),
+                        deskMoney((pawn.principal_repaid || 0) + (pawn.interest_repaid || 0), pawn.currency || currency),
+                        deskMoney(pawn.principal_outstanding, pawn.currency || currency),
+                        deskCell(pawn.due_on ? shortDate(pawn.due_on) : null, {
+                            sub: [late ? `${late} day(s) late` : null, pawn.extensions ? `renewed ${pawn.extensions} time(s)` : null].filter(Boolean).join(' · ') || null,
+                        }),
+                        h('td', {}, statusPill(pawn.status), pawn.is_overdue ? pill('Late', 'red') : null),
+                    ],
+                };
+            });
+
+            return [
+                deskCaption([
+                    `${totals.pawns ?? result.meta?.total ?? rows.length} pledge(s) the shop holds gold against — `,
+                    h('span', { class: 'muted small' }, `${money(totals.outstanding || 0, currency)} still owed on ${money(totals.valuation || 0, currency)} of other people's gold (${goldGrams(totals.weight_ug)}). It never joins the shelf, and it is never sold to settle a day.`),
+                ], flags),
+                deskTable(PAWN_COLUMNS, rows, {
+                    empty: st.pawnStatus === 'live' ? 'Nobody is holding gold against the shop\'s money.' : 'Nothing on these terms.',
+                    foot: [
+                        deskCell('This list'),
+                        deskCell(null),
+                        deskCell(goldGrams(add('weight_ug'))),
+                        deskCell(null),
+                        deskMoney(add('valuation'), currency),
+                        deskMoney(add('principal'), currency),
+                        deskMoney(add('principal_repaid') + add('interest_repaid'), currency),
+                        deskMoney(add('principal_outstanding'), currency),
+                        deskCell(null),
+                        deskCell(`${list.filter((pawn) => pawn.is_overdue).length} late`),
+                    ],
+                }),
+            ];
+        }, 'Nobody is holding gold against the shop\'s money.');
+
+        const loadStock = () => suiteLoad(work, view, async () => {
+            const [stock, movements, apart] = await Promise.all([
+                suiteApi('/suite/gold-pos/stock', { query: { branch_id: st.branch || undefined, on: st.periodDate, unit: unitKey() } }),
+                suiteApi('/suite/gold-pos/stock/movements', {
+                    query: {
+                        branch_id: st.branch || undefined, kind: st.mkind || undefined,
+                        q: st.q || undefined, per_page: 100, unit: unitKey(),
+                    },
+                }),
+                suiteApi('/suite/gold-pos/stock/reconcile', { query: { branch_id: st.branch || undefined, unit: unitKey() } }),
+            ]);
+            const held = stock.on_hand || {};
+            const valued = stock.valued || {};
+            const custody = stock.custody || {};
+
+            const purityRows = (stock.by_fineness || []).map((row) => ({
+                cells: [
+                    deskCell(`${row.fineness}/1000`, { strong: true }),
+                    deskCell(row.carat ? `${row.carat} ct` : null),
+                    deskCell(String(row.lots ?? 0), { align: 'right' }),
+                    deskCell(goldWeight(row), { sub: `${goldGrams(row.weight_ug)} exactly` }),
+                    deskCell(goldGrams(row.fine_weight_ug), { align: 'right' }),
+                    deskMoney(row.cost, currency),
+                ],
+            }));
+
+            const kindRows = (stock.by_kind || []).map((row) => ({
+                cells: [
+                    deskCell(humanLabel(row.kind), { strong: true }),
+                    deskCell(String(row.lots ?? 0), { align: 'right' }),
+                    deskCell(goldWeight(row)),
+                    deskCell(goldGrams(row.fine_weight_ug), { align: 'right' }),
+                    deskMoney(row.cost, currency),
+                ],
+            }));
+
+            const movementRows = (movements.data || []).map((row) => ({
+                onclick: row.lot?.id ? () => miniGo(goldLotView(row.lot)) : null,
+                cells: [
+                    deskCell(shortDate(row.occurred_on)),
+                    deskCell(humanLabel(row.kind), { strong: true, sub: row.is_custody ? 'held, not owned' : null }),
+                    deskCell(row.lot?.number, { sub: row.lot?.label }),
+                    deskCell(row.ticket?.number || row.pawn?.number),
+                    deskCell(row.branch?.name),
+                    deskCell(goldWeight(row), { sub: `${goldPurity(row)} · ${goldGrams(row.weight_ug)} exactly` }),
+                    deskMoney(Math.abs(row.value || 0), currency),
+                    deskCell(row.reason, { sub: row.actor?.name ? `by ${row.actor.name}` : null }),
+                ],
+            }));
+
+            const apartRows = (apart.data || []).map((row) => ({
+                onclick: row.lot?.id ? () => miniGo(goldLotView(row.lot)) : null,
+                cells: [
+                    deskCell(row.lot?.number || 'A lot', { sub: row.lot?.label, strong: true }),
+                    deskCell(humanLabel(row.status)),
+                    deskCell(row.weight_label || goldGrams(row.weight_ug)),
+                    deskCell(row.moved_label || goldGrams(row.moved_ug)),
+                    deskCell(goldGrams(row.difference_ug), { strong: true }),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${held.lots ?? 0} lot(s) · ${goldGrams(held.weight_ug)} on the shelf as of ${shortDate(stock.as_of)} — `,
+                    h('span', { class: 'muted small' }, `${money(held.cost || 0, currency)} at cost against ${money(valued.value || 0, currency)} at today's card, ${goldGrams(valued.fine_weight_ug)} of it fine gold. ${custody.lots ?? 0} pledge(s) (${goldGrams(custody.weight_ug)}) are held for other people with ${money(custody.outstanding || 0, currency)} lent against them, and are counted apart.`),
+                ], flags.concat(apartRows.length ? [{ text: `${apartRows.length} lot(s) counted apart from the book`, bad: true }] : [])),
+                deskTable(PURITY_COLUMNS, purityRows, {
+                    title: 'Held, purity by purity',
+                    foot: [
+                        deskCell('The shelf'),
+                        deskCell(null),
+                        deskCell(String(held.lots ?? 0), { align: 'right' }),
+                        deskCell(goldGrams(held.weight_ug)),
+                        deskCell(goldGrams(held.fine_weight_ug), { align: 'right' }),
+                        deskMoney(held.cost, currency),
+                    ],
+                }),
+                deskTable(KIND_COLUMNS, kindRows, { title: 'Held, by what the metal is' }),
+                deskTable(RECONCILE_COLUMNS, apartRows, {
+                    title: 'Where the drawer and the book part company',
+                    meta: apart.meta?.in_stock_lots != null ? `${apart.meta.in_stock_lots} lot(s) in stock` : null,
+                    empty: 'Every lot\'s movements add up to the weight its counter carries.',
+                }),
+                deskTable(MOVEMENT_COLUMNS, movementRows, {
+                    title: 'What moved',
+                    meta: `${movements.meta?.total ?? 0} movement(s)`,
+                    empty: 'No movement answers this filter.',
+                }),
+            ];
+        }, 'The shelf is empty.');
+
+        const loadLots = () => suiteLoad(work, view, async () => {
+            const result = await suiteApi('/suite/gold-pos/lots', {
+                query: {
+                    status: st.lotStatus || 'in_stock', kind: st.lkind || undefined,
+                    branch_id: st.branch || undefined, q: st.q || undefined,
+                    per_page: 100, unit: unitKey(),
+                },
+            });
+            const list = result.data || [];
+            const add = (key) => list.reduce((sum, lot) => sum + (Number(lot[key]) || 0), 0);
+
+            const rows = list.map((lot) => ({
+                onclick: () => miniGo(goldLotView(lot)),
+                cells: [
+                    deskCell(lot.number, { sub: lot.label, strong: true }),
+                    deskCell(humanLabel(lot.kind), { sub: lot.item?.name }),
+                    deskCell(goldPurity(lot)),
+                    deskCell(goldWeight(lot)),
+                    deskCell(goldGrams(lot.fine_weight_ug), { align: 'right' }),
+                    deskCell(String(lot.pieces ?? 1), { align: 'right' }),
+                    deskMoney(lot.cost, currency),
+                    deskCell(humanLabel(lot.source), { sub: lot.party?.name }),
+                    deskCell(lot.branch?.name),
+                    h('td', {}, statusPill(lot.status), lot.melted_from ? pill(`from ${lot.melted_from.number}`, 'gray') : null),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${result.meta?.total || rows.length} piece(s) ${st.lotStatus === 'in_stock' ? 'on the shelf' : (st.lotStatus === 'all' ? 'of every standing' : humanLabel(st.lotStatus))} — `,
+                    h('span', { class: 'muted small' }, `${goldGrams(add('weight_ug'))} of it, ${goldGrams(add('fine_weight_ug'))} fine, bought for ${money(add('cost'), currency)}. A piece is never typed twice: it is weighed in once and followed until it is sold, melted, exchanged or pledged.`),
+                ], flags),
+                deskTable(LOT_COLUMNS, rows, {
+                    empty: st.lotStatus === 'in_stock' ? 'Nothing on the shelf. Weigh gold in and it appears here.' : 'No piece answers this filter.',
+                    foot: [
+                        deskCell('These pieces'),
+                        deskCell(null),
+                        deskCell(null),
+                        deskCell(goldGrams(add('weight_ug'))),
+                        deskCell(goldGrams(add('fine_weight_ug')), { align: 'right' }),
+                        deskCell(String(list.reduce((sum, lot) => sum + (Number(lot.pieces) || 0), 0)), { align: 'right' }),
+                        deskMoney(add('cost'), currency),
+                        deskCell(null),
+                        deskCell(null),
+                        deskCell(null),
+                    ],
+                }),
+            ];
+        }, 'No piece of gold has been weighed in yet.');
+
+        const loadRates = () => suiteLoad(work, view, async () => {
+            const kind = st.rateKind === 'buy' ? 'buy' : 'sell';
+            const [card, history] = await Promise.all([
+                suiteApi(`/suite/gold-pos/rates/${kind}`, { query: { branch_id: st.branch || undefined, on: st.periodDate, unit: unitKey() } }),
+                suiteApi(`/suite/gold-pos/rates/${kind}/history`, { query: { branch_id: st.branch || undefined, days: 14 } }),
+            ]);
+            const lines = card.card?.rows || [];
+            const ladder = card.ladder || desk.ladder || [];
+            const price = (row, side, field) => Number(row?.[side]?.[field] || 0);
+            const rung = (units.find((unit) => unit.key === (card.unit || unitKey())) || {}).name || 'kyattha';
+
+            const cardRows = lines.map((row) => ({
+                cells: [
+                    deskCell(`${row.fineness}/1000`, { strong: true }),
+                    deskCell(row.carat ? `${row.carat} ct` : null),
+                    deskMoney(price(row, 'buy', 'price_per_kyattha'), currency),
+                    deskMoney(price(row, 'buy', 'making_charge_per_kyattha'), currency),
+                    deskMoney(price(row, 'sell', 'price_per_kyattha'), currency),
+                    deskMoney(price(row, 'sell', 'making_charge_per_kyattha'), currency),
+                    deskCell(row.spread == null ? null : money(row.spread, currency), { align: 'right', strong: true }),
+                    deskCell(row.from ? humanLabel(row.from) : null, { sub: row.effective_on ? shortDate(row.effective_on) : null }),
+                ],
+            }));
+
+            // The card is written, not edited: one line per purity the shop trades
+            // at, priced per kyattha, and the whole card takes the day it is dated.
+            const typing = {};
+
+            ladder.forEach((fineness) => {
+                const known = lines.find((row) => Number(row.fineness) === Number(fineness));
+
+                typing[fineness] = {
+                    price: h('input', { class: 'mini-input', type: 'number', min: '0', step: '1', placeholder: `Per kyattha at ${fineness}`, value: String(known?.[kind]?.price_per_kyattha ?? '') }),
+                    making: h('input', { class: 'mini-input', type: 'number', min: '0', step: '1', placeholder: 'Making', value: String(known?.[kind]?.making_charge_per_kyattha ?? '') }),
+                    wastage: h('input', { class: 'mini-input', type: 'number', min: '0', max: '10000', step: '1', placeholder: 'Wastage in bps', value: String(known?.[kind]?.wastage_bps ?? '') }),
+                    note: h('input', { class: 'mini-input', type: 'text', maxlength: '200', placeholder: 'Why it changed' }),
+                };
+            });
+
+            const writeRows = canWrite ? ladder.map((fineness) => {
+                const pair = typing[fineness];
+
+                return {
+                    cells: [
+                        deskCell(`${fineness}/1000`, { strong: true }),
+                        deskCell(caratOf(fineness)),
+                        deskCell(pair.price),
+                        deskCell(pair.making),
+                        deskCell(h('div', { class: 'desk-cell-actions' }, pair.wastage, pair.note)),
+                    ],
+                };
+            }) : [];
+
+            const publish = async () => {
+                const body = {
+                    effective_on: st.periodDate || undefined,
+                    branch_id: st.branch ? Number(st.branch) : undefined,
+                    lines: Object.entries(typing)
+                        .filter(([, pair]) => Number(pair.price.value) > 0)
+                        .map(([fineness, pair]) => ({
+                            fineness: Number(fineness),
+                            price_per_kyattha: Math.round(Number(pair.price.value)),
+                            making_charge_per_kyattha: Math.round(Number(pair.making.value) || 0),
+                            ...(pair.wastage.value === '' ? {} : { wastage_bps: Math.round(Number(pair.wastage.value)) }),
+                            ...(pair.note.value.trim() ? { note: pair.note.value.trim() } : {}),
+                        })),
+                };
+
+                if (!body.lines.length) throw new Error('Price at least one purity.');
+
+                await suiteApi(`/suite/gold-pos/rates/${kind}`, { method: 'POST', body });
+                toast('The card is written. Every ticket from now reads it.');
+                desk = await suiteApi('/suite/gold-pos');
+                flags.length = 0;
+                flags.push(...goldFlags(desk));
+                sayShop(desk);
+                loadRates();
+            };
+
+            const historyRows = (history.data || []).map((row) => ({
+                cells: [
+                    deskCell(shortDate(row.effective_on), { sub: row.created_by?.name ? `by ${row.created_by.name}` : null, strong: true }),
+                    deskCell(`${row.fineness}/1000`),
+                    deskCell(row.carat ? `${row.carat} ct` : null),
+                    deskMoney(row.price_per_kyattha, currency),
+                    deskMoney(row.making_charge_per_kyattha, currency),
+                    deskCell(row.wastage_bps ? `${(row.wastage_bps / 100).toFixed(2)}%` : null, { align: 'right' }),
+                    deskCell(row.branch?.name || 'the shop', { sub: row.note }),
+                    deskCell(humanLabel(row.kind)),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `The ${kind === 'sell' ? 'selling' : 'buying'} card for ${shortDate(st.periodDate)} — `,
+                    h('span', { class: 'muted small' }, lines.length
+                        ? `every price is per ${rung} at the purity its line names. A ticket already rung keeps the price it was rung at, so correcting a date changes tomorrow and not yesterday.`
+                        : 'nothing is priced for this day, so the counter has nothing to quote until a line is written below.'),
+                ], lines.length ? flags : flags.concat([{ text: `no ${kind} prices on ${shortDate(st.periodDate)}`, bad: true }])),
+                deskTable(CARD_COLUMNS, cardRows, { title: 'What the card says', empty: 'No purity is priced for this day.' }),
+                writeRows.length ? deskTable(WRITE_COLUMNS, writeRows, {
+                    title: `Write ${kind === 'sell' ? 'the sell' : 'the buy'} card`,
+                    meta: `${ladder.length} purities`,
+                }) : null,
+                writeRows.length ? h('div', { class: 'form-actions' }, deskButton('Write this card', publish, { icon: 'check', primary: true })) : null,
+                deskTable(RATE_HISTORY_COLUMNS, historyRows, {
+                    title: 'Written lately',
+                    meta: `${history.meta?.total ?? 0} price(s)`,
+                    empty: 'Nothing priced in the last fortnight.',
+                }),
+            ].filter(Boolean);
+        }, 'No card is priced yet.');
+
+        const loadCounters = () => suiteLoad(work, view, async () => {
+            const period = deskPeriod(st);
+            const [held, trade] = await Promise.all([
+                suiteApi('/suite/gold-pos/branches', { query: { unit: unitKey() } }),
+                suiteApi('/suite/gold-pos/reports/branches', { query: { unit: unitKey(), from: period.from, to: period.to } }),
+            ]);
+            const byBranch = new Map((trade.data || []).map((entry) => [Number(entry.branch?.id), entry]));
+            const list = (held.data || []).map((branch) => {
+                const report = byBranch.get(Number(branch.id)) || {};
+
+                return {
+                    cells: [
+                        deskCell(branch.name, { sub: branch.address || branch.phone, strong: true }),
+                        deskCell(branch.code),
+                        deskCell(String(branch.lots ?? 0), { align: 'right' }),
+                        deskCell(goldWeight(branch)),
+                        deskMoney(report.valued?.value, currency),
+                        deskCell(String(branch.custody_lots ?? 0), { align: 'right' }),
+                        deskMoney(branch.lent_out, currency),
+                        deskCell(String(report.tickets ?? 0), { align: 'right' }),
+                        deskMoney(report.handled?.money_in, currency),
+                        deskMoney(report.handled?.margin, currency),
+                        h('td', {}, statusPill(branch.is_active ? 'active' : 'paused'), branch.is_head_office ? pill('Head', 'blue') : null),
+                        deskActions([canManage ? deskButton(branch.is_active ? 'Close it' : 'Reopen it', async () => {
+                            await suiteApi(`/suite/gold-pos/branches/${branch.id}`, { method: 'PATCH', body: { is_active: !branch.is_active } });
+                            toast(branch.is_active ? 'Closed — its history stays where it is.' : 'Open again.');
+                            desk = await suiteApi('/suite/gold-pos');
+                            flags.length = 0;
+                            flags.push(...goldFlags(desk));
+                            sayShop(desk);
+                            loadCounters();
+                        }) : null]),
+                    ],
+                };
+            });
+            const add = (pick) => (held.data || []).reduce((sum, row) => sum + (Number(pick(row)) || 0), 0);
+            const tradeAdd = (pick) => (trade.data || []).reduce((sum, row) => sum + (Number(pick(row)) || 0), 0);
+
+            return [
+                deskCaption([
+                    `${held.meta?.total || list.length} counter(s)${held.meta?.ceiling ? ` of ${held.meta.ceiling} allowed` : ''} — `,
+                    h('span', { class: 'muted small' }, `${goldGrams(add((row) => row.weight_ug))} of gold sits across them with ${money(add((row) => row.lent_out), currency)} lent against the pieces they hold. A transfer moves gold between drawers and earns nothing on the way.`),
+                ], flags),
+                deskTable(BRANCH_COLUMNS, list, {
+                    title: 'Counters, holding and trading',
+                    meta: deskPeriodLabel(period),
+                    empty: 'Register the shop itself as a counter before the first piece is weighed in.',
+                    foot: [
+                        deskCell('The shop'),
+                        deskCell(null),
+                        deskCell(String(add((row) => row.lots)), { align: 'right' }),
+                        deskCell(goldGrams(add((row) => row.weight_ug))),
+                        deskMoney(tradeAdd((row) => row.valued?.value), currency),
+                        deskCell(String(add((row) => row.custody_lots)), { align: 'right' }),
+                        deskMoney(add((row) => row.lent_out), currency),
+                        deskCell(String(tradeAdd((row) => row.tickets)), { align: 'right' }),
+                        deskMoney(tradeAdd((row) => row.handled?.money_in), currency),
+                        deskMoney(tradeAdd((row) => row.handled?.margin), currency),
+                        deskCell(null),
+                        deskCell(null),
+                    ],
+                }),
+            ];
+        }, 'No counter is registered.');
+
+        const deskReport = async (name) => {
+            const period = deskPeriod(st);
+            const query = { branch_id: st.branch || undefined, unit: unitKey() };
+            const add = (rows, key) => rows.reduce((sum, row) => sum + (Number(row[key]) || 0), 0);
+
+            if (name === 'turnover') {
+                const result = await suiteApi('/suite/gold-pos/reports/turnover', { query: { ...query, from: period.from, to: period.to } });
+                const rows = (result.rows || []).map((row) => ({
+                    cells: [
+                        deskCell(goldKindInfo(row.kind)?.label || humanLabel(row.kind), { sub: humanLabel(row.kind), strong: true }),
+                        deskCell(String(row.tickets ?? 0), { align: 'right' }),
+                        deskCell(row.weight_label || goldGrams(row.gross_weight_ug), { sub: `${goldGrams(row.fine_weight_ug)} fine` }),
+                        deskCell(goldGrams(row.wastage_ug), { align: 'right' }),
+                        deskMoney((row.sell_value || 0) + (row.making_charge || 0) - (row.discount || 0), currency),
+                        deskMoney(row.stock_out_cost, currency),
+                        deskMoney(row.money_in, currency),
+                        deskMoney(row.money_out, currency),
+                        deskMoney(row.margin, currency),
+                    ],
+                }));
+                const totals = result.totals || {};
+
+                return [
+                    deskCaption([
+                        `Trade ${deskPeriodLabel({ from: result.from || period.from, to: result.to || period.to })} — `,
+                        h('span', { class: 'muted small' }, 'what a ticket earned is the price it was sold at less what the same gold was bought at: the making charge and the spread on the rate, not the weight. A purchase earns nothing, because the shop only changed the shape of its money.'),
+                    ], flags),
+                    deskTable(TURN_COLUMNS, rows, {
+                        title: 'Turnover, kind by kind',
+                        empty: 'Nothing was traded in this window.',
+                        foot: [
+                            deskCell('The window'),
+                            deskCell(String(totals.tickets || 0), { align: 'right' }),
+                            deskCell(goldGrams(add(result.rows || [], 'gross_weight_ug'))),
+                            deskCell(goldGrams(totals.wastage_ug), { align: 'right' }),
+                            deskMoney(add(result.rows || [], 'sell_value') + add(result.rows || [], 'making_charge') - add(result.rows || [], 'discount'), currency),
+                            deskMoney(add(result.rows || [], 'stock_out_cost'), currency),
+                            deskMoney(totals.money_in, currency),
+                            deskMoney(totals.money_out, currency),
+                            deskMoney(totals.margin, currency),
+                        ],
+                    }),
+                ];
+            }
+
+            if (name === 'branches') {
+                const result = await suiteApi('/suite/gold-pos/reports/branches', { query: { ...query, from: period.from, to: period.to } });
+                const rows = (result.data || []).map((row) => ({
+                    cells: [
+                        deskCell(row.branch?.name || 'A counter', { sub: row.branch?.code, strong: true }),
+                        deskCell(row.branch?.is_head_office ? 'head office' : null),
+                        deskCell(String(row.stock?.lots ?? 0), { align: 'right' }),
+                        deskCell(row.stock_weight?.weight_label || goldGrams(row.stock?.weight_ug), { sub: `${money(row.stock?.cost || 0, currency)} at cost` }),
+                        deskMoney(row.valued?.value, currency),
+                        deskCell(row.custody_weight?.weight_label || goldGrams(row.custody?.weight_ug), { sub: `${money(row.custody?.outstanding || 0, currency)} lent against it` }),
+                        deskCell(String(row.tickets ?? 0), { align: 'right' }),
+                        deskMoney(row.handled?.money_in, currency),
+                        deskMoney(row.handled?.money_out, currency),
+                        deskMoney(row.handled?.margin, currency),
+                    ],
+                }));
+                const addRow = (pick) => (result.data || []).reduce((sum, row) => sum + (Number(pick(row)) || 0), 0);
+
+                return [
+                    deskCaption([
+                        `Every counter ${deskPeriodLabel({ from: result.meta?.from || period.from, to: result.meta?.to || period.to })} — `,
+                        h('span', { class: 'muted small' }, `${goldGrams(addRow((row) => row.transferred_in_ug))} arrived as transfers and ${goldGrams(addRow((row) => row.transferred_out_ug))} left. Holding and trading belong side by side: a counter that sold nothing but moved gold in is not the quiet counter its takings suggest.`),
+                    ], flags),
+                    deskTable(BRANCH_REPORT_COLUMNS, rows, {
+                        title: 'Holding and trading, counter by counter',
+                        empty: 'No counter holds anything yet.',
+                        foot: [
+                            deskCell('The shop'),
+                            deskCell(null),
+                            deskCell(String(addRow((row) => row.stock?.lots)), { align: 'right' }),
+                            deskCell(goldGrams(addRow((row) => row.stock?.weight_ug))),
+                            deskMoney(addRow((row) => row.valued?.value), currency),
+                            deskCell(goldGrams(addRow((row) => row.custody?.weight_ug))),
+                            deskCell(String(addRow((row) => row.tickets)), { align: 'right' }),
+                            deskMoney(addRow((row) => row.handled?.money_in), currency),
+                            deskMoney(addRow((row) => row.handled?.money_out), currency),
+                            deskMoney(addRow((row) => row.handled?.margin), currency),
+                        ],
+                    }),
+                ];
+            }
+
+            if (name === 'counter') {
+                const result = await suiteApi('/suite/gold-pos/reports/counter', { query: { ...query, from: period.from, to: period.to } });
+                const rows = (result.data || []).map((row) => ({
+                    cells: [
+                        deskCell(shortDate(row.on), { strong: true }),
+                        deskCell(String(row.tickets ?? 0), { align: 'right' }),
+                        deskCell(row.weight_label || goldGrams(row.gross_weight_ug)),
+                        deskCell(goldGrams(row.fine_weight_ug), { align: 'right' }),
+                        deskMoney(row.money_in, currency),
+                        deskMoney(row.money_out, currency),
+                        deskMoney(row.charged, currency),
+                        deskMoney(row.margin, currency),
+                    ],
+                }));
+
+                return [
+                    deskCaption([
+                        `Days between ${deskPeriodLabel({ from: result.meta?.from || period.from, to: result.meta?.to || period.to })} — `,
+                        h('span', { class: 'muted small' }, 'the shift sheet: what each trading day weighed, took in, paid out and earned. A day with no ticket is simply not here, which is the honest way to read a slow week.'),
+                    ], flags),
+                    deskTable(SHIFT_COLUMNS, rows, {
+                        title: 'Shift by day',
+                        empty: 'No day in this window crossed the counter.',
+                        foot: [
+                            deskCell('The window'),
+                            deskCell(String(add(result.data || [], 'tickets')), { align: 'right' }),
+                            deskCell(goldGrams(add(result.data || [], 'gross_weight_ug'))),
+                            deskCell(goldGrams(add(result.data || [], 'fine_weight_ug')), { align: 'right' }),
+                            deskMoney(add(result.data || [], 'money_in'), currency),
+                            deskMoney(add(result.data || [], 'money_out'), currency),
+                            deskMoney(add(result.data || [], 'charged'), currency),
+                            deskMoney(add(result.data || [], 'margin'), currency),
+                        ],
+                    }),
+                ];
+            }
+
+            if (name === 'wastage') {
+                const result = await suiteApi('/suite/gold-pos/reports/wastage', { query: { ...query, from: period.from, to: period.to } });
+                const rows = (result.by_fineness || []).map((row) => ({
+                    cells: [
+                        deskCell(`${row.fineness}/1000`, { strong: true }),
+                        deskCell(row.carat ? `${row.carat} ct` : null),
+                        deskCell(String(row.tickets ?? 0), { align: 'right' }),
+                        deskCell(goldWeight(row), { sub: `${goldGrams(row.weight_ug)} exactly` }),
+                        deskMoney(row.cost, currency),
+                    ],
+                }));
+
+                return [
+                    deskCaption([
+                        `Lost to the bench and the crucible ${deskPeriodLabel(period)} — `,
+                        h('span', { class: 'muted small' }, `${result.wastage?.weight_label || goldGrams(result.wastage_ug)} in all. Only melting and stock takes waste gold — a sale moves it — which is the whole reason a shop watches this number: it is the only one that says whether the jeweller is honest.`),
+                    ], flags),
+                    deskTable(WASTAGE_COLUMNS, rows, {
+                        title: 'Wastage, purity by purity',
+                        empty: 'Nothing was melted or corrected in this window.',
+                        foot: [
+                            deskCell('The window'),
+                            deskCell(null),
+                            deskCell(String(add(result.by_fineness || [], 'tickets')), { align: 'right' }),
+                            deskCell(result.wastage?.weight_label || goldGrams(result.wastage_ug)),
+                            deskMoney(add(result.by_fineness || [], 'cost'), currency),
+                        ],
+                    }),
+                ];
+            }
+
+            if (name === 'methods') {
+                const result = await suiteApi('/suite/gold-pos/reports/methods', { query: { ...query, from: period.from, to: period.to } });
+                const rows = (result.data || []).map((row) => ({
+                    cells: [
+                        deskCell(humanLabel(row.payment_method || 'unspecified'), { strong: true }),
+                        deskCell(String(row.tickets ?? 0), { align: 'right' }),
+                        deskMoney(row.money_in, currency),
+                        deskMoney(row.money_out, currency),
+                        deskMoney(row.net, currency),
+                    ],
+                }));
+
+                return [
+                    deskCaption([
+                        `How the counter was paid ${deskPeriodLabel({ from: result.meta?.from || period.from, to: result.meta?.to || period.to })} — `,
+                        h('span', { class: 'muted small' }, 'whether the drawer or the bank has the day\'s money, and how much of the trade is now sitting on somebody\'s account instead of in the shop.'),
+                    ], flags),
+                    deskTable(METHOD_COLUMNS, rows, {
+                        title: 'Payment methods',
+                        empty: 'Nothing was paid in this window.',
+                        foot: [
+                            deskCell('The window'),
+                            deskCell(String(add(result.data || [], 'tickets')), { align: 'right' }),
+                            deskMoney(add(result.data || [], 'money_in'), currency),
+                            deskMoney(add(result.data || [], 'money_out'), currency),
+                            deskMoney(add(result.data || [], 'net'), currency),
+                        ],
+                    }),
+                ];
+            }
+
+            const result = await suiteApi('/suite/gold-pos/reports/pawn-book', { query });
+            const totals = result.totals || {};
+            const rows = (result.rows || []).map((row) => ({
+                onclick: () => miniGo({ name: 'suite-gold-pawn', title: row.number, subtitle: row.party || 'On pledge', params: { id: row.id } }),
+                cells: [
+                    deskCell(row.number, { sub: row.description, strong: true }),
+                    deskPerson(row.party || 'A borrower', row.phone),
+                    deskCell(row.branch),
+                    deskCell(row.weight_label || goldGrams(row.weight_ug), { sub: `${row.fineness}/1000` }),
+                    deskMoney(row.valuation, currency),
+                    deskMoney(row.principal_outstanding, currency),
+                    deskMoney(row.interest_due, currency),
+                    deskMoney(row.to_redeem, currency),
+                    deskCell(shortDate(row.due_on), { sub: row.days_overdue ? `${row.days_overdue} day(s) late` : null }),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${totals.pawns || rows.length} pledge(s) open — `,
+                    h('span', { class: 'muted small' }, `${money(totals.principal || 0, currency)} of the shop's money is out and ${money(totals.interest || 0, currency)} of interest has run, against ${money(totals.valuation || 0, currency)} of gold (${goldGrams(totals.weight_ug)}). Redeeming costs the principal, the interest to the day, and nothing else.`),
+                ], flags.concat(totals.overdue ? [{ text: `${totals.overdue} past their term`, bad: true }] : [])),
+                deskTable(PAWNBOOK_COLUMNS, rows, {
+                    title: 'The pawn book',
+                    empty: 'Nothing is pledged. The shelf is quiet.',
+                    foot: [
+                        deskCell('Out on pledge'),
+                        deskCell(String(totals.pawns || 0)),
+                        deskCell(null),
+                        deskCell(goldGrams(totals.weight_ug)),
+                        deskMoney(totals.valuation, currency),
+                        deskMoney(totals.principal, currency),
+                        deskMoney(totals.interest, currency),
+                        deskMoney((totals.principal || 0) + (totals.interest || 0), currency),
+                        deskCell(totals.overdue ? `${totals.overdue} late` : null),
+                    ],
+                }),
+            ];
+        };
+
+        const drawReport = () => suiteLoad(work, view, () => deskReport(st.report || 'turnover'), 'Nothing was weighed in this window.');
+
+        const loadBench = () => suiteLoad(work, view, async () => {
+            const terms = desk.terms || {};
+            const ladder = desk.ladder || [];
+            const rungInputs = {};
+
+            const save = async (settings, message) => {
+                await suiteApi('/suite/settings/gold-pos', { method: 'PATCH', body: { settings } });
+                toast(message);
+                desk = await suiteApi('/suite/gold-pos');
+                flags.length = 0;
+                flags.push(...goldFlags(desk));
+                sayShop(desk);
+                loadBench();
+            };
+
+            const unitRows = units.map((unit) => {
+                const input = h('input', { class: 'mini-input', type: 'number', min: '1', step: '1', value: String(unit.ug), placeholder: 'Micrograms' });
+
+                rungInputs[unit.key] = input;
+
+                return {
+                    cells: [
+                        deskCell(unit.name, { strong: true }),
+                        deskCell(unit.burmese),
+                        deskCell(String(unit.grams), { align: 'right' }),
+                        deskCell(canManage ? input : String(unit.ug)),
+                        deskCell(unit.is_default
+                            ? 'the rung the card is priced against'
+                            : 'a weight is typed and read this way'),
+                    ],
+                };
+            });
+
+            const termChoices = [
+                { key: 'pawn_term_days', label: 'A pledge falls due', set: `${terms.pawn_term_days ?? 30} day(s) after it starts`, decides: 'how long the shop holds somebody else\'s gold before it may sell it' },
+                { key: 'pawn_interest_bps', label: 'Interest', set: `${((terms.pawn_interest_bps ?? 300) / 100).toFixed(2)}% a month, counted by the day`, decides: 'hundredths of a percent a month, over the days between the two dates' },
+                { key: 'pawn_advance_pct', label: 'Advance', set: `${terms.pawn_advance_pct ?? 75}% of what the shop would pay today`, decides: 'a fall in the card is covered by the margin instead of by a call to the borrower' },
+            ];
+
+            const termRows = termChoices.map((term) => ({
+                cells: [
+                    deskCell(term.label, { strong: true }),
+                    deskCell(term.set),
+                    deskCell(canManage ? h('input', {
+                        class: 'mini-input', type: 'number', min: '0',
+                        dataset: { term: term.key },
+                        value: String(terms[term.key] ?? ''),
+                    }) : null),
+                    deskCell(term.decides),
+                ],
+            }));
+
+            return [
+                deskCaption([
+                    `${units.length} weight(s) and ${ladder.length} purities are how this shop speaks — `,
+                    h('span', { class: 'muted small' }, `the card is written for ${ladder.length ? ladder.map((fineness) => `${fineness}/1000`).join(' · ') : 'nothing yet'}. A shop that has weighed gold its own way for forty years is not corrected by software: it changes the setting, and what is already written keeps what it agreed.`),
+                ], flags),
+                deskTable(UNIT_COLUMNS, unitRows, {
+                    title: 'What a weight is',
+                    empty: 'No weight is published for this workspace.',
+                }),
+                canManage ? h('div', { class: 'form-actions' }, deskButton('Weigh it my way', async () => {
+                    const settings = {};
+
+                    Object.entries(rungInputs).forEach(([key, input]) => {
+                        const micrograms = Math.round(Number(input.value) || 0);
+
+                        if (micrograms > 0) settings[key] = micrograms;
+                    });
+
+                    if (!Object.keys(settings).length) throw new Error('Restate at least one weight.');
+
+                    await save({ units: settings }, 'The shop weighs its own way now.');
+                }, { icon: 'check', primary: true })) : null,
+                deskTable(TERM_COLUMNS, termRows, { title: 'The terms a new pledge reads' }),
+                canManage ? h('div', { class: 'form-actions' }, deskButton('Set the terms', async () => {
+                    const settings = {};
+
+                    work.querySelectorAll('input[data-term]').forEach((input) => {
+                        settings[input.dataset.term] = Math.max(0, Math.round(Number(input.value) || 0));
+                    });
+
+                    await save({
+                        pawn_term_days: settings.pawn_term_days || 30,
+                        pawn_interest_bps: settings.pawn_interest_bps || 0,
+                        pawn_advance_pct: settings.pawn_advance_pct || 75,
+                    }, 'The terms are set. A pledge written from now reads them; one already open keeps what it agreed.');
+                }, { icon: 'check', primary: true })) : null,
+            ].filter(Boolean);
+        }, 'This shop has no weights of its own yet.');
+
+        const reload = () => {
+            if (st.tab === 'pawns') return loadPawns();
+            if (st.tab === 'stock') return loadStock();
+            if (st.tab === 'lots') return loadLots();
+            if (st.tab === 'rates') return loadRates();
+            if (st.tab === 'counters') return loadCounters();
+            if (st.tab === 'reports') return drawReport();
+            if (st.tab === 'bench') return loadBench();
+
+            return loadTickets();
+        };
+
+        const readAgain = async () => {
+            desk = await suiteApi('/suite/gold-pos');
+            flags.length = 0;
+            flags.push(...goldFlags(desk));
+            sayShop(desk);
+            drawControls();
+            await reload();
+            toast('The shop is read again.');
+        };
+
+        const main = h('div', { class: 'suite-desk-main' },
+            head,
+            h('div', { class: 'suite-desk-tabs' }, tabRow),
+            h('div', { class: 'suite-desk-body' }, filters, work));
+
+        const root = h('div', { class: `suite-desk${storage.get(DESK_RAIL_KEY) === '1' ? ' is-rail' : ''}` }, menu.el, main);
 
         drawControls();
         await reload();
@@ -19222,6 +22675,11 @@
     function openMiniApp(app) {
         rememberMiniApp(app);
         switch (app.slug) {
+            case 'atutu-camera':
+                // Reached from search or "Jump back in": the destination itself, with
+                // the job this member last worked in.
+                openAtutuCamera();
+                break;
             case 'wallet':
                 openWallet();
                 break;
@@ -19303,6 +22761,9 @@
                 break;
             case 'lost-found':
                 miniGo(lostFoundView());
+                break;
+            case 'legal':
+                miniGo(legalView());
                 break;
             case 'awards':
                 miniGo(awardsView(app.params || {}));
@@ -19491,6 +22952,10 @@
         const banner = await fetchServedAdBanner();
         const wrap = h('div', { class: 'mini-wrap' });
         const appBySlug = new Map(apps.map((app) => [app.slug, app]));
+        // The camera is launched from its own rail icon and never listed as an app, but
+        // a member who used it still expects it in "Jump back in" — so it resolves here
+        // even though the registry has no row for it.
+        appBySlug.set(CAMERA_APP.slug, CAMERA_APP);
         mini.appsBySlug = appBySlug;
         const intents = MINI_HOME_INTENTS
             .map((intent) => ({
@@ -22147,63 +25612,40 @@
     }
 
     /*
-     * Tile sources for every Leaflet surface. The public OpenStreetMap server
-     * blocks app traffic that exceeds its volunteer usage policy, so the
-     * default is a CDN-backed mirror of the same OSM data and the policy host
-     * stays only as a last resort. A configured source (server meta) wins.
+     * Tile sources live in map-basemap.js, which the admin Blade maps load too,
+     * so every surface shares one OpenStreetMap list and one failover path. The
+     * inline branch only runs for a shell cached before that file existed.
      */
-    const MAP_BASEMAPS = [
-        {
-            url: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-            attribution: '© OpenStreetMap contributors © CARTO',
-            maxZoom: 19,
-        },
-        {
-            url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            attribution: '© OpenStreetMap contributors',
-            maxZoom: 19,
-        },
-    ];
-
     function addMapBasemap(map, host, preferred = null, onBlocked = null) {
-        const configured = preferred?.url
-            ? [{
-                url: preferred.url,
-                attribution: preferred.attribution || '',
-                maxZoom: Number(preferred.maxZoom) || MAP_BASEMAPS[0].maxZoom,
-            }]
-            : [];
-        const sources = [...configured, ...MAP_BASEMAPS];
-        const state = { index: 0, layer: null, failures: 0 };
+        if (window.AtutuMapBasemap) {
+            window.AtutuMapBasemap.addBasemap(map, host, preferred, onBlocked);
+            return;
+        }
 
-        const off = (isOff) => {
-            if (!host) return;
-            host.classList.toggle('tiles-off', isOff);
-        };
+        window.L.tileLayer(preferred?.url || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: Number(preferred?.maxZoom) || 19,
+            attribution: preferred?.attribution || '© OpenStreetMap contributors',
+        }).addTo(map);
+    }
 
-        const add = () => {
-            const source = sources[state.index];
-            state.failures = 0;
-            off(false);
-            if (state.layer) map.removeLayer(state.layer);
-            state.layer = window.L.tileLayer(source.url, {
-                maxZoom: source.maxZoom,
-                attribution: source.attribution,
-            }).addTo(map);
-            state.layer.on('tileload', () => off(false));
-            state.layer.on('tileerror', () => {
-                if (++state.failures < 4) return;
-                if (state.index < sources.length - 1) {
-                    state.index += 1;
-                    add();
-                    return;
-                }
-                off(true);
-                if (onBlocked) onBlocked();
-            });
-        };
+    /*
+     * Links out to a map app go to OpenStreetMap as well, so the embedded map
+     * and the page the user lands on describe the same place. Coordinates open
+     * a marker or a routed trip; a text-only place falls back to search.
+     */
+    function osmLink({ latitude, longitude, query = '', directions = false } = {}) {
+        const lat = Number(latitude);
+        const lng = Number(longitude);
+        const hasPoint = Number.isFinite(lat) && Number.isFinite(lng);
 
-        add();
+        if (hasPoint && directions) {
+            return `https://www.openstreetmap.org/directions?to=${lat}%2C${lng}`;
+        }
+        if (hasPoint) {
+            return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
+        }
+
+        return `https://www.openstreetmap.org/search?query=${encodeURIComponent(query)}`;
     }
 
     function bizMapPanel({ latitude, longitude, label = '', points = [], radiusKm = null, zoom = 15 }) {
@@ -22363,7 +25805,11 @@
         if (business.latitude != null && business.longitude != null) {
             actions.append(h('a', {
                 class: 'icon-btn',
-                href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${business.latitude},${business.longitude}`)}`,
+                href: osmLink({
+                    latitude: business.latitude,
+                    longitude: business.longitude,
+                    directions: true,
+                }),
                 target: '_blank',
                 rel: 'noopener noreferrer',
                 title: 'Directions',
@@ -22527,11 +25973,19 @@
             const website = /^https?:\/\//i.test(business.website_url) ? business.website_url : `https://${business.website_url}`;
             cta.append(h('a', { class: 'btn btn-ghost btn-inline', href: website, target: '_blank', rel: 'noopener noreferrer' }, svgIcon('globe'), 'Website'));
         }
-        if (hasLocation || business.address) {
-            const query = hasLocation ? `${business.latitude},${business.longitude}` : business.address;
+        const directionsHref = hasLocation || business.address
+            ? osmLink({
+                latitude: business.latitude,
+                longitude: business.longitude,
+                query: business.address,
+                directions: true,
+            })
+            : null;
+
+        if (directionsHref) {
             cta.append(h('a', {
                 class: 'btn btn-ghost btn-inline',
-                href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`,
+                href: directionsHref,
                 target: '_blank',
                 rel: 'noopener noreferrer',
             }, svgIcon('directions'), 'Directions'));
@@ -22566,9 +26020,6 @@
             longitude: business.longitude,
             label: business.name,
         });
-        const directionsHref = hasLocation || business.address
-            ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hasLocation ? `${business.latitude},${business.longitude}` : business.address)}`
-            : null;
 
         const side = [];
         side.push(h('div', { class: 'biz-side-card' },
@@ -23290,7 +26741,11 @@
         if (hasCoords) {
             cta.append(h('a', {
                 class: 'btn btn-ghost btn-inline',
-                href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${area.latitude},${area.longitude}`)}`,
+                href: osmLink({
+                    latitude: area.latitude,
+                    longitude: area.longitude,
+                    directions: true,
+                }),
                 target: '_blank',
                 rel: 'noopener noreferrer',
             }, svgIcon('directions'), 'Directions'));
@@ -28594,7 +32049,7 @@
             walletAction('Withdraw', 'up', () => miniGo(walletSubView('wallet-withdraw', 'Withdraw', 'Cash out to a payment method'))),
             walletAction('Send', 'send', () => miniGo(walletSubView('wallet-send', 'Send money', 'Transfer to another Atutu member'))),
             walletAction('Receive', 'down', () => miniGo(walletSubView('wallet-receive', 'Receive', 'Share your AtutuPay QR'))),
-            walletAction('Scan QR', 'qr', () => miniGo(walletSubView('wallet-scan', 'Scan to pay', 'Scan an AtutuPay code')), 'is-violet'),
+            walletAction('Scan QR', 'qr', () => openAtutuCamera({ mode: 'pay' }), 'is-violet'),
             walletAction('History', 'clock', () => miniGo(walletSubView('wallet-history', 'Transaction history', 'All wallet activity'))),
         );
 
@@ -29450,17 +32905,74 @@
     }
 
     async function buildWalletReceive() {
-        const code = await api('/wallet/pay-code');
-        const payload = code?.payload || code?.token || '';
+        const openedAt = Date.now();
+        let code = await api('/wallet/pay-code');
+        let renewing = null;
         const walletNumber = code?.wallet_number || wallet.overview?.account?.number || '';
-        const qr = qrCodeNode(payload);
+
+        const qrBox = h('div', { class: 'wallet-qr-box' });
+        const expiry = h('p', { class: 'muted small' });
+
+        const payloadOf = () => String(code?.payload || code?.token || '');
+        const expiresAtMs = () => Date.parse(code?.expires_at || '') || 0;
+
+        const paint = () => {
+            const payload = payloadOf();
+            qrBox.replaceChildren(qrCodeNode(payload) || h('div', { class: 'wallet-code' }, h('code', {}, payload)));
+            expiry.textContent = code?.expires_at
+                ? `QR valid until ${shortDate(code.expires_at)} at ${timeHM(code.expires_at)}`
+                : '';
+        };
+
+        const renew = () => {
+            if (renewing) return renewing;
+            renewing = api('/wallet/pay-code').then((fresh) => {
+                code = fresh;
+                if (qrBox.isConnected) paint();
+            }).catch(() => {
+                if (qrBox.isConnected) expiry.textContent = 'Could not load a fresh code — tap New QR.';
+            }).finally(() => {
+                renewing = null;
+            });
+            return renewing;
+        };
+
+        // The expiry is signed into the code itself, so a screen left open at a
+        // counter used to stop working while it was still on display. It is re-issued
+        // with a margin instead, so a sender who started aiming still finds a live
+        // code when the resolver reads it.
+        const firstExpiry = expiresAtMs();
+        const leadMs = firstExpiry
+            ? Math.max(15000, Math.min(60000, Math.round(Math.max(60000, firstExpiry - openedAt) * 0.1)))
+            : 0;
+
+        const renewIfDue = () => {
+            if (!leadMs) return;
+            if (expiresAtMs() - Date.now() > leadMs) return;
+            renew();
+        };
+
+        const timer = setInterval(() => {
+            if (document.hidden) return;
+            renewIfDue();
+        }, 15000);
+        const onVisible = () => {
+            if (!document.hidden) renewIfDue();
+        };
+        document.addEventListener('visibilitychange', onVisible);
+        mini.cleanup = () => {
+            clearInterval(timer);
+            document.removeEventListener('visibilitychange', onVisible);
+        };
+
+        paint();
 
         return h('div', { class: 'mini-wrap' },
             h('div', { class: 'wallet-code-card' },
                 h('span', { class: 'state-icon success' }, svgIcon('down')),
                 h('h2', {}, 'Receive money'),
                 h('p', { class: 'muted small' }, 'Let the sender scan this QR code or enter your wallet number.'),
-                qr || h('div', { class: 'wallet-code' }, h('code', {}, payload)),
+                qrBox,
                 h('button', {
                     class: 'wallet-number-copy',
                     type: 'button',
@@ -29473,24 +32985,22 @@
                     h('button', {
                         class: 'btn btn-primary btn-inline',
                         type: 'button',
-                        onclick: () => copyText(payload, 'AtutuPay code copied.'),
+                        onclick: () => copyText(payloadOf(), 'AtutuPay code copied.'),
                     }, svgIcon('copy'), 'Copy code'),
                     h('button', {
                         class: 'btn btn-secondary btn-inline',
                         type: 'button',
-                        onclick: () => renderMini(),
+                        onclick: () => renew(),
                     }, svgIcon('refresh'), 'New QR'),
                 ),
-                code?.expires_at
-                    ? h('p', { class: 'muted small' }, `QR expires ${shortDate(code.expires_at)} at ${timeHM(code.expires_at)}`)
-                    : null,
+                expiry,
             ),
             h('p', { class: 'mini-lead' }, 'This code only identifies your wallet. The sender confirms the amount before paying.'),
             h('div', { class: 'wallet-form-actions' },
                 h('button', {
                     class: 'btn btn-secondary btn-inline',
                     type: 'button',
-                    onclick: () => miniGo(walletSubView('wallet-scan', 'Scan to pay', 'Scan an AtutuPay code')),
+                    onclick: () => openAtutuCamera({ mode: 'pay' }),
                 }, svgIcon('qr'), 'Scan a code instead'),
             ),
         );
@@ -29654,7 +33164,7 @@
         return String(payload || '').startsWith('atutu://pay/') || String(payload || '').includes('t=');
     }
 
-    async function buildWalletScan() {
+    async function buildWalletScan(view) {
         const overview = wallet.overview?.pin_set != null ? wallet.overview : await api('/wallet').catch(() => null);
         if (overview) {
             wallet.overview = overview;
@@ -29769,67 +33279,39 @@
             }
         };
 
-        const stopCamera = () => {
-            const stream = camera.srcObject;
-            if (stream && typeof stream.getTracks === 'function') {
-                stream.getTracks().forEach((track) => track.stop());
-            }
-            camera.srcObject = null;
-            camera.hidden = true;
+        // QR only: an AtutuPay code is a signed link or a wallet number, and no
+        // product barcode can name a person, so this screen never asks for one.
+        const scanner = startCodeScanner({
+            video: camera,
+            status: cameraStatus,
+            formats: ['qr_code'],
+            hint: 'Point the camera at an AtutuPay QR code.',
+            onCode: (value) => {
+                walletScanner.stop = null;
+                payloadInput.value = value;
+                resolveCode(value);
+            },
+        });
+        walletScanner.stop = () => {
+            scanner.stop();
             walletScanner.stop = null;
         };
 
-        const startCamera = async () => {
-            if (!navigator.mediaDevices?.getUserMedia) {
-                cameraStatus.textContent = 'Camera access is not available in this browser. Enter the code manually.';
-                return;
-            }
-            stopCamera();
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: 'environment' } },
-                    audio: false,
-                });
-                camera.srcObject = stream;
-                camera.hidden = false;
-                await camera.play().catch(() => {});
-                if (typeof window.BarcodeDetector !== 'function') {
-                    cameraStatus.textContent = 'Camera preview started, but this browser cannot decode QR automatically. Enter the code manually.';
-                    walletScanner.stop = stopCamera;
-                    return;
-                }
-                const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-                let busy = false;
-                const timer = setInterval(async () => {
-                    if (busy || camera.readyState < 2) return;
-                    busy = true;
-                    try {
-                        const codes = await detector.detect(camera);
-                        if (codes.length && codes[0].rawValue) {
-                            clearInterval(timer);
-                            payloadInput.value = codes[0].rawValue;
-                            stopCamera();
-                            resolveCode(codes[0].rawValue);
-                        }
-                    } catch {}
-                    busy = false;
-                }, 500);
-                walletScanner.stop = () => {
-                    clearInterval(timer);
-                    stopCamera();
-                };
-                cameraStatus.textContent = 'Point the camera at an AtutuPay QR code.';
-            } catch {
-                cameraStatus.textContent = 'Camera permission was denied. Enter the code manually.';
-            }
-        };
-
-        const scanButton = h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: startCamera }, svgIcon('qr'), 'Start camera');
+        const scanButton = h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: () => scanner.start() }, svgIcon('qr'), 'Start camera');
         const resolveButton = h('button', {
             class: 'btn btn-primary',
             type: 'button',
             onclick: () => resolveCode(payloadInput.value),
         }, 'Continue');
+
+        // Atutu Camera reads the code, and this screen is the one that asks for
+        // money, so a scan arrives here as a recipient to confirm — never as a
+        // payment made.
+        const handedPayload = String(view?.params?.payload || '').trim();
+        if (handedPayload) {
+            payloadInput.value = handedPayload;
+            resolveCode(handedPayload);
+        }
 
         return h('div', { class: 'mini-wrap' },
             h('div', { class: 'wallet-form' },
@@ -30232,60 +33714,62 @@
     // One canonical accent per module. The accent is the colour users see on the
     // launcher tile and every in-module hero, so a module always looks the same.
     const MODULE_PALETTE = {
-        wallet: '#0F766E',          // teal — money
-        shop: '#FF6B6B',            // coral — retail
-        music: '#E11D48',           // rose — music
+        wallet: '#16A34A',          // green — money
+        shop: '#F97316',            // orange — retail
+        music: '#8B5CF6',           // violet — music
         books: '#92400E',           // brown — books
-        restaurants: '#FF9F43',     // orange — food
-        promotions: '#EE5A24',      // vermilion — deals
-        nearby: '#1ABC9C',          // mint — nearby
-        businesses: '#4A69BD',      // steel blue — businesses
-        locations: '#9B59B6',       // purple — places
-        busGuide: '#2D9CDB',        // sky — transit
-        coupons: '#0EA5E9',         // cyan — coupons
-        membership: '#6D28D9',      // violet — membership
-        mingalarpar: '#B91C1C',     // crimson — loyalty card
-        rewards: '#D97706',         // amber — points
-        redPacket: '#E23A3A',       // red — lucky money
-        donations: '#15803D',       // green — charity
-        jobs: '#0B6BCB',            // blue — jobs
-        trade: '#047857',           // emerald — wholesale
-        marketplace: '#DB2777',     // pink — marketplace
-        advertise: '#C2410C',       // burnt orange — ads
-        learning: '#A435F0',        // purple — learning
-        mindfulness: '#4D7C0F',     // olive — mindfulness
-        taxi: '#F5A623',            // yellow — taxi
-        stays: '#0E7490',           // deep cyan — stays
-        events: '#C026D3',          // fuchsia — events
-        dining: '#D9480F',          // flame — dining
-        cinema: '#9333EA',          // purple — cinema
-        tours: '#059669',           // emerald — tours
-        wellness: '#65A30D',        // lime — wellness
+        restaurants: '#EA580C',     // deep orange — food
+        promotions: '#E11D48',      // rose — deals
+        nearby: '#0D9488',          // teal — nearby
+        businesses: '#0284C7',      // sky blue — businesses
+        locations: '#0891B2',       // cyan — places
+        busGuide: '#2563EB',        // blue — transit
+        coupons: '#DB2777',         // pink — coupons
+        membership: '#A16207',      // gold — membership
+        mingalarpar: '#0F766E',     // dark teal — loyalty card
+        rewards: '#CA8A04',         // gold — points
+        redPacket: '#DC2626',       // red — lucky money
+        donations: '#E11D48',       // rose — charity
+        jobs: '#1D4ED8',            // royal blue — jobs
+        trade: '#0F766E',           // dark teal — wholesale
+        marketplace: '#EA580C',     // deep orange — marketplace
+        advertise: '#7C3AED',       // violet — ads
+        learning: '#4F46E5',        // indigo — learning
+        mindfulness: '#8B5CF6',     // lavender — mindfulness
+        taxi: '#EAB308',            // yellow — taxi
+        stays: '#0D9488',           // sea green — stays
+        events: '#9333EA',          // purple — events
+        dining: '#B45309',          // amber — dining
+        cinema: '#7C3AED',          // deep purple — cinema
+        tours: '#059669',           // green — tours
+        wellness: '#16A34A',        // forest green — wellness
         hireme: '#7C3AED',          // violet — hire
-        bills: '#1E3A8A',           // navy — bills
-        weather: '#0284C7',         // blue — weather
-        delivery: '#0D9488',        // teal — delivery
-        dictionary: '#8B5CF6',      // light violet — language
-        prices: '#A16207',          // dark gold — market prices
-        moments: '#07C160',         // green — moments
-        tripAlerts: '#0891B2',      // cyan — trip alerts
-        lostFound: '#9A3412',       // rust — lost & found
-        publicServices: '#B45309',  // brown — public services
-        income: '#B7791F',          // dark gold — income
-        go: '#9D174D',              // berry — work and sales in motion
-        resell: '#4A044E',          // plum — selling for other shops
-        games: '#12B886',           // jade — the games shelf
-        flightRadar: '#0C4A6E',     // deep sky — flight radar
-        awards: '#EAB308',          // gold — awards
-        suite: '#1D4ED8',           // royal blue — business suite
+        bills: '#2563EB',           // blue — bills
+        weather: '#DC2626',         // emergency red — alerts
+        delivery: '#EA580C',        // orange — delivery
+        dictionary: '#0E7490',      // cyan — language
+        grabit: '#4F46E5',          // indigo — paste a link, keep the file
+        prices: '#65A30D',          // lime — market prices
+        moments: '#EC4899',         // pink — moments
+        tripAlerts: '#DC2626',      // red — trip alerts
+        lostFound: '#64748B',       // slate — lost & found
+        legal: '#475569',           // charcoal — legal matters
+        publicServices: '#0369A1',  // government blue — public services
+        income: '#059669',          // emerald — income
+        go: '#14B8A6',              // turquoise — work and sales in motion
+        resell: '#C2410C',          // burnt orange — selling for other shops
+        games: '#6366F1',           // indigo — the games shelf
+        flightRadar: '#0284C7',     // aviation blue — flight radar
+        awards: '#D4A017',          // gold — awards
+        suite: '#334155',           // slate navy — business suite
         accounting: '#0369A1',      // deep sky — bookkeeping
         crm: '#BE123C',             // raspberry — customers
         desk: '#5B21B6',            // indigo — support desk
         helpCenter: '#065F46',      // forest — help centre
-        receipts: '#334155',        // slate — receipts
+        receipts: '#6B7280',        // grey — receipts
         pointbid: '#1E293B',        // ink slate — auctions
-        live: '#E8112D',            // red — live sports
-        shorts: '#111827',          // near black — shorts
+        live: '#E11D48',            // live red — live sports
+        shorts: '#DB2777',          // hot pink — shorts
         goldPos: '#8B6914',         // antique gold — the gold counter (suite app, distinct from public services)
     };
 
@@ -46427,7 +49911,10 @@
         const startPolling = () => {
             stopPolling();
             if (!driver?.online) return;
-            timer = setInterval(() => refresh(true), 12000);
+            timer = setInterval(() => {
+                if (document.hidden) return;
+                refresh(true);
+            }, 12000);
         };
 
         const pingSeconds = Math.max(5, Number(dashboard?.config?.location_ping_seconds) || 10);
@@ -47778,6 +51265,16 @@
                     type: 'button',
                     onclick: () => miniGo({ name: 'tickets-mine', title: 'My tickets', subtitle: 'Orders and entry codes' }),
                 }, svgIcon('ticket'), 'My tickets'),
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => openAtutuCamera({ mode: 'ticket' }),
+                }, svgIcon('scan'), 'Scan a pass'),
+                h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo(doorCheckInView()),
+                }, svgIcon('ticket'), 'Door desk'),
             ],
         }));
 
@@ -48116,25 +51613,35 @@
         root.append(list);
 
         orders.forEach((order) => {
+            // A door scanner needs a picture of the code, not twenty characters read
+            // out across a queue, and only a ticket still worth honouring gets a pass.
+            const passes = (order.tickets || []).filter((ticket) => ticket.status === 'valid').slice(0, 3);
             const footer = order.status === 'paid'
-                ? h('div', { class: 'svc-foot-row' },
-                    h('button', {
-                        class: 'btn btn-muted btn-sm',
-                        type: 'button',
-                        onclick: async (event) => {
-                            event.stopPropagation();
-                            const button = event.currentTarget;
-                            button.disabled = true;
-                            try {
-                                await api(`/tickets/orders/${order.id}/cancel`, { method: 'POST', body: { reason: 'Cancelled in app' } });
-                                toast('Order cancelled. Any refund is back in your wallet.');
-                                miniGo({ name: 'tickets-mine', title: 'My tickets', subtitle: 'Orders and entry codes' }, { replace: true });
-                            } catch (error) {
-                                toast(error.message || 'Could not cancel this order.', 'error');
-                                button.disabled = false;
-                            }
-                        },
-                    }, 'Cancel order'),
+                ? h('div', { class: 'ticket-pass-block' },
+                    passes.length ? h('div', { class: 'ticket-passes' }, ...passes.map((ticket) => h('div', { class: 'ticket-pass' },
+                        h('div', { class: 'ticket-pass-qr' }, qrCodeNode(ticket.code) || h('code', {}, ticket.code)),
+                        h('span', { class: 'ticket-pass-code mono' }, ticket.code),
+                        ticket.attendee_name ? h('span', { class: 'muted small' }, ticket.attendee_name) : null,
+                    ))) : null,
+                    h('div', { class: 'svc-foot-row' },
+                        h('button', {
+                            class: 'btn btn-muted btn-sm',
+                            type: 'button',
+                            onclick: async (event) => {
+                                event.stopPropagation();
+                                const button = event.currentTarget;
+                                button.disabled = true;
+                                try {
+                                    await api(`/tickets/orders/${order.id}/cancel`, { method: 'POST', body: { reason: 'Cancelled in app' } });
+                                    toast('Order cancelled. Any refund is back in your wallet.');
+                                    miniGo({ name: 'tickets-mine', title: 'My tickets', subtitle: 'Orders and entry codes' }, { replace: true });
+                                } catch (error) {
+                                    toast(error.message || 'Could not cancel this order.', 'error');
+                                    button.disabled = false;
+                                }
+                            },
+                        }, 'Cancel order'),
+                    ),
                 )
                 : null;
 
@@ -48152,6 +51659,241 @@
                 footer,
             }));
         });
+
+        return root;
+    }
+
+    /**
+     * What the door sends: the service matches a bare, upper-cased code.
+     *
+     * A cinema pass prints `atutu://cinema/ticket/CODE` rather than the code, so the
+     * wrapper comes off here — otherwise the same QR works on one screen and reads
+     * "ticket not found" on this one.
+     */
+    function doorTicketCode(raw) {
+        const value = String(raw || '').trim();
+        const wrapped = value.match(/^atutu:\/\/[a-z-]+\/ticket\/([^?&\s]+)/i);
+        return (wrapped ? wrapped[1] : value).toUpperCase();
+    }
+
+    function doorCheckInView(params = {}) {
+        return { name: 'ticket-checkin', title: 'Door check-in', subtitle: 'Scan entry codes', params };
+    }
+
+    /**
+     * The door: an organizer scans a pass and marks that ticket used.
+     *
+     * A code is only unique inside one event — the endpoint looks it up beside the
+     * event it was handed — so the event comes first and the camera only opens once
+     * one is chosen. The tally of this device's scans is kept in memory, not on the
+     * server, because it is a door-queue aid and not a record: the authoritative
+     * count of who got in comes back from the event stats after every check-in.
+     */
+    async function buildTicketCheckIn(view) {
+        const st = view.state || (view.state = { eventId: Number(view.params?.event) || 0, entries: [] });
+
+        const root = h('div', { class: 'mini-wrap door-scan' });
+        let events = [];
+        try {
+            const payload = await api('/tickets/organizer/events', { query: { limit: 50 } });
+            events = payload?.data || [];
+        } catch (error) {
+            root.append(miniState({
+                icon: 'ticket',
+                title: 'Could not load your events',
+                body: error.message || 'Please try again.',
+                actionLabel: 'Retry',
+                action: () => miniGo(doorCheckInView(), { replace: true }),
+            }));
+            return root;
+        }
+
+        root.append(moduleHero({
+            icon: 'ticket',
+            colors: MODULE_COLORS.events,
+            eyebrow: 'Atutu Events',
+            title: 'Door check-in',
+            body: 'Scan an entry code and mark that ticket used.',
+            actions: [
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'tickets-mine', title: 'My tickets', subtitle: 'Orders and entry codes' }),
+                }, svgIcon('ticket'), 'My tickets'),
+            ],
+        }));
+
+        if (!events.length) {
+            root.append(miniState({
+                icon: 'ticket',
+                title: 'Nothing to check in',
+                body: 'The door lists the events you organize. If you do not run one, buy a ticket instead and show it at the entrance.',
+                actionLabel: 'Browse events',
+                action: () => miniGo({ name: 'events', title: 'Events', subtitle: 'Concerts, comedy and festivals' }),
+            }));
+            return root;
+        }
+
+        let event = events.find((row) => row.id === st.eventId) || events[0];
+        st.eventId = event.id;
+
+        const chips = h('div', { class: 'chip-row' });
+        const statsLine = h('p', { class: 'door-stats muted small' }, 'Loading door totals…');
+        const video = h('video', { class: 'wallet-scanner-video', playsinline: true, muted: true, hidden: true });
+        const status = h('p', { class: 'wallet-hint' }, 'Choose the event, then scan a pass or type its code.');
+        const errorNode = formErrorNode();
+        const codeInput = h('input', {
+            type: 'text',
+            maxlength: '40',
+            placeholder: 'TK… or paste a scanned code',
+            autocomplete: 'off',
+            autocapitalize: 'characters',
+            spellcheck: false,
+            // A pass read by Atutu Camera arrives typed in. Marking it used stays
+            // the organiser's press, because the event it belongs to is theirs to
+            // confirm and a code is only unique inside one event.
+            value: doorTicketCode(String(view.params?.code || '')),
+        });
+        const entries = h('div', { class: 'door-entries' });
+        let sending = false;
+
+        const scanner = startCodeScanner({
+            video,
+            status,
+            formats: ['qr_code', 'data_matrix', 'code_128'],
+            hint: 'Point the camera at the pass.',
+            onCode: (value) => {
+                codeInput.value = doorTicketCode(value);
+                checkIn(codeInput.value);
+            },
+        });
+        mini.cleanup = scanner.stop;
+
+        const drawChips = () => {
+            chips.replaceChildren(...events.map((row) => h('button', {
+                class: `chip-btn${row.id === event.id ? ' active' : ''}`,
+                type: 'button',
+                onclick: () => {
+                    if (row.id === event.id) return;
+                    event = row;
+                    st.eventId = row.id;
+                    drawChips();
+                    loadStats();
+                },
+            }, row.title)));
+        };
+
+        const loadStats = async () => {
+            statsLine.textContent = 'Loading door totals…';
+            try {
+                const data = await api(`/tickets/organizer/events/${event.id}`);
+                const stats = data?.stats || {};
+                statsLine.textContent = [
+                    `${Number(stats.checked_in) || 0} of ${Number(stats.tickets_sold) || 0} inside`,
+                    event.starts_at ? shortDate(event.starts_at) : null,
+                    event.venue_name || event.city || null,
+                ].filter(Boolean).join(' · ');
+            } catch (error) {
+                statsLine.textContent = error.message || 'Could not load the door totals.';
+            }
+        };
+
+        const drawEntries = () => {
+            if (!st.entries.length) {
+                entries.replace(h('p', { class: 'muted small' }, 'Codes read on this device appear here while the screen stays open.'));
+                return;
+            }
+            entries.replaceChildren(...st.entries.map((entry) => h('div', { class: `door-entry is-${entry.ok ? 'ok' : 'bad'}` },
+                h('code', { class: 'door-entry-code' }, entry.code),
+                h('span', { class: 'door-entry-main' },
+                    h('strong', {}, entry.name || (entry.ok ? 'Ticket valid' : 'Not admitted')),
+                    h('span', { class: 'muted small' }, entry.detail)),
+                entry.at ? h('span', { class: 'muted small' }, timeHM(entry.at)) : null,
+            )));
+        };
+
+        async function checkIn(raw) {
+            const code = doorTicketCode(raw);
+            errorNode.textContent = '';
+            if (!code) {
+                errorNode.textContent = 'Scan or type a code first.';
+                return;
+            }
+            if (sending) return;
+            sending = true;
+            status.textContent = 'Checking code…';
+            try {
+                const ticket = await api(`/tickets/organizer/events/${event.id}/check-in`, { method: 'POST', body: { code } });
+                st.entries.unshift({
+                    code: ticket.code || code,
+                    ok: true,
+                    name: ticket.attendee_name,
+                    detail: [ticket.ticket_type?.name, ticket.seat].filter(Boolean).join(' · ') || 'Entry granted',
+                    at: ticket.checked_in_at,
+                });
+                codeInput.value = '';
+                status.textContent = 'Checked in. Scan the next pass.';
+                loadStats();
+            } catch (error) {
+                const throttled = error.status === 429;
+                const text = throttled
+                    ? 'Too many check-ins in one minute. Wait a few seconds and scan this pass again.'
+                    : (error.message || 'That code was not accepted.');
+                // A throttle is not a refusal: the pass may be perfectly valid, so it
+                // must not be filed under "not admitted" — the usher scans it again.
+                if (!throttled) {
+                    st.entries.unshift({
+                        code,
+                        ok: false,
+                        name: null,
+                        detail: text,
+                        at: null,
+                    });
+                    drawEntries();
+                }
+                errorNode.textContent = text;
+                status.textContent = throttled ? 'Not checked yet.' : 'Not admitted. Scan the next pass.';
+            }
+            sending = false;
+        }
+
+        drawChips();
+        drawEntries();
+        loadStats();
+
+        root.append(miniSection('Choose the event', chips));
+        root.append(miniSection('Scan a pass', h('div', { class: 'wallet-form' },
+            h('div', { class: 'wallet-form-head' },
+                h('h3', {}, event.title),
+                h('p', { class: 'muted small' }, 'QR, Data Matrix or Code 128. A code typed by hand works the same way.'),
+            ),
+            statsLine,
+            video,
+            status,
+            h('div', { class: 'price-scan-controls' },
+                h('button', {
+                    class: 'btn btn-primary btn-inline',
+                    type: 'button',
+                    onclick: () => scanner.start(),
+                }, svgIcon('scan'), 'Start camera'),
+                h('button', {
+                    class: 'btn btn-ghost btn-inline',
+                    type: 'button',
+                    onclick: () => {
+                        scanner.stop();
+                        status.textContent = 'Camera off. Type or paste the code below.';
+                    },
+                }, 'Stop camera'),
+            ),
+            h('div', { class: 'wallet-search' }, svgIcon('ticket'), codeInput),
+            h('button', {
+                class: 'btn btn-secondary btn-inline',
+                type: 'button',
+                onclick: () => checkIn(codeInput.value),
+            }, 'Check in'),
+            errorNode,
+        )));
+        root.append(miniSection('This device', entries));
 
         return root;
     }
@@ -55759,14 +59501,16 @@
 
     function radarBasemaps(meta = {}) {
         const map = meta.map || {};
+        const [defaultSource] = window.AtutuMapBasemap?.MAP_BASEMAPS
+            || [{ url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '© OpenStreetMap contributors', maxZoom: 19 }];
         const layers = Array.isArray(map.layers) && map.layers.length
             ? map.layers
             : [{
                 key: 'street',
                 name: 'Map',
-                url: MAP_BASEMAPS[0].url,
-                attribution: MAP_BASEMAPS[0].attribution,
-                max_zoom: MAP_BASEMAPS[0].maxZoom,
+                url: defaultSource.url,
+                attribution: defaultSource.attribution,
+                max_zoom: defaultSource.maxZoom,
                 overlay: null,
             }];
 
@@ -57311,6 +61055,7 @@
                     stopPolling();
                     return;
                 }
+                if (document.hidden) return;
                 load();
             }, 20000);
         };
@@ -60589,6 +64334,13 @@
                 h('button', {
                     class: 'btn btn-light btn-inline',
                     type: 'button',
+                    // The Camera destination, so one shutter serves the whole app and
+                    // the region the member is reading prices in travels with the shot.
+                    onclick: () => openAtutuCamera({ mode: 'price', region: st.region }),
+                }, svgIcon('scan'), 'Scan a price'),
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
                     onclick: () => miniGo(priceAlertsView()),
                 }, svgIcon('bell'), 'My alerts'),
                 h('button', {
@@ -60634,6 +64386,1010 @@
         root.append(miniSection('All items', h('div', { class: 'price-list-wrap' }, countLine, listBox)));
         drawList();
         fetchItems({ reset: true });
+
+        return root;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Atutu Camera — one shutter for four jobs
+     * ------------------------------------------------------------------ */
+
+    /**
+     * The camera's jobs, each with only the symbologies it is allowed to read.
+     *
+     * Formats belong to the mode because the risk of one shared scanner is a product
+     * code posted to the wallet resolver as if it named a person, or an AtutuPay link
+     * read as a pack and priced. No mode finishes its job on this screen either: the
+     * camera reads, and the surface that owns the confirm button acts.
+     */
+    /**
+     * The camera, as the lists that offer things to open know it.
+     *
+     * It is a destination of its own rather than a row in `mini_apps`, so the registry
+     * cannot speak it: search and "Jump back in" are told about it here, and `local`
+     * keeps a launch off the server endpoint that would only refuse it.
+     */
+    const CAMERA_APP = {
+        slug: 'atutu-camera',
+        name: 'Atutu Camera',
+        description: 'Scan a price, a product code, a payment QR or a ticket',
+        icon: 'camera',
+        // Graphite, the same as the rail entry: the camera is hardware, not another
+        // coloured app competing for attention.
+        color: '#64748b',
+        local: true,
+    };
+
+    const CAMERA_MODES = [
+        {
+            key: 'price',
+            label: 'Price photo',
+            icon: 'tag',
+            glyph: 'camera',
+            shape: 'square',
+            hint: 'Fill the frame with one item, then tap Capture this frame.',
+            ask: 'Banana, paw san rice, octane 95, ရွှေ…',
+            go: 'Search by name',
+            empty: 'Type what you are looking for — “banana”, “paw san rice”, “octane 95”.',
+            next: 'The picture is named by the price reader and priced from the market feed. A photo is read once and never stored.',
+            // Deliberately no QR here: a payment code has no business in a price
+            // lookup, and this mode is the one people reach for in a market.
+            formats: ['ean_13', 'ean_8', 'upc_a'],
+        },
+        {
+            key: 'code',
+            label: 'Product code',
+            icon: 'barcode',
+            glyph: 'barcode',
+            shape: 'bar',
+            hint: 'Hold the barcode on the pack inside the frame.',
+            ask: '8, 12, 13 or 14 printed digits',
+            go: 'Look up price',
+            empty: 'Type the digits printed under the bars.',
+            next: 'The digits are matched against the catalogue itself, so nothing is guessed, and the price comes from the feed.',
+            // No upc_e: a camera reads its compressed eight digits the same as a
+            // real EAN-8, and the server cannot tell the two apart.
+            formats: ['ean_13', 'ean_8', 'upc_a'],
+        },
+        {
+            key: 'pay',
+            label: 'Pay QR',
+            icon: 'qr',
+            glyph: 'qr',
+            shape: 'square',
+            hint: 'Point the camera at an AtutuPay QR code.',
+            ask: 'Paste an AtutuPay code or wallet number',
+            go: 'Continue to pay',
+            empty: 'Paste the code from the seller’s screen or their wallet number.',
+            next: 'A code only ever names a person here. You write the amount and press Pay on the wallet screen — this camera cannot send money.',
+            formats: ['qr_code'],
+        },
+        {
+            key: 'ticket',
+            label: 'Ticket',
+            icon: 'ticket',
+            glyph: 'ticket',
+            shape: 'square',
+            hint: 'Point the camera at the pass.',
+            ask: 'TK… code from the pass',
+            go: 'Open door check-in',
+            empty: 'Type the code printed on the pass.',
+            next: 'The pass is read here and marked used by you on the door screen, after you confirm which event it belongs to.',
+            formats: ['qr_code', 'data_matrix', 'code_128'],
+        },
+    ];
+
+    /**
+     * What a scanned code claims to be, before any wallet screen sees it.
+     *
+     * The resolver takes two things and nothing else: a signed AtutuPay code, or an
+     * identifier — a 16-digit wallet number, a username, a phone. A seller's KBZPay
+     * QR, a wifi poster, a shared article link and a promo code are none of those,
+     * and handing one to the wallet as if it named a person spends the member's
+     * pay-code allowance on a 422 and leaves them guessing which of the two paths
+     * the app took. So the shape is decided here, out loud.
+     *
+     * @returns {{ok: boolean, kind: string, value: string, href: string}}
+     */
+    function payCodeShape(raw) {
+        const text = String(raw || '').trim().slice(0, 4096);
+        if (!text) return { ok: false, kind: 'empty', value: '', href: '' };
+        // The signed forms are the resolver's own fork, kept in one place with the
+        // wallet's predicate so the two cannot drift apart.
+        if (walletIsSignedPayload(text)) return { ok: true, kind: 'code', value: text, href: /^https?:\/\//i.test(text) ? text : '' };
+        const digits = text.replace(/[\s-]/g, '');
+        if (/^[1-9]\d{15}$/.test(digits)) return { ok: true, kind: 'wallet', value: digits, href: '' };
+        if (/^\+?[\d\s-]{6,20}$/.test(text) && /^\+?\d{6,15}$/.test(digits)) return { ok: true, kind: 'phone', value: digits, href: '' };
+        if (/^@?[\w.\-]{3,40}$/.test(text) && !/^-+$/.test(text)) return { ok: true, kind: 'username', value: text.replace(/^@/, ''), href: '' };
+        const href = /^https?:\/\/\S{1,2000}$/i.test(text) ? text : '';
+        return { ok: false, kind: href ? 'link' : 'unknown', value: text, href };
+    }
+
+    /**
+     * A scanned code the wallet cannot act on, said out loud.
+     *
+     * The payload is shown exactly as it was read — that is the only way a member can
+     * tell the seller's other payment app apart from a broken AtutuPay code — and a
+     * link is offered as a link rather than opened on its own.
+     */
+    function rejectedCodeCard(shape, onDismiss) {
+        const text = String(shape.value || '');
+        return h('div', { class: 'camera-rejected', role: 'alert' },
+            h('div', { class: 'camera-rejected-head' },
+                svgIcon('shield'),
+                h('strong', {}, shape.kind === 'link'
+                    ? 'That is a web link, not an AtutuPay code.'
+                    : 'That is not an AtutuPay code.'),
+            ),
+            h('p', { class: 'camera-rejected-text' }, text.slice(0, 240)),
+            h('p', { class: 'muted small' }, 'The wallet pays a signed AtutuPay code, a 16-digit wallet number, a username or a phone number. Ask the seller for one of those, or type it below.'),
+            h('div', { class: 'camera-actions' },
+                shape.href ? h('a', {
+                    class: 'btn btn-secondary btn-inline',
+                    href: shape.href,
+                    target: '_blank',
+                    rel: 'noopener noreferrer nofollow',
+                }, svgIcon('share'), 'Open link') : null,
+                h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => copyText(text, 'Code copied.', 'Could not copy that code.'),
+                }, svgIcon('copy'), 'Copy'),
+                h('button', { class: 'btn btn-ghost btn-inline', type: 'button', onclick: onDismiss }, 'Dismiss'),
+            ),
+        );
+    }
+
+    /**
+     * Which mode the member last worked in, so the shutter opens on their job.
+     *
+     * Device-local on purpose: the rail icon has to light the right mode before
+     * /me has come back, and a mode is a habit on this phone, not a fact about
+     * the account — the same camera is a shop counter on one device and an usher's
+     * tablet on another.
+     */
+    const CAMERA_MODE_KEY = 'atutu.camera.mode';
+
+    function rememberedCameraMode() {
+        const mode = storage.get(CAMERA_MODE_KEY);
+        return CAMERA_MODES.some((entry) => entry.key === mode) ? mode : '';
+    }
+
+    /**
+     * Does this browser already have the camera, so the shutter can open on its own?
+     *
+     * Only a granted permission is answered `granted`: a prompt on the moment a rail
+     * icon is tapped — before the member has seen the screen — reads as a hijack, and
+     * Safari refuses getUserMedia without a gesture anyway.
+     */
+    async function cameraAlreadyAllowed() {
+        try {
+            const result = await navigator.permissions?.query?.({ name: 'camera' });
+            return result?.state === 'granted';
+        } catch {
+            return false;
+        }
+    }
+
+    /**
+     * One preview, four jobs.
+     *
+     * Each mode feeds only its own symbologies to the decoder, because the danger of a
+     * shared scanner is a product code posted to the wallet resolver as if it named a
+     * person. Nothing here acts: a read value travels to the screen that already owns
+     * the confirm button, and no code, payload or frame is kept on the device.
+     */
+    async function buildAtutuCamera(view) {
+        const st = view.state || (view.state = {
+            mode: CAMERA_MODES.some((entry) => entry.key === view.params?.mode)
+                ? view.params.mode
+                : rememberedCameraMode() || 'price',
+            live: false,
+            status: '',
+            // A region the member was already reading prices in travels with the shot,
+            // so a scan from the Yangon list does not answer with Mandalay prices.
+            region: String(view.params?.region || ''),
+            seen: '',
+            rejected: null,
+            hardware: { torch: false, lenses: false, torchOn: false, facing: 'environment' },
+            seq: 0,
+        });
+        const modeOf = () => CAMERA_MODES.find((entry) => entry.key === st.mode) || CAMERA_MODES[0];
+
+        const root = h('div', { class: 'mini-wrap atutu-camera' });
+        const video = h('video', { class: 'camera-video', playsinline: true, muted: true, hidden: true });
+        const reticle = h('span', { class: 'camera-reticle', 'aria-hidden': 'true' });
+        const stage = h('div', { class: 'camera-stage' }, video, reticle);
+        const statusLine = h('p', { class: 'camera-status muted small', role: 'status' });
+        const chips = h('div', { class: 'chip-row camera-modes' });
+        const job = h('div', { class: 'camera-job' });
+        const valueInput = h('input', {
+            type: 'text',
+            maxlength: '4096',
+            autocomplete: 'off',
+            spellcheck: false,
+            onkeydown: (event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                readByHand();
+            },
+        });
+        const fileInput = h('input', {
+            type: 'file',
+            accept: 'image/*',
+            hidden: true,
+            onchange: () => {
+                const file = fileInput.files?.[0];
+                fileInput.value = '';
+                if (file) fromGallery(file);
+            },
+        });
+
+        // One decoder per job, kept alive so a mode never reads a symbology it must
+        // not. The helper owns the stream and releases it before it hands a code over.
+        const scanners = new Map();
+        const scannerFor = (mode) => {
+            if (!scanners.has(mode.key)) {
+                scanners.set(mode.key, startCodeScanner({
+                    video,
+                    status: statusLine,
+                    formats: mode.formats,
+                    hint: mode.hint,
+                    // A QR is read from the frame when the browser has no decoder for
+                    // it, which is the whole of Firefox. A printed EAN has no client
+                    // reader at all, so its frame goes to the price reader instead.
+                    readStill: codeStillReader(mode.formats),
+                    onCode: (value, meta = {}) => lock(mode, value, meta),
+                }));
+            }
+            return scanners.get(mode.key);
+        };
+
+        const stopPreview = () => {
+            scanners.forEach((scanner) => scanner.stop());
+            st.live = false;
+            st.hardware = { ...st.hardware, torchOn: false };
+        };
+
+        // Leaving the screen mid-scan must not leave the camera light on.
+        mini.cleanup = stopPreview;
+
+        const startPreview = async () => {
+            const mode = modeOf();
+            const started = await scannerFor(mode).start();
+            st.live = Boolean(started);
+            // The helper writes its own reason when it cannot open a camera or read
+            // that kind of code, so the line keeps what it said and only falls back
+            // to the mode's hint when the preview came up.
+            st.status = st.live ? (statusLine.textContent || mode.hint) : (statusLine.textContent || 'The camera could not start — type it below instead.');
+            // Torch and the second lens are only known once a track exists, and a
+            // control that does nothing is worse than one that is not there.
+            st.hardware = started ? { ...(scannerFor(mode).hardware?.() || {}), torchOn: false } : st.hardware;
+            draw();
+        };
+
+        const setMode = async (key) => {
+            if (st.mode === key) return;
+            const wasLive = st.live;
+            stopPreview();
+            st.mode = key;
+            st.status = '';
+            st.seen = '';
+            st.rejected = null;
+            storage.set(CAMERA_MODE_KEY, key);
+            // The job on screen is the job the link should carry, so a member who
+            // switches to Ticket and sends the address bar gets the ticket scanner.
+            view.params = { ...view.params, mode: key };
+            syncShellHistory();
+            draw();
+            // The preview follows the chip: a person switching jobs at a counter is
+            // still pointing the same phone at the same thing.
+            if (wasLive) await startPreview();
+        };
+
+        /**
+         * A read code is shown, then handed to the screen that owns its answer.
+         *
+         * The lock is held for a beat so a member in a noisy shop sees the frame accept
+         * the code, and the hand-off is guarded on this screen still being on top — a
+         * late timeout must not navigate away from a chat that was opened meanwhile.
+         */
+        const lock = (mode, value, meta) => {
+            const text = String(value || '').trim();
+            if (!text) return;
+            const seq = ++st.seq;
+            st.live = false;
+            st.seen = `${meta.format || mode.glyph} ${text}`.slice(0, 96);
+            st.rejected = null;
+            stage.classList.add('is-lock');
+            draw();
+            setTimeout(() => {
+                stage.classList.remove('is-lock');
+                if (seq !== st.seq) return;
+                if (mini.stack[mini.stack.length - 1]?.name !== 'atutu-camera') return;
+                route(mode.key, text);
+            }, 320);
+        };
+
+        /** A read code goes to the screen that already owns that job's answer. */
+        const route = (modeKey, value) => {
+            const text = String(value || '').trim();
+            if (!text) return;
+            if (modeKey === 'pay') {
+                handPayCode(text);
+                return;
+            }
+            if (modeKey === 'ticket') {
+                miniGo(doorCheckInView({ code: doorTicketCode(text) }));
+                return;
+            }
+            miniGo(priceScanJobView({ code: text.slice(0, 64), region: st.region || undefined }));
+        };
+
+        /**
+         * Only a code that can name a person is carried to the wallet.
+         *
+         * Anything else stays on this screen with its own text shown, because the
+         * honest answer to a scanned wifi poster is "this is not a payment code", not
+         * a wallet form waiting for an amount.
+         */
+        const handPayCode = (text) => {
+            const shape = payCodeShape(text);
+            if (shape.ok) {
+                miniGo({
+                    name: 'wallet-scan',
+                    title: 'Scan to pay',
+                    subtitle: 'Confirm the recipient and the amount before sending',
+                    params: { payload: shape.value },
+                });
+                return;
+            }
+            st.rejected = shape;
+            draw();
+        };
+
+        const readByHand = () => {
+            const mode = modeOf();
+            const value = valueInput.value.trim();
+            if (!value) {
+                st.status = mode.empty;
+                draw();
+                return;
+            }
+            st.seq += 1;
+            st.rejected = null;
+            // A name typed in price mode is a name, not a code: the digits box lives
+            // in the Product code mode, where the server reads it as the catalogue's
+            // own column.
+            if (mode.key === 'price') {
+                miniGo(priceScanJobView({ q: value.slice(0, 80), region: st.region || undefined }));
+                return;
+            }
+            route(mode.key, value);
+        };
+
+        const handShot = (blob, read = 'photo') => {
+            st.seq += 1;
+            cameraShotToken += 1;
+            cameraShot = { token: cameraShotToken, blob, read };
+            miniGo(priceScanJobView({ shot: cameraShotToken, read, region: st.region || undefined }));
+        };
+
+        const captureFrame = async () => {
+            if (!video.videoWidth) {
+                st.status = 'The camera is still waking up — try again in a second.';
+                draw();
+                return;
+            }
+            const blob = await scanFrameBlob(video);
+            if (!blob) {
+                st.status = 'The camera frame could not be read. Pick a photo instead.';
+                draw();
+                return;
+            }
+            stopPreview();
+            // The Product code mode aims at bars, so its frame asks for the digits
+            // first; a mis-read is refused by the check digit rather than priced wrong.
+            handShot(blob, modeOf().key === 'code' ? 'code' : 'photo');
+        };
+
+        const fromGallery = async (file) => {
+            const url = URL.createObjectURL(file);
+            try {
+                const img = new Image();
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = () => reject(new Error('That file is not a picture this browser can read.'));
+                    img.src = url;
+                });
+                const blob = await scanFrameBlob(img);
+                if (!blob) throw new Error('The picture could not be resized.');
+                stopPreview();
+                handShot(blob, modeOf().key === 'code' ? 'code' : 'photo');
+            } catch (error) {
+                st.status = error?.message || 'That photo could not be read.';
+                draw();
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        };
+
+        const useTorch = async () => {
+            const scanner = scannerFor(modeOf());
+            const on = await scanner.toggleTorch?.();
+            st.hardware = { ...st.hardware, torchOn: Boolean(on) };
+            if (!on) st.status = 'This camera has no torch, so get closer to the light instead.';
+            draw();
+        };
+
+        const useFlip = async () => {
+            stopPreview();
+            st.status = '';
+            draw();
+            await scannerFor(modeOf()).flip();
+            await startPreview();
+        };
+
+        const draw = () => {
+            const mode = modeOf();
+            statusLine.textContent = st.seen
+                ? `Read ${st.seen} — opening it now.`
+                : (st.status || mode.hint);
+            valueInput.placeholder = mode.ask;
+            // The frame is the camera: no preview, no black rectangle.
+            stage.hidden = !st.live;
+            reticle.dataset.shape = mode.shape;
+            // A front camera is mirrored, because a member framing a pass at arm's
+            // length expects the image to move the way they do.
+            video.classList.toggle('is-front', st.live && st.hardware.facing === 'user');
+            reticle.setAttribute('aria-hidden', 'true');
+            chips.replaceChildren(...CAMERA_MODES.map((entry) => h('button', {
+                class: `chip-btn${entry.key === mode.key ? ' active' : ''}`,
+                type: 'button',
+                'aria-pressed': entry.key === mode.key ? 'true' : 'false',
+                onclick: () => setMode(entry.key),
+            }, svgIcon(entry.icon), entry.label)));
+
+            const actions = [st.live
+                ? h('button', {
+                    class: mode.key === 'price' ? 'btn btn-secondary btn-inline' : 'btn btn-ghost btn-inline',
+                    type: 'button',
+                    onclick: () => { stopPreview(); st.status = ''; st.seen = ''; st.seq += 1; draw(); },
+                }, 'Stop camera')
+                : h('button', { class: 'btn btn-primary btn-inline', type: 'button', onclick: startPreview }, svgIcon(mode.icon), 'Start camera')];
+
+            if (st.live && st.hardware.torch) {
+                actions.push(h('button', {
+                    class: `btn btn-inline camera-tool${st.hardware.torchOn ? ' is-on' : ''}`,
+                    type: 'button',
+                    'aria-pressed': st.hardware.torchOn ? 'true' : 'false',
+                    onclick: useTorch,
+                }, svgIcon('flashlight'), st.hardware.torchOn ? 'Torch on' : 'Torch'));
+            }
+            if (st.live && st.hardware.lenses) {
+                actions.push(h('button', {
+                    class: 'btn btn-inline camera-tool',
+                    type: 'button',
+                    title: st.hardware.facing === 'user' ? 'Switch to the back camera' : 'Switch to the front camera',
+                    onclick: useFlip,
+                }, svgIcon('flip_camera'), 'Flip'));
+            }
+
+            if (mode.key === 'price') {
+                if (st.live) {
+                    actions.unshift(h('button', {
+                        class: 'btn btn-primary btn-inline',
+                        type: 'button',
+                        onclick: captureFrame,
+                    }, svgIcon('scan'), 'Capture this frame'));
+                }
+                actions.push(h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => fileInput.click(),
+                }, svgIcon('image'), 'Pick a photo'));
+            }
+
+            // A printed code is the one job this browser may not be able to do on its
+            // own, and the frame is worth one try before the member types digits.
+            if (mode.key === 'code' && st.live) {
+                actions.unshift(h('button', {
+                    class: 'btn btn-primary btn-inline',
+                    type: 'button',
+                    onclick: captureFrame,
+                }, svgIcon('barcode'), 'Read the bars from a frame'));
+            }
+
+            job.replaceChildren(
+                h('div', { class: 'camera-actions' }, ...actions),
+                h('div', { class: 'camera-type' },
+                    svgIcon(mode.icon),
+                    valueInput,
+                    h('button', { class: 'btn btn-secondary btn-inline camera-type-go', type: 'button', onclick: readByHand }, mode.go),
+                ),
+                h('p', { class: 'camera-next muted small' }, mode.next),
+                st.rejected ? rejectedCodeCard(st.rejected, () => { st.rejected = null; draw(); }) : null,
+                fileInput,
+            );
+
+            root.replaceChildren(chips, stage, statusLine, job);
+        };
+
+        draw();
+        if (await cameraAlreadyAllowed()) startPreview();
+
+        return root;
+    }
+
+    /**
+     * The one picture waiting for the price screen.
+     *
+     * A blob cannot ride in history.state, and retaking the shot in Price Scan would
+     * pay the price reader for the same photo twice, so the bytes wait here against
+     * the single token that names them and are given away on the first read.
+     */
+    let cameraShot = null;
+    let cameraShotToken = 0;
+
+    function takeCameraShot(token) {
+        if (!cameraShot || cameraShot.token !== Number(token)) return null;
+        const { blob, read } = cameraShot;
+        cameraShot = null;
+        return { blob, read };
+    }
+
+    function priceScanJobView(params) {
+        return {
+            name: 'price-scan',
+            title: 'Scan a price',
+            subtitle: 'Photo, printed code or name, priced from the market feed',
+            params,
+        };
+    }
+
+    const SCAN_MAX_EDGE = 1280;
+    const SCAN_JPEG_QUALITY = 0.82;
+
+    /**
+     * Redraw a camera frame or a gallery picture small enough to be answered.
+     *
+     * A phone camera hands over a 2 MB file, and the price reader gives up on that
+     * inside its 30-second window; the same picture redrawn across 1280 px is about
+     * 200 KB and answers in seven seconds. So the resize happens here, before
+     * anything is uploaded, and the member waits for a price rather than a timeout.
+     */
+    function scanFrameBlob(source) {
+        const width = source.videoWidth || source.naturalWidth || 0;
+        const height = source.videoHeight || source.naturalHeight || 0;
+
+        if (!width || !height) return Promise.resolve(null);
+
+        const scale = Math.min(1, SCAN_MAX_EDGE / Math.max(width, height));
+        const canvas = document.createElement('canvas');
+
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+
+        return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/jpeg', SCAN_JPEG_QUALITY));
+    }
+
+    async function buildPriceScan(view) {
+        const st = view.state || (view.state = {
+            region: view.params?.region || '',
+            query: '',
+            data: null,
+            loading: false,
+            error: '',
+            live: false,
+            reading: false,
+            shot: null,
+            seq: 0,
+            handed: false,
+        });
+
+        const root = h('div', { class: 'mini-wrap price-scan' });
+        const video = h('video', { class: 'price-scan-video', playsinline: true, muted: true, hidden: true });
+        const statusLine = h('p', { class: 'price-scan-status muted small' }, 'Point the back camera at the item, then tap Capture.');
+        const controlSlot = h('div', { class: 'price-scan-controls' });
+        const resultsSlot = h('div', { class: 'price-scan-results' });
+        const fileInput = h('input', {
+            type: 'file',
+            accept: 'image/*',
+            hidden: true,
+            onchange: () => {
+                const file = fileInput.files?.[0];
+                fileInput.value = '';
+                if (file) fromGallery(file);
+            },
+        });
+        const searchInput = h('input', {
+            type: 'search',
+            placeholder: 'Banana, paw san rice, octane 95, ရွှေ…',
+            autocomplete: 'off',
+            value: st.query,
+            onkeydown: (event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                send({ q: searchInput.value.trim() });
+            },
+        });
+        let stream = null;
+
+        const stopCamera = () => {
+            if (stream && typeof stream.getTracks === 'function') {
+                stream.getTracks().forEach((track) => track.stop());
+            }
+            stream = null;
+            video.srcObject = null;
+            video.hidden = true;
+            st.live = false;
+        };
+
+        mini.cleanup = () => {
+            stopCamera();
+            codeScanner.stop();
+        };
+
+        // A printed code is a second use of the same preview, so it goes through the
+        // helper the door and wallet screens use. It owns that stream, which is why
+        // the cleanup above releases both: leaving the screen mid-scan must not keep
+        // the camera light on.
+        const codeScanner = startCodeScanner({
+            video,
+            status: statusLine,
+            // Deliberately no upc_e: a camera reads its compressed eight digits the
+            // same as a real EAN-8, and the server cannot tell the two apart.
+            formats: ['ean_13', 'ean_8', 'upc_a'],
+            hint: 'Hold the barcode on the pack inside the frame.',
+            onCode: (value) => {
+                st.reading = false;
+                send({ barcode: value });
+            },
+        });
+
+        const cameraProblem = () => {
+            // The same rule the call screen runs into: an http:// address on a LAN
+            // IP hides getUserMedia, and that is the scheme talking, not the browser.
+            if (!window.isSecureContext) {
+                return 'The camera needs an https address — this page is open over http://, so the browser hides it. Open Atutu at its https address, or pick a photo from the gallery.';
+            }
+            if (!navigator.mediaDevices?.getUserMedia) {
+                return 'This browser cannot open a camera. Pick a photo from the gallery, or type the item name.';
+            }
+            return null;
+        };
+
+        const drawControls = () => {
+            controlSlot.replaceChildren(
+                st.reading
+                    ? h('button', { class: 'btn btn-primary btn-inline', type: 'button', onclick: stopCodeRead }, svgIcon('barcode'), 'Scanning — tap to stop')
+                    : st.live
+                        ? h('button', { class: 'btn btn-primary btn-inline', type: 'button', onclick: capture }, svgIcon('scan'), 'Capture')
+                        : h('button', { class: 'btn btn-primary btn-inline', type: 'button', onclick: startCamera }, svgIcon('scan'), 'Start camera'),
+                st.reading ? null : h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => fileInput.click(),
+                }, svgIcon('image'), 'Pick a photo'),
+                st.reading || st.live ? null : h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: startCodeRead,
+                }, svgIcon('barcode'), 'Scan barcode'),
+                st.live ? h('button', {
+                    class: 'btn btn-ghost btn-inline',
+                    type: 'button',
+                    onclick: () => { stopCamera(); drawControls(); },
+                }, 'Stop camera') : null,
+                fileInput,
+            );
+        };
+
+        const startCamera = async () => {
+            const problem = cameraProblem();
+            if (problem) {
+                statusLine.textContent = problem;
+                return;
+            }
+            stopCamera();
+            statusLine.textContent = 'Allow camera access…';
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } },
+                    audio: false,
+                });
+            } catch {
+                statusLine.textContent = 'Camera access was refused. Allow it in the browser bar, or pick a photo instead.';
+                drawControls();
+                return;
+            }
+            video.srcObject = stream;
+            video.hidden = false;
+            st.live = true;
+            await video.play().catch(() => {});
+            statusLine.textContent = 'Fill the frame with one item, then tap Capture.';
+            drawControls();
+        };
+
+        const startCodeRead = async () => {
+            const problem = cameraProblem();
+            if (problem) {
+                statusLine.textContent = problem;
+                return;
+            }
+            stopCamera();
+            st.reading = true;
+            drawControls();
+            // The helper writes its own reason into the status line; only a camera
+            // it could not open at all needs the buttons put back.
+            const started = await codeScanner.start();
+            if (!started) {
+                st.reading = false;
+                drawControls();
+            }
+        };
+
+        const stopCodeRead = () => {
+            codeScanner.stop();
+            st.reading = false;
+            statusLine.textContent = 'Point the back camera at the item, then tap Capture.';
+            drawControls();
+        };
+
+        const send = async ({ image = null, q = '', barcode = '', read = 'photo' }) => {
+            const term = String(q || '').trim();
+            const code = String(barcode || '').trim();
+
+            if (!state.token) {
+                st.error = 'Sign in to scan a price — reading a photo costs the platform an AI call.';
+                draw();
+                return;
+            }
+            if (!image && !term && !code) {
+                st.error = 'Show us the item: capture it, scan its barcode, or type its name.';
+                draw();
+                return;
+            }
+
+            const seq = ++st.seq;
+
+            st.loading = true;
+            st.error = '';
+            st.query = term || st.query;
+            if (term) searchInput.value = term;
+            if (st.shot) {
+                URL.revokeObjectURL(st.shot);
+                st.shot = null;
+            }
+            if (image) st.shot = URL.createObjectURL(image);
+            stopCamera();
+            draw();
+
+            const body = new FormData();
+            if (image) body.append('image', image, 'atutu-scan.jpg');
+            if (term) body.append('q', term);
+            if (code) body.append('barcode', code);
+            // The Camera's Product code mode aimed at the bars, so the reader looks for
+            // the digits under them first and only names the item if they do not add up.
+            if (image && read === 'code') body.append('prefer', 'barcode');
+            if (st.region) body.append('region', st.region);
+
+            try {
+                const data = await api('/prices/scan', { method: 'POST', body });
+                if (seq !== st.seq) return;
+                st.data = data;
+                // A code that is not in the catalogue is answered with a reason, so
+                // the line must not tell the member to take a better photo.
+                const hit = Boolean(data?.results?.length);
+                statusLine.textContent = data?.engine === 'barcode'
+                    ? (hit ? 'Priced from the code printed on the pack. Scan the next item any time.' : 'No price list entry carries that code — the reason is on the card above.')
+                    : (hit ? 'Priced from the Atutu market feed. Scan another item any time.' : 'Nothing in the price list matched — try a closer shot of one item.');
+            } catch (error) {
+                if (seq !== st.seq) return;
+                st.error = error?.message || 'The scan could not be completed.';
+            } finally {
+                if (seq === st.seq) {
+                    st.loading = false;
+                    draw();
+                }
+            }
+        };
+
+        const capture = async () => {
+            if (!video.videoWidth) {
+                statusLine.textContent = 'The camera is still waking up — try again in a second.';
+                return;
+            }
+            const blob = await scanFrameBlob(video);
+            if (!blob) {
+                statusLine.textContent = 'The camera frame could not be read. Pick a photo instead.';
+                return;
+            }
+            await send({ image: blob });
+        };
+
+        const fromGallery = async (file) => {
+            const url = URL.createObjectURL(file);
+
+            try {
+                const img = new Image();
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = () => reject(new Error('That file is not a picture this browser can read.'));
+                    img.src = url;
+                });
+                const blob = await scanFrameBlob(img);
+                if (!blob) throw new Error('The picture could not be resized.');
+                await send({ image: blob });
+            } catch (error) {
+                st.error = error?.message || 'That photo could not be read.';
+                draw();
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        };
+
+        const scanAgain = () => {
+            st.data = null;
+            st.error = '';
+            if (st.shot) {
+                URL.revokeObjectURL(st.shot);
+                st.shot = null;
+            }
+            statusLine.textContent = 'Point the back camera at the next item.';
+            draw();
+        };
+
+        const resultBlock = (data) => {
+            const top = data.results?.[0];
+            const parts = [];
+
+            parts.push(h('div', { class: 'price-scan-read' },
+                st.shot ? h('img', { class: 'price-scan-shot', src: st.shot, alt: 'What you scanned' }) : null,
+                h('div', { class: 'price-scan-read-main' },
+                    h('span', { class: 'price-scan-eyebrow' },
+                        `${data.region?.name || 'Your region'} prices${data.engine === 'vision' ? ' · read from your photo' : data.engine === 'barcode' ? ' · read from the printed code' : ''}`),
+                    data.note ? h('p', { class: 'muted small' }, data.note) : null,
+                    data.terms?.length
+                        ? h('div', { class: 'chip-row price-scan-terms' }, ...data.terms.map((term) => h('span', { class: 'chip' }, term)))
+                        : null,
+                ),
+            ));
+
+            if (!top) {
+                parts.push(miniState({
+                    icon: 'search',
+                    title: 'Not in the price list',
+                    body: data.reason
+                        || 'Atutu could not match what it saw to an item it prices. A closer shot of one item works best — or search by name below.',
+                    actionLabel: 'Type the name instead',
+                    action: () => searchInput.focus(),
+                }));
+            } else {
+                const shops = Number(top.shop_count) || 0;
+
+                parts.push(h('div', { class: 'price-scan-hero' },
+                    h('div', { class: 'price-scan-hero-top' },
+                        priceItemMedia(top, top.category?.color),
+                        h('div', { class: 'price-scan-hero-name' },
+                            h('strong', {}, top.name),
+                            h('span', { class: 'muted small' }, [top.name_mm, top.category?.label].filter(Boolean).join(' · ')),
+                        ),
+                        top.confidence != null
+                            ? pill(`match ${Math.round(top.confidence * 100)}%`, top.confidence >= 0.8 ? 'green' : 'orange')
+                            : null,
+                    ),
+                    h('div', { class: 'price-scan-hero-price' },
+                        top.price != null
+                            ? h('strong', {}, money(top.price, top.currency))
+                            : h('span', { class: 'muted' }, 'Waiting for the first price'),
+                        top.price != null ? h('span', { class: 'price-scan-hero-unit' }, `per ${top.unit || 'unit'}`) : null,
+                        top.price != null ? priceChangeBadge(top.change_percent) : null,
+                    ),
+                    top.price != null && (top.min != null || top.max != null)
+                        ? h('p', { class: 'price-scan-range muted small' },
+                            `Seen between ${money(top.min, top.currency)} and ${money(top.max, top.currency)}${shops ? ` across ${shops} shop${shops === 1 ? '' : 's'}` : ''}`)
+                        : null,
+                    top.description ? h('p', { class: 'price-scan-desc' }, top.description) : null,
+                    h('p', { class: 'price-scan-source muted small' },
+                    [
+                        top.updated_on ? `Updated ${relativeTime(top.updated_on)}` : null,
+                        top.source_label || null,
+                        data.currency === 'MMK' ? 'Prices in kyat from the Atutu market feed' : null,
+                    ].filter(Boolean).join(' · ')),
+                    h('div', { class: 'price-scan-hero-actions' },
+                        h('button', {
+                            class: 'btn btn-primary btn-inline',
+                            type: 'button',
+                            onclick: () => miniGo(priceDetailView(top, data.region?.key)),
+                        }, svgIcon('trending_up'), 'History & nearby'),
+                        h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: () => miniGo(priceReportView(top, data.region?.key)),
+                        }, svgIcon('plus'), 'Report a price'),
+                    ),
+                ));
+
+                // Same related-content kit the price detail screen uses, so a scan
+                // that finds a shop or a dish renders exactly as it does there.
+                if (top.where_to_buy) parts.push(priceRelatedSections(top.where_to_buy, { item: top, currency: data.currency }));
+
+                const others = data.results.slice(1);
+                if (others.length) {
+                    parts.push(miniSection('Also matched in that photo',
+                        h('div', { class: 'price-list' }, ...others.map((card) => priceItemRow(card,
+                            () => miniGo(priceDetailView(card, data.region?.key)))))));
+                }
+            }
+
+            const suggestions = (data.suggestions || []).slice(0, 8);
+            if (suggestions.length) {
+                parts.push(miniSection('Prices people check most',
+                    h('div', { class: 'mini-hscroll price-scan-suggest' },
+                        ...suggestions.map((card) => priceMiniCard(card, () => miniGo(priceDetailView(card, data.region?.key)))))));
+            }
+
+            parts.push(h('div', { class: 'price-scan-again' },
+                h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: scanAgain }, svgIcon('scan'), 'Scan another item'),
+            ));
+
+            return parts;
+        };
+
+        const draw = () => {
+            drawControls();
+            root.replaceChildren(
+                video,
+                statusLine,
+                controlSlot,
+                h('div', { class: 'price-search price-scan-search' },
+                    searchInput,
+                    h('button', {
+                        class: 'btn btn-secondary btn-inline',
+                        type: 'button',
+                        onclick: () => send({ q: searchInput.value }),
+                    }, svgIcon('search'), 'Search by name'),
+                ),
+                resultsSlot,
+            );
+
+            if (st.loading) {
+                resultsSlot.replaceChildren(
+                    listStatus(h('span', { class: 'spinner' })),
+                    h('p', { class: 'price-scan-waiting muted small' }, 'Reading the photo against today’s price list…'),
+                );
+                return;
+            }
+            if (st.error) {
+                resultsSlot.replaceChildren(miniError(st.error, () => { st.error = ''; draw(); }));
+                return;
+            }
+            if (!st.data) {
+                resultsSlot.replaceChildren(miniState({
+                    icon: 'scan',
+                    title: 'Show me the item',
+                    body: 'Capture a fruit, a bag of rice, a fuel pump or a gold ornament and Atutu names it, then shows the price it holds for that item today — with the range shops reported, how it moved, and where to buy it. A pack with a printed barcode can be scanned straight with Scan barcode, which reads the code instead of the picture.',
+                }));
+                return;
+            }
+            resultsSlot.replaceChildren(...resultBlock(st.data));
+        };
+
+        draw();
+
+        // A job handed over by Atutu Camera arrives with the answer already in hand:
+        // the picture itself, a printed code or a name. It runs once, on this screen,
+        // so nobody presses Capture twice and the price reader is not paid for the
+        // same photo again.
+        if (!st.handed) {
+            st.handed = true;
+            const shot = takeCameraShot(view.params?.shot);
+            if (shot) send({ image: shot.blob, read: shot.read });
+            else if (view.params?.code) send({ barcode: String(view.params.code) });
+            else if (view.params?.q) send({ q: String(view.params.q) });
+        }
 
         return root;
     }
@@ -62423,7 +67179,12 @@
         }
 
         const frame = h('div', { class: 'qr-frame' });
-        frame.innerHTML = `<svg viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" role="img" aria-label="Card QR code"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${path}" fill="#111827"/></svg>`;
+        // Screens that size this frame do it in CSS; the ones that do not leave a
+        // viewBox-only SVG to the browser default, which renders the code crushed
+        // or not at all. Whole pixels per module also keep every module the same
+        // width — a fractional scale makes crispEdges draw uneven squares.
+        const px = Math.max(4, Math.min(8, Math.floor(260 / total)));
+        frame.innerHTML = `<svg width="${total * px}" height="${total * px}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${path}" fill="#111827"/></svg>`;
         return frame;
     }
 
@@ -67971,7 +72732,7 @@
     function busRouteMeta(route) {
         const parts = [];
 
-        if (route.fare != null) parts.push(money(route.fare, 'A'));
+        if (route.fare != null) parts.push(money(route.fare));
         if (route.service_start || route.service_end) {
             parts.push(`${route.service_start || '—'}–${route.service_end || '—'}`);
         }
@@ -68010,7 +72771,7 @@
         if (!stats.fares.length) return null;
         const min = stats.fares[0];
         const max = stats.fares[stats.fares.length - 1];
-        return min === max ? money(min, 'A') : `${money(min, 'A')} – ${money(max, 'A')}`;
+        return min === max ? money(min) : `${money(min)} – ${money(max)}`;
     }
 
     function busHoursText(stats) {
@@ -69513,7 +74274,7 @@
             const remaining = Math.max(0, Number(route.stop_count) - Number(route.stop_index));
             const meta = [
                 `${route.origin} → ${route.destination}`,
-                route.fare != null ? money(route.fare, 'A') : null,
+                route.fare != null ? money(route.fare) : null,
                 remaining > 0 ? `${remaining} ${remaining === 1 ? 'stop' : 'stops'} to the terminus` : 'Terminus',
             ].filter(Boolean).join(' · ');
 
@@ -69994,7 +74755,7 @@
         const boardName = leg.board?.name || 'this stop';
         const alightName = leg.alight?.name || 'your stop';
         const meta = [
-            route.fare != null ? money(route.fare, 'A') : null,
+            route.fare != null ? money(route.fare) : null,
             route.service_start || route.service_end
                 ? `${route.service_start || '—'} – ${route.service_end || '—'}`
                 : null,
@@ -70093,7 +74854,7 @@
                     ? h('span', { class: 'bus-itinerary-status' }, svgIcon('warning'), 'Outside listed service hours')
                     : null,
             ),
-            option.fare != null ? h('span', { class: 'bus-itinerary-fare' }, money(option.fare, 'A')) : null,
+            option.fare != null ? h('span', { class: 'bus-itinerary-fare' }, money(option.fare)) : null,
             h('span', { class: 'bus-itinerary-map-hint' }, active ? 'On map' : 'Show on map'),
         );
 
@@ -70134,7 +74895,7 @@
         const timeline = details.length
             ? details.map((stop) => stop.name)
             : stops.length ? stops : [route.origin, route.destination].filter(Boolean);
-        const fare = route.fare != null ? money(route.fare, 'A') : 'Ask the conductor';
+        const fare = route.fare != null ? money(route.fare) : 'Ask the conductor';
         const hours = route.service_start || route.service_end
             ? `${route.service_start || '—'} – ${route.service_end || '—'}`
             : 'Ask the conductor';
@@ -70267,7 +75028,7 @@
                             : null,
                         hasPoint ? h('a', {
                             class: 'bus-stop-map',
-                            href: `https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}`,
+                            href: osmLink({ latitude: item.lat, longitude: item.lng }),
                             target: '_blank',
                             rel: 'noopener noreferrer',
                         }, 'Open in Maps') : null,
@@ -70457,7 +75218,7 @@
         return [
             `YBS: ${fromName} → ${toName}`,
             ...option.legs.map((leg, index) => `${index + 1}. Line ${leg.route.line_number}: board at ${leg.board.name}, get off at ${leg.alight.name} (${leg.ride_stops} stops)`),
-            option.fare != null ? `Fare: ${money(option.fare, 'A')}` : null,
+            option.fare != null ? `Fare: ${money(option.fare)}` : null,
             option.duration_min != null ? `Approx ${option.duration_min} min on the road` : null,
             option.distance_km != null ? `Approx ${option.distance_km} km` : null,
         ].filter(Boolean).join('\n');
@@ -70566,6 +75327,8 @@
         market: { label: 'Mingalarpar', icon: 'storefront' },
         delivery: { label: 'Delivery', icon: 'local_shipping' },
         cinema: { label: 'Cinema', icon: 'ticket' },
+        event: { label: 'Events', icon: 'ticket' },
+        stay: { label: 'Stays', icon: 'bed' },
     };
 
     function tripAlertMeta(alert) {
@@ -70594,6 +75357,12 @@
                 return { name: 'delivery-detail', title: 'Delivery', subtitle: 'Track your parcel', params: { id: alert.source_id } };
             case 'cinema':
                 return { name: 'cinema-mine', title: 'My tickets', subtitle: 'Cinema orders and entry codes' };
+            case 'event':
+                return alert.audience === 'provider'
+                    ? { name: 'ticket-checkin', title: 'Door check-in', subtitle: 'Scan entry codes' }
+                    : { name: 'tickets-mine', title: 'My tickets', subtitle: 'Orders and entry codes' };
+            case 'stay':
+                return { name: 'stays-mine', title: 'My stays', subtitle: 'Your reservations and receipts' };
             default:
                 return null;
         }
@@ -72156,6 +76925,767 @@
         return root;
     }
 
+    /* ------------------------------------------------------------------ *
+     * Legal — matter files, hearings and the retainer held until they close
+     * ------------------------------------------------------------------ */
+
+    function legalView(params = {}) {
+        return { name: 'legal', title: 'Legal', subtitle: 'Matters, hearings and the retainer held until they close', params };
+    }
+
+    function legalMatterView(id, extra = {}) {
+        return { name: 'legal-matter', title: 'Legal', subtitle: 'Matter file', params: { id, ...extra } };
+    }
+
+    function legalOpenMatter(id) {
+        miniGo(legalMatterView(id));
+    }
+
+    function legalKindLabel(kind, categories) {
+        const found = (categories || []).find((category) => category.slug === kind);
+
+        return found ? found.name : humanLabel(kind);
+    }
+
+    function legalUpdateIcon(kind) {
+        return { hearing: 'calendar', filing: 'file', outcome: 'check_circle' }[kind] || 'chat';
+    }
+
+    function legalFeeLabel(fee) {
+        if (!fee || !Number(fee.amount)) return 'Pro bono';
+        if (fee.paid) return 'Fee paid';
+        if (fee.refunded) return 'Retainer returned';
+        if (fee.held) return 'Retainer held';
+
+        return 'Fee agreed';
+    }
+
+    function legalMatterCard(matter, onclick) {
+        const fee = Number(matter.fee?.amount) || 0;
+        const currency = matter.fee?.currency || PRICE_CURRENCY;
+        const other = matter.side === 'lawyer' ? matter.client : matter.lawyer;
+        const updates = Number(matter.updates_count) || 0;
+
+        return svcCard({
+            thumb: svcThumb(null, 'gavel', MODULE_COLORS.legal),
+            title: matter.title,
+            subtitle: [matter.kind_label, other?.name].filter(Boolean).join(' · '),
+            price: fee > 0 ? money(fee, currency) : null,
+            priceSub: fee > 0 ? (matter.fee.paid ? 'fee paid' : (matter.fee.held ? 'retainer held' : 'fee')) : 'pro bono',
+            badges: [
+                statusPill(matter.status, matter.status_label),
+                matter.fee?.held ? pill('Escrowed', 'blue') : null,
+                matter.requires_court ? pill('Court', 'gray') : null,
+            ],
+            meta: [
+                matter.number,
+                matter.forum,
+                matter.next_hearing_at ? `Hearing ${shortDate(matter.next_hearing_at)}` : null,
+                updates ? `${updates} update${updates === 1 ? '' : 's'}` : null,
+            ],
+            onclick,
+        });
+    }
+
+    async function buildLegal(view) {
+        const params = view.params || {};
+        const root = h('div', { class: 'mini-wrap' });
+
+        let meta = null;
+        try {
+            meta = (await cachedApi('/legal/meta'))?.data || null;
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        if (!meta || meta.enabled === false) {
+            return h('div', { class: 'mini-wrap' }, miniState({
+                icon: 'gavel',
+                title: 'Legal is unavailable',
+                body: 'This service is paused right now. Please try again later.',
+            }));
+        }
+
+        const role = ['all', 'lawyer', 'client'].includes(params.role) ? params.role : 'all';
+        const statusFilter = params.status || 'active';
+        const currency = meta.currency || PRICE_CURRENCY;
+
+        const apply = (next = {}) => {
+            const merged = { ...params, ...next };
+            Object.keys(merged).forEach((key) => {
+                if (merged[key] === '' || merged[key] == null || merged[key] === false) delete merged[key];
+            });
+            mini.keepScroll = els.miniappsBody.scrollTop;
+            miniGo(legalView(merged), { replace: true });
+        };
+
+        root.append(moduleHero({
+            icon: 'gavel',
+            colors: MODULE_COLORS.legal,
+            eyebrow: 'Legal',
+            title: 'Run the matter, not the paperwork',
+            body: 'Open a case file with an approved lawyer, keep every hearing and filing in one diary, and hold the retainer in your wallet until the matter closes.',
+            actions: [
+                h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'legal-form', title: 'Open a matter', subtitle: 'Legal' }),
+                }, svgIcon('plus'), 'Open a matter'),
+                h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'hireme-professionals', title: 'Find a professional', subtitle: 'HireMe' }),
+                }, svgIcon('search'), 'Find a lawyer'),
+            ],
+        }));
+
+        const searchInput = h('input', {
+            type: 'search',
+            placeholder: 'Search a title, matter number or court',
+            value: params.q || '',
+            maxlength: '80',
+            'aria-label': 'Search your matters',
+        });
+        const searchForm = h('form', { class: 'filters lf-search' },
+            searchInput,
+            h('button', { class: 'btn btn-primary btn-inline', type: 'submit' }, svgIcon('search'), 'Search'),
+        );
+        searchForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            apply({ q: searchInput.value.trim(), before_id: null });
+        });
+
+        const roleChip = (value, label) => h('button', {
+            class: `chip-btn${role === value ? ' active' : ''}`,
+            type: 'button',
+            onclick: () => apply({ role: value, before_id: null }),
+        }, label);
+
+        const statusChip = (value, label) => h('button', {
+            class: `chip-btn${statusFilter === value ? ' active' : ''}`,
+            type: 'button',
+            onclick: () => apply({ status: value, before_id: null }),
+        }, label);
+
+        const kindSelect = selectOptions(
+            (meta.categories || []).map((category) => ({ value: category.slug, label: category.name })),
+            'All kinds of matter',
+            params.kind || '',
+        );
+        kindSelect.addEventListener('change', () => apply({ kind: kindSelect.value, before_id: null }));
+
+        root.append(h('div', { class: 'lf-filters' },
+            h('div', { class: 'lf-chip-row' },
+                roleChip('all', 'Everything'),
+                roleChip('lawyer', 'I am the lawyer'),
+                roleChip('client', 'I am the client'),
+            ),
+            h('div', { class: 'lf-chip-row' },
+                statusChip('active', 'Running'),
+                statusChip('all', 'All time'),
+                statusChip('settled', 'Settled'),
+                statusChip('judged', 'Judged'),
+            ),
+            h('div', { class: 'lf-chip-row' }, kindSelect),
+            searchForm,
+        ));
+
+        const list = h('div', { class: 'svc-list' });
+        const empty = miniState({
+            icon: 'gavel',
+            title: role === 'lawyer' ? 'No matters on your desk' : 'You have no matters here',
+            body: 'A matter opens when a client engages you on a case. Find a lawyer on HireMe and open the file.',
+            actionLabel: 'Open a matter',
+            action: () => miniGo({ name: 'legal-form', title: 'Open a matter', subtitle: 'Legal' }),
+        });
+        empty.hidden = true;
+
+        const more = h('button', { class: 'btn btn-secondary btn-inline', type: 'button', hidden: true }, 'Load more');
+        let nextBefore = null;
+        let loading = false;
+
+        const load = async (before = null) => {
+            if (loading) return;
+            loading = true;
+            more.disabled = true;
+            try {
+                const result = await api('/legal/mine', {
+                    query: {
+                        role,
+                        status: statusFilter,
+                        kind: params.kind || undefined,
+                        q: params.q || undefined,
+                        before_id: before || undefined,
+                        limit: 20,
+                    },
+                });
+                const matters = Array.isArray(result?.data) ? result.data : [];
+                matters.forEach((matter) => list.append(legalMatterCard(matter, () => legalOpenMatter(matter.id))));
+                nextBefore = result?.next_before_id || null;
+                more.hidden = !result?.has_more;
+                empty.hidden = list.children.length > 0;
+            } catch (error) {
+                if (!list.children.length) {
+                    list.append(miniState({
+                        icon: 'info',
+                        title: 'Could not load your matters',
+                        body: error.message,
+                        actionLabel: 'Retry',
+                        action: () => renderMini(),
+                    }));
+                } else {
+                    toast(error.message, 'error');
+                }
+            } finally {
+                more.disabled = false;
+                loading = false;
+            }
+        };
+
+        more.addEventListener('click', () => load(nextBefore));
+
+        await load(null);
+
+        root.append(miniSection('Matter files', h('div', {}, list, empty)), more);
+
+        root.append(h('p', { class: 'muted small' },
+            `A retainer is a ${currency} amount held by Atutu when the matter opens. It is paid to the lawyer when the matter is settled, judged or closed, and returned to the client if it is withdrawn.`));
+
+        return root;
+    }
+
+    async function buildLegalMatter(view) {
+        const id = Number(view.params?.id);
+        const root = h('div', { class: 'mini-wrap' });
+        let matter = view.params?.initial || null;
+
+        try {
+            matter = (await api(`/legal/matters/${id}`))?.matter || matter;
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        if (!matter) {
+            return h('div', { class: 'mini-wrap' }, miniState({
+                icon: 'gavel',
+                title: 'Matter not found',
+                body: 'Only the lawyer and the client can open a matter file.',
+                actionLabel: 'My matters',
+                action: () => miniBackTo(legalView()),
+            }));
+        }
+
+        const fee = Number(matter.fee?.amount) || 0;
+        const currency = matter.fee?.currency || PRICE_CURRENCY;
+
+        root.append(detailHero({
+            image: null,
+            icon: 'gavel',
+            colors: MODULE_COLORS.legal,
+            eyebrow: matter.kind_label,
+            title: matter.title,
+            subtitle: matter.number,
+            price: fee > 0 ? money(fee, currency) : null,
+            priceSub: fee > 0 ? legalFeeLabel(matter.fee) : 'pro bono',
+            badges: [
+                statusPill(matter.status, matter.status_label),
+                matter.fee?.held ? pill('Retainer held', 'blue') : null,
+                matter.fee?.paid ? pill('Fee paid', 'green') : null,
+                matter.fee?.refunded ? pill('Returned', 'gray') : null,
+                matter.requires_court ? pill('Court matter', 'gray') : null,
+            ],
+            meta: [
+                matter.forum ? h('span', {}, svgIcon('place'), ' ', matter.forum) : null,
+                matter.lawyer ? h('span', {}, svgIcon('work'), ' ', `Lawyer: ${matter.lawyer.name}`) : null,
+                matter.client ? h('span', {}, svgIcon('user'), ' ', `Client: ${matter.client.name}`) : null,
+                matter.opened_at ? h('span', {}, svgIcon('clock'), ' ', `Opened ${shortDate(matter.opened_at)}`) : null,
+            ],
+        }));
+
+        if (matter.summary) {
+            root.append(miniSection('What this matter is about', h('div', {},
+                h('p', { class: 'lf-description' }, matter.summary),
+                matter.court_case_number ? h('p', { class: 'muted small' }, `Court case number: ${matter.court_case_number}`) : null,
+            )));
+        }
+
+        const updates = Array.isArray(matter.updates) ? matter.updates : [];
+
+        if (updates.length) {
+            const diary = h('div', { class: 'lf-stack' });
+
+            updates.forEach((update) => diary.append(svcCard({
+                thumb: svcThumb(null, legalUpdateIcon(update.kind), MODULE_COLORS.legal),
+                title: humanLabel(update.kind),
+                subtitle: update.author?.name || '',
+                meta: [update.body],
+                badges: [update.hearing_at ? pill(shortDate(update.hearing_at), 'blue') : null],
+                price: null,
+                footer: update.hearing_at
+                    ? h('span', { class: 'muted small' },
+                        `${update.court || 'Court'} · ${new Date(update.hearing_at).toLocaleString()}`,
+                        update.appearance ? ` · ${humanLabel(update.appearance)}` : '')
+                    : null,
+            })));
+
+            root.append(miniSection('Case diary', diary));
+        } else {
+            root.append(miniSection('Case diary', miniState({
+                icon: 'file',
+                title: 'Nothing logged yet',
+                body: 'Notes, filings and hearings appear here as the matter runs.',
+            })));
+        }
+
+        const actions = h('div', { class: 'lf-shortcuts' });
+
+        const runAction = async (button, action, success) => {
+            button.disabled = true;
+            try {
+                await action();
+                toast(success);
+                miniGo({ ...legalMatterView(matter.id), params: { id: matter.id } }, { replace: true });
+            } catch (error) {
+                toast(error.message, 'error');
+                button.disabled = false;
+            }
+        };
+
+        if (matter.can?.log) {
+            actions.append(h('button', {
+                class: 'chip-btn',
+                type: 'button',
+                onclick: () => miniGo({ name: 'legal-update-form', title: 'Log an update', subtitle: 'Legal', params: { id: matter.id } }),
+            }, svgIcon('plus'), 'Log a note or filing'));
+        }
+
+        if (matter.can?.schedule) {
+            actions.append(h('button', {
+                class: 'chip-btn',
+                type: 'button',
+                onclick: () => miniGo({
+                    name: 'legal-update-form',
+                    title: 'Set a hearing',
+                    subtitle: 'Legal',
+                    params: { id: matter.id, kind: 'hearing' },
+                }),
+            }, svgIcon('calendar'), 'Set a hearing'));
+        }
+
+        if (matter.can?.close) {
+            actions.append(h('button', {
+                class: 'chip-btn',
+                type: 'button',
+                onclick: () => miniGo({ name: 'legal-close-form', title: 'Close the matter', subtitle: 'Legal', params: { id: matter.id } }),
+            }, svgIcon('check_circle'), 'Close with an outcome'));
+        }
+
+        if (matter.side === 'client' && !['settled', 'judged', 'withdrawn', 'closed'].includes(matter.status)) {
+            actions.append(h('button', {
+                class: 'chip-btn',
+                type: 'button',
+                onclick: (event) => {
+                    const reason = window.prompt('Why are you withdrawing this matter? Any held retainer is returned to you.', '');
+                    if (reason === null) return;
+                    runAction(event.currentTarget,
+                        () => api(`/legal/matters/${matter.id}/withdraw`, { method: 'POST', body: { reason: reason.trim() || null } }),
+                        'Matter withdrawn and the retainer returned.');
+                },
+            }, svgIcon('close'), 'Withdraw'));
+        }
+
+        if (actions.children.length) root.append(actions);
+
+        return root;
+    }
+
+    async function buildLegalForm(view) {
+        const params = view.params || {};
+        const root = h('div', { class: 'mini-wrap' });
+
+        let meta = null;
+        try {
+            meta = (await cachedApi('/legal/meta'))?.data || null;
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        const currency = meta?.currency || PRICE_CURRENCY;
+        const feeMin = Number(meta?.fee?.min) || 0;
+        const feeMax = Number(meta?.fee?.max) || 0;
+
+        const kindSelect = selectOptions(
+            (meta?.categories || []).map((category) => ({ value: category.slug, label: category.name })),
+            'What is this matter about?',
+            params.kind || '',
+        );
+        const lawyerQuery = h('input', { type: 'search', maxlength: '100', placeholder: 'Search an approved lawyer by name' });
+        const lawyerResults = h('div', { class: 'svc-list' });
+        let chosen = null;
+        let chosenLabel = h('p', { class: 'muted small' }, 'Pick the lawyer who will hold this matter.');
+
+        const paintChosen = () => {
+            lawyerResults.replaceChildren();
+
+            if (!chosen) return;
+
+            lawyerResults.append(svcCard({
+                thumb: svcThumb(chosen.user?.avatar_url, 'work', MODULE_COLORS.legal),
+                title: chosen.user?.name || 'Lawyer',
+                subtitle: chosen.headline || 'Advocate',
+                meta: [
+                    Number(chosen.rating_avg) ? `${Number(chosen.rating_avg).toFixed(1)} ★` : 'New on Atutu',
+                    chosen.experience_years ? `${chosen.experience_years} yrs at the bar` : null,
+                ],
+                badges: [pill('Chosen', 'green')],
+            }));
+        };
+
+        let searchSeq = 0;
+        const searchLawyers = async () => {
+            const term = lawyerQuery.value.trim();
+            const seq = ++searchSeq;
+            lawyerResults.replaceChildren();
+
+            if (term.length < 2) {
+                chosen = null;
+                paintChosen();
+
+                return;
+            }
+
+            lawyerResults.append(h('p', { class: 'muted small' }, 'Searching…'));
+
+            try {
+                const result = await api('/hire/professionals', {
+                    query: { profession: 'lawyer', q: term, limit: 10 },
+                });
+                if (seq !== searchSeq) return;
+
+                const items = Array.isArray(result?.data) ? result.data : [];
+
+                lawyerResults.replaceChildren();
+
+                if (!items.length) {
+                    lawyerResults.append(h('p', { class: 'muted small' }, 'No approved lawyer matches that name. Try another spelling, or browse all lawyers on HireMe.'));
+
+                    return;
+                }
+
+                items.forEach((profile) => lawyerResults.append(svcCard({
+                    thumb: svcThumb(profile.user?.avatar_url, 'work', MODULE_COLORS.legal),
+                    title: profile.user?.name || 'Lawyer',
+                    subtitle: profile.headline || 'Advocate',
+                    meta: [
+                        Number(profile.rating_avg) ? `${Number(profile.rating_avg).toFixed(1)} ★` : 'New on Atutu',
+                        profile.base_address || null,
+                    ],
+                    onclick: () => {
+                        chosen = profile;
+                        lawyerQuery.value = profile.user?.name || '';
+                        paintChosen();
+                    },
+                })));
+            } catch (error) {
+                if (seq !== searchSeq) return;
+                lawyerResults.replaceChildren(h('p', { class: 'muted small' }, error.message));
+            }
+        };
+
+        let searchTimer = null;
+        lawyerQuery.addEventListener('input', () => {
+            window.clearTimeout(searchTimer);
+            searchTimer = window.setTimeout(searchLawyers, 320);
+        });
+
+        const title = h('input', { type: 'text', maxlength: '160', required: true, placeholder: 'e.g. Lease dispute over a shop on 37th Street' });
+        const summary = h('textarea', { rows: '5', maxlength: '4000', placeholder: 'What happened, who is involved and what you want to achieve.' });
+        const forum = h('input', { type: 'text', maxlength: '160', placeholder: 'Court, township board or arbitration panel' });
+        const fee = h('input', {
+            type: 'number',
+            min: '0',
+            step: '500',
+            inputmode: 'numeric',
+            placeholder: feeMin ? String(feeMin) : '0',
+        });
+        const feeHelp = h('p', { class: 'muted small' });
+
+        const paintFeeHelp = () => {
+            const amount = Number(fee.value || 0);
+            feeHelp.textContent = amount <= 0
+                ? 'Leave 0 for a pro bono matter — nothing is held from your wallet.'
+                : (feeMin && feeMax
+                    ? `${money(amount, currency)} is held by Atutu when the matter opens and paid to the lawyer only when it closes. Agreed fees are between ${money(feeMin, currency)} and ${money(feeMax, currency)}.`
+                    : `${money(amount, currency)} is held by Atutu when the matter opens and paid to the lawyer only when it closes.`);
+        };
+        fee.addEventListener('input', paintFeeHelp);
+
+        const errorNode = formErrorNode();
+        const submit = h('button', { class: 'btn btn-primary btn-inline', type: 'submit' }, 'Open the matter');
+
+        const form = h('form', { class: 'lf-form' },
+            miniField('Kind of matter', kindSelect),
+            miniField('Lawyer', h('div', {}, lawyerQuery, lawyerResults, chosenLabel)),
+            miniField('Title', title),
+            miniField('What is this about?', summary),
+            miniField('Where is it heard', forum),
+            miniField(`Agreed retainer (${currency})`, fee),
+            feeHelp,
+            errorNode,
+            submit,
+        );
+
+        paintFeeHelp();
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            errorNode.textContent = '';
+
+            if (!chosen?.user?.id) {
+                errorNode.textContent = 'Search for the lawyer and choose them from the list.';
+                return;
+            }
+
+            if (!kindSelect.value || !title.value.trim()) {
+                errorNode.textContent = 'Choose the kind of matter and give it a title.';
+                return;
+            }
+
+            submit.disabled = true;
+            try {
+                const result = await api('/legal/matters', {
+                    method: 'POST',
+                    body: {
+                        lawyer_id: chosen.user.id,
+                        kind: kindSelect.value,
+                        title: title.value.trim(),
+                        summary: summary.value.trim() || null,
+                        forum: forum.value.trim() || null,
+                        fee: Number(fee.value || 0),
+                    },
+                });
+                const saved = result?.matter || null;
+                toast(Number(fee.value || 0) > 0 ? 'Matter opened. The retainer is held in your wallet.' : 'Matter opened.');
+                miniGo(legalMatterView(saved?.id || 0, { initial: saved }), { replace: true });
+            } catch (error) {
+                errorNode.textContent = error.message;
+                submit.disabled = false;
+            }
+        });
+
+        root.append(moduleHero({
+            icon: 'plus',
+            colors: MODULE_COLORS.legal,
+            eyebrow: 'Legal',
+            title: 'Open a matter file',
+            body: 'A matter is private between you and your lawyer. Describe the case once, and every hearing, filing and outcome is kept against it.',
+        }));
+        root.append(form);
+
+        return root;
+    }
+
+    async function buildLegalUpdateForm(view) {
+        const params = view.params || {};
+        const root = h('div', { class: 'mini-wrap' });
+        let matter = params.matter || null;
+
+        try {
+            if (!matter) matter = (await api(`/legal/matters/${params.id}`))?.matter || null;
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        if (!matter) {
+            return h('div', { class: 'mini-wrap' }, miniState({
+                icon: 'gavel',
+                title: 'Matter not found',
+                body: 'This matter may have been closed or removed.',
+                actionLabel: 'My matters',
+                action: () => miniBackTo(legalView()),
+            }));
+        }
+
+        const isLawyer = matter.side === 'lawyer';
+        const kinds = isLawyer
+            ? [{ value: 'note', label: 'A note on the file' }, { value: 'filing', label: 'A document filed' }, { value: 'hearing', label: 'A hearing' }]
+            : [{ value: 'note', label: 'A note for the lawyer' }];
+
+        const kindSelect = selectOptions(kinds, 'What are you logging?', params.kind || 'note');
+        const body = h('textarea', { rows: '5', maxlength: '4000', required: true, placeholder: 'What happened, what was filed or what the court said.' });
+        const court = h('input', { type: 'text', maxlength: '160', placeholder: 'Court or bench' });
+        const caseNumber = h('input', { type: 'text', maxlength: '80', placeholder: 'Court case number, if you have one' });
+        const hearingAt = h('input', { type: 'datetime-local' });
+        const appearance = selectOptions(
+            [{ value: 'in_person', label: 'In person' }, { value: 'written', label: 'Written submission' }],
+            'How will you appear?',
+            'in_person',
+        );
+        const courtField = miniField('Court', court);
+        const caseField = miniField('Case number', caseNumber);
+        const hearingFields = h('div', {}, miniField('Hearing date and time', hearingAt), miniField('Appearance', appearance));
+        const errorNode = formErrorNode();
+        const submit = h('button', { class: 'btn btn-primary btn-inline', type: 'submit' }, svgIcon('send'), 'Add to the diary');
+
+        const paint = () => {
+            const kind = kindSelect.value;
+            courtField.hidden = kind === 'note';
+            caseField.hidden = kind !== 'filing';
+            hearingFields.hidden = kind !== 'hearing';
+            body.placeholder = kind === 'hearing'
+                ? 'Anything the bench asked to be prepared before this date.'
+                : (kind === 'filing' ? 'Name the document and who received it.' : 'What happened, what was filed or what the court said.');
+        };
+        kindSelect.addEventListener('change', paint);
+        paint();
+
+        const form = h('form', { class: 'lf-form' },
+            h('div', { class: 'lf-note' }, svgIcon('info'), h('span', {}, `${matter.title} · ${matter.number}`)),
+            miniField('Entry', kindSelect),
+            miniField('Details', body),
+            courtField,
+            caseField,
+            hearingFields,
+            errorNode,
+            submit,
+        );
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            errorNode.textContent = '';
+
+            const kind = kindSelect.value;
+
+            if (!body.value.trim()) {
+                errorNode.textContent = 'Write what happened.';
+                return;
+            }
+
+            if (kind === 'hearing' && !hearingAt.value) {
+                errorNode.textContent = 'A hearing needs a date and time.';
+                return;
+            }
+
+            submit.disabled = true;
+            try {
+                const result = await api(`/legal/matters/${matter.id}/updates`, {
+                    method: 'POST',
+                    body: {
+                        kind,
+                        body: body.value.trim(),
+                        court: court.value.trim() || null,
+                        court_case_number: caseNumber.value.trim() || null,
+                        hearing_at: kind === 'hearing' ? hearingAt.value : null,
+                        appearance: kind === 'hearing' ? appearance.value : null,
+                    },
+                });
+                toast(kind === 'hearing' ? 'Hearing added to the diary.' : 'Logged on the matter.');
+                miniGo(legalMatterView(result?.matter?.id || matter.id, { initial: result?.matter }), { replace: true });
+            } catch (error) {
+                errorNode.textContent = error.message;
+                submit.disabled = false;
+            }
+        });
+
+        root.append(moduleHero({
+            icon: 'file',
+            colors: MODULE_COLORS.legal,
+            eyebrow: 'Legal',
+            title: 'Log it on the file',
+            body: 'The diary is the record. Keep dates, document names and what the bench actually said.',
+        }));
+        root.append(form);
+
+        return root;
+    }
+
+    async function buildLegalCloseForm(view) {
+        const params = view.params || {};
+        const root = h('div', { class: 'mini-wrap' });
+        let matter = params.matter || null;
+
+        try {
+            if (!matter) matter = (await api(`/legal/matters/${params.id}`))?.matter || null;
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        if (!matter) {
+            return h('div', { class: 'mini-wrap' }, miniState({
+                icon: 'gavel',
+                title: 'Matter not found',
+                body: 'This matter may already be closed.',
+                actionLabel: 'My matters',
+                action: () => miniBackTo(legalView()),
+            }));
+        }
+
+        if (!matter.can?.close) {
+            return h('div', { class: 'mini-wrap' }, miniState({
+                icon: 'info',
+                title: 'You cannot close this matter',
+                body: 'Only the lawyer on the file can record how it ended.',
+                actionLabel: 'Back to matter',
+                action: () => miniBackTo(legalMatterView(matter.id)),
+            }));
+        }
+
+        const currency = matter.fee?.currency || PRICE_CURRENCY;
+        const statusSelect = selectOptions(
+            [{ value: 'settled', label: 'Settled between the parties' }, { value: 'judged', label: 'Judged by the court' }, { value: 'closed', label: 'Closed for another reason' }],
+            'How did it end?',
+            'settled',
+        );
+        const outcome = h('textarea', { rows: '5', maxlength: '4000', required: true, placeholder: 'The order, the settlement terms or why the file is closed.' });
+        const errorNode = formErrorNode();
+        const submit = h('button', { class: 'btn btn-primary btn-inline', type: 'submit' }, 'Close the matter');
+
+        const form = h('form', { class: 'lf-form' },
+            h('div', { class: 'lf-note' }, svgIcon('info'), h('span', {},
+                Number(matter.fee?.amount) > 0
+                    ? `Closing this matter releases the ${money(Number(matter.fee.amount), currency)} retainer to you. This cannot be undone.`
+                    : 'This matter holds no retainer, so closing it only records the outcome.')),
+            miniField('Outcome', statusSelect),
+            miniField('What was decided', outcome),
+            errorNode,
+            submit,
+        );
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            errorNode.textContent = '';
+
+            if (!outcome.value.trim()) {
+                errorNode.textContent = 'Record what was decided.';
+                return;
+            }
+
+            submit.disabled = true;
+            try {
+                const result = await api(`/legal/matters/${matter.id}/close`, {
+                    method: 'POST',
+                    body: { status: statusSelect.value, outcome: outcome.value.trim() },
+                });
+                toast('Matter closed' + (result?.matter?.fee?.paid ? ' and the retainer paid.' : '.'));
+                miniGo(legalMatterView(result?.matter?.id || matter.id, { initial: result?.matter }), { replace: true });
+            } catch (error) {
+                errorNode.textContent = error.message;
+                submit.disabled = false;
+            }
+        });
+
+        root.append(moduleHero({
+            icon: 'check_circle',
+            colors: MODULE_COLORS.legal,
+            eyebrow: 'Legal',
+            title: `Close ${matter.number}`,
+            body: 'Write the outcome the way it would appear in the record. The client is notified and the file is sealed.',
+        }));
+        root.append(form);
+
+        return root;
+    }
+
     async function buildBusPlan(view) {
         const fromTerm = String(view.params?.from || '').trim();
         const toTerm = String(view.params?.to || '').trim();
@@ -72512,7 +78042,7 @@
 
     function publicServiceMapUrl(office) {
         if (office?.latitude == null || office?.longitude == null) return null;
-        return `https://www.google.com/maps/search/?api=1&query=${office.latitude},${office.longitude}`;
+        return osmLink({ latitude: office.latitude, longitude: office.longitude });
     }
 
     function publicServiceShareText(service) {
@@ -73042,6 +78572,13 @@
             setTimeout(() => (signupMode ? els.signupName : els.emailInput).focus(), 30);
         });
 
+        if (els.loginLink) els.loginLink.addEventListener('click', (event) => {
+            event.preventDefault();
+            showAuth('phone');
+            setSignupMode(false);
+            setTimeout(() => els.phoneInput.focus(), 30);
+        });
+
         $$('#demo-accounts .chip').forEach((chip) => {
             chip.addEventListener('click', () => {
                 els.phoneInput.value = chip.dataset.phone;
@@ -73085,6 +78622,7 @@
         els.notifBtn.addEventListener('click', toggleNotificationPanel);
         els.notifClose.addEventListener('click', closeNotificationPanel);
         els.notifReadAll.addEventListener('click', markAllNotificationsRead);
+        if (els.notifAlerts) els.notifAlerts.addEventListener('click', enableBrowserAlerts);
         els.newChatBtn.addEventListener('click', openNewChat);
         els.emptyNewChat.addEventListener('click', openNewChat);
         els.myAvatarBtn.addEventListener('click', openPanel);
@@ -73188,6 +78726,8 @@
             updateAccountTypeHint(els.profileForm.elements.account_type, els.profileAccountTypeHint);
         });
         els.privacySave.addEventListener('click', savePrivacy);
+        els.ringtoneStyle.addEventListener('change', previewRingtone);
+        els.ringtonePreview.addEventListener('click', previewRingtone);
         els.myMomentsBtn.addEventListener('click', () => {
             closePanel();
             openMomentUser(state.me);
@@ -73205,6 +78745,18 @@
             if (els.profilePanel.classList.contains('open')) closePanel();
         });
 
+        if (els.cameraEntry) {
+            els.cameraEntry.addEventListener('click', () => {
+                // A second tap leaves the camera rather than stacking another copy
+                // of it, which is what the lit icon has been promising.
+                if (!els.miniappsPane.hidden && mini.stage === 'camera'
+                    && mini.stack[mini.stack.length - 1]?.name === 'atutu-camera') {
+                    closeMiniApps();
+                    return;
+                }
+                openAtutuCamera();
+            });
+        }
         els.miniappsEntry.addEventListener('click', () => {
             if (els.miniappsPane.hidden) {
                 openMiniApps();
@@ -73287,6 +78839,9 @@
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState !== 'visible' || !state.token) return;
             if (state.realtime) state.realtime.connect();
+            // The fallback poll pauses on a hidden tab, so a call that started while
+            // the app was in the background has to be picked up on return.
+            resumeIncomingCall();
             if (state.activeId) {
                 refreshThread(state.activeId);
                 markRead(state.activeId);
@@ -73329,6 +78884,7 @@
         els.authSwitch = $('#auth-switch');
         els.authSwitchText = $('#auth-switch-text');
         els.signupToggle = $('#signup-toggle');
+        els.loginLink = $('#auth-login-link');
         els.authMode = $('#auth-mode');
         els.demoAccounts = $('#demo-accounts');
         els.phoneInput = $('#phone-input');
@@ -73379,6 +78935,7 @@
         els.notifBody = $('#notif-body');
         els.notifClose = $('#notif-close');
         els.notifReadAll = $('#notif-read-all');
+        els.notifAlerts = $('#notif-alerts');
         els.notifFilters = $('#notif-filters');
         els.offlineBanner = $('#offline-banner');
 
@@ -73415,6 +78972,8 @@
         els.profileSave = $('#profile-save');
         els.messagePrivacy = $('#message-privacy');
         els.callPrivacy = $('#call-privacy');
+        els.ringtoneStyle = $('#ringtone-style');
+        els.ringtonePreview = $('#ringtone-preview');
         els.lastSeenVisibility = $('#last-seen-visibility');
         els.photoVisibility = $('#photo-visibility');
         els.momentsVisibility = $('#moments-visibility');
@@ -73459,6 +79018,7 @@
         els.miniappsPane = $('#miniapps-pane');
         els.sidebarAd = $('#sidebar-ad');
         els.miniappsEntry = $('#miniapps-entry');
+        els.cameraEntry = $('#camera-entry');
         els.suiteEntry = $('#suite-entry');
         els.momentsEntry = $('#moments-entry');
         els.momentsBadge = $('#moments-badge');
@@ -76642,6 +82202,9 @@
         tour: { label: 'Tour', icon: 'place', colors: MODULE_COLORS.tours },
         wellness: { label: 'Wellness', icon: 'sparkles', colors: MODULE_COLORS.wellness },
         artist: { label: 'Artist', icon: 'mic', colors: MODULE_COLORS.music },
+        price: { label: 'Price', icon: 'tag', colors: MODULE_COLORS.prices },
+        word: { label: 'Word', icon: 'menu_book', colors: MODULE_COLORS.dictionary },
+        bus_route: { label: 'Bus line', icon: 'bus', colors: MODULE_COLORS.busGuide },
     };
 
     function incomeHomeView() {
@@ -76664,7 +82227,7 @@
         miniGo({
             name: 'discover',
             title: 'Search everything',
-            subtitle: 'Jobs, people, shops, courses, stays and creators',
+            subtitle: 'Jobs, prices, bus lines, words, shops, courses and creators',
             params: { q: String(q || '').trim() },
         });
     }
@@ -78293,6 +83856,18 @@
             case 'artist':
                 miniGo({ name: 'music-artist', title: item.title, subtitle: meta.label, params: { id: item.id } });
                 break;
+            case 'price':
+                miniGo(priceDetailView({ id: item.id, slug: item.slug, name: item.title, image_url: item.image_url }));
+                break;
+            case 'word':
+                // No initial payload: the entry screen fetches the full record
+                // (definition, neighbours, audio) by id instead of rendering a
+                // partial search hit as if it were the whole word.
+                miniGo({ name: 'dictionary-entry', title: item.title, subtitle: item.subtitle || '', params: { id: item.id } });
+                break;
+            case 'bus_route':
+                miniGo({ name: 'bus-route', title: item.title, subtitle: item.subtitle || '', params: { id: item.id } });
+                break;
             case 'event':
             case 'stay':
             case 'tour':
@@ -78332,7 +83907,7 @@
         const root = h('div', { class: 'mini-wrap discover' });
         const input = h('input', {
             type: 'search',
-            placeholder: 'Search jobs, people, shops, courses, stays…',
+            placeholder: 'Search jobs, prices, bus lines, words, shops, stays…',
             value: st.q,
             'aria-label': 'Search everything on Atutu',
         });
@@ -78359,7 +83934,7 @@
                 h('div', { class: 'discover-idle' },
                     h('span', { class: 'discover-idle-icon' }, svgIcon('search')),
                     h('strong', {}, 'Search the whole Atutu ecosystem'),
-                    h('p', { class: 'muted small' }, 'One search reaches jobs, crews, professionals, businesses, products, marketplace listings, courses, events, stays, tours, wellness venues and artists.'),
+                    h('p', { class: 'muted small' }, 'One search reaches jobs, crews, professionals, businesses, products, listings, market prices, courses, dictionary words, events, stays, tours, bus lines, wellness venues and artists.'),
                 ),
                 miniSection('Try searching for',
                     h('div', { class: 'chip-row discover-suggestions' },
@@ -78498,6 +84073,7 @@
         attachShellVoiceSearch();
         hydrateIcons();
         bindEvents();
+        primeRingerAudio();
         registerServiceWorker();
         setupInstallPrompt();
         initAnalytics().catch(() => {});
@@ -78510,6 +84086,14 @@
             onState: setConnectionState,
         });
         setConnectionState('off');
+
+        // Wi-Fi to mobile data leaves the old socket half-dead; a fresh handshake is
+        // cheaper than waiting out the heartbeat timeout before calls ring again.
+        window.addEventListener('online', () => {
+            if (!state.token || !state.realtime) return;
+            state.realtime.disconnect();
+            state.realtime.connect();
+        });
 
         if (!state.token) {
             showAuth('phone');

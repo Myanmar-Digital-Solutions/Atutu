@@ -6,14 +6,21 @@ use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\BankAccount;
 use App\Modules\Accounting\Models\BankRule;
 use App\Modules\Accounting\Models\BankTransaction;
+use App\Modules\Accounting\Models\Budget;
+use App\Modules\Accounting\Models\BudgetLine;
 use App\Modules\Accounting\Models\Document;
+use App\Modules\Accounting\Models\DocumentEvent;
 use App\Modules\Accounting\Models\DocumentItem;
+use App\Modules\Accounting\Models\DocumentTemplate;
+use App\Modules\Accounting\Models\Item;
 use App\Modules\Accounting\Models\Journal;
 use App\Modules\Accounting\Models\JournalLine;
 use App\Modules\Accounting\Models\Party;
 use App\Modules\Accounting\Models\Payment;
 use App\Modules\Accounting\Models\PortalLink;
+use App\Modules\Accounting\Models\PriceList;
 use App\Modules\Accounting\Models\RecurringRule;
+use App\Modules\Accounting\Models\StockMove;
 use App\Modules\Accounting\Models\TaxRate;
 use App\Modules\Suite\Models\SuiteWorkspace;
 
@@ -102,6 +109,19 @@ final class BooksPayload
             'expected_on' => $document->expected_on?->toDateString(),
             'reference' => $document->reference,
             'currency' => $document->currency,
+            'paid_account_id' => $document->paid_account_id === null ? null : (int) $document->paid_account_id,
+            'paid_account' => $document->relationLoaded('paidAccount') ? $document->paidAccount?->name : null,
+            // What the money bought, said as the accounts the lines landed in.
+            'categories' => $document->relationLoaded('items')
+                ? $document->items
+                    ->map(static fn (DocumentItem $item): ?string => $item->relationLoaded('expenseAccount')
+                        ? $item->expenseAccount?->name
+                        : null)
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->all()
+                : [],
             'subtotal' => (int) $document->subtotal,
             'discount' => (int) $document->discount,
             'tax_total' => (int) $document->tax_total,
@@ -114,9 +134,147 @@ final class BooksPayload
             'converted_from_document_id' => $document->converted_from_document_id === null ? null : (int) $document->converted_from_document_id,
             'converted_document_id' => $document->converted_document_id === null ? null : (int) $document->converted_document_id,
             'is_overdue' => $document->isOverdue(),
+            // The words and the chasing: what the document was sent in, when it
+            // last went out, and how many times it has been asked for since.
+            'kind_label' => $document->kindLabel(),
+            'status_label' => $document->statusLabel(),
+            'template_id' => $document->template_id === null ? null : (int) $document->template_id,
+            'price_list_id' => $document->price_list_id === null ? null : (int) $document->price_list_id,
+            'price_list_name' => $document->relationLoaded('priceList') ? $document->priceList?->name : null,
+            'template_name' => $document->relationLoaded('template') ? $document->template?->name : null,
+            'mailed_at' => $document->mailed_at?->toIso8601String(),
+            'reminded_at' => $document->reminded_at?->toIso8601String(),
+            'reminder_count' => (int) $document->reminder_count,
             'items' => $document->relationLoaded('items')
                 ? $document->items->map(static fn (DocumentItem $item): array => self::item($item))->all()
                 : [],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function documentTemplate(DocumentTemplate $template): array
+    {
+        return [
+            'id' => (int) $template->id,
+            'name' => $template->name,
+            'kind' => $template->kind,
+            'subject' => $template->subject,
+            'greeting' => $template->greeting,
+            'body' => $template->body,
+            'terms' => $template->terms,
+            'footer' => $template->footer,
+            'layout' => $template->layout,
+            'paper_size' => $template->paper_size,
+            'is_default' => (bool) $template->is_default,
+            'is_active' => (bool) $template->is_active,
+            'reminder_subject' => $template->reminder_subject,
+            'reminder_body' => $template->reminder_body,
+            'remind_before' => (int) $template->remind_before,
+            'remind_every' => (int) $template->remind_every,
+            'reminders_max' => (int) $template->reminders_max,
+            'documents_count' => $template->relationLoaded('documents') ? $template->documents->count() : null,
+        ];
+    }
+
+    /**
+     * One entry in the story of a document: issued, sent, chased, printed, paid.
+     *
+     * @return array<string, mixed>
+     */
+    public static function documentEvent(DocumentEvent $event): array
+    {
+        return [
+            'id' => (int) $event->id,
+            'kind' => $event->kind,
+            'channel' => $event->channel,
+            'to' => $event->to,
+            'subject' => $event->subject,
+            'body' => $event->body,
+            'status' => $event->status,
+            'error' => $event->error,
+            'template_id' => $event->template_id === null ? null : (int) $event->template_id,
+            'sent_at' => $event->sent_at?->toIso8601String(),
+            'created_at' => $event->created_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function catalogItem(Item $item): array
+    {
+        return [
+            'id' => (int) $item->id,
+            'item_id' => $item->item_id === null ? null : (int) $item->item_id,
+            'master_name' => $item->relationLoaded('master') ? $item->master?->name : null,
+            'code' => $item->code,
+            'name' => $item->name,
+            'kind' => $item->kind,
+            'unit' => $item->unit,
+            'income_account_id' => $item->income_account_id === null ? null : (int) $item->income_account_id,
+            'income_account' => $item->incomeAccount?->name,
+            'purchase_account_id' => $item->purchase_account_id === null ? null : (int) $item->purchase_account_id,
+            'purchase_account' => $item->purchaseAccount?->name,
+            'tax_rate_id' => $item->tax_rate_id === null ? null : (int) $item->tax_rate_id,
+            'tax_label' => $item->taxRate?->name,
+            'sales_price' => (int) $item->sales_price,
+            'purchase_price' => (int) $item->purchase_price,
+            'track_stock' => (bool) $item->track_stock,
+            'reorder_point' => round((float) $item->reorder_point, 3),
+            'description' => $item->description,
+            'is_active' => (bool) $item->is_active,
+            'lines_used' => isset($item->lines_count) ? (int) $item->lines_count : null,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function stockMove(StockMove $move): array
+    {
+        return [
+            'id' => (int) $move->id,
+            'item_id' => (int) $move->accounting_item_id,
+            'quantity' => round((float) $move->quantity, 3),
+            'direction' => (float) $move->quantity > 0 ? 'in' : 'out',
+            'source' => $move->source,
+            'source_label' => $move->sourceLabel(),
+            'on' => $move->occurred_on?->toDateString(),
+            'reason' => $move->reason,
+            'document_id' => $move->document_id === null ? null : (int) $move->document_id,
+            'document_number' => $move->document?->number,
+            'document_kind' => $move->document?->kind,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function priceList(PriceList $priceList): array
+    {
+        return [
+            'id' => (int) $priceList->id,
+            'name' => $priceList->name,
+            'currency' => $priceList->currency,
+            'party_id' => $priceList->party_id === null ? null : (int) $priceList->party_id,
+            'party' => $priceList->party === null ? null : self::partyBrief($priceList->party),
+            'starts_at' => $priceList->starts_at?->toDateString(),
+            'ends_at' => $priceList->ends_at?->toDateString(),
+            'status' => $priceList->status,
+            'items' => $priceList->items->map(static fn ($line): array => [
+                'id' => (int) $line->id,
+                'item_id' => (int) $line->item_id,
+                'item' => $line->item === null ? null : [
+                    'id' => (int) $line->item->id,
+                    'code' => $line->item->code,
+                    'name' => $line->item->name,
+                    'unit' => $line->item->unit,
+                ],
+                'unit_amount' => (int) $line->unit_amount,
+                'min_quantity' => (int) $line->min_quantity,
+            ])->all(),
         ];
     }
 
@@ -128,6 +286,7 @@ final class BooksPayload
         return [
             'id' => (int) $item->id,
             'item_id' => $item->item_id === null ? null : (int) $item->item_id,
+            'accounting_item_id' => $item->accounting_item_id === null ? null : (int) $item->accounting_item_id,
             'line_no' => (int) $item->line_no,
             'description' => $item->description,
             'unit' => $item->unit,
@@ -137,6 +296,10 @@ final class BooksPayload
             'unit_price' => (int) $item->unit_price,
             'tax_rate_id' => $item->tax_rate_id === null ? null : (int) $item->tax_rate_id,
             'expense_account_id' => $item->expense_account_id === null ? null : (int) $item->expense_account_id,
+            'income_account_id' => $item->income_account_id === null ? null : (int) $item->income_account_id,
+            'expense_account' => $item->relationLoaded('expenseAccount') ? $item->expenseAccount?->name : null,
+            'income_account' => $item->relationLoaded('incomeAccount') ? $item->incomeAccount?->name : null,
+            'catalog_item' => $item->relationLoaded('catalogItem') ? $item->catalogItem?->name : null,
             'tax_amount' => (int) $item->tax_amount,
             'line_total' => (int) $item->line_total,
         ];
@@ -206,6 +369,40 @@ final class BooksPayload
                     'memo' => $line->memo,
                 ])->values()->all()
                 : [],
+        ];
+    }
+
+    /**
+     * A plan on its own, without what the ledger did. The figures beside the plan
+     * come from the variance report, which is the only place the two are allowed
+     * to meet.
+     *
+     * @return array<string, mixed>
+     */
+    public static function budget(Budget $budget): array
+    {
+        return [
+            'id' => (int) $budget->id,
+            'account_id' => (int) $budget->account_id,
+            'code' => $budget->account?->code,
+            'name' => $budget->account?->name,
+            'type' => $budget->account?->type,
+            'period_start' => $budget->period_start?->toDateString(),
+            'period_end' => $budget->period_end?->toDateString(),
+            'amount' => (int) $budget->amount,
+            // Whether the months were written out or only divided up: a desk that
+            // says "12,000 a month" when the workspace never typed twelve numbers
+            // is describing an average, not a plan.
+            'is_split' => $budget->lines->isNotEmpty(),
+            'lines' => $budget->lines
+                ->sortBy('month')
+                ->map(static fn (BudgetLine $line): array => [
+                    'month' => $line->month?->toDateString(),
+                    'amount' => (int) $line->amount,
+                ])
+                ->values()
+                ->all(),
+            'notes' => $budget->notes,
         ];
     }
 
@@ -345,6 +542,10 @@ final class BooksPayload
             'id' => (int) $party->id,
             'name' => $party->name,
             'kind' => $party->kind,
+            // The address belongs on the brief: a document that shows a contact
+            // has to be able to say where its post would go, or the send screen
+            // opens asking for something the book already knows.
+            'email' => $party->email,
         ];
     }
 }

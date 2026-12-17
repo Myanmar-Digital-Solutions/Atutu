@@ -21,35 +21,35 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('accounting_parties')) {
+        if (! Schema::connection('business')->hasTable('accounting_parties')) {
             return;
         }
 
-        if (! Schema::hasColumn('accounting_parties', 'email_index')) {
-            Schema::table('accounting_parties', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasColumn('accounting_parties', 'email_index')) {
+            Schema::connection('business')->table('accounting_parties', function (Blueprint $table): void {
                 $table->string('email_index', 64)->nullable()->after('email');
             });
         }
 
         $this->indexExistingRows();
 
-        Schema::table('accounting_parties', function (Blueprint $table): void {
+        Schema::connection('business')->table('accounting_parties', function (Blueprint $table): void {
             $table->index(['workspace_id', 'email_index'], 'accounting_parties_workspace_email_index_index');
         });
     }
 
     public function down(): void
     {
-        if (! Schema::hasTable('accounting_parties')) {
+        if (! Schema::connection('business')->hasTable('accounting_parties')) {
             return;
         }
 
-        Schema::table('accounting_parties', function (Blueprint $table): void {
+        Schema::connection('business')->table('accounting_parties', function (Blueprint $table): void {
             $table->dropIndex('accounting_parties_workspace_email_index_index');
         });
 
-        if (Schema::hasColumn('accounting_parties', 'email_index')) {
-            Schema::table('accounting_parties', function (Blueprint $table): void {
+        if (Schema::connection('business')->hasColumn('accounting_parties', 'email_index')) {
+            Schema::connection('business')->table('accounting_parties', function (Blueprint $table): void {
                 $table->dropColumn('email_index');
             });
         }
@@ -61,7 +61,7 @@ return new class extends Migration
      */
     private function indexExistingRows(): void
     {
-        DB::table('accounting_parties')->orderBy('id')->chunkById(100, function ($rows): void {
+        DB::connection('business')->table('accounting_parties')->orderBy('id')->chunkById(100, function ($rows): void {
             foreach ($rows as $row) {
                 if ($row->email_index !== null) {
                     continue;
@@ -73,7 +73,7 @@ return new class extends Migration
                     continue;
                 }
 
-                DB::table('accounting_parties')->where('id', $row->id)->update(['email_index' => $index]);
+                DB::connection('business')->table('accounting_parties')->where('id', $row->id)->update(['email_index' => $index]);
             }
         });
     }

@@ -19,10 +19,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('suite_sequences')) {
-            Schema::create('suite_sequences', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('suite_sequences')) {
+            Schema::connection('business')->create('suite_sequences', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('key', 80);
                 $table->unsignedBigInteger('current')->default(0);
                 $table->timestamps();
@@ -34,6 +34,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('suite_sequences');
+        Schema::connection('business')->dropIfExists('suite_sequences');
     }
 };

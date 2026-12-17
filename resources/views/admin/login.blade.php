@@ -6,6 +6,7 @@
     <title>Sign in · {{ config('app.name') }} Admin</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet">
+    <script src="{{ asset('admin-theme.js') }}?v={{ filemtime(public_path('admin-theme.js')) }}"></script>
     <link rel="stylesheet" href="{{ asset('admin.css') }}">
 </head>
 <body class="login-body">
@@ -48,8 +49,6 @@
 
         <button class="btn btn-primary btn-block" type="submit">Sign in</button>
     </form>
-
-    <p class="login-foot">Create an administrator with <code>php artisan admin:create email@example.com</code>.</p>
 </main>
 </body>
 </html>

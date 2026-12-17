@@ -26,7 +26,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -145,7 +144,7 @@ class AdminShopController extends Controller
             ->when($sort === 'price', fn (Builder $q) => $q->orderByDesc('price'))
             ->when($sort === 'stock', fn (Builder $q) => $q->orderBy('stock_quantity'))
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $categories = ShopCategory::query()
@@ -305,7 +304,7 @@ class AdminShopController extends Controller
             ]);
         }
 
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         return back()->with('status', ucfirst($validated['action']).' applied to '.$products->count().' product(s).');
     }
@@ -461,7 +460,7 @@ class AdminShopController extends Controller
         $this->storeDigitalFile($request, $product, $storage);
         $this->storeImage($request, $product, $images);
         $this->syncRoyaltyCredits($request, $product, $royalties);
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('admin.product_created', $request->user(), $product, [
             'name' => $product->name,
@@ -557,7 +556,7 @@ class AdminShopController extends Controller
         $this->storeDigitalFile($request, $product, $storage);
         $this->storeImage($request, $product, $images);
         $this->syncRoyaltyCredits($request, $product, $royalties);
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('admin.product_updated', $request->user(), $product, [
             'name' => $product->name,
@@ -572,7 +571,7 @@ class AdminShopController extends Controller
     public function destroy(Request $request, Product $product, AuditLogger $audit): RedirectResponse
     {
         $product->delete();
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('admin.product_deleted', $request->user(), $product, [
             'name' => $product->name,
@@ -584,7 +583,7 @@ class AdminShopController extends Controller
     public function toggleActive(Request $request, Product $product, AuditLogger $audit): RedirectResponse
     {
         $product->forceFill(['is_active' => ! $product->is_active])->save();
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('admin.product_updated', $request->user(), $product, [
             'is_active' => $product->is_active,
@@ -601,7 +600,7 @@ class AdminShopController extends Controller
         ]);
 
         $product->forceFill(['stock_quantity' => (int) $validated['stock_quantity']])->save();
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('admin.product_updated', $request->user(), $product, [
             'stock_quantity' => $product->stock_quantity,
@@ -618,7 +617,7 @@ class AdminShopController extends Controller
         ]);
 
         $product->forceFill(['price' => (int) $validated['price']])->save();
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('admin.product_updated', $request->user(), $product, [
             'price' => $product->price,
@@ -647,7 +646,7 @@ class AdminShopController extends Controller
         $copy->is_active = false;
         $copy->save();
 
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('admin.product_created', $request->user(), $copy, [
             'name' => $copy->name,
@@ -693,7 +692,7 @@ class AdminShopController extends Controller
             'position' => (int) ($validated['position'] ?? 0),
             'is_active' => (bool) ($validated['is_active'] ?? true),
         ]);
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('admin.shop_category_created', $request->user(), $category, [
             'name' => $category->name,
@@ -729,7 +728,7 @@ class AdminShopController extends Controller
             'is_active' => (bool) ($validated['is_active'] ?? false),
         ])->save();
 
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('admin.shop_category_updated', $request->user(), $category, [
             'name' => $category->name,
@@ -742,7 +741,7 @@ class AdminShopController extends Controller
     {
         $name = $category->name;
         $category->delete();
-        Cache::forget(CatalogController::CATEGORIES_CACHE_KEY);
+        CatalogController::forgetCategories();
 
         $audit->log('admin.shop_category_deleted', $request->user(), $category, [
             'name' => $name,
@@ -776,7 +775,7 @@ class AdminShopController extends Controller
             ->when($sort === 'oldest', fn (Builder $q) => $q->orderBy('id'))
             ->when($sort === 'total', fn (Builder $q) => $q->orderByDesc('total'))
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $vendors = Vendor::query()->orderBy('name')->get(['id', 'name']);

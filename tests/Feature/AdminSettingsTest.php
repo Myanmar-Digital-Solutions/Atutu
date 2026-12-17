@@ -7,6 +7,9 @@ use App\Modules\Settings\Services\SettingsConfigurator;
 use App\Modules\Settings\Services\SettingsRepository;
 use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AdminSettingsTest extends TestCase
@@ -208,6 +211,155 @@ class AdminSettingsTest extends TestCase
             ]);
 
         $this->assertDatabaseCount('settings', 0);
+    }
+
+    /**
+     * The theme group's required fields, so a branding upload can be posted on
+     * its own the way the settings form posts the whole group.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function theme(array $overrides = []): array
+    {
+        return array_merge([
+            'primary_color' => '#4f46e5',
+            'accent_color' => '#7c3aed',
+            'surface_color' => '#f4f5f8',
+            'dark_mode' => 'system',
+            'border_radius' => '14',
+        ], $overrides);
+    }
+
+    public function test_the_theme_page_offers_upload_boxes_for_the_branding_images(): void
+    {
+        $this->actingAs($this->admin())
+            ->get(route('admin.settings.show', 'theme'))
+            ->assertOk()
+            ->assertSee('name="settings[logo_url]"', false)
+            ->assertSee('name="settings[favicon_url]"', false)
+            ->assertSee('name="settings[login_background_url]"', false)
+            ->assertDontSee('Paste a hosted image URL');
+    }
+
+    public function test_branding_images_upload_to_the_public_disk_and_stay_urls(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->admin())
+            ->put(route('admin.settings.update', 'theme'), [
+                'settings' => $this->theme([
+                    'logo_url' => UploadedFile::fake()->image('logo.png'),
+                    'login_background_url' => UploadedFile::fake()->image('hero.jpg'),
+                ]),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $settings = app(SettingsRepository::class);
+        $logo = (string) $settings->get('theme.logo_url');
+
+        $this->assertStringContainsString('/storage/settings/theme/logo_url/', $logo);
+        $this->assertCount(1, Storage::disk('public')->allFiles('settings/theme/logo_url'));
+        $this->assertCount(1, Storage::disk('public')->allFiles('settings/theme/login_background_url'));
+        $this->assertDatabaseMissing('settings', ['key' => 'theme.favicon_url']);
+
+        app(SettingsConfigurator::class)->apply();
+
+        $this->assertSame($logo, config('atutu.theme.logo_url'));
+    }
+
+    public function test_uploading_a_replacement_branding_image_removes_the_previous_file(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update', 'theme'), [
+                'settings' => $this->theme(['favicon_url' => UploadedFile::fake()->image('tab.png')]),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $previous = (string) app(SettingsRepository::class)->get('theme.favicon_url');
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update', 'theme'), [
+                'settings' => $this->theme(['favicon_url' => UploadedFile::fake()->image('tab-2026.png')]),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $current = (string) app(SettingsRepository::class)->get('theme.favicon_url');
+
+        $this->assertNotSame($previous, $current);
+        $this->assertCount(1, Storage::disk('public')->allFiles('settings/theme/favicon_url'));
+        Storage::disk('public')->assertMissing(ltrim(Str::after($previous, '/storage/'), '/'));
+    }
+
+    public function test_saving_other_theme_settings_keeps_the_uploaded_branding_image(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update', 'theme'), [
+                'settings' => $this->theme(['logo_url' => UploadedFile::fake()->image('logo.png')]),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $logo = app(SettingsRepository::class)->get('theme.logo_url');
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update', 'theme'), [
+                'settings' => $this->theme(['primary_color' => '#0f766e']),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($logo, app(SettingsRepository::class)->get('theme.logo_url'));
+    }
+
+    public function test_a_branding_image_can_be_removed_again(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update', 'theme'), [
+                'settings' => $this->theme(['logo_url' => UploadedFile::fake()->image('logo.png')]),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $stored = (string) app(SettingsRepository::class)->get('theme.logo_url');
+
+        $this->actingAs($admin)
+            ->get(route('admin.settings.show', 'theme'))
+            ->assertOk()
+            ->assertSee($stored, false)
+            ->assertSee('Remove this image');
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update', 'theme'), [
+                'settings' => $this->theme(),
+                'clear_settings' => ['logo_url' => '1'],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseMissing('settings', ['key' => 'theme.logo_url']);
+        $this->assertNull(app(SettingsRepository::class)->get('theme.logo_url'));
+        Storage::disk('public')->assertMissing(ltrim(Str::after($stored, '/storage/'), '/'));
+    }
+
+    public function test_branding_uploads_must_be_images(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->admin())
+            ->put(route('admin.settings.update', 'theme'), [
+                'settings' => $this->theme([
+                    'logo_url' => UploadedFile::fake()->create('brand-guide.pdf', 64, 'application/pdf'),
+                ]),
+            ])
+            ->assertSessionHasErrors('settings.logo_url');
+
+        $this->assertDatabaseMissing('settings', ['key' => 'theme.logo_url']);
     }
 
     public function test_saved_settings_override_runtime_configuration(): void

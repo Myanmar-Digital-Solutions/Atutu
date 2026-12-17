@@ -22,7 +22,7 @@ final class BillsManifest extends AbstractMiniAppModule
 
     protected string $icon = 'receipt_long';
 
-    protected string $color = '#1E3A8A';
+    protected string $color = '#2563EB';
 
     protected int $position = 31;
 

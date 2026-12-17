@@ -15,6 +15,7 @@ use App\Modules\Memberships\Models\MembershipSubscription;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\PointBid\Models\PointBidPrivateTransaction;
 use App\Modules\Shop\Models\Order;
+use App\Modules\Subscriptions\Models\SuiteSubscription;
 use App\Modules\Taxi\Models\TaxiRide;
 use App\Modules\Trade\Models\TradeOrder;
 
@@ -44,6 +45,7 @@ final class SettlementModules
         'membership_subscription' => ['module' => 'memberships', 'event' => 'membership.settled', 'label' => 'Membership'],
         'business_subscription' => ['module' => 'business', 'event' => 'business.subscription_settled', 'label' => 'Business subscription'],
         'business_addon' => ['module' => 'business', 'event' => 'business.addon_settled', 'label' => 'Business add-on'],
+        'suite_plan' => ['module' => 'suite', 'event' => 'suite.plan_settled', 'label' => 'Business Suite plan'],
         'job_posting' => ['module' => 'jobs', 'event' => 'job.payment_settled', 'label' => 'Job posting'],
         'ad_campaign' => ['module' => 'ads', 'event' => 'ad.settled', 'label' => 'Advert campaign'],
         'delivery_parcel' => ['module' => 'delivery', 'event' => 'delivery.settled', 'label' => 'Delivery'],
@@ -66,6 +68,7 @@ final class SettlementModules
         MembershipSubscription::class => ['module' => 'memberships', 'event' => 'membership.settled', 'label' => 'Membership'],
         BusinessSubscription::class => ['module' => 'business', 'event' => 'business.subscription_settled', 'label' => 'Business subscription'],
         BusinessAddonPurchase::class => ['module' => 'business', 'event' => 'business.addon_settled', 'label' => 'Business add-on'],
+        SuiteSubscription::class => ['module' => 'suite', 'event' => 'suite.plan_settled', 'label' => 'Business Suite plan'],
         JobPosting::class => ['module' => 'jobs', 'event' => 'job.payment_settled', 'label' => 'Job posting'],
         AdCampaign::class => ['module' => 'ads', 'event' => 'ad.settled', 'label' => 'Advert campaign'],
     ];

@@ -9,9 +9,9 @@ use App\Modules\Accounting\Models\TaxRate;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
 use App\Modules\Suite\Services\CustomFieldService;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteSubjects;
 use App\Modules\Users\Models\User;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -44,7 +44,7 @@ class PartyService
         $fields = $this->fields($workspace, $attributes, $party);
         $opening = $isNew ? (int) $fields['opening_balance'] : 0;
 
-        return DB::transaction(function () use ($workspace, $party, $isNew, $fields, $opening, $actor): Party {
+        return BusinessSchema::transaction(function () use ($workspace, $party, $isNew, $fields, $opening, $actor): Party {
             if ($isNew) {
                 $created = Party::query()->create($fields);
 
@@ -98,7 +98,7 @@ class PartyService
     {
         $rows = Document::query()
             ->where('workspace_id', $workspace->id)
-            ->whereIn('kind', [Document::KIND_INVOICE, Document::KIND_BILL])
+            ->whereIn('kind', [...Document::RECEIVABLE_KINDS, ...Document::PAYABLE_KINDS])
             ->open()
             ->where('balance', '>', 0)
             ->whereNotNull('party_id')
@@ -111,7 +111,7 @@ class PartyService
         foreach ($rows as $row) {
             $key = (int) $row->party_id;
             $balances[$key] ??= ['in' => 0, 'out' => 0];
-            $balances[$key][$row->kind === Document::KIND_INVOICE ? 'in' : 'out'] += (int) $row->total;
+            $balances[$key][in_array($row->kind, Document::RECEIVABLE_KINDS, true) ? 'in' : 'out'] += (int) $row->total;
         }
 
         return $balances;

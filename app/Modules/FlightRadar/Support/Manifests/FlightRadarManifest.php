@@ -21,7 +21,7 @@ final class FlightRadarManifest extends AbstractMiniAppModule
 
     protected string $icon = 'near_me';
 
-    protected string $color = '#0C4A6E';
+    protected string $color = '#0284C7';
 
     protected int $position = 40;
 

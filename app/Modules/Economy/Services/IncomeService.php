@@ -4,6 +4,7 @@ namespace App\Modules\Economy\Services;
 
 use App\Modules\Economy\Models\IncomeProfile;
 use App\Modules\HireMe\Models\HireProfile;
+use App\Modules\Jobs\Models\GigApplication;
 use App\Modules\Jobs\Models\JobTeam;
 use App\Modules\Jobs\Models\JobTeamMember;
 use App\Modules\Learning\Models\Course;
@@ -36,9 +37,9 @@ class IncomeService
     public const CATEGORIES = [
         'work' => [
             'label' => 'Work & HireMe',
-            'description' => 'Jobs and professional services settled through Atutu.',
+            'description' => 'Jobs, day work and professional services settled through Atutu.',
             'icon' => 'work',
-            'reasons' => [WalletTransaction::REASON_HIRE_EARNING],
+            'reasons' => [WalletTransaction::REASON_HIRE_EARNING, WalletTransaction::REASON_GIG_EARNING],
             'reversals' => [],
         ],
         'crew' => [
@@ -119,6 +120,7 @@ class IncomeService
      */
     private const REASON_LABELS = [
         WalletTransaction::REASON_HIRE_EARNING => 'HireMe job settled',
+        WalletTransaction::REASON_GIG_EARNING => 'Gig wage paid',
         WalletTransaction::REASON_TEAM_EARNING => 'Crew payout',
         WalletTransaction::REASON_TEAM_EARNING_REVERSAL => 'Crew payout reversed',
         WalletTransaction::REASON_VENDOR_SALE => 'Shop sale',
@@ -418,6 +420,16 @@ class IncomeService
             ->where('paid_at', '>=', now()->subDays(30))
             ->selectRaw('COALESCE(SUM(amount), 0) as total, COUNT(*) as entries')
             ->first();
+        $gigs = GigApplication::query()
+            ->where('worker_user_id', $user->id)
+            ->where('status', GigApplication::STATUS_RELEASED)
+            ->where('released_at', '>=', now()->subDays(30))
+            ->selectRaw('COALESCE(SUM(payout_amount), 0) as total, COUNT(*) as entries')
+            ->first();
+        $gigHeld = GigApplication::query()
+            ->where('worker_user_id', $user->id)
+            ->whereIn('status', GigApplication::WAITING_STATUSES)
+            ->count();
 
         $earned = fn (string $category, string $field = 'amount'): int => (int) ($recent[$category][$field] ?? 0);
 
@@ -430,6 +442,15 @@ class IncomeService
                 'action' => 'jobs',
                 'earned_30d' => $earned('work'),
                 'payouts_30d' => $earned('work', 'count'),
+            ],
+            [
+                'key' => 'gig',
+                'label' => 'Do a day work gig',
+                'description' => 'Take a posted job for a stated wage; the money is held before you turn up.',
+                'status' => ((int) ($gigs->entries ?? 0)) > 0 || $gigHeld > 0 ? 'active' : 'open',
+                'action' => 'gigs',
+                'earned_30d' => (int) ($gigs->total ?? 0),
+                'payouts_30d' => (int) ($gigs->entries ?? 0),
             ],
             [
                 'key' => 'professional',

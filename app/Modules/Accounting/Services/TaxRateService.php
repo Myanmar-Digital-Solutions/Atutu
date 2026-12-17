@@ -7,7 +7,7 @@ use App\Modules\Accounting\Models\DocumentItem;
 use App\Modules\Accounting\Models\Party;
 use App\Modules\Accounting\Models\TaxRate;
 use App\Modules\Suite\Models\SuiteWorkspace;
-use Illuminate\Support\Facades\DB;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -61,7 +61,7 @@ class TaxRateService
 
         $isDefault = (bool) ($attributes['is_default'] ?? $rate?->is_default ?? false);
 
-        return DB::transaction(function () use ($workspace, $rate, $name, $percent, $applies, $accountId, $isDefault): TaxRate {
+        return BusinessSchema::transaction(function () use ($workspace, $rate, $name, $percent, $applies, $accountId, $isDefault): TaxRate {
             if ($isDefault) {
                 TaxRate::query()
                     ->where('workspace_id', $workspace->id)

@@ -17,7 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * The review desk for creator video.
@@ -63,7 +63,7 @@ class AdminShortController extends Controller
                     ->orWhereHas('creator', fn (Builder $creator) => $creator
                         ->where('name', 'like', "%{$search}%"))))
             ->latest('id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.shorts.index', [
@@ -298,11 +298,11 @@ class AdminShortController extends Controller
      * Reviewer playback. Admins see the file whatever its audience says, and only
      * through this route, so a private clip never gains a public URL.
      */
-    public function media(Request $request, Short $short, ShortMedia $storage, AuditLogger $audit): StreamedResponse
+    public function media(Request $request, Short $short, ShortMedia $storage, AuditLogger $audit): BinaryFileResponse
     {
         $this->authorizeAdmin($request);
 
-        $response = $storage->response($short->video_path);
+        $response = $storage->response($short->video_path, $short->video_mime);
 
         abort_if($response === null, 404, 'The file for this short is not on the configured disk.');
 

@@ -27,7 +27,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('suite_attachments')) {
+        if (Schema::connection('business')->hasTable('suite_attachments')) {
             return;
         }
 
@@ -36,9 +36,9 @@ return new class extends Migration
          * download re-checks the workspace and the role floor every time, so a
          * leaked URL is not a leaked document.
          */
-        Schema::create('suite_attachments', function (Blueprint $table): void {
+        Schema::connection('business')->create('suite_attachments', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('subject_type', 40);
             $table->unsignedBigInteger('subject_id');
             $table->string('disk', 40)->default('local');
@@ -47,11 +47,12 @@ return new class extends Migration
             $table->string('kind', 20)->default('document');
             $table->string('mime', 120)->nullable();
             $table->unsignedBigInteger('size')->default(0);
-            $table->foreignId('uploaded_by_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('uploaded_by_member_id')->nullable();
             $table->timestamps();
 
             $table->index(['workspace_id', 'subject_type', 'subject_id'], 'suite_attachments_subject_index');
             $table->index(['subject_type', 'subject_id'], 'suite_attachments_subject_ref_index');
+            $table->index('uploaded_by_member_id');
         });
 
         /*
@@ -59,9 +60,9 @@ return new class extends Migration
          * They are defined per app and per subject, so a Desk field never
          * appears on a Books form.
          */
-        Schema::create('suite_custom_fields', function (Blueprint $table): void {
+        Schema::connection('business')->create('suite_custom_fields', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('app', 40);
             $table->string('subject_type', 40);
             $table->string('key', 60);
@@ -77,9 +78,9 @@ return new class extends Migration
             $table->index(['workspace_id', 'subject_type', 'is_active'], 'suite_custom_fields_lookup_index');
         });
 
-        Schema::create('suite_custom_values', function (Blueprint $table): void {
+        Schema::connection('business')->create('suite_custom_values', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('custom_field_id')->constrained('suite_custom_fields')->cascadeOnDelete();
             $table->string('subject_type', 40);
             $table->unsignedBigInteger('subject_id');
@@ -90,9 +91,9 @@ return new class extends Migration
             $table->index(['workspace_id', 'subject_type', 'subject_id'], 'suite_custom_values_subject_index');
         });
 
-        Schema::create('suite_tags', function (Blueprint $table): void {
+        Schema::connection('business')->create('suite_tags', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('app', 40)->nullable();
             $table->string('name', 60);
             $table->string('slug', 80);
@@ -101,26 +102,27 @@ return new class extends Migration
             $table->unique(['workspace_id', 'slug'], 'suite_tags_slug_unique');
         });
 
-        Schema::create('suite_taggings', function (Blueprint $table): void {
+        Schema::connection('business')->create('suite_taggings', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('tag_id')->constrained('suite_tags')->cascadeOnDelete();
             $table->string('subject_type', 40);
             $table->unsignedBigInteger('subject_id');
-            $table->foreignId('tagged_by_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+            $table->unsignedBigInteger('tagged_by_member_id')->nullable();
             $table->timestamps();
 
             $table->unique(['tag_id', 'subject_type', 'subject_id'], 'suite_taggings_row_unique');
             $table->index(['workspace_id', 'subject_type', 'subject_id'], 'suite_taggings_subject_index');
+            $table->index('tagged_by_member_id');
         });
 
         /*
          * Saved views: a filter a person set up once instead of retyping every
          * morning. It stores the query, never the rows, so it cannot go stale.
          */
-        Schema::create('suite_views', function (Blueprint $table): void {
+        Schema::connection('business')->create('suite_views', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('app', 40);
             $table->string('subject_type', 40);
             $table->string('name', 80);
@@ -128,11 +130,12 @@ return new class extends Migration
             $table->string('sort_by', 40)->nullable();
             $table->string('sort_dir', 4)->default('desc');
             $table->boolean('is_shared')->default(false);
-            $table->foreignId('owner_member_id')->nullable()->constrained('suite_members')->cascadeOnDelete();
+            $table->unsignedBigInteger('owner_member_id')->nullable();
             $table->timestamps();
 
             $table->unique(['workspace_id', 'subject_type', 'name'], 'suite_views_name_unique');
             $table->index(['workspace_id', 'subject_type'], 'suite_views_subject_index');
+            $table->index('owner_member_id');
         });
 
         /*
@@ -141,9 +144,9 @@ return new class extends Migration
          * model event, so a rule cannot fire inside a transaction that is about
          * to roll back.
          */
-        Schema::create('suite_automations', function (Blueprint $table): void {
+        Schema::connection('business')->create('suite_automations', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->string('app', 40);
             $table->string('subject_type', 40);
             $table->string('name', 80);
@@ -164,9 +167,9 @@ return new class extends Migration
          * The audit trail of the rules: what fired, what changed, and what was
          * refused. Without it an automation is a rumour.
          */
-        Schema::create('suite_automation_runs', function (Blueprint $table): void {
+        Schema::connection('business')->create('suite_automation_runs', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('automation_id')->constrained('suite_automations')->cascadeOnDelete();
             $table->string('subject_type', 40);
             $table->unsignedBigInteger('subject_id');
@@ -181,13 +184,13 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('suite_automation_runs');
-        Schema::dropIfExists('suite_automations');
-        Schema::dropIfExists('suite_views');
-        Schema::dropIfExists('suite_taggings');
-        Schema::dropIfExists('suite_tags');
-        Schema::dropIfExists('suite_custom_values');
-        Schema::dropIfExists('suite_custom_fields');
-        Schema::dropIfExists('suite_attachments');
+        Schema::connection('business')->dropIfExists('suite_automation_runs');
+        Schema::connection('business')->dropIfExists('suite_automations');
+        Schema::connection('business')->dropIfExists('suite_views');
+        Schema::connection('business')->dropIfExists('suite_taggings');
+        Schema::connection('business')->dropIfExists('suite_tags');
+        Schema::connection('business')->dropIfExists('suite_custom_values');
+        Schema::connection('business')->dropIfExists('suite_custom_fields');
+        Schema::connection('business')->dropIfExists('suite_attachments');
     }
 };

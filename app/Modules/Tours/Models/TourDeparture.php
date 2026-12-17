@@ -79,6 +79,16 @@ class TourDeparture extends Model
         return $query->where('starts_at', '>=', now());
     }
 
+    public function scopeOnSale(Builder $query): Builder
+    {
+        return $query
+            ->where('status', self::STATUS_SCHEDULED)
+            ->where('starts_at', '>', now())
+            ->where(fn (Builder $query) => $query->whereNull('sales_start_at')->orWhere('sales_start_at', '<=', now()))
+            ->where(fn (Builder $query) => $query->whereNull('sales_end_at')->orWhere('sales_end_at', '>=', now()))
+            ->whereColumn('participants', '<', 'capacity');
+    }
+
     public function isOnSale(?Carbon $at = null): bool
     {
         $at ??= now();

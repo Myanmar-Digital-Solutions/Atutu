@@ -32,6 +32,20 @@ return [
     'image_max_kb' => (int) env('ATUTU_MARKET_PRICES_IMAGE_MAX_KB', 5120),
 
     /*
+     * Camera scanning reads a photo through the configured AI provider and throws
+     * it away in the same request. Only the item's *name* comes back from the
+     * model; the price shown is always the one in the quote feed. Switching this
+     * off leaves the typed-name search inside the same screen working.
+     *
+     * The size cap is a working limit, not a tidiness one: a 2.2 MB camera file
+     * timed out the provider call at 30 seconds, while a 200 KB rescan of the
+     * same picture answered in seven. The web client downscales before upload;
+     * this catches every client that does not.
+     */
+    'scan_enabled' => (bool) env('ATUTU_MARKET_PRICES_SCAN', true),
+    'scan_image_max_kb' => (int) env('ATUTU_MARKET_PRICES_SCAN_IMAGE_MAX_KB', 2048),
+
+    /*
      * Regions share the quote feed. Coordinates power "nearby shops" and are
      * the same city centres used by the weather and mini-app modules.
      */
@@ -49,5 +63,6 @@ return [
         'admin' => 'Atutu team',
         'import' => 'CSV import',
         'user' => 'Community report',
+        'harvest' => 'Harvested feed',
     ],
 ];

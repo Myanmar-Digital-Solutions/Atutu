@@ -21,7 +21,7 @@ final class WellnessManifest extends AbstractMiniAppModule
 
     protected string $icon = 'spa';
 
-    protected string $color = '#65A30D';
+    protected string $color = '#16A34A';
 
     protected int $position = 29;
 

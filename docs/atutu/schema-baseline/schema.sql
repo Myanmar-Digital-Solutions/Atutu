@@ -1,7 +1,8 @@
 -- ATUTU schema baseline
--- database: atutu
+-- database: atutu_regen
 
 -- table: accounting_accounts
+-- connection: business
 CREATE TABLE `accounting_accounts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -11,14 +12,13 @@ CREATE TABLE `accounting_accounts` (
   `subtype` varchar(40) DEFAULT NULL,
   `normal_balance` varchar(6) NOT NULL DEFAULT 'debit',
   `parent_id` bigint(20) unsigned DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `is_system` tinyint(1) NOT NULL DEFAULT 0,
   `is_archived` tinyint(1) NOT NULL DEFAULT 0,
   `description` text DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   CONSTRAINT `accounting_accounts_parent_id_foreign` FOREIGN KEY (`parent_id`) REFERENCES `accounting_accounts` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_accounts_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
   KEY `accounting_accounts_parent_id_foreign` (`parent_id`),
   KEY `accounting_accounts_workspace_id_subtype_index` (`workspace_id`,`subtype`),
   KEY `accounting_accounts_workspace_id_type_index` (`workspace_id`,`type`),
@@ -27,6 +27,7 @@ CREATE TABLE `accounting_accounts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: accounting_bank_accounts
+-- connection: business
 CREATE TABLE `accounting_bank_accounts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -38,22 +39,52 @@ CREATE TABLE `accounting_bank_accounts` (
   `wallet_user_id` bigint(20) unsigned DEFAULT NULL,
   `opening_balance` bigint(20) NOT NULL DEFAULT 0,
   `opening_balance_on` date DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `is_default` tinyint(1) NOT NULL DEFAULT 0,
   `status` varchar(20) NOT NULL DEFAULT 'active',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   CONSTRAINT `accounting_bank_accounts_account_id_foreign` FOREIGN KEY (`account_id`) REFERENCES `accounting_accounts` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_bank_accounts_wallet_user_id_foreign` FOREIGN KEY (`wallet_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_bank_accounts_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
   KEY `accounting_bank_accounts_account_id_foreign` (`account_id`),
-  KEY `accounting_bank_accounts_wallet_user_id_foreign` (`wallet_user_id`),
+  KEY `accounting_bank_accounts_wallet_user_id_index` (`wallet_user_id`),
   KEY `accounting_bank_accounts_workspace_id_kind_index` (`workspace_id`,`kind`),
   PRIMARY KEY (`id`),
   UNIQUE KEY `accounting_bank_accounts_workspace_id_name_unique` (`workspace_id`,`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: accounting_bank_rules
+-- connection: business
+CREATE TABLE `accounting_bank_rules` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `bank_account_id` bigint(20) unsigned DEFAULT NULL,
+  `match_all` tinyint(1) NOT NULL DEFAULT 1,
+  `conditions` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`conditions`)),
+  `action` varchar(24) NOT NULL,
+  `account_id` bigint(20) unsigned DEFAULT NULL,
+  `party_id` bigint(20) unsigned DEFAULT NULL,
+  `priority` int(10) unsigned NOT NULL DEFAULT 100,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `applied_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `last_applied_at` timestamp NULL DEFAULT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `accounting_bank_rules_account_id_foreign` FOREIGN KEY (`account_id`) REFERENCES `accounting_accounts` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `accounting_bank_rules_bank_account_id_foreign` FOREIGN KEY (`bank_account_id`) REFERENCES `accounting_bank_accounts` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `accounting_bank_rules_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE SET NULL,
+  KEY `accounting_bank_rules_account_id_foreign` (`account_id`),
+  KEY `accounting_bank_rules_bank_account_id_foreign` (`bank_account_id`),
+  KEY `accounting_bank_rules_created_by_index` (`created_by`),
+  KEY `accounting_bank_rules_party_id_foreign` (`party_id`),
+  KEY `accounting_bank_rules_workspace_id_is_active_priority_index` (`workspace_id`,`is_active`,`priority`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `accounting_bank_rules_workspace_id_name_unique` (`workspace_id`,`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: accounting_bank_transactions
+-- connection: business
 CREATE TABLE `accounting_bank_transactions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -67,48 +98,146 @@ CREATE TABLE `accounting_bank_transactions` (
   `status` varchar(20) NOT NULL DEFAULT 'uncleared',
   `matched_document_id` bigint(20) unsigned DEFAULT NULL,
   `matched_party_id` bigint(20) unsigned DEFAULT NULL,
+  `rule_id` bigint(20) unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   CONSTRAINT `accounting_bank_transactions_bank_account_id_foreign` FOREIGN KEY (`bank_account_id`) REFERENCES `accounting_bank_accounts` (`id`) ON DELETE CASCADE,
   CONSTRAINT `accounting_bank_transactions_matched_document_id_foreign` FOREIGN KEY (`matched_document_id`) REFERENCES `accounting_documents` (`id`) ON DELETE SET NULL,
   CONSTRAINT `accounting_bank_transactions_matched_party_id_foreign` FOREIGN KEY (`matched_party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_bank_transactions_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `accounting_bank_transactions_rule_id_foreign` FOREIGN KEY (`rule_id`) REFERENCES `accounting_bank_rules` (`id`) ON DELETE SET NULL,
   KEY `accounting_bank_transactions_bank_account_id_occurred_on_index` (`bank_account_id`,`occurred_on`),
   KEY `accounting_bank_transactions_matched_document_id_foreign` (`matched_document_id`),
   KEY `accounting_bank_transactions_matched_party_id_foreign` (`matched_party_id`),
+  KEY `accounting_bank_transactions_rule_id_foreign` (`rule_id`),
   KEY `accounting_bank_txn_workspace_status_date_index` (`workspace_id`,`status`,`occurred_on`),
   PRIMARY KEY (`id`),
   UNIQUE KEY `accounting_bank_transactions_bank_account_id_external_id_unique` (`bank_account_id`,`external_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: accounting_budget_lines
+-- connection: business
+CREATE TABLE `accounting_budget_lines` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `budget_id` bigint(20) unsigned NOT NULL,
+  `month` date NOT NULL,
+  `amount` bigint(20) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `accounting_budget_lines_budget_id_foreign` FOREIGN KEY (`budget_id`) REFERENCES `accounting_budgets` (`id`) ON DELETE CASCADE,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `accounting_budget_lines_budget_month_unique` (`budget_id`,`month`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: accounting_budgets
+-- connection: business
+CREATE TABLE `accounting_budgets` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `account_id` bigint(20) unsigned NOT NULL,
+  `period_start` date NOT NULL,
+  `period_end` date NOT NULL,
+  `amount` bigint(20) NOT NULL DEFAULT 0,
+  `notes` text DEFAULT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `accounting_budgets_account_id_foreign` FOREIGN KEY (`account_id`) REFERENCES `accounting_accounts` (`id`) ON DELETE CASCADE,
+  KEY `accounting_budgets_account_id_foreign` (`account_id`),
+  KEY `accounting_budgets_workspace_id_period_start_index` (`workspace_id`,`period_start`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `accounting_budgets_ws_account_period_unique` (`workspace_id`,`account_id`,`period_start`,`period_end`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: accounting_document_events
+-- connection: business
+CREATE TABLE `accounting_document_events` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `document_id` bigint(20) unsigned NOT NULL,
+  `template_id` bigint(20) unsigned DEFAULT NULL,
+  `kind` varchar(20) NOT NULL,
+  `channel` varchar(10) NOT NULL DEFAULT 'desk',
+  `to` varchar(160) DEFAULT NULL,
+  `subject` varchar(200) DEFAULT NULL,
+  `body` text DEFAULT NULL,
+  `status` varchar(10) NOT NULL DEFAULT 'sent',
+  `error` varchar(255) DEFAULT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `sent_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `accounting_document_events_created_by_index` (`created_by`),
+  KEY `accounting_document_events_document_id_id_index` (`document_id`,`id`),
+  KEY `accounting_document_events_workspace_id_kind_index` (`workspace_id`,`kind`),
+  KEY `accounting_document_events_workspace_id_sent_at_index` (`workspace_id`,`sent_at`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: accounting_document_items
+-- connection: business
 CREATE TABLE `accounting_document_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `document_id` bigint(20) unsigned NOT NULL,
   `item_id` bigint(20) unsigned DEFAULT NULL,
+  `accounting_item_id` bigint(20) unsigned DEFAULT NULL,
   `line_no` smallint(5) unsigned NOT NULL DEFAULT 1,
   `description` varchar(255) NOT NULL,
   `unit` varchar(40) DEFAULT NULL,
   `quantity` decimal(12,3) NOT NULL DEFAULT 1.000,
+  `received_quantity` decimal(14,3) NOT NULL DEFAULT 0.000,
+  `received_on` date DEFAULT NULL,
   `unit_price` bigint(20) NOT NULL DEFAULT 0,
   `tax_rate_id` bigint(20) unsigned DEFAULT NULL,
   `expense_account_id` bigint(20) unsigned DEFAULT NULL,
+  `income_account_id` bigint(20) unsigned DEFAULT NULL,
   `tax_amount` bigint(20) NOT NULL DEFAULT 0,
   `line_total` bigint(20) NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   CONSTRAINT `accounting_document_items_document_id_foreign` FOREIGN KEY (`document_id`) REFERENCES `accounting_documents` (`id`) ON DELETE CASCADE,
   CONSTRAINT `accounting_document_items_expense_account_id_foreign` FOREIGN KEY (`expense_account_id`) REFERENCES `accounting_accounts` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_document_items_item_id_foreign` FOREIGN KEY (`item_id`) REFERENCES `market_price_items` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `accounting_document_items_income_account_id_foreign` FOREIGN KEY (`income_account_id`) REFERENCES `accounting_accounts` (`id`) ON DELETE SET NULL,
   CONSTRAINT `accounting_document_items_tax_rate_id_foreign` FOREIGN KEY (`tax_rate_id`) REFERENCES `accounting_tax_rates` (`id`) ON DELETE SET NULL,
+  KEY `accounting_document_items_accounting_item_id_index` (`accounting_item_id`),
   KEY `accounting_document_items_document_id_line_no_index` (`document_id`,`line_no`),
   KEY `accounting_document_items_expense_account_id_foreign` (`expense_account_id`),
-  KEY `accounting_document_items_item_id_foreign` (`item_id`),
+  KEY `accounting_document_items_income_account_id_foreign` (`income_account_id`),
+  KEY `accounting_document_items_item_id_index` (`item_id`),
   KEY `accounting_document_items_tax_rate_id_foreign` (`tax_rate_id`),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: accounting_document_templates
+-- connection: business
+CREATE TABLE `accounting_document_templates` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `name` varchar(80) NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'any',
+  `subject` varchar(200) DEFAULT NULL,
+  `greeting` text DEFAULT NULL,
+  `body` text DEFAULT NULL,
+  `terms` text DEFAULT NULL,
+  `footer` text DEFAULT NULL,
+  `layout` varchar(12) NOT NULL DEFAULT 'classic',
+  `paper_size` varchar(10) NOT NULL DEFAULT 'a4',
+  `is_default` tinyint(1) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `reminder_subject` varchar(200) DEFAULT NULL,
+  `reminder_body` text DEFAULT NULL,
+  `remind_before` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `remind_every` tinyint(3) unsigned NOT NULL DEFAULT 7,
+  `reminders_max` tinyint(3) unsigned NOT NULL DEFAULT 2,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `accounting_document_templates_workspace_id_is_active_index` (`workspace_id`,`is_active`),
+  KEY `accounting_document_templates_workspace_id_kind_index` (`workspace_id`,`kind`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `accounting_doc_templates_ws_name_unique` (`workspace_id`,`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: accounting_documents
+-- connection: business
 CREATE TABLE `accounting_documents` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -116,11 +245,15 @@ CREATE TABLE `accounting_documents` (
   `direction` varchar(4) NOT NULL DEFAULT 'in',
   `number` varchar(40) NOT NULL,
   `party_id` bigint(20) unsigned DEFAULT NULL,
+  `paid_account_id` bigint(20) unsigned DEFAULT NULL,
+  `template_id` bigint(20) unsigned DEFAULT NULL,
+  `price_list_id` bigint(20) unsigned DEFAULT NULL,
   `status` varchar(30) NOT NULL DEFAULT 'draft',
   `issue_date` date NOT NULL,
   `due_date` date DEFAULT NULL,
+  `expected_on` date DEFAULT NULL,
   `reference` varchar(80) DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `subtotal` bigint(20) NOT NULL DEFAULT 0,
   `discount` bigint(20) NOT NULL DEFAULT 0,
   `tax_total` bigint(20) NOT NULL DEFAULT 0,
@@ -130,27 +263,76 @@ CREATE TABLE `accounting_documents` (
   `notes` text DEFAULT NULL,
   `journal_id` bigint(20) unsigned DEFAULT NULL,
   `reverses_document_id` bigint(20) unsigned DEFAULT NULL,
+  `converted_from_document_id` bigint(20) unsigned DEFAULT NULL,
+  `converted_document_id` bigint(20) unsigned DEFAULT NULL,
+  `converted_at` timestamp NULL DEFAULT NULL,
   `created_by` bigint(20) unsigned DEFAULT NULL,
   `mailed_at` timestamp NULL DEFAULT NULL,
+  `reminded_at` timestamp NULL DEFAULT NULL,
+  `reminder_count` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `voided_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  CONSTRAINT `accounting_documents_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `accounting_documents_converted_document_id_foreign` FOREIGN KEY (`converted_document_id`) REFERENCES `accounting_documents` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `accounting_documents_converted_from_document_id_foreign` FOREIGN KEY (`converted_from_document_id`) REFERENCES `accounting_documents` (`id`) ON DELETE SET NULL,
   CONSTRAINT `accounting_documents_journal_id_foreign` FOREIGN KEY (`journal_id`) REFERENCES `accounting_journals` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `accounting_documents_paid_account_id_foreign` FOREIGN KEY (`paid_account_id`) REFERENCES `accounting_accounts` (`id`) ON DELETE SET NULL,
   CONSTRAINT `accounting_documents_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `accounting_documents_price_list_id_foreign` FOREIGN KEY (`price_list_id`) REFERENCES `price_lists` (`id`) ON DELETE SET NULL,
   CONSTRAINT `accounting_documents_reverses_document_id_foreign` FOREIGN KEY (`reverses_document_id`) REFERENCES `accounting_documents` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_documents_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
-  KEY `accounting_documents_created_by_foreign` (`created_by`),
+  CONSTRAINT `accounting_documents_template_id_foreign` FOREIGN KEY (`template_id`) REFERENCES `accounting_document_templates` (`id`) ON DELETE SET NULL,
+  KEY `accounting_documents_converted_document_id_foreign` (`converted_document_id`),
+  KEY `accounting_documents_converted_from_document_id_foreign` (`converted_from_document_id`),
+  KEY `accounting_documents_created_by_index` (`created_by`),
   KEY `accounting_documents_journal_id_foreign` (`journal_id`),
+  KEY `accounting_documents_paid_account_id_foreign` (`paid_account_id`),
   KEY `accounting_documents_party_id_status_index` (`party_id`,`status`),
+  KEY `accounting_documents_price_list_id_foreign` (`price_list_id`),
+  KEY `accounting_documents_price_list_index` (`workspace_id`,`price_list_id`),
   KEY `accounting_documents_reverses_document_id_foreign` (`reverses_document_id`),
+  KEY `accounting_documents_template_id_foreign` (`template_id`),
   KEY `accounting_documents_workspace_id_due_date_index` (`workspace_id`,`due_date`),
   KEY `accounting_documents_workspace_id_kind_status_index` (`workspace_id`,`kind`,`status`),
   PRIMARY KEY (`id`),
   UNIQUE KEY `accounting_documents_workspace_id_kind_number_unique` (`workspace_id`,`kind`,`number`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: accounting_items
+-- connection: business
+CREATE TABLE `accounting_items` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `item_id` bigint(20) unsigned DEFAULT NULL,
+  `code` varchar(32) DEFAULT NULL,
+  `name` varchar(160) NOT NULL,
+  `kind` varchar(12) NOT NULL DEFAULT 'sales',
+  `track_stock` tinyint(1) NOT NULL DEFAULT 0,
+  `unit` varchar(40) DEFAULT NULL,
+  `income_account_id` bigint(20) unsigned DEFAULT NULL,
+  `purchase_account_id` bigint(20) unsigned DEFAULT NULL,
+  `tax_rate_id` bigint(20) unsigned DEFAULT NULL,
+  `sales_price` bigint(20) NOT NULL DEFAULT 0,
+  `purchase_price` bigint(20) NOT NULL DEFAULT 0,
+  `reorder_point` decimal(12,3) NOT NULL DEFAULT 0.000,
+  `description` text DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `accounting_items_income_account_id_foreign` FOREIGN KEY (`income_account_id`) REFERENCES `accounting_accounts` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `accounting_items_purchase_account_id_foreign` FOREIGN KEY (`purchase_account_id`) REFERENCES `accounting_accounts` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `accounting_items_tax_rate_id_foreign` FOREIGN KEY (`tax_rate_id`) REFERENCES `accounting_tax_rates` (`id`) ON DELETE SET NULL,
+  KEY `accounting_items_income_account_id_foreign` (`income_account_id`),
+  KEY `accounting_items_item_id_index` (`item_id`),
+  KEY `accounting_items_purchase_account_id_foreign` (`purchase_account_id`),
+  KEY `accounting_items_tax_rate_id_foreign` (`tax_rate_id`),
+  KEY `accounting_items_workspace_id_is_active_index` (`workspace_id`,`is_active`),
+  KEY `accounting_items_workspace_id_kind_index` (`workspace_id`,`kind`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `accounting_items_ws_code_unique` (`workspace_id`,`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: accounting_journal_lines
+-- connection: business
 CREATE TABLE `accounting_journal_lines` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `journal_id` bigint(20) unsigned NOT NULL,
@@ -171,6 +353,7 @@ CREATE TABLE `accounting_journal_lines` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: accounting_journals
+-- connection: business
 CREATE TABLE `accounting_journals` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -185,10 +368,8 @@ CREATE TABLE `accounting_journals` (
   `posted_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  CONSTRAINT `accounting_journals_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `accounting_journals_reverses_journal_id_foreign` FOREIGN KEY (`reverses_journal_id`) REFERENCES `accounting_journals` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_journals_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
-  KEY `accounting_journals_created_by_foreign` (`created_by`),
+  KEY `accounting_journals_created_by_index` (`created_by`),
   KEY `accounting_journals_reverses_journal_id_foreign` (`reverses_journal_id`),
   KEY `accounting_journals_workspace_id_posted_on_index` (`workspace_id`,`posted_on`),
   KEY `accounting_journals_workspace_id_status_index` (`workspace_id`,`status`),
@@ -197,6 +378,7 @@ CREATE TABLE `accounting_journals` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: accounting_parties
+-- connection: business
 CREATE TABLE `accounting_parties` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -207,22 +389,22 @@ CREATE TABLE `accounting_parties` (
   `tax_registration_number` varchar(60) DEFAULT NULL,
   `phone` text DEFAULT NULL,
   `email` text DEFAULT NULL,
+  `email_index` varchar(64) DEFAULT NULL,
   `address` varchar(300) DEFAULT NULL,
   `city` varchar(80) DEFAULT NULL,
   `user_id` bigint(20) unsigned DEFAULT NULL,
   `tax_rate_id` bigint(20) unsigned DEFAULT NULL,
   `terms_days` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `opening_balance` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `status` varchar(20) NOT NULL DEFAULT 'active',
   `notes` text DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   CONSTRAINT `accounting_parties_tax_rate_id_foreign` FOREIGN KEY (`tax_rate_id`) REFERENCES `accounting_tax_rates` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_parties_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_parties_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
   KEY `accounting_parties_tax_rate_id_foreign` (`tax_rate_id`),
-  KEY `accounting_parties_user_id_foreign` (`user_id`),
+  KEY `accounting_parties_user_id_index` (`user_id`),
+  KEY `accounting_parties_workspace_email_index_index` (`workspace_id`,`email_index`),
   KEY `accounting_parties_workspace_id_kind_status_index` (`workspace_id`,`kind`,`status`),
   KEY `accounting_parties_workspace_id_name_index` (`workspace_id`,`name`),
   PRIMARY KEY (`id`),
@@ -230,6 +412,7 @@ CREATE TABLE `accounting_parties` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: accounting_payment_allocations
+-- connection: business
 CREATE TABLE `accounting_payment_allocations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `payment_id` bigint(20) unsigned NOT NULL,
@@ -245,6 +428,7 @@ CREATE TABLE `accounting_payment_allocations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: accounting_payments
+-- connection: business
 CREATE TABLE `accounting_payments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -265,13 +449,11 @@ CREATE TABLE `accounting_payments` (
   `updated_at` timestamp NULL DEFAULT NULL,
   CONSTRAINT `accounting_payments_account_id_foreign` FOREIGN KEY (`account_id`) REFERENCES `accounting_accounts` (`id`) ON DELETE SET NULL,
   CONSTRAINT `accounting_payments_bank_transaction_id_foreign` FOREIGN KEY (`bank_transaction_id`) REFERENCES `accounting_bank_transactions` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_payments_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `accounting_payments_journal_id_foreign` FOREIGN KEY (`journal_id`) REFERENCES `accounting_journals` (`id`) ON DELETE SET NULL,
   CONSTRAINT `accounting_payments_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_payments_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
   KEY `accounting_payments_account_id_foreign` (`account_id`),
   KEY `accounting_payments_bank_transaction_id_index` (`bank_transaction_id`),
-  KEY `accounting_payments_created_by_foreign` (`created_by`),
+  KEY `accounting_payments_created_by_index` (`created_by`),
   KEY `accounting_payments_journal_id_foreign` (`journal_id`),
   KEY `accounting_payments_party_id_kind_index` (`party_id`,`kind`),
   KEY `accounting_payments_workspace_id_paid_on_index` (`workspace_id`,`paid_on`),
@@ -279,7 +461,116 @@ CREATE TABLE `accounting_payments` (
   UNIQUE KEY `accounting_payments_workspace_id_kind_number_unique` (`workspace_id`,`kind`,`number`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: accounting_portal_links
+-- connection: business
+CREATE TABLE `accounting_portal_links` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `party_id` bigint(20) unsigned NOT NULL,
+  `label` varchar(120) DEFAULT NULL,
+  `token_hash` char(64) NOT NULL,
+  `scopes` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`scopes`)),
+  `expires_at` timestamp NULL DEFAULT NULL,
+  `revoked_at` timestamp NULL DEFAULT NULL,
+  `last_seen_at` timestamp NULL DEFAULT NULL,
+  `seen_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `revoked_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `accounting_portal_links_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE CASCADE,
+  KEY `accounting_portal_links_created_by_index` (`created_by`),
+  KEY `accounting_portal_links_party_id_foreign` (`party_id`),
+  KEY `accounting_portal_links_revoked_by_index` (`revoked_by`),
+  KEY `accounting_portal_links_workspace_id_party_id_index` (`workspace_id`,`party_id`),
+  KEY `accounting_portal_links_workspace_id_revoked_at_index` (`workspace_id`,`revoked_at`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `accounting_portal_links_token_hash_unique` (`token_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: accounting_recurring_rules
+-- connection: business
+CREATE TABLE `accounting_recurring_rules` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `document_id` bigint(20) unsigned DEFAULT NULL,
+  `name` varchar(120) DEFAULT NULL,
+  `frequency` varchar(12) NOT NULL DEFAULT 'monthly',
+  `interval` tinyint(3) unsigned NOT NULL DEFAULT 1,
+  `start_on` date NOT NULL,
+  `next_run_on` date NOT NULL,
+  `end_on` date DEFAULT NULL,
+  `occurrences_limit` int(10) unsigned DEFAULT NULL,
+  `occurrences_run` int(10) unsigned NOT NULL DEFAULT 0,
+  `auto_issue` tinyint(1) NOT NULL DEFAULT 1,
+  `status` varchar(12) NOT NULL DEFAULT 'active',
+  `last_run_on` date DEFAULT NULL,
+  `last_document_id` bigint(20) unsigned DEFAULT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `accounting_recurring_rules_document_id_foreign` FOREIGN KEY (`document_id`) REFERENCES `accounting_documents` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `accounting_recurring_rules_last_document_id_foreign` FOREIGN KEY (`last_document_id`) REFERENCES `accounting_documents` (`id`) ON DELETE SET NULL,
+  KEY `accounting_recurring_rules_created_by_index` (`created_by`),
+  KEY `accounting_recurring_rules_document_id_foreign` (`document_id`),
+  KEY `accounting_recurring_rules_last_document_id_foreign` (`last_document_id`),
+  KEY `accounting_recurring_rules_workspace_id_status_next_run_on_index` (`workspace_id`,`status`,`next_run_on`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: accounting_stock_moves
+-- connection: business
+CREATE TABLE `accounting_stock_moves` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `accounting_item_id` bigint(20) unsigned NOT NULL,
+  `document_id` bigint(20) unsigned DEFAULT NULL,
+  `quantity` decimal(12,3) NOT NULL,
+  `source` varchar(12) NOT NULL,
+  `occurred_on` date NOT NULL,
+  `reason` varchar(255) DEFAULT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `accounting_stock_moves_accounting_item_id_foreign` FOREIGN KEY (`accounting_item_id`) REFERENCES `accounting_items` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `accounting_stock_moves_document_id_foreign` FOREIGN KEY (`document_id`) REFERENCES `accounting_documents` (`id`) ON DELETE SET NULL,
+  KEY `accounting_stock_moves_accounting_item_id_foreign` (`accounting_item_id`),
+  KEY `accounting_stock_moves_document_id_index` (`document_id`),
+  KEY `accounting_stock_moves_item_index` (`workspace_id`,`accounting_item_id`,`occurred_on`),
+  KEY `accounting_stock_moves_window_index` (`workspace_id`,`occurred_on`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: accounting_tax_periods
+-- connection: business
+CREATE TABLE `accounting_tax_periods` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `start_on` date NOT NULL,
+  `end_on` date NOT NULL,
+  `output_tax` bigint(20) NOT NULL DEFAULT 0,
+  `input_tax` bigint(20) NOT NULL DEFAULT 0,
+  `net_due` bigint(20) NOT NULL DEFAULT 0,
+  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `status` varchar(12) NOT NULL DEFAULT 'open',
+  `filed_on` date DEFAULT NULL,
+  `filing_reference` varchar(80) DEFAULT NULL,
+  `reported_tax` bigint(20) DEFAULT NULL,
+  `filings` int(10) unsigned NOT NULL DEFAULT 0,
+  `notes` varchar(500) DEFAULT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `filed_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `accounting_tax_periods_created_by_index` (`created_by`),
+  KEY `accounting_tax_periods_filed_by_index` (`filed_by`),
+  KEY `accounting_tax_periods_workspace_id_status_end_on_index` (`workspace_id`,`status`,`end_on`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `accounting_tax_periods_workspace_id_start_on_end_on_unique` (`workspace_id`,`start_on`,`end_on`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: accounting_tax_rates
+-- connection: business
 CREATE TABLE `accounting_tax_rates` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -291,13 +582,13 @@ CREATE TABLE `accounting_tax_rates` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   CONSTRAINT `accounting_tax_rates_account_id_foreign` FOREIGN KEY (`account_id`) REFERENCES `accounting_accounts` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `accounting_tax_rates_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
   KEY `accounting_tax_rates_account_id_foreign` (`account_id`),
   PRIMARY KEY (`id`),
   UNIQUE KEY `accounting_tax_rates_workspace_id_name_unique` (`workspace_id`,`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: ad_campaigns
+-- connection: mysql
 CREATE TABLE `ad_campaigns` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -336,6 +627,7 @@ CREATE TABLE `ad_campaigns` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: ad_daily_metrics
+-- connection: mysql
 CREATE TABLE `ad_daily_metrics` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `ad_campaign_id` bigint(20) unsigned NOT NULL,
@@ -353,6 +645,7 @@ CREATE TABLE `ad_daily_metrics` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: ad_viewers
+-- connection: mysql
 CREATE TABLE `ad_viewers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `ad_campaign_id` bigint(20) unsigned NOT NULL,
@@ -367,6 +660,7 @@ CREATE TABLE `ad_viewers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: ai_layout_requests
+-- connection: mysql
 CREATE TABLE `ai_layout_requests` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `target` varchar(40) NOT NULL,
@@ -387,7 +681,160 @@ CREATE TABLE `ai_layout_requests` (
   UNIQUE KEY `ai_layout_requests_target_subject_id_unique` (`target`,`subject_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: announcements
+-- connection: business
+CREATE TABLE `announcements` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned DEFAULT NULL,
+  `scope` varchar(10) NOT NULL DEFAULT 'workspace',
+  `audience` varchar(20) NOT NULL DEFAULT 'all',
+  `app` varchar(40) DEFAULT NULL,
+  `title` varchar(160) NOT NULL,
+  `body` text NOT NULL,
+  `published_at` timestamp NULL DEFAULT NULL,
+  `expires_at` timestamp NULL DEFAULT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `announcements_audience_index` (`workspace_id`,`audience`),
+  KEY `announcements_created_by_index` (`created_by`),
+  KEY `announcements_publish_index` (`scope`,`published_at`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: api_logs
+-- connection: business
+CREATE TABLE `api_logs` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `request_id` varchar(64) NOT NULL,
+  `method` varchar(10) NOT NULL,
+  `path` varchar(255) NOT NULL,
+  `route` varchar(120) DEFAULT NULL,
+  `user_id` bigint(20) unsigned DEFAULT NULL,
+  `workspace_id` bigint(20) unsigned DEFAULT NULL,
+  `status_code` smallint(5) unsigned DEFAULT NULL,
+  `duration_ms` int(10) unsigned DEFAULT NULL,
+  `ip_address` varchar(45) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  KEY `api_logs_created_index` (`created_at`),
+  KEY `api_logs_request_index` (`request_id`),
+  KEY `api_logs_user_id_index` (`user_id`),
+  KEY `api_logs_workspace_index` (`workspace_id`,`created_at`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: application_categories
+-- connection: mysql
+CREATE TABLE `application_categories` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `slug` varchar(80) NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `description` varchar(300) DEFAULT NULL,
+  `icon` varchar(60) DEFAULT NULL,
+  `color` varchar(9) DEFAULT NULL,
+  `position` int(10) unsigned NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `application_categories_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: application_favorites
+-- connection: business
+CREATE TABLE `application_favorites` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `application_favorites_user_id_index` (`user_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `application_favorites_pair_unique` (`workspace_id`,`user_id`,`app`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: application_modules
+-- connection: mysql
+CREATE TABLE `application_modules` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `app` varchar(40) NOT NULL,
+  `key` varchar(80) NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `description` varchar(300) DEFAULT NULL,
+  `is_core` tinyint(1) NOT NULL DEFAULT 0,
+  `position` int(10) unsigned NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `application_modules_key_unique` (`app`,`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: approval_actions
+-- connection: business
+CREATE TABLE `approval_actions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `approval_id` bigint(20) unsigned NOT NULL,
+  `step_id` bigint(20) unsigned DEFAULT NULL,
+  `user_id` bigint(20) unsigned DEFAULT NULL,
+  `action` varchar(20) NOT NULL,
+  `note` varchar(500) DEFAULT NULL,
+  `acted_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  CONSTRAINT `approval_actions_approval_id_foreign` FOREIGN KEY (`approval_id`) REFERENCES `approvals` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `approval_actions_step_id_foreign` FOREIGN KEY (`step_id`) REFERENCES `approval_steps` (`id`) ON DELETE SET NULL,
+  KEY `approval_actions_approval_id_foreign` (`approval_id`),
+  KEY `approval_actions_step_id_foreign` (`step_id`),
+  KEY `approval_actions_user_id_index` (`user_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: approval_steps
+-- connection: business
+CREATE TABLE `approval_steps` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `approval_id` bigint(20) unsigned NOT NULL,
+  `position` int(10) unsigned NOT NULL DEFAULT 1,
+  `approver_member_id` bigint(20) unsigned DEFAULT NULL,
+  `min_role` varchar(20) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'waiting',
+  `decided_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `decided_at` timestamp NULL DEFAULT NULL,
+  `note` varchar(500) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `approval_steps_approval_id_foreign` FOREIGN KEY (`approval_id`) REFERENCES `approvals` (`id`) ON DELETE CASCADE,
+  KEY `approval_steps_approver_member_id_index` (`approver_member_id`),
+  KEY `approval_steps_decided_by_member_id_index` (`decided_by_member_id`),
+  KEY `approval_steps_order_index` (`approval_id`,`position`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: approvals
+-- connection: business
+CREATE TABLE `approvals` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `subject_id` bigint(20) unsigned NOT NULL,
+  `title` varchar(200) NOT NULL,
+  `requested_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'pending',
+  `current_step_id` bigint(20) unsigned DEFAULT NULL,
+  `requested_at` timestamp NULL DEFAULT NULL,
+  `decided_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `approvals_requested_by_member_id_index` (`requested_by_member_id`),
+  KEY `approvals_status_index` (`workspace_id`,`status`),
+  KEY `approvals_subject_index` (`workspace_id`,`app`,`subject_type`,`subject_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: areas
+-- connection: mysql
 CREATE TABLE `areas` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(120) NOT NULL,
@@ -405,12 +852,45 @@ CREATE TABLE `areas` (
   UNIQUE KEY `areas_slug_unique` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: assistant_threads
+-- connection: business
+CREATE TABLE `assistant_threads` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `member_id` bigint(20) unsigned DEFAULT NULL,
+  `title` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `assistant_threads_workspace_id_member_id_updated_at_index` (`workspace_id`,`member_id`,`updated_at`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: assistant_turns
+-- connection: business
+CREATE TABLE `assistant_turns` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `thread_id` bigint(20) unsigned NOT NULL,
+  `member_id` bigint(20) unsigned DEFAULT NULL,
+  `question` varchar(500) NOT NULL,
+  `kind` varchar(24) NOT NULL,
+  `entry_key` varchar(64) DEFAULT NULL,
+  `payload` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`payload`)),
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `assistant_turns_thread_id_foreign` FOREIGN KEY (`thread_id`) REFERENCES `assistant_threads` (`id`) ON DELETE CASCADE,
+  KEY `assistant_turns_thread_id_id_index` (`thread_id`,`id`),
+  KEY `assistant_turns_workspace_id_entry_key_index` (`workspace_id`,`entry_key`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: audit_logs
+-- connection: mysql
 CREATE TABLE `audit_logs` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `actor_id` bigint(20) unsigned DEFAULT NULL,
   `action` varchar(100) NOT NULL,
-  `subject_type` varchar(120) DEFAULT NULL,
+  `subject_type` varchar(191) DEFAULT NULL,
   `subject_id` bigint(20) unsigned DEFAULT NULL,
   `ip_address` varchar(45) DEFAULT NULL,
   `user_agent` varchar(500) DEFAULT NULL,
@@ -426,7 +906,148 @@ CREATE TABLE `audit_logs` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: award_application_documents
+-- connection: mysql
+CREATE TABLE `award_application_documents` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `award_application_id` bigint(20) unsigned NOT NULL,
+  `uploaded_by` bigint(20) unsigned DEFAULT NULL,
+  `field` varchar(60) DEFAULT NULL,
+  `kind` varchar(12) NOT NULL DEFAULT 'document',
+  `disk` varchar(40) DEFAULT NULL,
+  `path` varchar(500) DEFAULT NULL,
+  `url` varchar(600) DEFAULT NULL,
+  `original_name` varchar(200) DEFAULT NULL,
+  `mime` varchar(120) DEFAULT NULL,
+  `size_kb` int(10) unsigned NOT NULL DEFAULT 0,
+  `checksum` varchar(64) DEFAULT NULL,
+  `caption` varchar(300) DEFAULT NULL,
+  `scan_status` varchar(12) NOT NULL DEFAULT 'skipped',
+  `scanned_at` timestamp NULL DEFAULT NULL,
+  `review_state` varchar(12) NOT NULL DEFAULT 'awaiting',
+  `review_note` varchar(300) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `award_application_documents_award_application_id_foreign` FOREIGN KEY (`award_application_id`) REFERENCES `award_applications` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_application_documents_uploaded_by_foreign` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  KEY `award_application_documents_uploaded_by_foreign` (`uploaded_by`),
+  KEY `award_documents_checksum_index` (`checksum`),
+  KEY `award_documents_kind_index` (`award_application_id`,`kind`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: award_application_events
+-- connection: mysql
+CREATE TABLE `award_application_events` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `award_application_id` bigint(20) unsigned NOT NULL,
+  `actor_id` bigint(20) unsigned DEFAULT NULL,
+  `actor_kind` varchar(12) NOT NULL DEFAULT 'system',
+  `type` varchar(32) NOT NULL,
+  `from_status` varchar(24) DEFAULT NULL,
+  `to_status` varchar(24) DEFAULT NULL,
+  `message` text DEFAULT NULL,
+  `meta` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`meta`)),
+  `created_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `award_application_events_actor_id_foreign` FOREIGN KEY (`actor_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `award_application_events_award_application_id_foreign` FOREIGN KEY (`award_application_id`) REFERENCES `award_applications` (`id`) ON DELETE CASCADE,
+  KEY `award_application_events_actor_id_foreign` (`actor_id`),
+  KEY `award_application_events_order_index` (`award_application_id`,`id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: award_application_supports
+-- connection: mysql
+CREATE TABLE `award_application_supports` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `award_application_id` bigint(20) unsigned DEFAULT NULL,
+  `award_nominee_id` bigint(20) unsigned DEFAULT NULL,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `reason` varchar(300) DEFAULT NULL,
+  `counted_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `award_application_supports_award_application_id_foreign` FOREIGN KEY (`award_application_id`) REFERENCES `award_applications` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_application_supports_award_nominee_id_foreign` FOREIGN KEY (`award_nominee_id`) REFERENCES `award_nominees` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_application_supports_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  KEY `award_supports_nominee_index` (`award_nominee_id`),
+  KEY `award_supports_user_index` (`user_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `award_support_member_unique` (`award_application_id`,`user_id`),
+  UNIQUE KEY `award_support_nominee_unique` (`award_nominee_id`,`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: award_applications
+-- connection: mysql
+CREATE TABLE `award_applications` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `reference` varchar(40) NOT NULL,
+  `award_edition_id` bigint(20) unsigned NOT NULL,
+  `award_category_id` bigint(20) unsigned NOT NULL,
+  `vertical` varchar(40) DEFAULT NULL,
+  `entry_type` varchar(12) NOT NULL DEFAULT 'self',
+  `applicant_user_id` bigint(20) unsigned NOT NULL,
+  `subject_user_id` bigint(20) unsigned DEFAULT NULL,
+  `subject_vendor_id` bigint(20) unsigned DEFAULT NULL,
+  `subject_signature` varchar(160) NOT NULL,
+  `subject_lock` varchar(191) DEFAULT NULL,
+  `name` varchar(160) NOT NULL,
+  `name_myanmar` varchar(160) DEFAULT NULL,
+  `work_title` varchar(200) DEFAULT NULL,
+  `work_url` varchar(500) DEFAULT NULL,
+  `representative_name` varchar(160) DEFAULT NULL,
+  `city` varchar(120) DEFAULT NULL,
+  `bio` text DEFAULT NULL,
+  `payload` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`payload`)),
+  `eligibility_snapshot` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`eligibility_snapshot`)),
+  `eligibility_status` varchar(12) NOT NULL DEFAULT 'unchecked',
+  `status` varchar(24) NOT NULL DEFAULT 'submitted',
+  `revision` tinyint(3) unsigned NOT NULL DEFAULT 1,
+  `parent_id` bigint(20) unsigned DEFAULT NULL,
+  `supports_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `reviewed_by` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_at` timestamp NULL DEFAULT NULL,
+  `decision_code` varchar(40) DEFAULT NULL,
+  `decision_note` text DEFAULT NULL,
+  `corrections_due_at` timestamp NULL DEFAULT NULL,
+  `processing_status` varchar(16) NOT NULL DEFAULT 'not_started',
+  `processed_at` timestamp NULL DEFAULT NULL,
+  `processed_by` bigint(20) unsigned DEFAULT NULL,
+  `award_nominee_id` bigint(20) unsigned DEFAULT NULL,
+  `processing_note` text DEFAULT NULL,
+  `result_status` varchar(20) DEFAULT NULL,
+  `result_at` timestamp NULL DEFAULT NULL,
+  `closed_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `award_applications_applicant_user_id_foreign` FOREIGN KEY (`applicant_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_applications_award_category_id_foreign` FOREIGN KEY (`award_category_id`) REFERENCES `award_categories` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_applications_award_edition_id_foreign` FOREIGN KEY (`award_edition_id`) REFERENCES `award_editions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_applications_award_nominee_id_foreign` FOREIGN KEY (`award_nominee_id`) REFERENCES `award_nominees` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `award_applications_parent_id_foreign` FOREIGN KEY (`parent_id`) REFERENCES `award_applications` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `award_applications_processed_by_foreign` FOREIGN KEY (`processed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `award_applications_reviewed_by_foreign` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `award_applications_subject_user_id_foreign` FOREIGN KEY (`subject_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `award_applications_subject_vendor_id_foreign` FOREIGN KEY (`subject_vendor_id`) REFERENCES `vendors` (`id`) ON DELETE SET NULL,
+  KEY `award_applications_award_nominee_id_foreign` (`award_nominee_id`),
+  KEY `award_applications_edition_index` (`award_edition_id`,`status`),
+  KEY `award_applications_member_index` (`applicant_user_id`,`status`),
+  KEY `award_applications_parent_id_foreign` (`parent_id`),
+  KEY `award_applications_processed_by_foreign` (`processed_by`),
+  KEY `award_applications_processing_index` (`processing_status`,`status`),
+  KEY `award_applications_queue_index` (`status`,`reviewed_at`),
+  KEY `award_applications_reviewed_by_foreign` (`reviewed_by`),
+  KEY `award_applications_subject_index` (`award_category_id`,`subject_signature`),
+  KEY `award_applications_subject_user_id_foreign` (`subject_user_id`),
+  KEY `award_applications_subject_vendor_id_foreign` (`subject_vendor_id`),
+  KEY `award_applications_vertical_index` (`vertical`,`status`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `award_applications_reference_unique` (`reference`),
+  UNIQUE KEY `award_applications_subject_lock_unique` (`subject_lock`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: award_categories
+-- connection: mysql
 CREATE TABLE `award_categories` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `award_edition_id` bigint(20) unsigned NOT NULL,
@@ -435,6 +1056,14 @@ CREATE TABLE `award_categories` (
   `name_myanmar` varchar(160) DEFAULT NULL,
   `description` text DEFAULT NULL,
   `icon` varchar(40) DEFAULT NULL,
+  `vertical` varchar(40) DEFAULT NULL,
+  `application_fields` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`application_fields`)),
+  `allow_self_entry` tinyint(1) NOT NULL DEFAULT 1,
+  `allow_public_nomination` tinyint(1) NOT NULL DEFAULT 1,
+  `max_applications_per_member` tinyint(3) unsigned NOT NULL DEFAULT 3,
+  `application_starts_at` datetime DEFAULT NULL,
+  `application_ends_at` datetime DEFAULT NULL,
+  `review_sla_days` smallint(5) unsigned NOT NULL DEFAULT 14,
   `position` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `max_nominees` tinyint(3) unsigned NOT NULL DEFAULT 10,
   `judging_mode` varchar(20) NOT NULL DEFAULT 'fan_vote',
@@ -444,11 +1073,13 @@ CREATE TABLE `award_categories` (
   `updated_at` timestamp NULL DEFAULT NULL,
   CONSTRAINT `award_categories_award_edition_id_foreign` FOREIGN KEY (`award_edition_id`) REFERENCES `award_editions` (`id`) ON DELETE CASCADE,
   KEY `award_categories_order_index` (`award_edition_id`,`status`,`position`),
+  KEY `award_categories_vertical_index` (`vertical`,`status`),
   PRIMARY KEY (`id`),
   UNIQUE KEY `award_categories_edition_slug_unique` (`award_edition_id`,`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: award_editions
+-- connection: mysql
 CREATE TABLE `award_editions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(160) NOT NULL,
@@ -472,6 +1103,10 @@ CREATE TABLE `award_editions` (
   `rules` text DEFAULT NULL,
   `allow_member_nominations` tinyint(1) NOT NULL DEFAULT 0,
   `max_nominations_per_member` smallint(5) unsigned NOT NULL DEFAULT 5,
+  `allow_applications` tinyint(1) NOT NULL DEFAULT 0,
+  `application_opens_at` datetime DEFAULT NULL,
+  `application_closes_at` datetime DEFAULT NULL,
+  `review_sla_days` smallint(5) unsigned NOT NULL DEFAULT 14,
   `boost_revenue` bigint(20) unsigned NOT NULL DEFAULT 0,
   `settled_at` timestamp NULL DEFAULT NULL,
   `created_by` bigint(20) unsigned DEFAULT NULL,
@@ -488,7 +1123,36 @@ CREATE TABLE `award_editions` (
   UNIQUE KEY `award_editions_slug_unique` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: award_eligibility_rules
+-- connection: mysql
+CREATE TABLE `award_eligibility_rules` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `scope` varchar(12) NOT NULL DEFAULT 'global',
+  `vertical` varchar(40) DEFAULT NULL,
+  `award_edition_id` bigint(20) unsigned DEFAULT NULL,
+  `award_category_id` bigint(20) unsigned DEFAULT NULL,
+  `rule_key` varchar(60) NOT NULL,
+  `comparator` varchar(12) NOT NULL DEFAULT 'min',
+  `value` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`value`)),
+  `message` varchar(300) DEFAULT NULL,
+  `blocking` tinyint(1) NOT NULL DEFAULT 1,
+  `active` tinyint(1) NOT NULL DEFAULT 1,
+  `position` int(10) unsigned NOT NULL DEFAULT 0,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `award_eligibility_rules_award_category_id_foreign` FOREIGN KEY (`award_category_id`) REFERENCES `award_categories` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_eligibility_rules_award_edition_id_foreign` FOREIGN KEY (`award_edition_id`) REFERENCES `award_editions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_eligibility_rules_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  KEY `award_eligibility_rules_award_edition_id_foreign` (`award_edition_id`),
+  KEY `award_eligibility_rules_created_by_foreign` (`created_by`),
+  KEY `award_rules_category_index` (`award_category_id`,`rule_key`),
+  KEY `award_rules_scope_index` (`scope`,`active`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: award_jury_scores
+-- connection: mysql
 CREATE TABLE `award_jury_scores` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `award_round_id` bigint(20) unsigned NOT NULL,
@@ -508,6 +1172,7 @@ CREATE TABLE `award_jury_scores` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: award_nominees
+-- connection: mysql
 CREATE TABLE `award_nominees` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `award_category_id` bigint(20) unsigned NOT NULL,
@@ -520,23 +1185,77 @@ CREATE TABLE `award_nominees` (
   `representative_name` varchar(160) DEFAULT NULL,
   `bio` text DEFAULT NULL,
   `cover_image_url` varchar(500) DEFAULT NULL,
-  `position` tinyint(3) unsigned NOT NULL DEFAULT 0,
-  `status` varchar(20) NOT NULL DEFAULT 'shortlisted',
+  `position` int(10) unsigned NOT NULL DEFAULT 0,
+  `status` varchar(20) NOT NULL DEFAULT 'nominated',
   `votes_count` int(10) unsigned NOT NULL DEFAULT 0,
   `nominations_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `supports_count` int(10) unsigned NOT NULL DEFAULT 0,
   `jury_score` decimal(7,2) NOT NULL DEFAULT 0.00,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `award_application_id` bigint(20) unsigned DEFAULT NULL,
+  `subject_user_id` bigint(20) unsigned DEFAULT NULL,
+  `source` varchar(16) NOT NULL DEFAULT 'admin',
+  `reviewed_by` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `award_nominees_award_application_id_foreign` FOREIGN KEY (`award_application_id`) REFERENCES `award_applications` (`id`) ON DELETE SET NULL,
   CONSTRAINT `award_nominees_award_category_id_foreign` FOREIGN KEY (`award_category_id`) REFERENCES `award_categories` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_nominees_reviewed_by_foreign` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `award_nominees_subject_user_id_foreign` FOREIGN KEY (`subject_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `award_nominees_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `award_nominees_vendor_id_foreign` FOREIGN KEY (`vendor_id`) REFERENCES `vendors` (`id`) ON DELETE SET NULL,
+  KEY `award_nominees_application_index` (`award_application_id`),
   KEY `award_nominees_ballot_index` (`award_category_id`,`status`,`position`),
+  KEY `award_nominees_reviewed_by_foreign` (`reviewed_by`),
+  KEY `award_nominees_subject_index` (`subject_user_id`),
   KEY `award_nominees_user_id_foreign` (`user_id`),
   KEY `award_nominees_vendor_index` (`vendor_id`),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: award_recognitions
+-- connection: mysql
+CREATE TABLE `award_recognitions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `reference_number` varchar(40) NOT NULL,
+  `verification_code` varchar(40) DEFAULT NULL,
+  `award_application_id` bigint(20) unsigned NOT NULL,
+  `award_edition_id` bigint(20) unsigned NOT NULL,
+  `award_category_id` bigint(20) unsigned NOT NULL,
+  `award_nominee_id` bigint(20) unsigned DEFAULT NULL,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `kind` varchar(16) NOT NULL,
+  `title` varchar(200) NOT NULL,
+  `recipient_name` varchar(160) NOT NULL,
+  `issuer_name` varchar(160) DEFAULT NULL,
+  `amount` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `currency` varchar(8) DEFAULT NULL,
+  `status` varchar(12) NOT NULL DEFAULT 'issued',
+  `issued_at` timestamp NOT NULL,
+  `revoked_at` timestamp NULL DEFAULT NULL,
+  `revoked_by` bigint(20) unsigned DEFAULT NULL,
+  `metadata` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`metadata`)),
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `award_recognitions_award_application_id_foreign` FOREIGN KEY (`award_application_id`) REFERENCES `award_applications` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_recognitions_award_category_id_foreign` FOREIGN KEY (`award_category_id`) REFERENCES `award_categories` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_recognitions_award_edition_id_foreign` FOREIGN KEY (`award_edition_id`) REFERENCES `award_editions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `award_recognitions_award_nominee_id_foreign` FOREIGN KEY (`award_nominee_id`) REFERENCES `award_nominees` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `award_recognitions_revoked_by_foreign` FOREIGN KEY (`revoked_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `award_recognitions_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  KEY `award_recognitions_award_category_id_foreign` (`award_category_id`),
+  KEY `award_recognitions_award_edition_id_foreign` (`award_edition_id`),
+  KEY `award_recognitions_award_nominee_id_foreign` (`award_nominee_id`),
+  KEY `award_recognitions_member_index` (`user_id`,`kind`),
+  KEY `award_recognitions_revoked_by_foreign` (`revoked_by`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `award_recognition_entry_unique` (`award_application_id`,`kind`),
+  UNIQUE KEY `award_recognitions_reference_number_unique` (`reference_number`),
+  UNIQUE KEY `award_recognitions_verification_code_unique` (`verification_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: award_results
+-- connection: mysql
 CREATE TABLE `award_results` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `award_edition_id` bigint(20) unsigned NOT NULL,
@@ -570,6 +1289,7 @@ CREATE TABLE `award_results` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: award_rounds
+-- connection: mysql
 CREATE TABLE `award_rounds` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `award_edition_id` bigint(20) unsigned NOT NULL,
@@ -597,6 +1317,7 @@ CREATE TABLE `award_rounds` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: award_votes
+-- connection: mysql
 CREATE TABLE `award_votes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `award_round_id` bigint(20) unsigned NOT NULL,
@@ -625,6 +1346,7 @@ CREATE TABLE `award_votes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: bill_accounts
+-- connection: mysql
 CREATE TABLE `bill_accounts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -643,6 +1365,7 @@ CREATE TABLE `bill_accounts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: bill_payments
+-- connection: mysql
 CREATE TABLE `bill_payments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reference` varchar(32) NOT NULL,
@@ -679,6 +1402,7 @@ CREATE TABLE `bill_payments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: bill_products
+-- connection: mysql
 CREATE TABLE `bill_products` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `bill_provider_id` bigint(20) unsigned NOT NULL,
@@ -699,6 +1423,7 @@ CREATE TABLE `bill_products` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: bill_providers
+-- connection: mysql
 CREATE TABLE `bill_providers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(40) NOT NULL,
@@ -718,7 +1443,66 @@ CREATE TABLE `bill_providers` (
   UNIQUE KEY `bill_providers_slug_unique` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: book_progress
+-- connection: mysql
+CREATE TABLE `book_progress` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `product_id` bigint(20) unsigned NOT NULL,
+  `page` mediumint(8) unsigned NOT NULL DEFAULT 1,
+  `page_count` mediumint(8) unsigned DEFAULT NULL,
+  `percent` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `completed_at` timestamp NULL DEFAULT NULL,
+  `last_opened_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `book_progress_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `book_progress_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  KEY `book_progress_product_id_foreign` (`product_id`),
+  KEY `book_progress_user_id_last_opened_at_index` (`user_id`,`last_opened_at`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `book_progress_user_id_product_id_unique` (`user_id`,`product_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: book_shelf_product
+-- connection: mysql
+CREATE TABLE `book_shelf_product` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `book_shelf_id` bigint(20) unsigned NOT NULL,
+  `product_id` bigint(20) unsigned NOT NULL,
+  `position` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `book_shelf_product_book_shelf_id_foreign` FOREIGN KEY (`book_shelf_id`) REFERENCES `book_shelves` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `book_shelf_product_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
+  KEY `book_shelf_product_book_shelf_id_position_index` (`book_shelf_id`,`position`),
+  KEY `book_shelf_product_product_id_foreign` (`product_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `book_shelf_product_book_shelf_id_product_id_unique` (`book_shelf_id`,`product_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: book_shelves
+-- connection: mysql
+CREATE TABLE `book_shelves` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(120) NOT NULL,
+  `name_my` varchar(160) DEFAULT NULL,
+  `slug` varchar(140) NOT NULL,
+  `blurb` varchar(300) DEFAULT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'manual',
+  `reference` varchar(160) DEFAULT NULL,
+  `item_limit` tinyint(3) unsigned NOT NULL DEFAULT 12,
+  `position` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `book_shelves_is_active_position_index` (`is_active`,`position`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `book_shelves_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: booking_events
+-- connection: mysql
 CREATE TABLE `booking_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(160) NOT NULL,
@@ -741,7 +1525,7 @@ CREATE TABLE `booking_events` (
   `status` varchar(20) NOT NULL DEFAULT 'draft',
   `sales_start_at` datetime DEFAULT NULL,
   `sales_end_at` datetime DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `is_featured` tinyint(1) NOT NULL DEFAULT 0,
   `age_limit` smallint(5) unsigned NOT NULL DEFAULT 0,
   `terms` text DEFAULT NULL,
@@ -766,6 +1550,7 @@ CREATE TABLE `booking_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: booking_properties
+-- connection: mysql
 CREATE TABLE `booking_properties` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(140) NOT NULL,
@@ -788,7 +1573,7 @@ CREATE TABLE `booking_properties` (
   `rating_avg` decimal(3,2) NOT NULL DEFAULT 0.00,
   `reviews_count` int(10) unsigned NOT NULL DEFAULT 0,
   `min_price` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `provider_user_id` bigint(20) unsigned DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'draft',
   `is_featured` tinyint(1) NOT NULL DEFAULT 0,
@@ -804,6 +1589,7 @@ CREATE TABLE `booking_properties` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: booking_room_inventory
+-- connection: mysql
 CREATE TABLE `booking_room_inventory` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `booking_room_type_id` bigint(20) unsigned NOT NULL,
@@ -820,6 +1606,7 @@ CREATE TABLE `booking_room_inventory` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: booking_room_types
+-- connection: mysql
 CREATE TABLE `booking_room_types` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `booking_property_id` bigint(20) unsigned NOT NULL,
@@ -842,6 +1629,7 @@ CREATE TABLE `booking_room_types` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: booking_stay_reviews
+-- connection: mysql
 CREATE TABLE `booking_stay_reviews` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `booking_stay_id` bigint(20) unsigned NOT NULL,
@@ -865,6 +1653,7 @@ CREATE TABLE `booking_stay_reviews` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: booking_stays
+-- connection: mysql
 CREATE TABLE `booking_stays` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reference` varchar(40) NOT NULL,
@@ -918,6 +1707,7 @@ CREATE TABLE `booking_stays` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: booking_ticket_orders
+-- connection: mysql
 CREATE TABLE `booking_ticket_orders` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reference` varchar(40) NOT NULL,
@@ -948,6 +1738,7 @@ CREATE TABLE `booking_ticket_orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: booking_ticket_types
+-- connection: mysql
 CREATE TABLE `booking_ticket_types` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `booking_event_id` bigint(20) unsigned NOT NULL,
@@ -971,6 +1762,7 @@ CREATE TABLE `booking_ticket_types` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: booking_tickets
+-- connection: mysql
 CREATE TABLE `booking_tickets` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `booking_ticket_order_id` bigint(20) unsigned NOT NULL,
@@ -1002,6 +1794,7 @@ CREATE TABLE `booking_tickets` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: bus_routes
+-- connection: mysql
 CREATE TABLE `bus_routes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `line_number` varchar(10) NOT NULL,
@@ -1024,6 +1817,7 @@ CREATE TABLE `bus_routes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: business_addon_purchases
+-- connection: mysql
 CREATE TABLE `business_addon_purchases` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -1031,7 +1825,7 @@ CREATE TABLE `business_addon_purchases` (
   `business_addon_id` bigint(20) unsigned NOT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'active',
   `price_paid` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `payment_id` bigint(20) unsigned DEFAULT NULL,
   `starts_at` timestamp NULL DEFAULT NULL,
   `ends_at` timestamp NULL DEFAULT NULL,
@@ -1057,13 +1851,14 @@ CREATE TABLE `business_addon_purchases` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: business_addons
+-- connection: mysql
 CREATE TABLE `business_addons` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(120) NOT NULL,
   `slug` varchar(140) NOT NULL,
   `description` varchar(500) DEFAULT NULL,
   `price` bigint(20) NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `duration_days` int(10) unsigned NOT NULL DEFAULT 30,
   `effect_key` varchar(40) NOT NULL,
   `effect_value` int(11) NOT NULL DEFAULT 1,
@@ -1078,6 +1873,7 @@ CREATE TABLE `business_addons` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: business_broadcasts
+-- connection: mysql
 CREATE TABLE `business_broadcasts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `vendor_id` bigint(20) unsigned NOT NULL,
@@ -1105,13 +1901,14 @@ CREATE TABLE `business_broadcasts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: business_plans
+-- connection: mysql
 CREATE TABLE `business_plans` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(120) NOT NULL,
   `slug` varchar(140) NOT NULL,
   `description` varchar(500) DEFAULT NULL,
   `price` bigint(20) NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `duration_days` int(10) unsigned NOT NULL DEFAULT 30,
   `max_products` int(10) unsigned DEFAULT NULL,
   `broadcast_monthly_limit` int(10) unsigned NOT NULL DEFAULT 0,
@@ -1129,23 +1926,31 @@ CREATE TABLE `business_plans` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: business_reviews
+-- connection: mysql
 CREATE TABLE `business_reviews` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `business_id` bigint(20) unsigned NOT NULL,
   `user_id` bigint(20) unsigned DEFAULT NULL,
   `rating` tinyint(3) unsigned NOT NULL,
   `comment` varchar(1000) DEFAULT NULL,
+  `is_hidden` tinyint(1) NOT NULL DEFAULT 0,
+  `hidden_reason` varchar(255) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `hidden_by` bigint(20) unsigned DEFAULT NULL,
+  `hidden_at` timestamp NULL DEFAULT NULL,
   CONSTRAINT `business_reviews_business_id_foreign` FOREIGN KEY (`business_id`) REFERENCES `businesses` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `business_reviews_hidden_by_foreign` FOREIGN KEY (`hidden_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `business_reviews_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   KEY `business_reviews_business_id_created_at_index` (`business_id`,`created_at`),
+  KEY `business_reviews_hidden_by_foreign` (`hidden_by`),
   KEY `business_reviews_user_id_foreign` (`user_id`),
   PRIMARY KEY (`id`),
   UNIQUE KEY `business_reviews_business_id_user_id_unique` (`business_id`,`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: business_subscriptions
+-- connection: mysql
 CREATE TABLE `business_subscriptions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -1153,7 +1958,7 @@ CREATE TABLE `business_subscriptions` (
   `business_plan_id` bigint(20) unsigned NOT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'active',
   `price_paid` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `payment_id` bigint(20) unsigned DEFAULT NULL,
   `starts_at` timestamp NULL DEFAULT NULL,
   `ends_at` timestamp NULL DEFAULT NULL,
@@ -1183,6 +1988,7 @@ CREATE TABLE `business_subscriptions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: business_vendor
+-- connection: mysql
 CREATE TABLE `business_vendor` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `business_id` bigint(20) unsigned NOT NULL,
@@ -1197,6 +2003,7 @@ CREATE TABLE `business_vendor` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: businesses
+-- connection: mysql
 CREATE TABLE `businesses` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(160) NOT NULL,
@@ -1240,7 +2047,7 @@ CREATE TABLE `businesses` (
   `price_level` tinyint(3) unsigned NOT NULL DEFAULT 1,
   `timezone` varchar(64) DEFAULT NULL,
   `price_range_max` bigint(20) unsigned DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `average_cost` int(10) unsigned DEFAULT NULL,
   `price_note` varchar(160) DEFAULT NULL,
   `payment_note` varchar(255) DEFAULT NULL,
@@ -1276,6 +2083,8 @@ CREATE TABLE `businesses` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   CONSTRAINT `businesses_area_id_foreign` FOREIGN KEY (`area_id`) REFERENCES `areas` (`id`) ON DELETE SET NULL,
   CONSTRAINT `businesses_dining_venue_id_foreign` FOREIGN KEY (`dining_venue_id`) REFERENCES `dining_venues` (`id`) ON DELETE SET NULL,
+  KEY `businesses_active_category_deleted_at_index` (`is_active`,`category`,`deleted_at`),
+  KEY `businesses_active_deleted_at_index` (`is_active`,`deleted_at`),
   KEY `businesses_area_id_foreign` (`area_id`),
   KEY `businesses_dining_venue_idx` (`dining_venue_id`),
   KEY `businesses_is_active_category_index` (`is_active`,`category`),
@@ -1289,6 +2098,7 @@ CREATE TABLE `businesses` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cache
+-- connection: mysql
 CREATE TABLE `cache` (
   `key` varchar(255) NOT NULL,
   `value` mediumtext NOT NULL,
@@ -1298,6 +2108,7 @@ CREATE TABLE `cache` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cache_locks
+-- connection: mysql
 CREATE TABLE `cache_locks` (
   `key` varchar(255) NOT NULL,
   `owner` varchar(255) NOT NULL,
@@ -1307,6 +2118,7 @@ CREATE TABLE `cache_locks` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: call_participants
+-- connection: mysql
 CREATE TABLE `call_participants` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `call_id` bigint(20) unsigned NOT NULL,
@@ -1324,6 +2136,7 @@ CREATE TABLE `call_participants` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: calls
+-- connection: mysql
 CREATE TABLE `calls` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `conversation_id` bigint(20) unsigned NOT NULL,
@@ -1348,6 +2161,7 @@ CREATE TABLE `calls` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cart_items
+-- connection: mysql
 CREATE TABLE `cart_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -1369,6 +2183,7 @@ CREATE TABLE `cart_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cinema_movies
+-- connection: mysql
 CREATE TABLE `cinema_movies` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(160) NOT NULL,
@@ -1394,6 +2209,7 @@ CREATE TABLE `cinema_movies` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cinema_orders
+-- connection: mysql
 CREATE TABLE `cinema_orders` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reference` varchar(40) NOT NULL,
@@ -1424,6 +2240,7 @@ CREATE TABLE `cinema_orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cinema_showtime_seats
+-- connection: mysql
 CREATE TABLE `cinema_showtime_seats` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `cinema_showtime_id` bigint(20) unsigned NOT NULL,
@@ -1442,6 +2259,7 @@ CREATE TABLE `cinema_showtime_seats` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cinema_showtimes
+-- connection: mysql
 CREATE TABLE `cinema_showtimes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `cinema_venue_id` bigint(20) unsigned NOT NULL,
@@ -1450,7 +2268,7 @@ CREATE TABLE `cinema_showtimes` (
   `starts_at` datetime NOT NULL,
   `ends_at` datetime DEFAULT NULL,
   `base_price` bigint(20) unsigned NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `total_seats` int(10) unsigned NOT NULL,
   `seats_sold` int(10) unsigned NOT NULL DEFAULT 0,
   `status` varchar(20) NOT NULL DEFAULT 'scheduled',
@@ -1476,6 +2294,7 @@ CREATE TABLE `cinema_showtimes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cinema_tickets
+-- connection: mysql
 CREATE TABLE `cinema_tickets` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `cinema_order_id` bigint(20) unsigned NOT NULL,
@@ -1514,6 +2333,7 @@ CREATE TABLE `cinema_tickets` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cinema_venues
+-- connection: mysql
 CREATE TABLE `cinema_venues` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(140) NOT NULL,
@@ -1525,7 +2345,7 @@ CREATE TABLE `cinema_venues` (
   `images` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`images`)),
   `cover_image_url` varchar(500) DEFAULT NULL,
   `screen_count` smallint(5) unsigned NOT NULL DEFAULT 1,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `provider_user_id` bigint(20) unsigned DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'draft',
   `is_featured` tinyint(1) NOT NULL DEFAULT 0,
@@ -1543,6 +2363,7 @@ CREATE TABLE `cinema_venues` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cinema_waitlist_entries
+-- connection: mysql
 CREATE TABLE `cinema_waitlist_entries` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -1562,6 +2383,7 @@ CREATE TABLE `cinema_waitlist_entries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cinema_watchlist_entries
+-- connection: mysql
 CREATE TABLE `cinema_watchlist_entries` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -1576,6 +2398,7 @@ CREATE TABLE `cinema_watchlist_entries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: cities
+-- connection: mysql
 CREATE TABLE `cities` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `country_code` char(2) NOT NULL,
@@ -1596,6 +2419,7 @@ CREATE TABLE `cities` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: contacts
+-- connection: mysql
 CREATE TABLE `contacts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -1614,6 +2438,7 @@ CREATE TABLE `contacts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: conversation_user
+-- connection: mysql
 CREATE TABLE `conversation_user` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `conversation_id` bigint(20) unsigned NOT NULL,
@@ -1637,6 +2462,7 @@ CREATE TABLE `conversation_user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: conversations
+-- connection: mysql
 CREATE TABLE `conversations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `type` varchar(16) NOT NULL DEFAULT 'direct',
@@ -1659,6 +2485,7 @@ CREATE TABLE `conversations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: countries
+-- connection: mysql
 CREATE TABLE `countries` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `code` char(2) NOT NULL,
@@ -1679,6 +2506,7 @@ CREATE TABLE `countries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: coupon_redemptions
+-- connection: mysql
 CREATE TABLE `coupon_redemptions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `coupon_id` bigint(20) unsigned NOT NULL,
@@ -1697,6 +2525,7 @@ CREATE TABLE `coupon_redemptions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: coupons
+-- connection: mysql
 CREATE TABLE `coupons` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `code` varchar(40) NOT NULL,
@@ -1737,6 +2566,7 @@ CREATE TABLE `coupons` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: courier_partners
+-- connection: mysql
 CREATE TABLE `courier_partners` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -1765,6 +2595,7 @@ CREATE TABLE `courier_partners` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: course_certificates
+-- connection: mysql
 CREATE TABLE `course_certificates` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `course_enrollment_id` bigint(20) unsigned NOT NULL,
@@ -1805,13 +2636,14 @@ CREATE TABLE `course_certificates` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: course_enrollments
+-- connection: mysql
 CREATE TABLE `course_enrollments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `course_id` bigint(20) unsigned NOT NULL,
   `user_id` bigint(20) unsigned NOT NULL,
   `payment_id` bigint(20) unsigned DEFAULT NULL,
   `price_paid` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `last_lesson_id` bigint(20) unsigned DEFAULT NULL,
   `progress_percent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `enrolled_at` timestamp NULL DEFAULT NULL,
@@ -1830,6 +2662,7 @@ CREATE TABLE `course_enrollments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: course_lesson_progress
+-- connection: mysql
 CREATE TABLE `course_lesson_progress` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `course_enrollment_id` bigint(20) unsigned NOT NULL,
@@ -1846,6 +2679,7 @@ CREATE TABLE `course_lesson_progress` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: course_lessons
+-- connection: mysql
 CREATE TABLE `course_lessons` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `course_id` bigint(20) unsigned NOT NULL,
@@ -1866,6 +2700,7 @@ CREATE TABLE `course_lessons` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: course_reviews
+-- connection: mysql
 CREATE TABLE `course_reviews` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `course_id` bigint(20) unsigned NOT NULL,
@@ -1883,6 +2718,7 @@ CREATE TABLE `course_reviews` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: course_sections
+-- connection: mysql
 CREATE TABLE `course_sections` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `course_id` bigint(20) unsigned NOT NULL,
@@ -1896,6 +2732,7 @@ CREATE TABLE `course_sections` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: courses
+-- connection: mysql
 CREATE TABLE `courses` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned DEFAULT NULL,
@@ -1910,7 +2747,7 @@ CREATE TABLE `courses` (
   `thumbnail_url` varchar(500) DEFAULT NULL,
   `promo_video_url` varchar(500) DEFAULT NULL,
   `price` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `outcomes` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`outcomes`)),
   `requirements` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`requirements`)),
   `audience` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`audience`)),
@@ -1936,12 +2773,15 @@ CREATE TABLE `courses` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: crm_activities
+-- connection: business
 CREATE TABLE `crm_activities` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
   `kind` varchar(20) NOT NULL DEFAULT 'task',
   `title` varchar(200) NOT NULL,
   `notes` text DEFAULT NULL,
+  `subject_type` varchar(40) DEFAULT NULL,
+  `subject_id` bigint(20) unsigned DEFAULT NULL,
   `deal_id` bigint(20) unsigned DEFAULT NULL,
   `lead_id` bigint(20) unsigned DEFAULT NULL,
   `assigned_member_id` bigint(20) unsigned DEFAULT NULL,
@@ -1950,21 +2790,44 @@ CREATE TABLE `crm_activities` (
   `created_by` bigint(20) unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  CONSTRAINT `crm_activities_assigned_member_id_foreign` FOREIGN KEY (`assigned_member_id`) REFERENCES `suite_members` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `crm_activities_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `suite_members` (`id`) ON DELETE SET NULL,
   CONSTRAINT `crm_activities_deal_id_foreign` FOREIGN KEY (`deal_id`) REFERENCES `crm_deals` (`id`) ON DELETE CASCADE,
   CONSTRAINT `crm_activities_lead_id_foreign` FOREIGN KEY (`lead_id`) REFERENCES `crm_leads` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `crm_activities_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
-  KEY `crm_activities_assigned_member_id_foreign` (`assigned_member_id`),
-  KEY `crm_activities_created_by_foreign` (`created_by`),
+  KEY `crm_activities_assigned_member_id_index` (`assigned_member_id`),
+  KEY `crm_activities_created_by_index` (`created_by`),
   KEY `crm_activities_deal_id_done_at_index` (`deal_id`,`done_at`),
   KEY `crm_activities_lead_id_foreign` (`lead_id`),
+  KEY `crm_activities_subject_index` (`workspace_id`,`subject_type`,`subject_id`),
   KEY `crm_activities_workspace_id_due_at_index` (`workspace_id`,`due_at`),
   KEY `crm_activities_workspace_id_kind_done_at_index` (`workspace_id`,`kind`,`done_at`),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: crm_assignment_rules
+-- connection: business
+CREATE TABLE `crm_assignment_rules` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `subject` varchar(10) NOT NULL DEFAULT 'lead',
+  `name` varchar(120) NOT NULL,
+  `match_field` varchar(40) DEFAULT NULL,
+  `match_operator` varchar(20) NOT NULL DEFAULT 'any',
+  `match_value` varchar(160) DEFAULT NULL,
+  `member_ids` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`member_ids`)),
+  `strategy` varchar(20) NOT NULL DEFAULT 'round_robin',
+  `max_open` smallint(5) unsigned DEFAULT NULL,
+  `position` smallint(6) NOT NULL DEFAULT 0,
+  `cursor` int(10) unsigned NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `assigned_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `last_assigned_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `crm_assignment_rules_lookup_index` (`workspace_id`,`subject`,`is_active`,`position`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: crm_deals
+-- connection: business
 CREATE TABLE `crm_deals` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -1975,7 +2838,7 @@ CREATE TABLE `crm_deals` (
   `party_id` bigint(20) unsigned DEFAULT NULL,
   `owner_member_id` bigint(20) unsigned DEFAULT NULL,
   `amount` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `probability` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `expected_close_on` date DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'open',
@@ -1986,17 +2849,14 @@ CREATE TABLE `crm_deals` (
   `created_by` bigint(20) unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  CONSTRAINT `crm_deals_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `suite_members` (`id`) ON DELETE SET NULL,
   CONSTRAINT `crm_deals_lead_id_foreign` FOREIGN KEY (`lead_id`) REFERENCES `crm_leads` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `crm_deals_owner_member_id_foreign` FOREIGN KEY (`owner_member_id`) REFERENCES `suite_members` (`id`) ON DELETE SET NULL,
   CONSTRAINT `crm_deals_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE SET NULL,
   CONSTRAINT `crm_deals_pipeline_id_foreign` FOREIGN KEY (`pipeline_id`) REFERENCES `crm_pipelines` (`id`) ON DELETE CASCADE,
   CONSTRAINT `crm_deals_stage_id_foreign` FOREIGN KEY (`stage_id`) REFERENCES `crm_stages` (`id`),
   CONSTRAINT `crm_deals_won_document_id_foreign` FOREIGN KEY (`won_document_id`) REFERENCES `accounting_documents` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `crm_deals_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
-  KEY `crm_deals_created_by_foreign` (`created_by`),
+  KEY `crm_deals_created_by_index` (`created_by`),
   KEY `crm_deals_lead_id_foreign` (`lead_id`),
-  KEY `crm_deals_owner_member_id_foreign` (`owner_member_id`),
+  KEY `crm_deals_owner_member_id_index` (`owner_member_id`),
   KEY `crm_deals_party_id_foreign` (`party_id`),
   KEY `crm_deals_pipeline_id_foreign` (`pipeline_id`),
   KEY `crm_deals_stage_id_status_index` (`stage_id`,`status`),
@@ -2007,40 +2867,163 @@ CREATE TABLE `crm_deals` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: crm_forecast_targets
+-- connection: business
+CREATE TABLE `crm_forecast_targets` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `member_id` bigint(20) unsigned DEFAULT NULL,
+  `period` date NOT NULL,
+  `amount` bigint(20) NOT NULL DEFAULT 0,
+  `currency` varchar(3) DEFAULT NULL,
+  `note` varchar(300) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `crm_forecast_targets_lookup_index` (`workspace_id`,`member_id`,`period`),
+  KEY `crm_forecast_targets_member_id_index` (`member_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: crm_lead_conversions
+-- connection: business
+CREATE TABLE `crm_lead_conversions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `lead_id` bigint(20) unsigned NOT NULL,
+  `party_id` bigint(20) unsigned DEFAULT NULL,
+  `deal_id` bigint(20) unsigned DEFAULT NULL,
+  `actor_member_id` bigint(20) unsigned DEFAULT NULL,
+  `converted_at` timestamp NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `crm_lead_conversions_deal_id_foreign` FOREIGN KEY (`deal_id`) REFERENCES `crm_deals` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `crm_lead_conversions_lead_id_foreign` FOREIGN KEY (`lead_id`) REFERENCES `crm_leads` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `crm_lead_conversions_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE SET NULL,
+  KEY `crm_lead_conversions_actor_member_id_index` (`actor_member_id`),
+  KEY `crm_lead_conversions_deal_id_foreign` (`deal_id`),
+  KEY `crm_lead_conversions_lead_id_foreign` (`lead_id`),
+  KEY `crm_lead_conversions_party_id_foreign` (`party_id`),
+  KEY `crm_lead_conversions_party_index` (`workspace_id`,`party_id`),
+  KEY `crm_lead_conversions_time_index` (`workspace_id`,`converted_at`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `crm_lead_conversions_workspace_lead_unique` (`workspace_id`,`lead_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: crm_lead_history
+-- connection: business
+CREATE TABLE `crm_lead_history` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `lead_id` bigint(20) unsigned NOT NULL,
+  `actor_member_id` bigint(20) unsigned DEFAULT NULL,
+  `action` varchar(30) NOT NULL,
+  `field` varchar(60) DEFAULT NULL,
+  `old_value` varchar(300) DEFAULT NULL,
+  `new_value` varchar(300) DEFAULT NULL,
+  `notes` varchar(300) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `crm_lead_history_lead_id_foreign` FOREIGN KEY (`lead_id`) REFERENCES `crm_leads` (`id`) ON DELETE CASCADE,
+  KEY `crm_lead_history_action_time_index` (`workspace_id`,`action`,`created_at`),
+  KEY `crm_lead_history_actor_member_id_index` (`actor_member_id`),
+  KEY `crm_lead_history_lead_id_foreign` (`lead_id`),
+  KEY `crm_lead_history_lead_index` (`workspace_id`,`lead_id`,`id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: crm_lead_sources
+-- connection: business
+CREATE TABLE `crm_lead_sources` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `key` varchar(40) NOT NULL,
+  `label` varchar(80) NOT NULL,
+  `position` smallint(6) NOT NULL DEFAULT 0,
+  `color` varchar(20) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `crm_lead_sources_active_position_index` (`workspace_id`,`is_active`,`position`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `crm_lead_sources_workspace_key_unique` (`workspace_id`,`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: crm_lead_statuses
+-- connection: business
+CREATE TABLE `crm_lead_statuses` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `key` varchar(40) NOT NULL,
+  `label` varchar(80) NOT NULL,
+  `position` smallint(6) NOT NULL DEFAULT 0,
+  `color` varchar(20) DEFAULT NULL,
+  `is_workable` tinyint(1) NOT NULL DEFAULT 1,
+  `is_system` tinyint(1) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `crm_lead_statuses_active_position_index` (`workspace_id`,`is_active`,`position`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `crm_lead_statuses_workspace_key_unique` (`workspace_id`,`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: crm_leads
+-- connection: business
 CREATE TABLE `crm_leads` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
+  `number` varchar(20) DEFAULT NULL,
   `name` varchar(160) NOT NULL,
+  `first_name` varchar(80) DEFAULT NULL,
+  `last_name` varchar(80) DEFAULT NULL,
   `company` varchar(160) DEFAULT NULL,
   `email` varchar(160) DEFAULT NULL,
   `phone` varchar(40) DEFAULT NULL,
+  `mobile` varchar(40) DEFAULT NULL,
+  `website` varchar(160) DEFAULT NULL,
   `source` varchar(40) NOT NULL DEFAULT 'other',
   `status` varchar(20) NOT NULL DEFAULT 'new',
   `industry` varchar(80) DEFAULT NULL,
+  `country` varchar(80) DEFAULT NULL,
+  `state` varchar(80) DEFAULT NULL,
+  `city` varchar(80) DEFAULT NULL,
+  `address` varchar(300) DEFAULT NULL,
+  `rating` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `score` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `annual_revenue` bigint(20) NOT NULL DEFAULT 0,
+  `employees` int(10) unsigned NOT NULL DEFAULT 0,
   `value` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `notes` text DEFAULT NULL,
   `owner_member_id` bigint(20) unsigned DEFAULT NULL,
   `party_id` bigint(20) unsigned DEFAULT NULL,
   `converted_at` timestamp NULL DEFAULT NULL,
+  `converted_by` bigint(20) unsigned DEFAULT NULL,
+  `qualified_at` timestamp NULL DEFAULT NULL,
   `created_by` bigint(20) unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  CONSTRAINT `crm_leads_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `suite_members` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `crm_leads_owner_member_id_foreign` FOREIGN KEY (`owner_member_id`) REFERENCES `suite_members` (`id`) ON DELETE SET NULL,
+  `duplicate_of_lead_id` bigint(20) unsigned DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `crm_leads_duplicate_of_lead_id_foreign` FOREIGN KEY (`duplicate_of_lead_id`) REFERENCES `crm_leads` (`id`) ON DELETE SET NULL,
   CONSTRAINT `crm_leads_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `crm_leads_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
-  KEY `crm_leads_created_by_foreign` (`created_by`),
-  KEY `crm_leads_owner_member_id_foreign` (`owner_member_id`),
+  KEY `crm_leads_created_by_index` (`created_by`),
+  KEY `crm_leads_duplicate_of_lead_id_foreign` (`duplicate_of_lead_id`),
+  KEY `crm_leads_owner_member_id_index` (`owner_member_id`),
   KEY `crm_leads_party_id_foreign` (`party_id`),
+  KEY `crm_leads_workspace_deleted_index` (`workspace_id`,`deleted_at`),
   KEY `crm_leads_workspace_id_converted_at_index` (`workspace_id`,`converted_at`),
   KEY `crm_leads_workspace_id_source_index` (`workspace_id`,`source`),
   KEY `crm_leads_workspace_id_status_index` (`workspace_id`,`status`),
-  PRIMARY KEY (`id`)
+  KEY `crm_leads_workspace_qualified_index` (`workspace_id`,`qualified_at`),
+  KEY `crm_leads_workspace_rating_index` (`workspace_id`,`rating`),
+  KEY `crm_leads_workspace_score_index` (`workspace_id`,`score`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `crm_leads_workspace_number_unique` (`workspace_id`,`number`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: crm_pipelines
+-- connection: business
 CREATE TABLE `crm_pipelines` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -2049,17 +3032,39 @@ CREATE TABLE `crm_pipelines` (
   `is_default` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  CONSTRAINT `crm_pipelines_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
   PRIMARY KEY (`id`),
   UNIQUE KEY `crm_pipelines_workspace_id_name_unique` (`workspace_id`,`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: crm_stage_gates
+-- connection: business
+CREATE TABLE `crm_stage_gates` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `pipeline_id` bigint(20) unsigned NOT NULL,
+  `stage_id` bigint(20) unsigned NOT NULL,
+  `required_fields` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`required_fields`)),
+  `min_amount` bigint(20) NOT NULL DEFAULT 0,
+  `allowed_roles` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`allowed_roles`)),
+  `allowed_from` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`allowed_from`)),
+  `note` varchar(300) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `crm_stage_gates_pipeline_id_foreign` FOREIGN KEY (`pipeline_id`) REFERENCES `crm_pipelines` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `crm_stage_gates_stage_id_foreign` FOREIGN KEY (`stage_id`) REFERENCES `crm_stages` (`id`) ON DELETE CASCADE,
+  KEY `crm_stage_gates_stage_id_foreign` (`stage_id`),
+  KEY `crm_stage_gates_workspace_stage_index` (`workspace_id`,`stage_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `crm_stage_gates_stage_unique` (`pipeline_id`,`stage_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: crm_stages
+-- connection: business
 CREATE TABLE `crm_stages` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `pipeline_id` bigint(20) unsigned NOT NULL,
   `name` varchar(80) NOT NULL,
-  `position` tinyint(3) unsigned NOT NULL,
+  `position` int(10) unsigned NOT NULL,
   `probability` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `is_won` tinyint(1) NOT NULL DEFAULT 0,
   `is_lost` tinyint(1) NOT NULL DEFAULT 0,
@@ -2072,6 +3077,7 @@ CREATE TABLE `crm_stages` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: currencies
+-- connection: mysql
 CREATE TABLE `currencies` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `code` char(3) NOT NULL,
@@ -2086,7 +3092,25 @@ CREATE TABLE `currencies` (
   UNIQUE KEY `currencies_code_unique` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: data_retention_policies
+-- connection: business
+CREATE TABLE `data_retention_policies` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned DEFAULT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `retain_days` int(10) unsigned NOT NULL,
+  `action` varchar(20) NOT NULL DEFAULT 'purge',
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `last_run_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `data_retention_policies_lookup_index` (`subject_type`,`is_active`),
+  KEY `data_retention_policies_workspace_index` (`workspace_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: deliveries
+-- connection: mysql
 CREATE TABLE `deliveries` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -2114,7 +3138,7 @@ CREATE TABLE `deliveries` (
   `declared_value` bigint(20) unsigned NOT NULL DEFAULT 0,
   `distance_km` decimal(8,2) NOT NULL DEFAULT 0.00,
   `fee` bigint(20) unsigned NOT NULL,
-  `currency` varchar(8) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(8) NOT NULL DEFAULT 'MMK',
   `payment_method` varchar(20) NOT NULL DEFAULT 'cash',
   `notes` text DEFAULT NULL,
   `estimated_delivery_at` timestamp NULL DEFAULT NULL,
@@ -2164,6 +3188,7 @@ CREATE TABLE `deliveries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: delivery_events
+-- connection: mysql
 CREATE TABLE `delivery_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `delivery_id` bigint(20) unsigned NOT NULL,
@@ -2186,6 +3211,7 @@ CREATE TABLE `delivery_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: delivery_proofs
+-- connection: mysql
 CREATE TABLE `delivery_proofs` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `delivery_id` bigint(20) unsigned NOT NULL,
@@ -2203,6 +3229,7 @@ CREATE TABLE `delivery_proofs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: delivery_stops
+-- connection: mysql
 CREATE TABLE `delivery_stops` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `delivery_id` bigint(20) unsigned NOT NULL,
@@ -2225,6 +3252,7 @@ CREATE TABLE `delivery_stops` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: delivery_track_points
+-- connection: mysql
 CREATE TABLE `delivery_track_points` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `delivery_id` bigint(20) unsigned NOT NULL,
@@ -2246,7 +3274,52 @@ CREATE TABLE `delivery_track_points` (
   UNIQUE KEY `delivery_track_points_client_id_unique` (`client_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: desk_canned_responses
+-- connection: business
+CREATE TABLE `desk_canned_responses` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `title` varchar(120) NOT NULL,
+  `code` varchar(24) DEFAULT NULL,
+  `body` text NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'reply',
+  `uses` int(10) unsigned NOT NULL DEFAULT 0,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `desk_canned_responses_created_by_index` (`created_by`),
+  KEY `desk_canned_responses_workspace_id_title_index` (`workspace_id`,`title`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `desk_canned_responses_workspace_id_code_unique` (`workspace_id`,`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: desk_sla_policies
+-- connection: business
+CREATE TABLE `desk_sla_policies` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `position` int(10) unsigned NOT NULL DEFAULT 0,
+  `priorities` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`priorities`)),
+  `channels` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`channels`)),
+  `first_response_mins` int(10) unsigned DEFAULT NULL,
+  `resolution_mins` int(10) unsigned DEFAULT NULL,
+  `work_week` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`work_week`)),
+  `work_start` varchar(5) DEFAULT NULL,
+  `work_end` varchar(5) DEFAULT NULL,
+  `pause_statuses` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`pause_statuses`)),
+  `escalate_priority` varchar(20) DEFAULT NULL,
+  `escalate_to_member_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `desk_sla_policies_escalate_to_member_id_index` (`escalate_to_member_id`),
+  KEY `desk_sla_policies_workspace_id_status_index` (`workspace_id`,`status`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: desk_threads
+-- connection: business
 CREATE TABLE `desk_threads` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -2256,16 +3329,15 @@ CREATE TABLE `desk_threads` (
   `body` text NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  CONSTRAINT `desk_threads_author_member_id_foreign` FOREIGN KEY (`author_member_id`) REFERENCES `suite_members` (`id`) ON DELETE SET NULL,
   CONSTRAINT `desk_threads_ticket_id_foreign` FOREIGN KEY (`ticket_id`) REFERENCES `desk_tickets` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `desk_threads_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
-  KEY `desk_threads_author_member_id_foreign` (`author_member_id`),
+  KEY `desk_threads_author_member_id_index` (`author_member_id`),
   KEY `desk_threads_ticket_id_kind_index` (`ticket_id`,`kind`),
   KEY `desk_threads_workspace_id_created_at_index` (`workspace_id`,`created_at`),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: desk_tickets
+-- connection: business
 CREATE TABLE `desk_tickets` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -2285,22 +3357,33 @@ CREATE TABLE `desk_tickets` (
   `resolution` text DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  CONSTRAINT `desk_tickets_assignee_member_id_foreign` FOREIGN KEY (`assignee_member_id`) REFERENCES `suite_members` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `desk_tickets_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `suite_members` (`id`) ON DELETE SET NULL,
+  `sla_policy_id` bigint(20) unsigned DEFAULT NULL,
+  `first_response_due_at` datetime DEFAULT NULL,
+  `resolution_due_at` datetime DEFAULT NULL,
+  `first_response_breached_at` datetime DEFAULT NULL,
+  `resolution_breached_at` datetime DEFAULT NULL,
+  `sla_paused_at` datetime DEFAULT NULL,
+  `satisfaction_rating` tinyint(3) unsigned DEFAULT NULL,
+  `satisfaction_comment` varchar(500) DEFAULT NULL,
+  `satisfaction_at` datetime DEFAULT NULL,
   CONSTRAINT `desk_tickets_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`),
-  CONSTRAINT `desk_tickets_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
-  KEY `desk_tickets_assignee_member_id_foreign` (`assignee_member_id`),
-  KEY `desk_tickets_created_by_foreign` (`created_by`),
+  CONSTRAINT `desk_tickets_sla_policy_id_foreign` FOREIGN KEY (`sla_policy_id`) REFERENCES `desk_sla_policies` (`id`) ON DELETE SET NULL,
+  KEY `desk_tickets_assignee_member_id_index` (`assignee_member_id`),
+  KEY `desk_tickets_created_by_index` (`created_by`),
   KEY `desk_tickets_party_id_index` (`party_id`),
+  KEY `desk_tickets_sla_policy_id_foreign` (`sla_policy_id`),
   KEY `desk_tickets_workspace_id_assignee_member_id_index` (`workspace_id`,`assignee_member_id`),
   KEY `desk_tickets_workspace_id_due_at_index` (`workspace_id`,`due_at`),
   KEY `desk_tickets_workspace_id_priority_index` (`workspace_id`,`priority`),
   KEY `desk_tickets_workspace_id_status_index` (`workspace_id`,`status`),
+  KEY `desk_tickets_ws_fr_due_index` (`workspace_id`,`first_response_due_at`),
+  KEY `desk_tickets_ws_res_due_index` (`workspace_id`,`resolution_due_at`),
   PRIMARY KEY (`id`),
   UNIQUE KEY `desk_tickets_workspace_id_number_unique` (`workspace_id`,`number`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: device_events
+-- connection: mysql
 CREATE TABLE `device_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `device_id` bigint(20) unsigned NOT NULL,
@@ -2319,6 +3402,7 @@ CREATE TABLE `device_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: device_locations
+-- connection: mysql
 CREATE TABLE `device_locations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `device_id` bigint(20) unsigned NOT NULL,
@@ -2339,6 +3423,7 @@ CREATE TABLE `device_locations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: device_tokens
+-- connection: mysql
 CREATE TABLE `device_tokens` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -2358,6 +3443,7 @@ CREATE TABLE `device_tokens` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: devices
+-- connection: mysql
 CREATE TABLE `devices` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned DEFAULT NULL,
@@ -2391,6 +3477,7 @@ CREATE TABLE `devices` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: dictionary_entries
+-- connection: mysql
 CREATE TABLE `dictionary_entries` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `word` varchar(120) NOT NULL,
@@ -2422,6 +3509,7 @@ CREATE TABLE `dictionary_entries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: dictionary_favorites
+-- connection: mysql
 CREATE TABLE `dictionary_favorites` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -2436,6 +3524,7 @@ CREATE TABLE `dictionary_favorites` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: dictionary_quiz_results
+-- connection: mysql
 CREATE TABLE `dictionary_quiz_results` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -2450,6 +3539,7 @@ CREATE TABLE `dictionary_quiz_results` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: dining_reservations
+-- connection: mysql
 CREATE TABLE `dining_reservations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reference` varchar(40) NOT NULL,
@@ -2494,6 +3584,7 @@ CREATE TABLE `dining_reservations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: dining_tables
+-- connection: mysql
 CREATE TABLE `dining_tables` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `dining_venue_id` bigint(20) unsigned NOT NULL,
@@ -2510,6 +3601,7 @@ CREATE TABLE `dining_tables` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: dining_venues
+-- connection: mysql
 CREATE TABLE `dining_venues` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(140) NOT NULL,
@@ -2530,7 +3622,7 @@ CREATE TABLE `dining_venues` (
   `rating_avg` decimal(3,2) NOT NULL DEFAULT 0.00,
   `reviews_count` int(10) unsigned NOT NULL DEFAULT 0,
   `deposit_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `provider_user_id` bigint(20) unsigned DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'draft',
   `is_featured` tinyint(1) NOT NULL DEFAULT 0,
@@ -2546,6 +3638,7 @@ CREATE TABLE `dining_venues` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: discounts
+-- connection: mysql
 CREATE TABLE `discounts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(120) NOT NULL,
@@ -2575,6 +3668,7 @@ CREATE TABLE `discounts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: donation_campaign_updates
+-- connection: mysql
 CREATE TABLE `donation_campaign_updates` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `donation_campaign_id` bigint(20) unsigned NOT NULL,
@@ -2593,6 +3687,7 @@ CREATE TABLE `donation_campaign_updates` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: donation_campaigns
+-- connection: mysql
 CREATE TABLE `donation_campaigns` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(160) NOT NULL,
@@ -2602,7 +3697,7 @@ CREATE TABLE `donation_campaigns` (
   `description` text DEFAULT NULL,
   `image_url` varchar(500) DEFAULT NULL,
   `goal_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `ends_at` timestamp NULL DEFAULT NULL,
   `paused_at` timestamp NULL DEFAULT NULL,
   `closed_at` timestamp NULL DEFAULT NULL,
@@ -2625,12 +3720,13 @@ CREATE TABLE `donation_campaigns` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: donation_recurring_plans
+-- connection: mysql
 CREATE TABLE `donation_recurring_plans` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
   `donation_campaign_id` bigint(20) unsigned NOT NULL,
   `amount` bigint(20) unsigned NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `frequency` varchar(20) NOT NULL DEFAULT 'monthly',
   `status` varchar(20) NOT NULL DEFAULT 'active',
   `anonymous` tinyint(1) NOT NULL DEFAULT 0,
@@ -2654,6 +3750,7 @@ CREATE TABLE `donation_recurring_plans` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: donations
+-- connection: mysql
 CREATE TABLE `donations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reference` varchar(40) DEFAULT NULL,
@@ -2661,7 +3758,7 @@ CREATE TABLE `donations` (
   `user_id` bigint(20) unsigned NOT NULL,
   `recurring_plan_id` bigint(20) unsigned DEFAULT NULL,
   `amount` bigint(20) unsigned NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `message` varchar(300) DEFAULT NULL,
   `anonymous` tinyint(1) NOT NULL DEFAULT 0,
   `status` varchar(20) NOT NULL DEFAULT 'completed',
@@ -2684,7 +3781,51 @@ CREATE TABLE `donations` (
   UNIQUE KEY `donations_reference_unique` (`reference`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: employee_profiles
+-- connection: business
+CREATE TABLE `employee_profiles` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `employee_code` varchar(40) DEFAULT NULL,
+  `job_title` varchar(120) DEFAULT NULL,
+  `job_grade` varchar(40) DEFAULT NULL,
+  `local_name` varchar(120) DEFAULT NULL,
+  `known_as` varchar(120) DEFAULT NULL,
+  `phone` varchar(32) DEFAULT NULL,
+  `date_of_birth` date DEFAULT NULL,
+  `gender` varchar(16) DEFAULT NULL,
+  `home_address` text DEFAULT NULL,
+  `nationality` varchar(64) DEFAULT NULL,
+  `department_id` bigint(20) unsigned DEFAULT NULL,
+  `branch_id` bigint(20) unsigned DEFAULT NULL,
+  `reports_to_member_id` bigint(20) unsigned DEFAULT NULL,
+  `employment_type` varchar(20) NOT NULL DEFAULT 'full_time',
+  `hired_at` date DEFAULT NULL,
+  `probation_end_on` date DEFAULT NULL,
+  `contract_start_on` date DEFAULT NULL,
+  `contract_end_on` date DEFAULT NULL,
+  `resigned_on` date DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `metadata` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`metadata`)),
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `employee_profiles_branch_id_foreign` FOREIGN KEY (`branch_id`) REFERENCES `organization_branches` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `employee_profiles_department_id_foreign` FOREIGN KEY (`department_id`) REFERENCES `organization_departments` (`id`) ON DELETE SET NULL,
+  KEY `employee_profiles_branch_id_foreign` (`branch_id`),
+  KEY `employee_profiles_branch_index` (`workspace_id`,`branch_id`),
+  KEY `employee_profiles_department_id_foreign` (`department_id`),
+  KEY `employee_profiles_department_index` (`workspace_id`,`department_id`),
+  KEY `employee_profiles_reports_to_member_id_index` (`reports_to_member_id`),
+  KEY `employee_profiles_status_index` (`workspace_id`,`status`),
+  KEY `employee_profiles_user_id_index` (`user_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `employee_profiles_code_unique` (`workspace_id`,`employee_code`),
+  UNIQUE KEY `employee_profiles_pair_unique` (`workspace_id`,`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: exchange_rates
+-- connection: mysql
 CREATE TABLE `exchange_rates` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `base_currency` char(3) NOT NULL,
@@ -2699,7 +3840,32 @@ CREATE TABLE `exchange_rates` (
   UNIQUE KEY `exchange_rates_base_quote_effective_unique` (`base_currency`,`quote_currency`,`effective_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: export_jobs
+-- connection: business
+CREATE TABLE `export_jobs` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) DEFAULT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `format` varchar(10) NOT NULL DEFAULT 'csv',
+  `filters` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`filters`)),
+  `status` varchar(20) NOT NULL DEFAULT 'pending',
+  `row_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `file_disk` varchar(40) NOT NULL DEFAULT 'local',
+  `file_path` varchar(500) DEFAULT NULL,
+  `expires_at` timestamp NULL DEFAULT NULL,
+  `requested_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `started_at` timestamp NULL DEFAULT NULL,
+  `finished_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `export_jobs_lookup_index` (`workspace_id`,`subject_type`,`status`),
+  KEY `export_jobs_requested_by_member_id_index` (`requested_by_member_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: failed_jobs
+-- connection: mysql
 CREATE TABLE `failed_jobs` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `uuid` varchar(255) NOT NULL,
@@ -2712,7 +3878,505 @@ CREATE TABLE `failed_jobs` (
   UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: game_scores
+-- connection: mysql
+CREATE TABLE `game_scores` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `game_id` bigint(20) unsigned NOT NULL,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `game_session_id` bigint(20) unsigned DEFAULT NULL,
+  `metric` varchar(60) NOT NULL,
+  `value` decimal(14,3) NOT NULL,
+  `display` varchar(120) DEFAULT NULL,
+  `evidence_url` varchar(500) DEFAULT NULL,
+  `note` varchar(200) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'pending',
+  `reviewed_by` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_at` timestamp NULL DEFAULT NULL,
+  `review_note` varchar(200) DEFAULT NULL,
+  `reward_points` int(10) unsigned NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `game_scores_game_id_foreign` FOREIGN KEY (`game_id`) REFERENCES `games` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `game_scores_game_session_id_foreign` FOREIGN KEY (`game_session_id`) REFERENCES `game_sessions` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `game_scores_reviewed_by_foreign` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `game_scores_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  KEY `game_scores_board_index` (`game_id`,`metric`,`status`,`value`),
+  KEY `game_scores_game_session_id_foreign` (`game_session_id`),
+  KEY `game_scores_mine_index` (`user_id`,`game_id`,`status`),
+  KEY `game_scores_queue_index` (`status`,`created_at`),
+  KEY `game_scores_reviewed_by_foreign` (`reviewed_by`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: game_sessions
+-- connection: mysql
+CREATE TABLE `game_sessions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `game_id` bigint(20) unsigned NOT NULL,
+  `user_id` bigint(20) unsigned DEFAULT NULL,
+  `ip_hash` varchar(64) DEFAULT NULL,
+  `source` varchar(20) NOT NULL DEFAULT 'web',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `game_sessions_game_id_foreign` FOREIGN KEY (`game_id`) REFERENCES `games` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `game_sessions_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  KEY `game_sessions_dedupe_index` (`game_id`,`user_id`,`created_at`),
+  KEY `game_sessions_played_index` (`game_id`,`created_at`),
+  KEY `game_sessions_user_id_foreign` (`user_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: games
+-- connection: mysql
+CREATE TABLE `games` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `slug` varchar(180) NOT NULL,
+  `name` varchar(200) NOT NULL,
+  `name_myanmar` varchar(200) DEFAULT NULL,
+  `tagline` varchar(200) DEFAULT NULL,
+  `tagline_myanmar` varchar(200) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `description_myanmar` text DEFAULT NULL,
+  `publisher` varchar(160) DEFAULT NULL,
+  `publisher_url` varchar(500) DEFAULT NULL,
+  `attribution` varchar(500) DEFAULT NULL,
+  `terms_url` varchar(500) DEFAULT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'playable',
+  `genre` varchar(40) NOT NULL DEFAULT 'casual',
+  `play_url` varchar(500) DEFAULT NULL,
+  `android_url` varchar(500) DEFAULT NULL,
+  `ios_url` varchar(500) DEFAULT NULL,
+  `cover_image_url` varchar(500) DEFAULT NULL,
+  `platforms` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`platforms`)),
+  `languages` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`languages`)),
+  `controls` varchar(200) DEFAULT NULL,
+  `age_rating` varchar(10) DEFAULT NULL,
+  `released_year` smallint(5) unsigned DEFAULT NULL,
+  `origin_country` varchar(2) NOT NULL DEFAULT 'MM',
+  `is_multiplayer` tinyint(1) NOT NULL DEFAULT 0,
+  `score_metric` varchar(60) DEFAULT NULL,
+  `score_label` varchar(80) DEFAULT NULL,
+  `score_unit` varchar(40) DEFAULT NULL,
+  `higher_is_better` tinyint(1) NOT NULL DEFAULT 1,
+  `min_play_seconds` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `status` varchar(20) NOT NULL DEFAULT 'draft',
+  `is_featured` tinyint(1) NOT NULL DEFAULT 0,
+  `sort_order` int(10) unsigned NOT NULL DEFAULT 0,
+  `plays_count` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `games_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  KEY `games_created_by_foreign` (`created_by`),
+  KEY `games_feature_index` (`status`,`is_featured`,`sort_order`),
+  KEY `games_genre_index` (`genre`,`status`),
+  KEY `games_shelf_index` (`status`,`sort_order`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `games_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: gig_applications
+-- connection: mysql
+CREATE TABLE `gig_applications` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `gig_id` bigint(20) unsigned NOT NULL,
+  `worker_user_id` bigint(20) unsigned NOT NULL,
+  `message` varchar(500) DEFAULT NULL,
+  `status` varchar(16) NOT NULL DEFAULT 'submitted',
+  `payout_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `wallet_transaction_id` bigint(20) unsigned DEFAULT NULL,
+  `accepted_at` timestamp NULL DEFAULT NULL,
+  `work_done_at` timestamp NULL DEFAULT NULL,
+  `released_at` timestamp NULL DEFAULT NULL,
+  `rating` tinyint(3) unsigned DEFAULT NULL,
+  `rating_note` varchar(280) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `gig_applications_gig_id_foreign` FOREIGN KEY (`gig_id`) REFERENCES `gigs` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `gig_applications_wallet_transaction_id_foreign` FOREIGN KEY (`wallet_transaction_id`) REFERENCES `wallet_transactions` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `gig_applications_worker_user_id_foreign` FOREIGN KEY (`worker_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  KEY `gig_applications_gig_id_status_index` (`gig_id`,`status`),
+  KEY `gig_applications_status_work_done_at_index` (`status`,`work_done_at`),
+  KEY `gig_applications_wallet_transaction_id_foreign` (`wallet_transaction_id`),
+  KEY `gig_applications_worker_user_id_status_index` (`worker_user_id`,`status`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `gig_applications_gig_id_worker_user_id_unique` (`gig_id`,`worker_user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: gigs
+-- connection: mysql
+CREATE TABLE `gigs` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `poster_user_id` bigint(20) unsigned NOT NULL,
+  `title` varchar(160) NOT NULL,
+  `description` text DEFAULT NULL,
+  `category` varchar(32) NOT NULL,
+  `area` varchar(160) DEFAULT NULL,
+  `latitude` decimal(10,7) DEFAULT NULL,
+  `longitude` decimal(10,7) DEFAULT NULL,
+  `wage_amount` bigint(20) unsigned NOT NULL,
+  `wage_currency` char(3) NOT NULL DEFAULT 'ATT',
+  `wage_unit` varchar(12) NOT NULL DEFAULT 'job',
+  `duration_hours` tinyint(3) unsigned DEFAULT NULL,
+  `slots` tinyint(3) unsigned NOT NULL DEFAULT 1,
+  `filled_slots` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `duty_on` date NOT NULL,
+  `starts_at` time DEFAULT NULL,
+  `status` varchar(16) NOT NULL DEFAULT 'open',
+  `escrow_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `released_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `refunded_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `escrow_status` varchar(16) NOT NULL DEFAULT 'none',
+  `escrow_transaction_id` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_by` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_at` timestamp NULL DEFAULT NULL,
+  `review_note` varchar(280) DEFAULT NULL,
+  `closed_at` timestamp NULL DEFAULT NULL,
+  `close_reason` varchar(280) DEFAULT NULL,
+  `ratings_count` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `rating_total` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `gigs_escrow_transaction_id_foreign` FOREIGN KEY (`escrow_transaction_id`) REFERENCES `wallet_transactions` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `gigs_poster_user_id_foreign` FOREIGN KEY (`poster_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `gigs_reviewed_by_foreign` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  KEY `gigs_category_status_index` (`category`,`status`),
+  KEY `gigs_escrow_transaction_id_foreign` (`escrow_transaction_id`),
+  KEY `gigs_poster_user_id_status_index` (`poster_user_id`,`status`),
+  KEY `gigs_reviewed_by_foreign` (`reviewed_by`),
+  KEY `gigs_status_created_at_index` (`status`,`created_at`),
+  KEY `gigs_status_duty_on_index` (`status`,`duty_on`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: gold_pos_branches
+-- connection: business
+CREATE TABLE `gold_pos_branches` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `code` varchar(20) NOT NULL,
+  `is_head_office` tinyint(1) NOT NULL DEFAULT 0,
+  `address` varchar(200) DEFAULT NULL,
+  `phone` varchar(30) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `gold_pos_branches_workspace_id_is_active_index` (`workspace_id`,`is_active`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `gold_pos_branches_workspace_id_code_unique` (`workspace_id`,`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: gold_pos_lots
+-- connection: business
+CREATE TABLE `gold_pos_lots` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `branch_id` bigint(20) unsigned NOT NULL,
+  `number` varchar(20) NOT NULL,
+  `label` varchar(160) NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'ornament',
+  `item_id` bigint(20) unsigned DEFAULT NULL,
+  `fineness` int(10) unsigned NOT NULL,
+  `weight_ug` bigint(20) NOT NULL DEFAULT 0,
+  `quantity` int(10) unsigned NOT NULL DEFAULT 1,
+  `cost` bigint(20) NOT NULL DEFAULT 0,
+  `making_charge` bigint(20) NOT NULL DEFAULT 0,
+  `status` varchar(20) NOT NULL DEFAULT 'in_stock',
+  `source` varchar(20) NOT NULL DEFAULT 'buy',
+  `party_id` bigint(20) unsigned DEFAULT NULL,
+  `melted_from_lot_id` bigint(20) unsigned DEFAULT NULL,
+  `note` varchar(300) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `gold_pos_lots_branch_id_foreign` FOREIGN KEY (`branch_id`) REFERENCES `gold_pos_branches` (`id`),
+  CONSTRAINT `gold_pos_lots_melted_from_lot_id_foreign` FOREIGN KEY (`melted_from_lot_id`) REFERENCES `gold_pos_lots` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `gold_pos_lots_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE SET NULL,
+  KEY `gold_pos_lots_branch_kind_index` (`branch_id`,`kind`),
+  KEY `gold_pos_lots_fineness_index` (`workspace_id`,`fineness`),
+  KEY `gold_pos_lots_item_id_index` (`item_id`),
+  KEY `gold_pos_lots_melted_from_lot_id_foreign` (`melted_from_lot_id`),
+  KEY `gold_pos_lots_party_id_foreign` (`party_id`),
+  KEY `gold_pos_lots_status_index` (`workspace_id`,`status`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `gold_pos_lots_workspace_id_number_unique` (`workspace_id`,`number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: gold_pos_movements
+-- connection: business
+CREATE TABLE `gold_pos_movements` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `branch_id` bigint(20) unsigned NOT NULL,
+  `lot_id` bigint(20) unsigned DEFAULT NULL,
+  `ticket_id` bigint(20) unsigned DEFAULT NULL,
+  `pawn_id` bigint(20) unsigned DEFAULT NULL,
+  `kind` varchar(20) NOT NULL,
+  `weight_ug` bigint(20) NOT NULL DEFAULT 0,
+  `fineness` int(10) unsigned DEFAULT NULL,
+  `fine_weight_ug` bigint(20) NOT NULL DEFAULT 0,
+  `value` bigint(20) NOT NULL DEFAULT 0,
+  `occurred_on` date NOT NULL,
+  `reason` varchar(200) DEFAULT NULL,
+  `actor_member_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `gold_pos_movements_branch_id_foreign` FOREIGN KEY (`branch_id`) REFERENCES `gold_pos_branches` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `gold_pos_movements_lot_id_foreign` FOREIGN KEY (`lot_id`) REFERENCES `gold_pos_lots` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `gold_pos_movements_pawn_id_foreign` FOREIGN KEY (`pawn_id`) REFERENCES `gold_pos_pawns` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `gold_pos_movements_ticket_id_foreign` FOREIGN KEY (`ticket_id`) REFERENCES `gold_pos_tickets` (`id`) ON DELETE SET NULL,
+  KEY `gold_pos_movements_actor_member_id_index` (`actor_member_id`),
+  KEY `gold_pos_movements_branch_index` (`branch_id`,`kind`),
+  KEY `gold_pos_movements_lot_index` (`lot_id`,`kind`),
+  KEY `gold_pos_movements_pawn_id_foreign` (`pawn_id`),
+  KEY `gold_pos_movements_ticket_id_foreign` (`ticket_id`),
+  KEY `gold_pos_movements_when_index` (`workspace_id`,`occurred_on`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: gold_pos_pawn_payments
+-- connection: business
+CREATE TABLE `gold_pos_pawn_payments` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `pawn_id` bigint(20) unsigned NOT NULL,
+  `kind` varchar(20) NOT NULL,
+  `amount` bigint(20) NOT NULL DEFAULT 0,
+  `interest_outstanding` bigint(20) NOT NULL DEFAULT 0,
+  `occurred_on` date NOT NULL,
+  `payment_method` varchar(20) NOT NULL DEFAULT 'cash',
+  `note` varchar(300) DEFAULT NULL,
+  `journal_id` bigint(20) unsigned DEFAULT NULL,
+  `actor_member_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `gold_pos_pawn_payments_journal_id_foreign` FOREIGN KEY (`journal_id`) REFERENCES `accounting_journals` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `gold_pos_pawn_payments_pawn_id_foreign` FOREIGN KEY (`pawn_id`) REFERENCES `gold_pos_pawns` (`id`) ON DELETE CASCADE,
+  KEY `gold_pos_pawn_payments_actor_member_id_index` (`actor_member_id`),
+  KEY `gold_pos_pawn_payments_journal_id_foreign` (`journal_id`),
+  KEY `gold_pos_pawn_payments_pawn_index` (`pawn_id`,`kind`),
+  KEY `gold_pos_pawn_payments_when_index` (`workspace_id`,`occurred_on`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: gold_pos_pawns
+-- connection: business
+CREATE TABLE `gold_pos_pawns` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `branch_id` bigint(20) unsigned NOT NULL,
+  `lot_id` bigint(20) unsigned DEFAULT NULL,
+  `number` varchar(20) NOT NULL,
+  `party_id` bigint(20) unsigned NOT NULL,
+  `description` varchar(200) NOT NULL,
+  `fineness` int(10) unsigned NOT NULL,
+  `weight_ug` bigint(20) NOT NULL DEFAULT 0,
+  `fine_weight_ug` bigint(20) NOT NULL DEFAULT 0,
+  `valuation` bigint(20) NOT NULL DEFAULT 0,
+  `principal` bigint(20) NOT NULL DEFAULT 0,
+  `interest_bps` int(10) unsigned NOT NULL DEFAULT 0,
+  `start_on` date NOT NULL,
+  `due_on` date NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `principal_repaid` bigint(20) NOT NULL DEFAULT 0,
+  `interest_repaid` bigint(20) NOT NULL DEFAULT 0,
+  `extensions` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `last_interest_on` date DEFAULT NULL,
+  `closed_at` datetime DEFAULT NULL,
+  `journal_id` bigint(20) unsigned DEFAULT NULL,
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
+  `payment_method` varchar(20) NOT NULL DEFAULT 'cash',
+  `payment_reference` varchar(60) DEFAULT NULL,
+  `note` varchar(300) DEFAULT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `gold_pos_pawns_branch_id_foreign` FOREIGN KEY (`branch_id`) REFERENCES `gold_pos_branches` (`id`),
+  CONSTRAINT `gold_pos_pawns_journal_id_foreign` FOREIGN KEY (`journal_id`) REFERENCES `accounting_journals` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `gold_pos_pawns_lot_id_foreign` FOREIGN KEY (`lot_id`) REFERENCES `gold_pos_lots` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `gold_pos_pawns_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`),
+  KEY `gold_pos_pawns_created_by_index` (`created_by`),
+  KEY `gold_pos_pawns_due_index` (`branch_id`,`due_on`),
+  KEY `gold_pos_pawns_journal_id_foreign` (`journal_id`),
+  KEY `gold_pos_pawns_lot_id_foreign` (`lot_id`),
+  KEY `gold_pos_pawns_party_id_index` (`party_id`),
+  KEY `gold_pos_pawns_status_index` (`workspace_id`,`status`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `gold_pos_pawns_workspace_id_number_unique` (`workspace_id`,`number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: gold_pos_rates
+-- connection: business
+CREATE TABLE `gold_pos_rates` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `branch_id` bigint(20) unsigned DEFAULT NULL,
+  `kind` varchar(10) NOT NULL,
+  `fineness` int(10) unsigned NOT NULL,
+  `price_per_kyattha` bigint(20) NOT NULL DEFAULT 0,
+  `making_charge_per_kyattha` bigint(20) NOT NULL DEFAULT 0,
+  `wastage_bps` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `effective_on` date NOT NULL,
+  `note` varchar(200) DEFAULT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `gold_pos_rates_branch_id_foreign` FOREIGN KEY (`branch_id`) REFERENCES `gold_pos_branches` (`id`) ON DELETE CASCADE,
+  KEY `gold_pos_rates_branch_id_foreign` (`branch_id`),
+  KEY `gold_pos_rates_branch_index` (`workspace_id`,`branch_id`),
+  KEY `gold_pos_rates_card_index` (`workspace_id`,`kind`,`effective_on`),
+  KEY `gold_pos_rates_created_by_index` (`created_by`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: gold_pos_ticket_lines
+-- connection: business
+CREATE TABLE `gold_pos_ticket_lines` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `ticket_id` bigint(20) unsigned NOT NULL,
+  `lot_id` bigint(20) unsigned DEFAULT NULL,
+  `direction` varchar(10) NOT NULL,
+  `label` varchar(160) NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'ornament',
+  `fineness` int(10) unsigned NOT NULL,
+  `weight_ug` bigint(20) NOT NULL DEFAULT 0,
+  `quantity` int(10) unsigned NOT NULL DEFAULT 1,
+  `rate_per_kyattha` bigint(20) NOT NULL DEFAULT 0,
+  `making_charge` bigint(20) NOT NULL DEFAULT 0,
+  `amount` bigint(20) NOT NULL DEFAULT 0,
+  `cost` bigint(20) NOT NULL DEFAULT 0,
+  `position` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `gold_pos_ticket_lines_lot_id_foreign` FOREIGN KEY (`lot_id`) REFERENCES `gold_pos_lots` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `gold_pos_ticket_lines_ticket_id_foreign` FOREIGN KEY (`ticket_id`) REFERENCES `gold_pos_tickets` (`id`) ON DELETE CASCADE,
+  KEY `gold_pos_lines_lot_index` (`workspace_id`,`lot_id`),
+  KEY `gold_pos_lines_ticket_index` (`ticket_id`,`direction`),
+  KEY `gold_pos_ticket_lines_lot_id_foreign` (`lot_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: gold_pos_tickets
+-- connection: business
+CREATE TABLE `gold_pos_tickets` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `branch_id` bigint(20) unsigned NOT NULL,
+  `target_branch_id` bigint(20) unsigned DEFAULT NULL,
+  `number` varchar(20) NOT NULL,
+  `kind` varchar(20) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'posted',
+  `party_id` bigint(20) unsigned DEFAULT NULL,
+  `occurred_on` date NOT NULL,
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
+  `gross_weight_ug` bigint(20) NOT NULL DEFAULT 0,
+  `fine_weight_ug` bigint(20) NOT NULL DEFAULT 0,
+  `wastage_ug` bigint(20) NOT NULL DEFAULT 0,
+  `stock_in_value` bigint(20) NOT NULL DEFAULT 0,
+  `stock_out_cost` bigint(20) NOT NULL DEFAULT 0,
+  `sell_value` bigint(20) NOT NULL DEFAULT 0,
+  `making_charge` bigint(20) NOT NULL DEFAULT 0,
+  `discount` bigint(20) NOT NULL DEFAULT 0,
+  `money_in` bigint(20) NOT NULL DEFAULT 0,
+  `money_out` bigint(20) NOT NULL DEFAULT 0,
+  `payment_method` varchar(20) NOT NULL DEFAULT 'cash',
+  `payment_reference` varchar(60) DEFAULT NULL,
+  `jeweler` varchar(120) DEFAULT NULL,
+  `journal_id` bigint(20) unsigned DEFAULT NULL,
+  `note` varchar(300) DEFAULT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `voided_at` datetime DEFAULT NULL,
+  `void_reason` varchar(300) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `gold_pos_tickets_branch_id_foreign` FOREIGN KEY (`branch_id`) REFERENCES `gold_pos_branches` (`id`),
+  CONSTRAINT `gold_pos_tickets_journal_id_foreign` FOREIGN KEY (`journal_id`) REFERENCES `accounting_journals` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `gold_pos_tickets_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `gold_pos_tickets_target_branch_id_foreign` FOREIGN KEY (`target_branch_id`) REFERENCES `gold_pos_branches` (`id`) ON DELETE SET NULL,
+  KEY `gold_pos_tickets_branch_index` (`branch_id`,`status`),
+  KEY `gold_pos_tickets_created_by_index` (`created_by`),
+  KEY `gold_pos_tickets_journal_id_foreign` (`journal_id`),
+  KEY `gold_pos_tickets_kind_index` (`workspace_id`,`kind`,`occurred_on`),
+  KEY `gold_pos_tickets_party_id_index` (`party_id`),
+  KEY `gold_pos_tickets_target_branch_id_foreign` (`target_branch_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `gold_pos_tickets_workspace_id_number_unique` (`workspace_id`,`number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: harvest_items
+-- connection: mysql
+CREATE TABLE `harvest_items` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `harvest_source_id` bigint(20) unsigned NOT NULL,
+  `target` varchar(40) NOT NULL,
+  `external_id` varchar(190) NOT NULL,
+  `fingerprint` varchar(64) NOT NULL,
+  `action` varchar(12) NOT NULL DEFAULT 'create',
+  `existing_id` bigint(20) unsigned DEFAULT NULL,
+  `title` varchar(200) NOT NULL,
+  `summary` varchar(300) DEFAULT NULL,
+  `payload` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`payload`)),
+  `raw` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`raw`)),
+  `source_url` varchar(500) DEFAULT NULL,
+  `license` varchar(80) DEFAULT NULL,
+  `attribution` varchar(200) DEFAULT NULL,
+  `confidence` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `status` varchar(16) NOT NULL DEFAULT 'pending',
+  `message` varchar(500) DEFAULT NULL,
+  `auditable_type` varchar(120) DEFAULT NULL,
+  `auditable_id` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_by` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_at` timestamp NULL DEFAULT NULL,
+  `rejection_reason` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `harvest_items_harvest_source_id_foreign` FOREIGN KEY (`harvest_source_id`) REFERENCES `harvest_sources` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `harvest_items_reviewed_by_foreign` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  KEY `harvest_items_harvest_source_id_status_index` (`harvest_source_id`,`status`),
+  KEY `harvest_items_lookup_index` (`target`,`external_id`),
+  KEY `harvest_items_queue_index` (`status`,`target`,`created_at`),
+  KEY `harvest_items_reviewed_by_foreign` (`reviewed_by`),
+  KEY `harvest_items_subject_index` (`auditable_type`,`auditable_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `harvest_items_dedupe_unique` (`harvest_source_id`,`external_id`,`fingerprint`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: harvest_sources
+-- connection: mysql
+CREATE TABLE `harvest_sources` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `slug` varchar(80) NOT NULL,
+  `name` varchar(160) NOT NULL,
+  `target` varchar(40) NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'json',
+  `url` varchar(500) DEFAULT NULL,
+  `query` text DEFAULT NULL,
+  `hosts` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`hosts`)),
+  `params` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`params`)),
+  `on_change` varchar(20) NOT NULL DEFAULT 'approve',
+  `review_required` tinyint(1) NOT NULL DEFAULT 1,
+  `max_items` smallint(5) unsigned NOT NULL DEFAULT 100,
+  `schedule` varchar(20) NOT NULL DEFAULT 'daily',
+  `enabled` tinyint(1) NOT NULL DEFAULT 1,
+  `last_run_at` timestamp NULL DEFAULT NULL,
+  `last_status` varchar(20) DEFAULT NULL,
+  `last_error` varchar(500) DEFAULT NULL,
+  `last_counts` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`last_counts`)),
+  `notes` varchar(500) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `harvest_sources_enabled_target_index` (`enabled`,`target`),
+  KEY `harvest_sources_last_run_at_index` (`last_run_at`),
+  KEY `harvest_sources_target_schedule_index` (`target`,`schedule`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `harvest_sources_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: hazard_bulletins
+-- connection: mysql
 CREATE TABLE `hazard_bulletins` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `hazard` varchar(32) NOT NULL,
@@ -2743,6 +4407,7 @@ CREATE TABLE `hazard_bulletins` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: help_articles
+-- connection: business
 CREATE TABLE `help_articles` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -2759,10 +4424,8 @@ CREATE TABLE `help_articles` (
   `not_helpful_count` bigint(20) unsigned NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  CONSTRAINT `help_articles_author_member_id_foreign` FOREIGN KEY (`author_member_id`) REFERENCES `suite_members` (`id`) ON DELETE SET NULL,
   CONSTRAINT `help_articles_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `help_categories` (`id`),
-  CONSTRAINT `help_articles_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
-  KEY `help_articles_author_member_id_foreign` (`author_member_id`),
+  KEY `help_articles_author_member_id_index` (`author_member_id`),
   KEY `help_articles_category_id_foreign` (`category_id`),
   KEY `help_articles_workspace_id_category_id_status_index` (`workspace_id`,`category_id`,`status`),
   KEY `help_articles_workspace_id_status_index` (`workspace_id`,`status`),
@@ -2772,6 +4435,7 @@ CREATE TABLE `help_articles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: help_categories
+-- connection: business
 CREATE TABLE `help_categories` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -2782,13 +4446,13 @@ CREATE TABLE `help_categories` (
   `is_public` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  CONSTRAINT `help_categories_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
   KEY `help_categories_workspace_id_position_index` (`workspace_id`,`position`),
   PRIMARY KEY (`id`),
   UNIQUE KEY `help_categories_workspace_id_slug_unique` (`workspace_id`,`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: hire_bids
+-- connection: mysql
 CREATE TABLE `hire_bids` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `service_request_id` bigint(20) unsigned NOT NULL,
@@ -2796,7 +4460,7 @@ CREATE TABLE `hire_bids` (
   `professional_id` bigint(20) unsigned NOT NULL,
   `team_id` bigint(20) unsigned DEFAULT NULL,
   `amount` bigint(20) NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `eta_minutes` smallint(5) unsigned DEFAULT NULL,
   `message` text DEFAULT NULL,
   `status` varchar(12) NOT NULL DEFAULT 'pending',
@@ -2822,6 +4486,7 @@ CREATE TABLE `hire_bids` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: hire_invoice_sessions
+-- connection: mysql
 CREATE TABLE `hire_invoice_sessions` (
   `invoice_id` bigint(20) unsigned NOT NULL,
   `session_id` bigint(20) unsigned NOT NULL,
@@ -2834,6 +4499,7 @@ CREATE TABLE `hire_invoice_sessions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: hire_invoices
+-- connection: mysql
 CREATE TABLE `hire_invoices` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(30) NOT NULL,
@@ -2842,7 +4508,7 @@ CREATE TABLE `hire_invoices` (
   `professional_id` bigint(20) unsigned NOT NULL,
   `team_id` bigint(20) unsigned DEFAULT NULL,
   `payment_id` bigint(20) unsigned DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `items` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`items`)),
   `subtotal` bigint(20) NOT NULL,
   `platform_fee` bigint(20) NOT NULL,
@@ -2886,6 +4552,7 @@ CREATE TABLE `hire_invoices` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: hire_job_sessions
+-- connection: mysql
 CREATE TABLE `hire_job_sessions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `request_id` bigint(20) unsigned NOT NULL,
@@ -2905,7 +4572,7 @@ CREATE TABLE `hire_job_sessions` (
   `cancellation_reason` varchar(191) DEFAULT NULL,
   `hours_worked` decimal(5,2) DEFAULT NULL,
   `amount` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `professional_notes` text DEFAULT NULL,
   `evidence` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`evidence`)),
   `rework_count` smallint(5) unsigned NOT NULL DEFAULT 0,
@@ -2928,6 +4595,7 @@ CREATE TABLE `hire_job_sessions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: hire_offers
+-- connection: mysql
 CREATE TABLE `hire_offers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `request_id` bigint(20) unsigned NOT NULL,
@@ -2938,7 +4606,7 @@ CREATE TABLE `hire_offers` (
   `professional_id` bigint(20) unsigned DEFAULT NULL,
   `hire_profile_id` bigint(20) unsigned DEFAULT NULL,
   `job_type` varchar(24) NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `price` bigint(20) NOT NULL,
   `total_amount` bigint(20) NOT NULL,
   `sessions_count` smallint(5) unsigned NOT NULL DEFAULT 1,
@@ -2985,6 +4653,7 @@ CREATE TABLE `hire_offers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: hire_professions
+-- connection: mysql
 CREATE TABLE `hire_professions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `code` varchar(50) NOT NULL,
@@ -3007,6 +4676,7 @@ CREATE TABLE `hire_professions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: hire_profiles
+-- connection: mysql
 CREATE TABLE `hire_profiles` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -3018,7 +4688,7 @@ CREATE TABLE `hire_profiles` (
   `license_number` varchar(80) DEFAULT NULL,
   `credentials` text DEFAULT NULL,
   `hourly_rate` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `experience_years` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `service_radius_km` smallint(5) unsigned NOT NULL DEFAULT 10,
   `base_address` varchar(255) DEFAULT NULL,
@@ -3053,6 +4723,7 @@ CREATE TABLE `hire_profiles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: hire_request_events
+-- connection: mysql
 CREATE TABLE `hire_request_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `service_request_id` bigint(20) unsigned NOT NULL,
@@ -3077,6 +4748,7 @@ CREATE TABLE `hire_request_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: hire_reviews
+-- connection: mysql
 CREATE TABLE `hire_reviews` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `service_request_id` bigint(20) unsigned NOT NULL,
@@ -3114,6 +4786,7 @@ CREATE TABLE `hire_reviews` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: hire_service_requests
+-- connection: mysql
 CREATE TABLE `hire_service_requests` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `code` varchar(20) NOT NULL,
@@ -3128,7 +4801,7 @@ CREATE TABLE `hire_service_requests` (
   `budget_type` varchar(10) NOT NULL DEFAULT 'fixed',
   `budget_min` bigint(20) DEFAULT NULL,
   `budget_max` bigint(20) DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `urgency` varchar(10) NOT NULL DEFAULT 'flexible',
   `scheduled_at` timestamp NULL DEFAULT NULL,
   `address` varchar(255) NOT NULL,
@@ -3184,7 +4857,67 @@ CREATE TABLE `hire_service_requests` (
   UNIQUE KEY `hire_service_requests_code_unique` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: hr_attendance_records
+-- connection: business
+CREATE TABLE `hr_attendance_records` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `employee_profile_id` bigint(20) unsigned NOT NULL,
+  `checked_in_at` timestamp NOT NULL,
+  `checked_out_at` timestamp NULL DEFAULT NULL,
+  `source` varchar(16) NOT NULL DEFAULT 'web',
+  `note` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `hr_attendance_records_employee_profile_id_foreign` FOREIGN KEY (`employee_profile_id`) REFERENCES `employee_profiles` (`id`) ON DELETE CASCADE,
+  KEY `hr_attendance_employee_index` (`workspace_id`,`employee_profile_id`,`checked_in_at`),
+  KEY `hr_attendance_records_employee_profile_id_foreign` (`employee_profile_id`),
+  KEY `hr_attendance_workspace_index` (`workspace_id`,`checked_in_at`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: hr_leave_requests
+-- connection: business
+CREATE TABLE `hr_leave_requests` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `employee_profile_id` bigint(20) unsigned NOT NULL,
+  `leave_type_id` bigint(20) unsigned NOT NULL,
+  `from_date` date NOT NULL,
+  `to_date` date NOT NULL,
+  `reason` text DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'pending',
+  `reviewed_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `hr_leave_requests_employee_profile_id_foreign` FOREIGN KEY (`employee_profile_id`) REFERENCES `employee_profiles` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `hr_leave_requests_leave_type_id_foreign` FOREIGN KEY (`leave_type_id`) REFERENCES `hr_leave_types` (`id`),
+  KEY `hr_leave_employee_index` (`workspace_id`,`employee_profile_id`,`from_date`),
+  KEY `hr_leave_requests_employee_profile_id_foreign` (`employee_profile_id`),
+  KEY `hr_leave_requests_leave_type_id_foreign` (`leave_type_id`),
+  KEY `hr_leave_requests_reviewed_by_member_id_index` (`reviewed_by_member_id`),
+  KEY `hr_leave_status_index` (`workspace_id`,`status`,`from_date`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: hr_leave_types
+-- connection: business
+CREATE TABLE `hr_leave_types` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `paid` tinyint(1) NOT NULL DEFAULT 1,
+  `annual_allowance` smallint(5) unsigned DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `hr_leave_types_name_unique` (`workspace_id`,`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: idempotency_keys
+-- connection: mysql
 CREATE TABLE `idempotency_keys` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -3202,7 +4935,32 @@ CREATE TABLE `idempotency_keys` (
   UNIQUE KEY `idempotency_keys_user_id_scope_key_unique` (`user_id`,`scope`,`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: import_jobs
+-- connection: business
+CREATE TABLE `import_jobs` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) DEFAULT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `file_disk` varchar(40) NOT NULL DEFAULT 'local',
+  `file_path` varchar(500) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'pending',
+  `total_rows` int(10) unsigned NOT NULL DEFAULT 0,
+  `processed_rows` int(10) unsigned NOT NULL DEFAULT 0,
+  `failed_rows` int(10) unsigned NOT NULL DEFAULT 0,
+  `error_report` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`error_report`)),
+  `started_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `started_at` timestamp NULL DEFAULT NULL,
+  `finished_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `import_jobs_lookup_index` (`workspace_id`,`subject_type`,`status`),
+  KEY `import_jobs_started_by_member_id_index` (`started_by_member_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: income_profiles
+-- connection: mysql
 CREATE TABLE `income_profiles` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -3221,6 +4979,7 @@ CREATE TABLE `income_profiles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: instructor_profiles
+-- connection: mysql
 CREATE TABLE `instructor_profiles` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -3234,7 +4993,42 @@ CREATE TABLE `instructor_profiles` (
   UNIQUE KEY `instructor_profiles_user_id_unique` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: integration_credentials
+-- connection: business
+CREATE TABLE `integration_credentials` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `integration_id` bigint(20) unsigned NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'api_key',
+  `secret` text NOT NULL,
+  `expires_at` timestamp NULL DEFAULT NULL,
+  `rotated_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `integration_credentials_integration_id_foreign` FOREIGN KEY (`integration_id`) REFERENCES `integrations` (`id`) ON DELETE CASCADE,
+  KEY `integration_credentials_integration_index` (`integration_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: integrations
+-- connection: business
+CREATE TABLE `integrations` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `provider` varchar(60) NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'disconnected',
+  `config` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`config`)),
+  `last_synced_at` timestamp NULL DEFAULT NULL,
+  `connected_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `integrations_connected_by_member_id_index` (`connected_by_member_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `integrations_provider_unique` (`workspace_id`,`provider`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: inventory_transactions
+-- connection: mysql
 CREATE TABLE `inventory_transactions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `vendor_id` bigint(20) unsigned DEFAULT NULL,
@@ -3267,6 +5061,7 @@ CREATE TABLE `inventory_transactions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_alerts
+-- connection: mysql
 CREATE TABLE `job_alerts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -3284,6 +5079,7 @@ CREATE TABLE `job_alerts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_application_answers
+-- connection: mysql
 CREATE TABLE `job_application_answers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `job_application_id` bigint(20) unsigned NOT NULL,
@@ -3301,6 +5097,7 @@ CREATE TABLE `job_application_answers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_application_certificates
+-- connection: mysql
 CREATE TABLE `job_application_certificates` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `job_application_id` bigint(20) unsigned NOT NULL,
@@ -3315,6 +5112,7 @@ CREATE TABLE `job_application_certificates` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_application_events
+-- connection: mysql
 CREATE TABLE `job_application_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `job_application_id` bigint(20) unsigned NOT NULL,
@@ -3333,6 +5131,7 @@ CREATE TABLE `job_application_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_applications
+-- connection: mysql
 CREATE TABLE `job_applications` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `job_posting_id` bigint(20) unsigned NOT NULL,
@@ -3372,6 +5171,7 @@ CREATE TABLE `job_applications` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_batches
+-- connection: mysql
 CREATE TABLE `job_batches` (
   `id` varchar(255) NOT NULL,
   `name` varchar(255) NOT NULL,
@@ -3387,6 +5187,7 @@ CREATE TABLE `job_batches` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_candidate_educations
+-- connection: mysql
 CREATE TABLE `job_candidate_educations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `job_candidate_profile_id` bigint(20) unsigned NOT NULL,
@@ -3404,6 +5205,7 @@ CREATE TABLE `job_candidate_educations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_candidate_experiences
+-- connection: mysql
 CREATE TABLE `job_candidate_experiences` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `job_candidate_profile_id` bigint(20) unsigned NOT NULL,
@@ -3425,6 +5227,7 @@ CREATE TABLE `job_candidate_experiences` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_candidate_profiles
+-- connection: mysql
 CREATE TABLE `job_candidate_profiles` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -3442,7 +5245,7 @@ CREATE TABLE `job_candidate_profiles` (
   `open_to_workplaces` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`open_to_workplaces`)),
   `salary_expectation_min` bigint(20) unsigned DEFAULT NULL,
   `salary_expectation_max` bigint(20) unsigned DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `is_discoverable` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -3453,6 +5256,7 @@ CREATE TABLE `job_candidate_profiles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_companies
+-- connection: mysql
 CREATE TABLE `job_companies` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(160) NOT NULL,
@@ -3484,6 +5288,7 @@ CREATE TABLE `job_companies` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_company_follows
+-- connection: mysql
 CREATE TABLE `job_company_follows` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `job_company_id` bigint(20) unsigned NOT NULL,
@@ -3500,6 +5305,7 @@ CREATE TABLE `job_company_follows` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_postings
+-- connection: mysql
 CREATE TABLE `job_postings` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned DEFAULT NULL,
@@ -3516,7 +5322,7 @@ CREATE TABLE `job_postings` (
   `skills` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`skills`)),
   `salary_min` bigint(20) unsigned DEFAULT NULL,
   `salary_max` bigint(20) unsigned DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `is_remote` tinyint(1) NOT NULL DEFAULT 0,
   `workplace_type` varchar(20) NOT NULL DEFAULT 'onsite',
   `seniority_level` varchar(30) DEFAULT NULL,
@@ -3557,6 +5363,7 @@ CREATE TABLE `job_postings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_recent_views
+-- connection: mysql
 CREATE TABLE `job_recent_views` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -3572,6 +5379,7 @@ CREATE TABLE `job_recent_views` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_saved_searches
+-- connection: mysql
 CREATE TABLE `job_saved_searches` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -3590,6 +5398,7 @@ CREATE TABLE `job_saved_searches` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_screening_questions
+-- connection: mysql
 CREATE TABLE `job_screening_questions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `job_posting_id` bigint(20) unsigned NOT NULL,
@@ -3606,6 +5415,7 @@ CREATE TABLE `job_screening_questions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_share_rewards
+-- connection: mysql
 CREATE TABLE `job_share_rewards` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `job_share_id` bigint(20) unsigned NOT NULL,
@@ -3631,6 +5441,7 @@ CREATE TABLE `job_share_rewards` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_shares
+-- connection: mysql
 CREATE TABLE `job_shares` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `uuid` char(26) NOT NULL,
@@ -3655,6 +5466,7 @@ CREATE TABLE `job_shares` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_team_earnings
+-- connection: mysql
 CREATE TABLE `job_team_earnings` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `team_id` bigint(20) unsigned NOT NULL,
@@ -3664,7 +5476,7 @@ CREATE TABLE `job_team_earnings` (
   `role` varchar(20) NOT NULL DEFAULT 'member',
   `bps` smallint(5) unsigned NOT NULL DEFAULT 0,
   `amount` bigint(20) unsigned NOT NULL,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `status` varchar(20) NOT NULL DEFAULT 'paid',
   `wallet_transaction_id` bigint(20) unsigned DEFAULT NULL,
   `paid_at` timestamp NULL DEFAULT NULL,
@@ -3685,6 +5497,7 @@ CREATE TABLE `job_team_earnings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_team_engagements
+-- connection: mysql
 CREATE TABLE `job_team_engagements` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `uuid` char(26) NOT NULL,
@@ -3700,7 +5513,7 @@ CREATE TABLE `job_team_engagements` (
   `message` text DEFAULT NULL,
   `proposed_amount` bigint(20) unsigned DEFAULT NULL,
   `agreed_amount` bigint(20) unsigned DEFAULT NULL,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `payout_plan` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`payout_plan`)),
   `gross` bigint(20) unsigned DEFAULT NULL,
   `platform_fee` bigint(20) unsigned DEFAULT NULL,
@@ -3731,6 +5544,7 @@ CREATE TABLE `job_team_engagements` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_team_members
+-- connection: mysql
 CREATE TABLE `job_team_members` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `team_id` bigint(20) unsigned NOT NULL,
@@ -3756,6 +5570,7 @@ CREATE TABLE `job_team_members` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_team_reviews
+-- connection: mysql
 CREATE TABLE `job_team_reviews` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `uuid` char(26) NOT NULL,
@@ -3787,6 +5602,7 @@ CREATE TABLE `job_team_reviews` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: job_teams
+-- connection: mysql
 CREATE TABLE `job_teams` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `uuid` char(26) NOT NULL,
@@ -3807,7 +5623,7 @@ CREATE TABLE `job_teams` (
   `availability` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`availability`)),
   `min_rate` bigint(20) unsigned DEFAULT NULL,
   `max_rate` bigint(20) unsigned DEFAULT NULL,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `avatar_url` varchar(255) DEFAULT NULL,
   `cover_url` varchar(255) DEFAULT NULL,
   `invite_code` varchar(12) NOT NULL,
@@ -3837,6 +5653,7 @@ CREATE TABLE `job_teams` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: jobs
+-- connection: mysql
 CREATE TABLE `jobs` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `queue` varchar(255) NOT NULL,
@@ -3850,6 +5667,7 @@ CREATE TABLE `jobs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: ledger_periods
+-- connection: mysql
 CREATE TABLE `ledger_periods` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `label` varchar(255) NOT NULL,
@@ -3871,6 +5689,7 @@ CREATE TABLE `ledger_periods` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: ledger_reconciliations
+-- connection: mysql
 CREATE TABLE `ledger_reconciliations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `provider` varchar(40) NOT NULL,
@@ -3889,7 +5708,80 @@ CREATE TABLE `ledger_reconciliations` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: legal_categories
+-- connection: mysql
+CREATE TABLE `legal_categories` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `slug` varchar(32) NOT NULL,
+  `name` varchar(80) NOT NULL,
+  `requires_court` tinyint(1) NOT NULL DEFAULT 0,
+  `sort_order` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `legal_categories_is_active_sort_order_index` (`is_active`,`sort_order`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `legal_categories_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: legal_matters
+-- connection: mysql
+CREATE TABLE `legal_matters` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `number` varchar(32) NOT NULL,
+  `lawyer_id` bigint(20) unsigned NOT NULL,
+  `client_id` bigint(20) unsigned NOT NULL,
+  `kind` varchar(32) NOT NULL,
+  `title` varchar(160) NOT NULL,
+  `summary` text DEFAULT NULL,
+  `forum` varchar(160) DEFAULT NULL,
+  `court_case_number` varchar(80) DEFAULT NULL,
+  `fee` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
+  `fee_escrowed_at` timestamp NULL DEFAULT NULL,
+  `fee_transaction_id` bigint(20) unsigned DEFAULT NULL,
+  `fee_released_at` timestamp NULL DEFAULT NULL,
+  `fee_refunded_at` timestamp NULL DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'open',
+  `outcome` text DEFAULT NULL,
+  `updates_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `opened_at` timestamp NULL DEFAULT NULL,
+  `closed_at` timestamp NULL DEFAULT NULL,
+  `metadata` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`metadata`)),
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `legal_matters_client_id_foreign` FOREIGN KEY (`client_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `legal_matters_lawyer_id_foreign` FOREIGN KEY (`lawyer_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  KEY `legal_matters_client_id_status_index` (`client_id`,`status`),
+  KEY `legal_matters_kind_status_index` (`kind`,`status`),
+  KEY `legal_matters_lawyer_id_status_index` (`lawyer_id`,`status`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `legal_matters_number_unique` (`number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: legal_updates
+-- connection: mysql
+CREATE TABLE `legal_updates` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `legal_matter_id` bigint(20) unsigned NOT NULL,
+  `author_id` bigint(20) unsigned NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'note',
+  `body` text NOT NULL,
+  `hearing_at` timestamp NULL DEFAULT NULL,
+  `court` varchar(160) DEFAULT NULL,
+  `appearance` varchar(12) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `legal_updates_author_id_foreign` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `legal_updates_legal_matter_id_foreign` FOREIGN KEY (`legal_matter_id`) REFERENCES `legal_matters` (`id`) ON DELETE CASCADE,
+  KEY `legal_updates_author_id_foreign` (`author_id`),
+  KEY `legal_updates_kind_hearing_at_index` (`kind`,`hearing_at`),
+  KEY `legal_updates_legal_matter_id_kind_index` (`legal_matter_id`,`kind`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: live_matches
+-- connection: mysql
 CREATE TABLE `live_matches` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(180) NOT NULL,
@@ -3934,6 +5826,7 @@ CREATE TABLE `live_matches` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: live_view_events
+-- connection: mysql
 CREATE TABLE `live_view_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `live_match_id` bigint(20) unsigned NOT NULL,
@@ -3951,6 +5844,7 @@ CREATE TABLE `live_view_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: location_share_updates
+-- connection: mysql
 CREATE TABLE `location_share_updates` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `location_share_id` bigint(20) unsigned NOT NULL,
@@ -3971,6 +5865,7 @@ CREATE TABLE `location_share_updates` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: location_shares
+-- connection: mysql
 CREATE TABLE `location_shares` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `conversation_id` bigint(20) unsigned DEFAULT NULL,
@@ -4006,6 +5901,7 @@ CREATE TABLE `location_shares` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: lost_found_claims
+-- connection: mysql
 CREATE TABLE `lost_found_claims` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `post_id` bigint(20) unsigned NOT NULL,
@@ -4015,7 +5911,7 @@ CREATE TABLE `lost_found_claims` (
   `proof_note` text DEFAULT NULL,
   `contact_phone` varchar(30) DEFAULT NULL,
   `reward_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `reward_currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `reward_currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `reward_escrowed_at` timestamp NULL DEFAULT NULL,
   `reward_escrow_transaction_id` bigint(20) unsigned DEFAULT NULL,
   `reward_released_at` timestamp NULL DEFAULT NULL,
@@ -4043,6 +5939,7 @@ CREATE TABLE `lost_found_claims` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: lost_found_posts
+-- connection: mysql
 CREATE TABLE `lost_found_posts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(32) NOT NULL,
@@ -4056,7 +5953,7 @@ CREATE TABLE `lost_found_posts` (
   `longitude` decimal(10,7) DEFAULT NULL,
   `occurred_at` date DEFAULT NULL,
   `reward_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `reward_currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `reward_currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `reward_escrowed_at` timestamp NULL DEFAULT NULL,
   `reward_escrow_transaction_id` bigint(20) unsigned DEFAULT NULL,
   `reward_released_at` timestamp NULL DEFAULT NULL,
@@ -4083,6 +5980,7 @@ CREATE TABLE `lost_found_posts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: loyalty_accounts
+-- connection: mysql
 CREATE TABLE `loyalty_accounts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4097,6 +5995,7 @@ CREATE TABLE `loyalty_accounts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: loyalty_transactions
+-- connection: mysql
 CREATE TABLE `loyalty_transactions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4118,6 +6017,7 @@ CREATE TABLE `loyalty_transactions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: market_price_alerts
+-- connection: mysql
 CREATE TABLE `market_price_alerts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4140,6 +6040,7 @@ CREATE TABLE `market_price_alerts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: market_price_categories
+-- connection: mysql
 CREATE TABLE `market_price_categories` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(40) NOT NULL,
@@ -4157,6 +6058,7 @@ CREATE TABLE `market_price_categories` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: market_price_items
+-- connection: mysql
 CREATE TABLE `market_price_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `category_id` bigint(20) unsigned NOT NULL,
@@ -4168,6 +6070,7 @@ CREATE TABLE `market_price_items` (
   `description` varchar(255) DEFAULT NULL,
   `keywords` varchar(255) DEFAULT NULL,
   `image_url` varchar(500) DEFAULT NULL,
+  `barcode` varchar(14) DEFAULT NULL,
   `is_featured` tinyint(1) NOT NULL DEFAULT 0,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `position` int(10) unsigned NOT NULL DEFAULT 0,
@@ -4177,10 +6080,12 @@ CREATE TABLE `market_price_items` (
   KEY `market_price_items_category_id_is_active_index` (`category_id`,`is_active`),
   KEY `market_price_items_is_active_is_featured_index` (`is_active`,`is_featured`),
   PRIMARY KEY (`id`),
+  UNIQUE KEY `market_price_items_barcode_unique` (`barcode`),
   UNIQUE KEY `market_price_items_slug_unique` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: market_price_quotes
+-- connection: mysql
 CREATE TABLE `market_price_quotes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `item_id` bigint(20) unsigned NOT NULL,
@@ -4210,11 +6115,13 @@ CREATE TABLE `market_price_quotes` (
   KEY `market_price_quotes_latitude_longitude_index` (`latitude`,`longitude`),
   KEY `market_price_quotes_reviewed_by_foreign` (`reviewed_by`),
   KEY `market_price_quotes_status_created_at_index` (`status`,`created_at`),
+  KEY `market_price_quotes_status_recorded_on_index` (`status`,`recorded_on`),
   KEY `market_price_quotes_submitted_by_foreign` (`submitted_by`),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: marketplace_favorites
+-- connection: mysql
 CREATE TABLE `marketplace_favorites` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `marketplace_listing_id` bigint(20) unsigned NOT NULL,
@@ -4229,6 +6136,7 @@ CREATE TABLE `marketplace_favorites` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: marketplace_listing_images
+-- connection: mysql
 CREATE TABLE `marketplace_listing_images` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `marketplace_listing_id` bigint(20) unsigned NOT NULL,
@@ -4242,6 +6150,7 @@ CREATE TABLE `marketplace_listing_images` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: marketplace_listings
+-- connection: mysql
 CREATE TABLE `marketplace_listings` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4254,7 +6163,7 @@ CREATE TABLE `marketplace_listings` (
   `condition` varchar(20) DEFAULT NULL,
   `price_type` varchar(20) NOT NULL DEFAULT 'negotiable',
   `price` bigint(20) unsigned DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `brand` varchar(80) DEFAULT NULL,
   `model` varchar(80) DEFAULT NULL,
   `quantity` int(10) unsigned NOT NULL DEFAULT 1,
@@ -4287,12 +6196,13 @@ CREATE TABLE `marketplace_listings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: marketplace_offers
+-- connection: mysql
 CREATE TABLE `marketplace_offers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `marketplace_listing_id` bigint(20) unsigned NOT NULL,
   `user_id` bigint(20) unsigned NOT NULL,
   `amount` bigint(20) unsigned NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `message` varchar(500) DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'pending',
   `created_at` timestamp NULL DEFAULT NULL,
@@ -4305,6 +6215,7 @@ CREATE TABLE `marketplace_offers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: media_scans
+-- connection: mysql
 CREATE TABLE `media_scans` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `disk` varchar(40) NOT NULL,
@@ -4322,13 +6233,14 @@ CREATE TABLE `media_scans` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: membership_plans
+-- connection: mysql
 CREATE TABLE `membership_plans` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(120) NOT NULL,
   `slug` varchar(140) NOT NULL,
   `description` varchar(500) DEFAULT NULL,
   `price` bigint(20) NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `duration_days` int(10) unsigned NOT NULL DEFAULT 30,
   `trial_days` int(10) unsigned NOT NULL DEFAULT 0,
   `discount_percent` tinyint(3) unsigned NOT NULL DEFAULT 0,
@@ -4351,6 +6263,7 @@ CREATE TABLE `membership_plans` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: membership_subscriptions
+-- connection: mysql
 CREATE TABLE `membership_subscriptions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4361,7 +6274,7 @@ CREATE TABLE `membership_subscriptions` (
   `price_paid` bigint(20) NOT NULL DEFAULT 0,
   `base_price` bigint(20) NOT NULL DEFAULT 0,
   `discount_amount` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `payment_id` bigint(20) unsigned DEFAULT NULL,
   `starts_at` timestamp NULL DEFAULT NULL,
   `ends_at` timestamp NULL DEFAULT NULL,
@@ -4401,6 +6314,7 @@ CREATE TABLE `membership_subscriptions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: message_reactions
+-- connection: mysql
 CREATE TABLE `message_reactions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `message_id` bigint(20) unsigned NOT NULL,
@@ -4415,7 +6329,26 @@ CREATE TABLE `message_reactions` (
   UNIQUE KEY `message_reactions_message_id_user_id_unique` (`message_id`,`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: message_templates
+-- connection: business
+CREATE TABLE `message_templates` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned DEFAULT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'in_app',
+  `key` varchar(80) NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `subject` varchar(200) DEFAULT NULL,
+  `body` text NOT NULL,
+  `placeholders` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`placeholders`)),
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `message_templates_lookup_index` (`workspace_id`,`kind`,`key`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: messages
+-- connection: mysql
 CREATE TABLE `messages` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `conversation_id` bigint(20) unsigned NOT NULL,
@@ -4450,6 +6383,7 @@ CREATE TABLE `messages` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: migrations
+-- connection: mysql
 CREATE TABLE `migrations` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `migration` varchar(255) NOT NULL,
@@ -4458,6 +6392,7 @@ CREATE TABLE `migrations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mindfulness_ai_conversations
+-- connection: mysql
 CREATE TABLE `mindfulness_ai_conversations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4471,6 +6406,7 @@ CREATE TABLE `mindfulness_ai_conversations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mindfulness_ai_messages
+-- connection: mysql
 CREATE TABLE `mindfulness_ai_messages` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `conversation_id` bigint(20) unsigned NOT NULL,
@@ -4489,6 +6425,7 @@ CREATE TABLE `mindfulness_ai_messages` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mindfulness_item_comments
+-- connection: mysql
 CREATE TABLE `mindfulness_item_comments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `item_id` bigint(20) unsigned NOT NULL,
@@ -4504,6 +6441,7 @@ CREATE TABLE `mindfulness_item_comments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mindfulness_item_likes
+-- connection: mysql
 CREATE TABLE `mindfulness_item_likes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `item_id` bigint(20) unsigned NOT NULL,
@@ -4518,6 +6456,7 @@ CREATE TABLE `mindfulness_item_likes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mindfulness_items
+-- connection: mysql
 CREATE TABLE `mindfulness_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `type` varchar(16) NOT NULL,
@@ -4565,6 +6504,7 @@ CREATE TABLE `mindfulness_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mindfulness_meditation_sessions
+-- connection: mysql
 CREATE TABLE `mindfulness_meditation_sessions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4588,6 +6528,7 @@ CREATE TABLE `mindfulness_meditation_sessions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mindfulness_monk_questions
+-- connection: mysql
 CREATE TABLE `mindfulness_monk_questions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4609,6 +6550,7 @@ CREATE TABLE `mindfulness_monk_questions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mindfulness_paded_sessions
+-- connection: mysql
 CREATE TABLE `mindfulness_paded_sessions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4632,6 +6574,7 @@ CREATE TABLE `mindfulness_paded_sessions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_cards
+-- connection: mysql
 CREATE TABLE `mingalarpar_cards` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4666,6 +6609,7 @@ CREATE TABLE `mingalarpar_cards` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_categories
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_categories` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `parent_id` bigint(20) unsigned DEFAULT NULL,
@@ -4687,6 +6631,7 @@ CREATE TABLE `mingalarpar_market_categories` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_coupons
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_coupons` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `redemption_id` bigint(20) unsigned NOT NULL,
@@ -4710,6 +6655,7 @@ CREATE TABLE `mingalarpar_market_coupons` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_favorites
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_favorites` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4724,6 +6670,7 @@ CREATE TABLE `mingalarpar_market_favorites` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_hours
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_hours` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `location_id` bigint(20) unsigned NOT NULL,
@@ -4739,6 +6686,7 @@ CREATE TABLE `mingalarpar_market_hours` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_locations
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_locations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `merchant_id` bigint(20) unsigned NOT NULL,
@@ -4761,6 +6709,7 @@ CREATE TABLE `mingalarpar_market_locations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_merchant_users
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_merchant_users` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `merchant_id` bigint(20) unsigned NOT NULL,
@@ -4777,6 +6726,7 @@ CREATE TABLE `mingalarpar_market_merchant_users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_merchants
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_merchants` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `public_id` varchar(26) NOT NULL,
@@ -4813,6 +6763,7 @@ CREATE TABLE `mingalarpar_market_merchants` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_offer_locations
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_offer_locations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `offer_id` bigint(20) unsigned NOT NULL,
@@ -4827,6 +6778,7 @@ CREATE TABLE `mingalarpar_market_offer_locations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_offer_media
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_offer_media` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `offer_id` bigint(20) unsigned NOT NULL,
@@ -4842,6 +6794,7 @@ CREATE TABLE `mingalarpar_market_offer_media` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_offer_views
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_offer_views` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4858,6 +6811,7 @@ CREATE TABLE `mingalarpar_market_offer_views` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_offers
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_offers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `merchant_id` bigint(20) unsigned NOT NULL,
@@ -4908,6 +6862,7 @@ CREATE TABLE `mingalarpar_market_offers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_redemption_events
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_redemption_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `redemption_id` bigint(20) unsigned NOT NULL,
@@ -4924,6 +6879,7 @@ CREATE TABLE `mingalarpar_market_redemption_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_redemptions
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_redemptions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reference` char(26) NOT NULL,
@@ -4975,6 +6931,7 @@ CREATE TABLE `mingalarpar_market_redemptions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_savings
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_savings` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -4987,6 +6944,7 @@ CREATE TABLE `mingalarpar_market_savings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_market_savings_transactions
+-- connection: mysql
 CREATE TABLE `mingalarpar_market_savings_transactions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -5010,6 +6968,7 @@ CREATE TABLE `mingalarpar_market_savings_transactions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_offers
+-- connection: mysql
 CREATE TABLE `mingalarpar_offers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `tier_id` bigint(20) unsigned NOT NULL,
@@ -5018,7 +6977,7 @@ CREATE TABLE `mingalarpar_offers` (
   `description` varchar(500) DEFAULT NULL,
   `kind` varchar(20) NOT NULL DEFAULT 'standard',
   `price` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `duration_days` int(10) unsigned NOT NULL DEFAULT 365,
   `bonus_discount_percent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `starts_at` timestamp NULL DEFAULT NULL,
@@ -5040,6 +6999,7 @@ CREATE TABLE `mingalarpar_offers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_partners
+-- connection: mysql
 CREATE TABLE `mingalarpar_partners` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `business_id` bigint(20) unsigned NOT NULL,
@@ -5061,6 +7021,7 @@ CREATE TABLE `mingalarpar_partners` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_redemptions
+-- connection: mysql
 CREATE TABLE `mingalarpar_redemptions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `card_id` bigint(20) unsigned DEFAULT NULL,
@@ -5104,6 +7065,7 @@ CREATE TABLE `mingalarpar_redemptions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mingalarpar_tiers
+-- connection: mysql
 CREATE TABLE `mingalarpar_tiers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `key` varchar(20) NOT NULL,
@@ -5115,7 +7077,7 @@ CREATE TABLE `mingalarpar_tiers` (
   `min_spend` bigint(20) NOT NULL DEFAULT 0,
   `monthly_usage_limit` int(10) unsigned DEFAULT NULL,
   `yearly_price` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `perks` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`perks`)),
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -5126,6 +7088,7 @@ CREATE TABLE `mingalarpar_tiers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mini_app_connections
+-- connection: mysql
 CREATE TABLE `mini_app_connections` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `consumer_slug` varchar(60) NOT NULL DEFAULT '*',
@@ -5143,6 +7106,7 @@ CREATE TABLE `mini_app_connections` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mini_app_event_logs
+-- connection: mysql
 CREATE TABLE `mini_app_event_logs` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reference` varchar(40) NOT NULL,
@@ -5163,6 +7127,7 @@ CREATE TABLE `mini_app_event_logs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: mini_app_intents
+-- connection: mysql
 CREATE TABLE `mini_app_intents` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reference` varchar(40) NOT NULL,
@@ -5191,7 +7156,23 @@ CREATE TABLE `mini_app_intents` (
   UNIQUE KEY `mini_app_intents_reference_unique` (`reference`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: mini_app_launches
+-- connection: mysql
+CREATE TABLE `mini_app_launches` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `slug` varchar(64) NOT NULL,
+  `launched_at` datetime NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `mini_app_launches_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  KEY `mini_app_launches_user_idx` (`user_id`,`launched_at`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `mini_app_launches_unique` (`user_id`,`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: mini_apps
+-- connection: mysql
 CREATE TABLE `mini_apps` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(80) NOT NULL,
@@ -5212,6 +7193,9 @@ CREATE TABLE `mini_apps` (
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `application_category_id` bigint(20) unsigned DEFAULT NULL,
+  CONSTRAINT `mini_apps_application_category_id_foreign` FOREIGN KEY (`application_category_id`) REFERENCES `application_categories` (`id`) ON DELETE SET NULL,
+  KEY `mini_apps_category_index` (`application_category_id`),
   KEY `mini_apps_is_active_position_index` (`is_active`,`position`),
   KEY `mini_apps_module_index` (`module`),
   PRIMARY KEY (`id`),
@@ -5219,6 +7203,7 @@ CREATE TABLE `mini_apps` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: moment_audience
+-- connection: mysql
 CREATE TABLE `moment_audience` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `moment_id` bigint(20) unsigned NOT NULL,
@@ -5233,6 +7218,7 @@ CREATE TABLE `moment_audience` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: moment_comments
+-- connection: mysql
 CREATE TABLE `moment_comments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `moment_id` bigint(20) unsigned NOT NULL,
@@ -5255,6 +7241,7 @@ CREATE TABLE `moment_comments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: moment_media
+-- connection: mysql
 CREATE TABLE `moment_media` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `moment_id` bigint(20) unsigned NOT NULL,
@@ -5273,6 +7260,7 @@ CREATE TABLE `moment_media` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: moment_mentions
+-- connection: mysql
 CREATE TABLE `moment_mentions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `moment_id` bigint(20) unsigned NOT NULL,
@@ -5287,6 +7275,7 @@ CREATE TABLE `moment_mentions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: moment_reactions
+-- connection: mysql
 CREATE TABLE `moment_reactions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `moment_id` bigint(20) unsigned NOT NULL,
@@ -5302,6 +7291,7 @@ CREATE TABLE `moment_reactions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: moment_reminders
+-- connection: mysql
 CREATE TABLE `moment_reminders` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `moment_id` bigint(20) unsigned NOT NULL,
@@ -5316,6 +7306,7 @@ CREATE TABLE `moment_reminders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: moments
+-- connection: mysql
 CREATE TABLE `moments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -5340,6 +7331,7 @@ CREATE TABLE `moments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: music_play_events
+-- connection: mysql
 CREATE TABLE `music_play_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `product_id` bigint(20) unsigned NOT NULL,
@@ -5361,6 +7353,7 @@ CREATE TABLE `music_play_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: music_royalty_entries
+-- connection: mysql
 CREATE TABLE `music_royalty_entries` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `vendor_id` bigint(20) unsigned NOT NULL,
@@ -5389,6 +7382,7 @@ CREATE TABLE `music_royalty_entries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: music_tips
+-- connection: mysql
 CREATE TABLE `music_tips` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `vendor_id` bigint(20) unsigned NOT NULL,
@@ -5417,7 +7411,23 @@ CREATE TABLE `music_tips` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: notification_preferences
+-- connection: mysql
+CREATE TABLE `notification_preferences` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `channel` varchar(20) NOT NULL DEFAULT 'in_app',
+  `type_key` varchar(80) NOT NULL,
+  `enabled` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `notification_preferences_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `notification_preferences_pair_unique` (`user_id`,`channel`,`type_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: order_events
+-- connection: mysql
 CREATE TABLE `order_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -5436,6 +7446,7 @@ CREATE TABLE `order_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: order_item_royalty_splits
+-- connection: mysql
 CREATE TABLE `order_item_royalty_splits` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -5464,6 +7475,7 @@ CREATE TABLE `order_item_royalty_splits` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: order_items
+-- connection: mysql
 CREATE TABLE `order_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -5485,6 +7497,9 @@ CREATE TABLE `order_items` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `vendor_id` bigint(20) unsigned DEFAULT NULL,
   `contributor_id` bigint(20) unsigned DEFAULT NULL,
+  `reseller_link_id` bigint(20) unsigned DEFAULT NULL,
+  `reseller_bps` smallint(5) unsigned DEFAULT NULL,
+  `reseller_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
   `commission_amount` bigint(20) NOT NULL DEFAULT 0,
   `vendor_amount` bigint(20) NOT NULL DEFAULT 0,
   `royalty_total` bigint(20) unsigned NOT NULL DEFAULT 0,
@@ -5493,18 +7508,21 @@ CREATE TABLE `order_items` (
   CONSTRAINT `order_items_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
   CONSTRAINT `order_items_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL,
   CONSTRAINT `order_items_product_variant_id_foreign` FOREIGN KEY (`product_variant_id`) REFERENCES `product_variants` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `order_items_reseller_link_id_foreign` FOREIGN KEY (`reseller_link_id`) REFERENCES `reseller_links` (`id`) ON DELETE SET NULL,
   CONSTRAINT `order_items_vendor_id_foreign` FOREIGN KEY (`vendor_id`) REFERENCES `vendors` (`id`) ON DELETE SET NULL,
   CONSTRAINT `order_items_vendor_order_id_foreign` FOREIGN KEY (`vendor_order_id`) REFERENCES `vendor_orders` (`id`) ON DELETE SET NULL,
   KEY `order_items_contributor_id_foreign` (`contributor_id`),
   KEY `order_items_order_id_foreign` (`order_id`),
   KEY `order_items_product_id_foreign` (`product_id`),
   KEY `order_items_product_variant_id_foreign` (`product_variant_id`),
+  KEY `order_items_reseller_link_id_payout_status_index` (`reseller_link_id`,`payout_status`),
   KEY `order_items_vendor_id_payout_status_index` (`vendor_id`,`payout_status`),
   KEY `order_items_vendor_order_id_id_index` (`vendor_order_id`,`id`),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: orders
+-- connection: mysql
 CREATE TABLE `orders` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -5524,7 +7542,7 @@ CREATE TABLE `orders` (
   `points_discount` bigint(20) NOT NULL DEFAULT 0,
   `points_earned` int(10) unsigned NOT NULL DEFAULT 0,
   `total` bigint(20) NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `payment_method_id` bigint(20) unsigned DEFAULT NULL,
   `shipping_address_id` bigint(20) unsigned DEFAULT NULL,
   `coupon_id` bigint(20) unsigned DEFAULT NULL,
@@ -5558,7 +7576,140 @@ CREATE TABLE `orders` (
   UNIQUE KEY `orders_number_unique` (`number`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: organization_applications
+-- connection: business
+CREATE TABLE `organization_applications` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'enabled',
+  `enabled_at` timestamp NULL DEFAULT NULL,
+  `disabled_at` timestamp NULL DEFAULT NULL,
+  `changed_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `organization_applications_changed_by_member_id_index` (`changed_by_member_id`),
+  KEY `organization_applications_status_index` (`workspace_id`,`status`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `organization_applications_pair_unique` (`workspace_id`,`app`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: organization_branches
+-- connection: business
+CREATE TABLE `organization_branches` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `name` varchar(160) NOT NULL,
+  `code` varchar(40) DEFAULT NULL,
+  `phone` varchar(40) DEFAULT NULL,
+  `email` varchar(160) DEFAULT NULL,
+  `address` varchar(300) DEFAULT NULL,
+  `city` varchar(120) DEFAULT NULL,
+  `timezone` varchar(64) DEFAULT NULL,
+  `is_headquarters` tinyint(1) NOT NULL DEFAULT 0,
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `organization_branches_status_index` (`workspace_id`,`status`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `organization_branches_code_unique` (`workspace_id`,`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: organization_departments
+-- connection: business
+CREATE TABLE `organization_departments` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `branch_id` bigint(20) unsigned DEFAULT NULL,
+  `parent_department_id` bigint(20) unsigned DEFAULT NULL,
+  `name` varchar(160) NOT NULL,
+  `code` varchar(40) DEFAULT NULL,
+  `description` varchar(500) DEFAULT NULL,
+  `head_member_id` bigint(20) unsigned DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `organization_departments_branch_id_foreign` FOREIGN KEY (`branch_id`) REFERENCES `organization_branches` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `organization_departments_parent_department_id_foreign` FOREIGN KEY (`parent_department_id`) REFERENCES `organization_departments` (`id`) ON DELETE SET NULL,
+  KEY `organization_departments_branch_id_foreign` (`branch_id`),
+  KEY `organization_departments_branch_index` (`workspace_id`,`branch_id`),
+  KEY `organization_departments_head_member_id_index` (`head_member_id`),
+  KEY `organization_departments_parent_index` (`parent_department_id`),
+  KEY `organization_departments_status_index` (`workspace_id`,`status`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `organization_departments_code_unique` (`workspace_id`,`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: organization_invitations
+-- connection: business
+CREATE TABLE `organization_invitations` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `invited_by` bigint(20) unsigned DEFAULT NULL,
+  `email` varchar(160) DEFAULT NULL,
+  `phone` varchar(40) DEFAULT NULL,
+  `role` varchar(20) NOT NULL DEFAULT 'viewer',
+  `job_title` varchar(120) DEFAULT NULL,
+  `token_hash` varchar(64) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'pending',
+  `expires_at` timestamp NULL DEFAULT NULL,
+  `accepted_at` timestamp NULL DEFAULT NULL,
+  `revoked_at` timestamp NULL DEFAULT NULL,
+  `accepted_member_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `organization_invitations_accepted_member_id_index` (`accepted_member_id`),
+  KEY `organization_invitations_email_index` (`email`),
+  KEY `organization_invitations_invited_by_index` (`invited_by`),
+  KEY `organization_invitations_phone_index` (`phone`),
+  KEY `organization_invitations_status_index` (`workspace_id`,`status`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `organization_invitations_token_hash_unique` (`token_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: organization_team_members
+-- connection: business
+CREATE TABLE `organization_team_members` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `team_id` bigint(20) unsigned NOT NULL,
+  `member_id` bigint(20) unsigned NOT NULL,
+  `role` varchar(20) NOT NULL DEFAULT 'member',
+  `joined_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `organization_team_members_team_id_foreign` FOREIGN KEY (`team_id`) REFERENCES `organization_teams` (`id`) ON DELETE CASCADE,
+  KEY `organization_team_members_member_index` (`member_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `organization_team_members_pair_unique` (`team_id`,`member_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: organization_teams
+-- connection: business
+CREATE TABLE `organization_teams` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `department_id` bigint(20) unsigned DEFAULT NULL,
+  `branch_id` bigint(20) unsigned DEFAULT NULL,
+  `name` varchar(160) NOT NULL,
+  `code` varchar(40) DEFAULT NULL,
+  `description` varchar(500) DEFAULT NULL,
+  `lead_member_id` bigint(20) unsigned DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `organization_teams_branch_id_foreign` FOREIGN KEY (`branch_id`) REFERENCES `organization_branches` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `organization_teams_department_id_foreign` FOREIGN KEY (`department_id`) REFERENCES `organization_departments` (`id`) ON DELETE SET NULL,
+  KEY `organization_teams_branch_id_foreign` (`branch_id`),
+  KEY `organization_teams_department_id_foreign` (`department_id`),
+  KEY `organization_teams_department_index` (`workspace_id`,`department_id`),
+  KEY `organization_teams_lead_member_id_index` (`lead_member_id`),
+  KEY `organization_teams_status_index` (`workspace_id`,`status`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `organization_teams_code_unique` (`workspace_id`,`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: outbox_events
+-- connection: mysql
 CREATE TABLE `outbox_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `event` varchar(120) NOT NULL,
@@ -5575,7 +7726,48 @@ CREATE TABLE `outbox_events` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: party_addresses
+-- connection: business
+CREATE TABLE `party_addresses` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `party_id` bigint(20) unsigned NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'other',
+  `line1` varchar(200) DEFAULT NULL,
+  `line2` varchar(200) DEFAULT NULL,
+  `city` varchar(120) DEFAULT NULL,
+  `region` varchar(120) DEFAULT NULL,
+  `postal_code` varchar(20) DEFAULT NULL,
+  `country_code` varchar(2) DEFAULT NULL,
+  `is_default` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `party_addresses_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE CASCADE,
+  KEY `party_addresses_party_id_foreign` (`party_id`),
+  KEY `party_addresses_party_index` (`workspace_id`,`party_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: party_contact_channels
+-- connection: business
+CREATE TABLE `party_contact_channels` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `party_id` bigint(20) unsigned NOT NULL,
+  `type` varchar(20) NOT NULL DEFAULT 'phone',
+  `value` varchar(160) NOT NULL,
+  `label` varchar(60) DEFAULT NULL,
+  `is_primary` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `party_contact_channels_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE CASCADE,
+  KEY `party_contact_channels_party_id_foreign` (`party_id`),
+  KEY `party_contact_channels_party_index` (`workspace_id`,`party_id`,`type`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: payment_methods
+-- connection: mysql
 CREATE TABLE `payment_methods` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -5606,6 +7798,7 @@ CREATE TABLE `payment_methods` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: payment_settlements
+-- connection: mysql
 CREATE TABLE `payment_settlements` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `payment_id` bigint(20) unsigned NOT NULL,
@@ -5635,6 +7828,7 @@ CREATE TABLE `payment_settlements` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: payments
+-- connection: mysql
 CREATE TABLE `payments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -5680,6 +7874,7 @@ CREATE TABLE `payments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: personal_access_tokens
+-- connection: mysql
 CREATE TABLE `personal_access_tokens` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `tokenable_type` varchar(255) NOT NULL,
@@ -5702,6 +7897,7 @@ CREATE TABLE `personal_access_tokens` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: phone_otps
+-- connection: mysql
 CREATE TABLE `phone_otps` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `phone` varchar(20) DEFAULT NULL,
@@ -5719,6 +7915,7 @@ CREATE TABLE `phone_otps` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_auction_bids
+-- connection: mysql
 CREATE TABLE `pointbid_auction_bids` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `pointbid_auction_id` bigint(20) unsigned NOT NULL,
@@ -5738,12 +7935,13 @@ CREATE TABLE `pointbid_auction_bids` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_auctions
+-- connection: mysql
 CREATE TABLE `pointbid_auctions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `marketplace_listing_id` bigint(20) unsigned NOT NULL,
   `seller_id` bigint(20) unsigned NOT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'open',
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `starting_bid` bigint(20) unsigned NOT NULL,
   `min_increment` bigint(20) unsigned NOT NULL DEFAULT 1000,
   `reserve_price_encrypted` text DEFAULT NULL,
@@ -5776,11 +7974,12 @@ CREATE TABLE `pointbid_auctions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_audit_events
+-- connection: mysql
 CREATE TABLE `pointbid_audit_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `actor_id` bigint(20) unsigned DEFAULT NULL,
   `action` varchar(80) NOT NULL,
-  `subject_type` varchar(80) DEFAULT NULL,
+  `subject_type` varchar(191) DEFAULT NULL,
   `subject_id` bigint(20) unsigned DEFAULT NULL,
   `metadata` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`metadata`)),
   `created_at` timestamp NULL DEFAULT NULL,
@@ -5792,6 +7991,7 @@ CREATE TABLE `pointbid_audit_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_dispute_messages
+-- connection: mysql
 CREATE TABLE `pointbid_dispute_messages` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `pointbid_dispute_id` bigint(20) unsigned NOT NULL,
@@ -5808,6 +8008,7 @@ CREATE TABLE `pointbid_dispute_messages` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_disputes
+-- connection: mysql
 CREATE TABLE `pointbid_disputes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `pointbid_private_transaction_id` bigint(20) unsigned NOT NULL,
@@ -5842,12 +8043,13 @@ CREATE TABLE `pointbid_disputes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_gamification_events
+-- connection: mysql
 CREATE TABLE `pointbid_gamification_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
   `game_type` varchar(20) NOT NULL,
   `outcome` varchar(20) NOT NULL,
-  `subject_type` varchar(60) NOT NULL,
+  `subject_type` varchar(191) NOT NULL,
   `subject_id` bigint(20) unsigned NOT NULL,
   `points` int(11) NOT NULL DEFAULT 0,
   `streak` int(10) unsigned NOT NULL DEFAULT 0,
@@ -5862,6 +8064,7 @@ CREATE TABLE `pointbid_gamification_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_gamification_stats
+-- connection: mysql
 CREATE TABLE `pointbid_gamification_stats` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -5885,12 +8088,13 @@ CREATE TABLE `pointbid_gamification_stats` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_hidden_price_entries
+-- connection: mysql
 CREATE TABLE `pointbid_hidden_price_entries` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `pointbid_private_transaction_id` bigint(20) unsigned NOT NULL,
   `kind` varchar(20) NOT NULL DEFAULT 'recorded',
   `price_encrypted` text NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `recorded_by` bigint(20) unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   CONSTRAINT `pointbid_hidden_price_entries_recorded_by_foreign` FOREIGN KEY (`recorded_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
@@ -5901,6 +8105,7 @@ CREATE TABLE `pointbid_hidden_price_entries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_prediction_options
+-- connection: mysql
 CREATE TABLE `pointbid_prediction_options` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `pointbid_prediction_id` bigint(20) unsigned NOT NULL,
@@ -5918,6 +8123,7 @@ CREATE TABLE `pointbid_prediction_options` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_prediction_stakes
+-- connection: mysql
 CREATE TABLE `pointbid_prediction_stakes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `pointbid_prediction_id` bigint(20) unsigned NOT NULL,
@@ -5941,6 +8147,7 @@ CREATE TABLE `pointbid_prediction_stakes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_predictions
+-- connection: mysql
 CREATE TABLE `pointbid_predictions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `marketplace_listing_id` bigint(20) unsigned NOT NULL,
@@ -5967,12 +8174,13 @@ CREATE TABLE `pointbid_predictions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_private_offers
+-- connection: mysql
 CREATE TABLE `pointbid_private_offers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `marketplace_listing_id` bigint(20) unsigned NOT NULL,
   `user_id` bigint(20) unsigned NOT NULL,
   `amount_encrypted` text NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `message` varchar(500) DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'pending',
   `selected_at` timestamp NULL DEFAULT NULL,
@@ -5987,6 +8195,7 @@ CREATE TABLE `pointbid_private_offers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_private_transactions
+-- connection: mysql
 CREATE TABLE `pointbid_private_transactions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `marketplace_listing_id` bigint(20) unsigned NOT NULL,
@@ -5996,7 +8205,7 @@ CREATE TABLE `pointbid_private_transactions` (
   `buyer_id` bigint(20) unsigned NOT NULL,
   `status` varchar(24) NOT NULL DEFAULT 'awaiting_confirmation',
   `final_price_encrypted` text DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `commission_bps` smallint(5) unsigned NOT NULL DEFAULT 500,
   `commission_encrypted` text DEFAULT NULL,
   `seller_confirmed_at` timestamp NULL DEFAULT NULL,
@@ -6022,6 +8231,7 @@ CREATE TABLE `pointbid_private_transactions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_reviews
+-- connection: mysql
 CREATE TABLE `pointbid_reviews` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `pointbid_private_transaction_id` bigint(20) unsigned NOT NULL,
@@ -6050,6 +8260,7 @@ CREATE TABLE `pointbid_reviews` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: pointbid_trust_scores
+-- connection: mysql
 CREATE TABLE `pointbid_trust_scores` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -6071,6 +8282,7 @@ CREATE TABLE `pointbid_trust_scores` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: portal_password_reset_tokens
+-- connection: mysql
 CREATE TABLE `portal_password_reset_tokens` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -6082,7 +8294,60 @@ CREATE TABLE `portal_password_reset_tokens` (
   UNIQUE KEY `portal_password_reset_tokens_user_id_portal_unique` (`user_id`,`portal`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: price_list_items
+-- connection: business
+CREATE TABLE `price_list_items` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `price_list_id` bigint(20) unsigned NOT NULL,
+  `item_id` bigint(20) unsigned DEFAULT NULL,
+  `unit_amount` bigint(20) NOT NULL DEFAULT 0,
+  `min_quantity` int(10) unsigned NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `price_list_items_price_list_id_foreign` FOREIGN KEY (`price_list_id`) REFERENCES `price_lists` (`id`) ON DELETE CASCADE,
+  KEY `price_list_items_item_index` (`item_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `price_list_items_pair_unique` (`price_list_id`,`item_id`,`min_quantity`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: price_lists
+-- connection: business
+CREATE TABLE `price_lists` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
+  `party_id` bigint(20) unsigned DEFAULT NULL,
+  `starts_at` date DEFAULT NULL,
+  `ends_at` date DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `price_lists_party_id_foreign` FOREIGN KEY (`party_id`) REFERENCES `accounting_parties` (`id`) ON DELETE SET NULL,
+  KEY `price_lists_party_id_foreign` (`party_id`),
+  KEY `price_lists_party_index` (`workspace_id`,`party_id`),
+  KEY `price_lists_status_index` (`workspace_id`,`status`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: product_grants
+-- connection: mysql
+CREATE TABLE `product_grants` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `product_id` bigint(20) unsigned NOT NULL,
+  `source` varchar(20) NOT NULL DEFAULT 'free',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `product_grants_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `product_grants_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  KEY `product_grants_product_id_foreign` (`product_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `product_grants_user_id_product_id_unique` (`user_id`,`product_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: product_images
+-- connection: mysql
 CREATE TABLE `product_images` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `product_id` bigint(20) unsigned NOT NULL,
@@ -6097,6 +8362,7 @@ CREATE TABLE `product_images` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: product_option_groups
+-- connection: mysql
 CREATE TABLE `product_option_groups` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `product_id` bigint(20) unsigned NOT NULL,
@@ -6114,6 +8380,7 @@ CREATE TABLE `product_option_groups` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: product_options
+-- connection: mysql
 CREATE TABLE `product_options` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `product_option_group_id` bigint(20) unsigned NOT NULL,
@@ -6131,6 +8398,7 @@ CREATE TABLE `product_options` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: product_review_reports
+-- connection: mysql
 CREATE TABLE `product_review_reports` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `product_review_id` bigint(20) unsigned NOT NULL,
@@ -6153,6 +8421,7 @@ CREATE TABLE `product_review_reports` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: product_review_votes
+-- connection: mysql
 CREATE TABLE `product_review_votes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `product_review_id` bigint(20) unsigned NOT NULL,
@@ -6167,6 +8436,7 @@ CREATE TABLE `product_review_votes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: product_reviews
+-- connection: mysql
 CREATE TABLE `product_reviews` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `product_id` bigint(20) unsigned NOT NULL,
@@ -6192,6 +8462,7 @@ CREATE TABLE `product_reviews` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: product_royalty_splits
+-- connection: mysql
 CREATE TABLE `product_royalty_splits` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `product_id` bigint(20) unsigned NOT NULL,
@@ -6213,6 +8484,7 @@ CREATE TABLE `product_royalty_splits` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: product_variants
+-- connection: mysql
 CREATE TABLE `product_variants` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `product_id` bigint(20) unsigned NOT NULL,
@@ -6235,6 +8507,7 @@ CREATE TABLE `product_variants` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: product_views
+-- connection: mysql
 CREATE TABLE `product_views` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned DEFAULT NULL,
@@ -6250,6 +8523,7 @@ CREATE TABLE `product_views` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: products
+-- connection: mysql
 CREATE TABLE `products` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `shop_category_id` bigint(20) unsigned DEFAULT NULL,
@@ -6258,6 +8532,9 @@ CREATE TABLE `products` (
   `slug` varchar(180) NOT NULL,
   `product_type` varchar(20) NOT NULL DEFAULT 'physical',
   `description` text DEFAULT NULL,
+  `author_name` varchar(160) DEFAULT NULL,
+  `pages` mediumint(8) unsigned DEFAULT NULL,
+  `language` varchar(8) DEFAULT NULL,
   `brand` varchar(120) DEFAULT NULL,
   `album_title` varchar(160) DEFAULT NULL,
   `track_number` smallint(5) unsigned DEFAULT NULL,
@@ -6267,7 +8544,7 @@ CREATE TABLE `products` (
   `price` bigint(20) NOT NULL,
   `sale_price` bigint(20) DEFAULT NULL,
   `sale_ends_at` timestamp NULL DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `stock_quantity` int(11) NOT NULL DEFAULT 0,
   `track_stock` tinyint(1) NOT NULL DEFAULT 1,
   `preparation_minutes` smallint(5) unsigned DEFAULT NULL,
@@ -6323,6 +8600,7 @@ CREATE TABLE `products` (
   KEY `products_reviewed_by_foreign` (`reviewed_by`),
   KEY `products_shop_category_id_foreign` (`shop_category_id`),
   KEY `products_submission_status_index` (`submission_status`),
+  KEY `products_type_author_index` (`product_type`,`author_name`),
   KEY `products_vendor_id_album_title_index` (`vendor_id`,`album_title`),
   KEY `products_vendor_id_is_active_index` (`vendor_id`,`is_active`),
   KEY `products_vendor_id_track_stock_index` (`vendor_id`,`track_stock`),
@@ -6332,6 +8610,7 @@ CREATE TABLE `products` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: promotions
+-- connection: mysql
 CREATE TABLE `promotions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `business_id` bigint(20) unsigned DEFAULT NULL,
@@ -6352,6 +8631,7 @@ CREATE TABLE `promotions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: public_service_offices
+-- connection: mysql
 CREATE TABLE `public_service_offices` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(80) NOT NULL,
@@ -6372,6 +8652,7 @@ CREATE TABLE `public_service_offices` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: public_services
+-- connection: mysql
 CREATE TABLE `public_services` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(100) NOT NULL,
@@ -6401,6 +8682,7 @@ CREATE TABLE `public_services` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: publishers
+-- connection: mysql
 CREATE TABLE `publishers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned DEFAULT NULL,
@@ -6423,6 +8705,7 @@ CREATE TABLE `publishers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: red_packet_claims
+-- connection: mysql
 CREATE TABLE `red_packet_claims` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `red_packet_id` bigint(20) unsigned NOT NULL,
@@ -6438,6 +8721,7 @@ CREATE TABLE `red_packet_claims` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: red_packets
+-- connection: mysql
 CREATE TABLE `red_packets` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(32) NOT NULL,
@@ -6467,6 +8751,7 @@ CREATE TABLE `red_packets` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: reports
+-- connection: mysql
 CREATE TABLE `reports` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reporter_id` bigint(20) unsigned NOT NULL,
@@ -6489,7 +8774,97 @@ CREATE TABLE `reports` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: reseller_earnings
+-- connection: mysql
+CREATE TABLE `reseller_earnings` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `reseller_link_id` bigint(20) unsigned NOT NULL,
+  `reseller_program_id` bigint(20) unsigned NOT NULL,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `vendor_id` bigint(20) unsigned DEFAULT NULL,
+  `order_id` bigint(20) unsigned NOT NULL,
+  `order_item_id` bigint(20) unsigned NOT NULL,
+  `amount` bigint(20) unsigned NOT NULL,
+  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `rate_bps` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `status` varchar(20) NOT NULL DEFAULT 'paid',
+  `wallet_transaction_id` bigint(20) unsigned DEFAULT NULL,
+  `paid_at` timestamp NULL DEFAULT NULL,
+  `reversed_at` timestamp NULL DEFAULT NULL,
+  `hold_note` varchar(280) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `reseller_earnings_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `reseller_earnings_order_item_id_foreign` FOREIGN KEY (`order_item_id`) REFERENCES `order_items` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `reseller_earnings_reseller_link_id_foreign` FOREIGN KEY (`reseller_link_id`) REFERENCES `reseller_links` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `reseller_earnings_reseller_program_id_foreign` FOREIGN KEY (`reseller_program_id`) REFERENCES `reseller_programs` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `reseller_earnings_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `reseller_earnings_vendor_id_foreign` FOREIGN KEY (`vendor_id`) REFERENCES `vendors` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `reseller_earnings_wallet_transaction_id_foreign` FOREIGN KEY (`wallet_transaction_id`) REFERENCES `wallet_transactions` (`id`) ON DELETE SET NULL,
+  KEY `reseller_earnings_order_id_foreign` (`order_id`),
+  KEY `reseller_earnings_reseller_link_id_foreign` (`reseller_link_id`),
+  KEY `reseller_earnings_reseller_program_id_status_index` (`reseller_program_id`,`status`),
+  KEY `reseller_earnings_status_created_at_index` (`status`,`created_at`),
+  KEY `reseller_earnings_user_id_status_index` (`user_id`,`status`),
+  KEY `reseller_earnings_vendor_id_foreign` (`vendor_id`),
+  KEY `reseller_earnings_wallet_transaction_id_foreign` (`wallet_transaction_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `reseller_earnings_order_item_id_user_id_unique` (`order_item_id`,`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: reseller_links
+-- connection: mysql
+CREATE TABLE `reseller_links` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `uuid` char(26) NOT NULL,
+  `reseller_program_id` bigint(20) unsigned NOT NULL,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `channel` varchar(20) DEFAULT NULL,
+  `clicks_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `sales_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `reseller_links_reseller_program_id_foreign` FOREIGN KEY (`reseller_program_id`) REFERENCES `reseller_programs` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `reseller_links_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  KEY `reseller_links_user_id_status_index` (`user_id`,`status`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `reseller_links_reseller_program_id_user_id_unique` (`reseller_program_id`,`user_id`),
+  UNIQUE KEY `reseller_links_uuid_unique` (`uuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: reseller_programs
+-- connection: mysql
+CREATE TABLE `reseller_programs` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `vendor_id` bigint(20) unsigned NOT NULL,
+  `product_id` bigint(20) unsigned NOT NULL,
+  `created_by` bigint(20) unsigned DEFAULT NULL,
+  `commission_bps` smallint(5) unsigned NOT NULL DEFAULT 0,
+  `pitch` varchar(280) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'pending',
+  `reviewed_by` bigint(20) unsigned DEFAULT NULL,
+  `reviewed_at` timestamp NULL DEFAULT NULL,
+  `review_note` varchar(280) DEFAULT NULL,
+  `clicks_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `sales_count` int(10) unsigned NOT NULL DEFAULT 0,
+  `paid_total` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `reseller_programs_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `reseller_programs_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `reseller_programs_reviewed_by_foreign` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `reseller_programs_vendor_id_foreign` FOREIGN KEY (`vendor_id`) REFERENCES `vendors` (`id`) ON DELETE CASCADE,
+  KEY `reseller_programs_created_by_foreign` (`created_by`),
+  KEY `reseller_programs_product_id_status_index` (`product_id`,`status`),
+  KEY `reseller_programs_reviewed_by_foreign` (`reviewed_by`),
+  KEY `reseller_programs_status_created_at_index` (`status`,`created_at`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `reseller_programs_vendor_id_product_id_unique` (`vendor_id`,`product_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: saved_jobs
+-- connection: mysql
 CREATE TABLE `saved_jobs` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -6504,6 +8879,7 @@ CREATE TABLE `saved_jobs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: savings_accounts
+-- connection: mysql
 CREATE TABLE `savings_accounts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(30) NOT NULL,
@@ -6537,6 +8913,7 @@ CREATE TABLE `savings_accounts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: savings_plans
+-- connection: mysql
 CREATE TABLE `savings_plans` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `code` varchar(40) NOT NULL,
@@ -6560,6 +8937,7 @@ CREATE TABLE `savings_plans` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: savings_transactions
+-- connection: mysql
 CREATE TABLE `savings_transactions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `savings_account_id` bigint(20) unsigned NOT NULL,
@@ -6578,7 +8956,30 @@ CREATE TABLE `savings_transactions` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: scheduled_tasks
+-- connection: business
+CREATE TABLE `scheduled_tasks` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) DEFAULT NULL,
+  `name` varchar(120) NOT NULL,
+  `frequency` varchar(20) NOT NULL DEFAULT 'daily',
+  `cron_expression` varchar(40) DEFAULT NULL,
+  `command` varchar(160) DEFAULT NULL,
+  `payload` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`payload`)),
+  `timezone` varchar(64) DEFAULT NULL,
+  `next_run_at` timestamp NULL DEFAULT NULL,
+  `last_run_at` timestamp NULL DEFAULT NULL,
+  `last_status` varchar(20) DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `scheduled_tasks_due_index` (`workspace_id`,`is_active`,`next_run_at`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: sessions
+-- connection: mysql
 CREATE TABLE `sessions` (
   `id` varchar(255) NOT NULL,
   `user_id` bigint(20) unsigned DEFAULT NULL,
@@ -6592,6 +8993,7 @@ CREATE TABLE `sessions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: settings
+-- connection: mysql
 CREATE TABLE `settings` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `group` varchar(64) NOT NULL,
@@ -6605,6 +9007,7 @@ CREATE TABLE `settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: shop_categories
+-- connection: mysql
 CREATE TABLE `shop_categories` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `vendor_id` bigint(20) unsigned DEFAULT NULL,
@@ -6622,6 +9025,7 @@ CREATE TABLE `shop_categories` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: shop_follows
+-- connection: mysql
 CREATE TABLE `shop_follows` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -6636,6 +9040,7 @@ CREATE TABLE `shop_follows` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: shop_return_events
+-- connection: mysql
 CREATE TABLE `shop_return_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `shop_return_request_id` bigint(20) unsigned NOT NULL,
@@ -6651,6 +9056,7 @@ CREATE TABLE `shop_return_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: shop_return_items
+-- connection: mysql
 CREATE TABLE `shop_return_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `shop_return_request_id` bigint(20) unsigned NOT NULL,
@@ -6667,6 +9073,7 @@ CREATE TABLE `shop_return_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: shop_return_requests
+-- connection: mysql
 CREATE TABLE `shop_return_requests` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(40) NOT NULL,
@@ -6705,6 +9112,7 @@ CREATE TABLE `shop_return_requests` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: short_comments
+-- connection: mysql
 CREATE TABLE `short_comments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `short_id` bigint(20) unsigned NOT NULL,
@@ -6721,6 +9129,7 @@ CREATE TABLE `short_comments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: short_follows
+-- connection: mysql
 CREATE TABLE `short_follows` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `follower_id` bigint(20) unsigned NOT NULL,
@@ -6735,6 +9144,7 @@ CREATE TABLE `short_follows` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: short_likes
+-- connection: mysql
 CREATE TABLE `short_likes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `short_id` bigint(20) unsigned NOT NULL,
@@ -6748,7 +9158,68 @@ CREATE TABLE `short_likes` (
   UNIQUE KEY `short_likes_unique` (`short_id`,`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: short_play_bonuses
+-- connection: mysql
+CREATE TABLE `short_play_bonuses` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `short_id` bigint(20) unsigned DEFAULT NULL,
+  `view_event_id` bigint(20) unsigned NOT NULL,
+  `viewer_id` bigint(20) unsigned DEFAULT NULL,
+  `bonus_day` date DEFAULT NULL,
+  `amount` bigint(20) NOT NULL,
+  `currency` varchar(3) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'pending',
+  `paid_at` timestamp NULL DEFAULT NULL,
+  `wallet_transaction_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `short_play_bonuses_short_id_foreign` FOREIGN KEY (`short_id`) REFERENCES `shorts` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `short_play_bonuses_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `short_play_bonuses_view_event_id_foreign` FOREIGN KEY (`view_event_id`) REFERENCES `short_view_events` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `short_play_bonuses_viewer_id_foreign` FOREIGN KEY (`viewer_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `short_play_bonuses_wallet_transaction_id_foreign` FOREIGN KEY (`wallet_transaction_id`) REFERENCES `wallet_transactions` (`id`) ON DELETE SET NULL,
+  KEY `short_play_bonuses_backlog_index` (`status`,`id`),
+  KEY `short_play_bonuses_creator_index` (`user_id`,`created_at`),
+  KEY `short_play_bonuses_viewer_id_foreign` (`viewer_id`),
+  KEY `short_play_bonuses_wallet_transaction_id_foreign` (`wallet_transaction_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `short_play_bonuses_dedupe_unique` (`short_id`,`viewer_id`,`bonus_day`),
+  UNIQUE KEY `short_play_bonuses_view_event_id_unique` (`view_event_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: short_tips
+-- connection: mysql
+CREATE TABLE `short_tips` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `short_id` bigint(20) unsigned DEFAULT NULL,
+  `creator_id` bigint(20) unsigned NOT NULL,
+  `fan_id` bigint(20) unsigned NOT NULL,
+  `amount` bigint(20) NOT NULL,
+  `fee` bigint(20) NOT NULL DEFAULT 0,
+  `net_amount` bigint(20) NOT NULL,
+  `currency` varchar(3) NOT NULL,
+  `message` varchar(255) DEFAULT NULL,
+  `anonymous` tinyint(1) NOT NULL DEFAULT 0,
+  `out_transaction_id` bigint(20) unsigned DEFAULT NULL,
+  `in_transaction_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `short_tips_creator_id_foreign` FOREIGN KEY (`creator_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `short_tips_fan_id_foreign` FOREIGN KEY (`fan_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `short_tips_in_transaction_id_foreign` FOREIGN KEY (`in_transaction_id`) REFERENCES `wallet_transactions` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `short_tips_out_transaction_id_foreign` FOREIGN KEY (`out_transaction_id`) REFERENCES `wallet_transactions` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `short_tips_short_id_foreign` FOREIGN KEY (`short_id`) REFERENCES `shorts` (`id`) ON DELETE SET NULL,
+  KEY `short_tips_clip_index` (`short_id`,`created_at`),
+  KEY `short_tips_creator_index` (`creator_id`,`created_at`),
+  KEY `short_tips_fan_index` (`fan_id`,`created_at`),
+  KEY `short_tips_in_transaction_id_foreign` (`in_transaction_id`),
+  KEY `short_tips_out_transaction_id_foreign` (`out_transaction_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: short_view_events
+-- connection: mysql
 CREATE TABLE `short_view_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `short_id` bigint(20) unsigned NOT NULL,
@@ -6766,6 +9237,7 @@ CREATE TABLE `short_view_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: shorts
+-- connection: mysql
 CREATE TABLE `shorts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -6801,6 +9273,7 @@ CREATE TABLE `shorts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: sim_actions
+-- connection: mysql
 CREATE TABLE `sim_actions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `citizen_id` bigint(20) unsigned NOT NULL,
@@ -6838,6 +9311,7 @@ CREATE TABLE `sim_actions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: sim_citizens
+-- connection: mysql
 CREATE TABLE `sim_citizens` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -6858,6 +9332,7 @@ CREATE TABLE `sim_citizens` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: sim_employments
+-- connection: mysql
 CREATE TABLE `sim_employments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `employer_citizen_id` bigint(20) unsigned NOT NULL,
@@ -6885,6 +9360,7 @@ CREATE TABLE `sim_employments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: sim_runs
+-- connection: mysql
 CREATE TABLE `sim_runs` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `mode` varchar(12) NOT NULL,
@@ -6909,6 +9385,7 @@ CREATE TABLE `sim_runs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: sim_worlds
+-- connection: mysql
 CREATE TABLE `sim_worlds` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `country_code` varchar(2) NOT NULL DEFAULT 'MM',
@@ -6922,7 +9399,191 @@ CREATE TABLE `sim_worlds` (
   UNIQUE KEY `sim_worlds_country_code_unique` (`country_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: suite_access_policies
+-- connection: business
+CREATE TABLE `suite_access_policies` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) DEFAULT NULL,
+  `subject_type` varchar(40) DEFAULT NULL,
+  `name` varchar(120) NOT NULL,
+  `effect` varchar(10) NOT NULL DEFAULT 'deny',
+  `conditions` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`conditions`)),
+  `priority` int(10) unsigned NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `suite_access_policies_lookup_index` (`workspace_id`,`is_active`,`priority`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_attachments
+-- connection: business
+CREATE TABLE `suite_attachments` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `subject_id` bigint(20) unsigned NOT NULL,
+  `disk` varchar(40) NOT NULL DEFAULT 'local',
+  `path` varchar(500) NOT NULL,
+  `name` varchar(180) NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'document',
+  `mime` varchar(120) DEFAULT NULL,
+  `size` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `uploaded_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `suite_attachments_subject_index` (`workspace_id`,`subject_type`,`subject_id`),
+  KEY `suite_attachments_subject_ref_index` (`subject_type`,`subject_id`),
+  KEY `suite_attachments_uploaded_by_member_id_index` (`uploaded_by_member_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_automation_runs
+-- connection: business
+CREATE TABLE `suite_automation_runs` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `automation_id` bigint(20) unsigned NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `subject_id` bigint(20) unsigned NOT NULL,
+  `outcome` varchar(20) NOT NULL,
+  `detail` varchar(500) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `suite_automation_runs_automation_id_foreign` FOREIGN KEY (`automation_id`) REFERENCES `suite_automations` (`id`) ON DELETE CASCADE,
+  KEY `suite_automation_runs_automation_id_foreign` (`automation_id`),
+  KEY `suite_automation_runs_rule_index` (`workspace_id`,`automation_id`),
+  KEY `suite_automation_runs_subject_index` (`subject_type`,`subject_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_automations
+-- connection: business
+CREATE TABLE `suite_automations` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `name` varchar(80) NOT NULL,
+  `trigger` varchar(40) NOT NULL,
+  `conditions` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`conditions`)),
+  `actions` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`actions`)),
+  `once_per_record` tinyint(1) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `position` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `last_run_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `suite_automations_trigger_index` (`subject_type`,`trigger`,`is_active`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_automations_name_unique` (`workspace_id`,`subject_type`,`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_billing_invoice_items
+-- connection: business
+CREATE TABLE `suite_billing_invoice_items` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `billing_invoice_id` bigint(20) unsigned NOT NULL,
+  `description` varchar(200) NOT NULL,
+  `quantity` int(10) unsigned NOT NULL DEFAULT 1,
+  `unit_price` bigint(20) NOT NULL DEFAULT 0,
+  `amount` bigint(20) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `suite_billing_invoice_items_billing_invoice_id_foreign` FOREIGN KEY (`billing_invoice_id`) REFERENCES `suite_billing_invoices` (`id`) ON DELETE CASCADE,
+  KEY `suite_billing_invoice_items_invoice_index` (`billing_invoice_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_billing_invoices
+-- connection: business
+CREATE TABLE `suite_billing_invoices` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `number` varchar(40) NOT NULL,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `subscription_id` bigint(20) unsigned DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'draft',
+  `period_start` date DEFAULT NULL,
+  `period_end` date DEFAULT NULL,
+  `issue_date` date NOT NULL,
+  `due_date` date DEFAULT NULL,
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
+  `subtotal` bigint(20) NOT NULL DEFAULT 0,
+  `tax_total` bigint(20) NOT NULL DEFAULT 0,
+  `total` bigint(20) NOT NULL DEFAULT 0,
+  `amount_paid` bigint(20) NOT NULL DEFAULT 0,
+  `paid_at` timestamp NULL DEFAULT NULL,
+  `payment_id` bigint(20) unsigned DEFAULT NULL,
+  `voided_at` timestamp NULL DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `suite_billing_invoices_subscription_id_foreign` FOREIGN KEY (`subscription_id`) REFERENCES `suite_subscriptions` (`id`) ON DELETE SET NULL,
+  KEY `suite_billing_invoices_due_index` (`status`,`due_date`),
+  KEY `suite_billing_invoices_payment_id_index` (`payment_id`),
+  KEY `suite_billing_invoices_status_index` (`workspace_id`,`status`),
+  KEY `suite_billing_invoices_subscription_id_foreign` (`subscription_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_billing_invoices_number_unique` (`number`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_custom_fields
+-- connection: business
+CREATE TABLE `suite_custom_fields` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `key` varchar(60) NOT NULL,
+  `label` varchar(120) NOT NULL,
+  `type` varchar(20) NOT NULL DEFAULT 'text',
+  `options` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`options`)),
+  `is_required` tinyint(1) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `position` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `suite_custom_fields_lookup_index` (`workspace_id`,`subject_type`,`is_active`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_custom_fields_key_unique` (`workspace_id`,`subject_type`,`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_custom_values
+-- connection: business
+CREATE TABLE `suite_custom_values` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `custom_field_id` bigint(20) unsigned NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `subject_id` bigint(20) unsigned NOT NULL,
+  `value` varchar(2000) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `suite_custom_values_custom_field_id_foreign` FOREIGN KEY (`custom_field_id`) REFERENCES `suite_custom_fields` (`id`) ON DELETE CASCADE,
+  KEY `suite_custom_values_subject_index` (`workspace_id`,`subject_type`,`subject_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_custom_values_row_unique` (`custom_field_id`,`subject_type`,`subject_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_field_permissions
+-- connection: business
+CREATE TABLE `suite_field_permissions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `field` varchar(60) NOT NULL,
+  `rule` varchar(10) NOT NULL DEFAULT 'hidden',
+  `min_role` varchar(20) NOT NULL DEFAULT 'manager',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_field_permissions_pair_unique` (`workspace_id`,`app`,`subject_type`,`field`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: suite_members
+-- connection: mysql
 CREATE TABLE `suite_members` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -6935,9 +9596,14 @@ CREATE TABLE `suite_members` (
   `joined_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `branch_id` bigint(20) unsigned DEFAULT NULL,
+  `department_id` bigint(20) unsigned DEFAULT NULL,
+  `employee_code` varchar(40) DEFAULT NULL,
   CONSTRAINT `suite_members_invited_by_foreign` FOREIGN KEY (`invited_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `suite_members_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   CONSTRAINT `suite_members_workspace_id_foreign` FOREIGN KEY (`workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE CASCADE,
+  KEY `suite_members_branch_index` (`workspace_id`,`branch_id`),
+  KEY `suite_members_department_index` (`workspace_id`,`department_id`),
   KEY `suite_members_invited_by_foreign` (`invited_by`),
   KEY `suite_members_user_id_status_index` (`user_id`,`status`),
   KEY `suite_members_workspace_id_role_index` (`workspace_id`,`role`),
@@ -6945,7 +9611,105 @@ CREATE TABLE `suite_members` (
   UNIQUE KEY `suite_members_workspace_id_user_id_unique` (`workspace_id`,`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: suite_module_permissions
+-- connection: business
+CREATE TABLE `suite_module_permissions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `action` varchar(30) NOT NULL,
+  `min_role` varchar(20) NOT NULL DEFAULT 'viewer',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_module_permissions_pair_unique` (`workspace_id`,`app`,`subject_type`,`action`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_permissions
+-- connection: mysql
+CREATE TABLE `suite_permissions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `app` varchar(40) NOT NULL,
+  `key` varchar(80) NOT NULL,
+  `label` varchar(120) NOT NULL,
+  `description` varchar(300) DEFAULT NULL,
+  `is_system` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_permissions_key_unique` (`app`,`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_plan_features
+-- connection: mysql
+CREATE TABLE `suite_plan_features` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `plan_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `key` varchar(60) NOT NULL,
+  `value` varchar(120) DEFAULT NULL,
+  `value_numeric` bigint(20) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `suite_plan_features_plan_id_foreign` FOREIGN KEY (`plan_id`) REFERENCES `suite_plans` (`id`) ON DELETE CASCADE,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_plan_features_pair_unique` (`plan_id`,`app`,`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_plans
+-- connection: mysql
+CREATE TABLE `suite_plans` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(120) NOT NULL,
+  `slug` varchar(140) NOT NULL,
+  `description` varchar(500) DEFAULT NULL,
+  `price` bigint(20) NOT NULL DEFAULT 0,
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
+  `billing_period` varchar(20) NOT NULL DEFAULT 'monthly',
+  `seat_limit` int(10) unsigned DEFAULT NULL,
+  `is_public` tinyint(1) NOT NULL DEFAULT 1,
+  `position` int(10) unsigned NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `suite_plans_active_index` (`is_active`,`position`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_plans_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_role_permissions
+-- connection: business
+CREATE TABLE `suite_role_permissions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `role` varchar(20) NOT NULL,
+  `permission_id` bigint(20) unsigned NOT NULL,
+  `granted_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `suite_role_permissions_granted_by_member_id_index` (`granted_by_member_id`),
+  KEY `suite_role_permissions_permission_index` (`permission_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_role_permissions_pair_unique` (`workspace_id`,`app`,`role`,`permission_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_sequences
+-- connection: business
+CREATE TABLE `suite_sequences` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `key` varchar(80) NOT NULL,
+  `current` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_sequences_workspace_id_key_unique` (`workspace_id`,`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: suite_settings
+-- connection: mysql
 CREATE TABLE `suite_settings` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `workspace_id` bigint(20) unsigned NOT NULL,
@@ -6958,10 +9722,125 @@ CREATE TABLE `suite_settings` (
   UNIQUE KEY `suite_settings_workspace_id_app_unique` (`workspace_id`,`app`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: suite_subscription_items
+-- connection: business
+CREATE TABLE `suite_subscription_items` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `subscription_id` bigint(20) unsigned NOT NULL,
+  `kind` varchar(20) NOT NULL DEFAULT 'addon_app',
+  `app` varchar(40) DEFAULT NULL,
+  `quantity` int(10) unsigned NOT NULL DEFAULT 1,
+  `price` bigint(20) NOT NULL DEFAULT 0,
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `suite_subscription_items_subscription_id_foreign` FOREIGN KEY (`subscription_id`) REFERENCES `suite_subscriptions` (`id`) ON DELETE CASCADE,
+  KEY `suite_subscription_items_kind_index` (`subscription_id`,`kind`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_subscriptions
+-- connection: business
+CREATE TABLE `suite_subscriptions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `suite_plan_id` bigint(20) unsigned NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'active',
+  `current_period_start` timestamp NULL DEFAULT NULL,
+  `current_period_end` timestamp NULL DEFAULT NULL,
+  `trial_ends_at` timestamp NULL DEFAULT NULL,
+  `cancelled_at` timestamp NULL DEFAULT NULL,
+  `payment_id` bigint(20) unsigned DEFAULT NULL,
+  `price_paid` bigint(20) NOT NULL DEFAULT 0,
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `suite_subscriptions_payment_id_index` (`payment_id`),
+  KEY `suite_subscriptions_renewal_index` (`status`,`current_period_end`),
+  KEY `suite_subscriptions_status_index` (`workspace_id`,`status`),
+  KEY `suite_subscriptions_suite_plan_id_index` (`suite_plan_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_taggings
+-- connection: business
+CREATE TABLE `suite_taggings` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `tag_id` bigint(20) unsigned NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `subject_id` bigint(20) unsigned NOT NULL,
+  `tagged_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `suite_taggings_tag_id_foreign` FOREIGN KEY (`tag_id`) REFERENCES `suite_tags` (`id`) ON DELETE CASCADE,
+  KEY `suite_taggings_subject_index` (`workspace_id`,`subject_type`,`subject_id`),
+  KEY `suite_taggings_tagged_by_member_id_index` (`tagged_by_member_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_taggings_row_unique` (`tag_id`,`subject_type`,`subject_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_tags
+-- connection: business
+CREATE TABLE `suite_tags` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) DEFAULT NULL,
+  `name` varchar(60) NOT NULL,
+  `slug` varchar(80) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_tags_slug_unique` (`workspace_id`,`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_user_permissions
+-- connection: business
+CREATE TABLE `suite_user_permissions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `member_id` bigint(20) unsigned NOT NULL,
+  `permission_id` bigint(20) unsigned NOT NULL,
+  `effect` varchar(10) NOT NULL DEFAULT 'allow',
+  `granted_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `expires_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `suite_user_permissions_granted_by_member_id_index` (`granted_by_member_id`),
+  KEY `suite_user_permissions_member_id_index` (`member_id`),
+  KEY `suite_user_permissions_permission_id_index` (`permission_id`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_user_permissions_pair_unique` (`workspace_id`,`member_id`,`permission_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: suite_views
+-- connection: business
+CREATE TABLE `suite_views` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `name` varchar(80) NOT NULL,
+  `filters` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`filters`)),
+  `sort_by` varchar(40) DEFAULT NULL,
+  `sort_dir` varchar(4) NOT NULL DEFAULT 'desc',
+  `is_shared` tinyint(1) NOT NULL DEFAULT 0,
+  `owner_member_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `suite_views_owner_member_id_index` (`owner_member_id`),
+  KEY `suite_views_subject_index` (`workspace_id`,`subject_type`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_views_name_unique` (`workspace_id`,`subject_type`,`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: suite_workspaces
+-- connection: mysql
 CREATE TABLE `suite_workspaces` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(160) NOT NULL,
+  `legal_name` varchar(255) DEFAULT NULL,
+  `organization_code` varchar(40) DEFAULT NULL,
   `slug` varchar(180) NOT NULL,
   `category` varchar(40) NOT NULL DEFAULT 'other',
   `industry` varchar(80) DEFAULT NULL,
@@ -6972,7 +9851,7 @@ CREATE TABLE `suite_workspaces` (
   `website` varchar(255) DEFAULT NULL,
   `logo_url` varchar(500) DEFAULT NULL,
   `tax_registration_number` varchar(60) DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `timezone` varchar(64) NOT NULL DEFAULT 'Asia/Yangon',
   `fiscal_month_start` tinyint(3) unsigned NOT NULL DEFAULT 4,
   `status` varchar(20) NOT NULL DEFAULT 'active',
@@ -6980,16 +9859,21 @@ CREATE TABLE `suite_workspaces` (
   `business_id` bigint(20) unsigned DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `parent_workspace_id` bigint(20) unsigned DEFAULT NULL,
   CONSTRAINT `suite_workspaces_business_id_foreign` FOREIGN KEY (`business_id`) REFERENCES `businesses` (`id`) ON DELETE SET NULL,
   CONSTRAINT `suite_workspaces_owner_id_foreign` FOREIGN KEY (`owner_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `suite_workspaces_parent_workspace_id_foreign` FOREIGN KEY (`parent_workspace_id`) REFERENCES `suite_workspaces` (`id`) ON DELETE SET NULL,
   KEY `suite_workspaces_business_id_index` (`business_id`),
   KEY `suite_workspaces_owner_id_index` (`owner_id`),
+  KEY `suite_workspaces_parent_index` (`parent_workspace_id`),
   KEY `suite_workspaces_status_category_index` (`status`,`category`),
   PRIMARY KEY (`id`),
+  UNIQUE KEY `suite_workspaces_org_code_unique` (`organization_code`),
   UNIQUE KEY `suite_workspaces_slug_unique` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_drivers
+-- connection: mysql
 CREATE TABLE `taxi_drivers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -7036,6 +9920,7 @@ CREATE TABLE `taxi_drivers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_fixed_routes
+-- connection: mysql
 CREATE TABLE `taxi_fixed_routes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `code` varchar(40) NOT NULL,
@@ -7050,7 +9935,7 @@ CREATE TABLE `taxi_fixed_routes` (
   `dropoff_address` varchar(255) NOT NULL,
   `dropoff_radius_m` int(10) unsigned NOT NULL DEFAULT 1000,
   `fare` bigint(20) NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `bidirectional` tinyint(1) NOT NULL DEFAULT 1,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `sort_order` smallint(5) unsigned NOT NULL DEFAULT 0,
@@ -7065,6 +9950,7 @@ CREATE TABLE `taxi_fixed_routes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_promotion_redemptions
+-- connection: mysql
 CREATE TABLE `taxi_promotion_redemptions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `promotion_id` bigint(20) unsigned NOT NULL,
@@ -7088,6 +9974,7 @@ CREATE TABLE `taxi_promotion_redemptions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_promotions
+-- connection: mysql
 CREATE TABLE `taxi_promotions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `code` varchar(40) NOT NULL,
@@ -7116,6 +10003,7 @@ CREATE TABLE `taxi_promotions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_quotes
+-- connection: mysql
 CREATE TABLE `taxi_quotes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `token` varchar(40) NOT NULL,
@@ -7135,7 +10023,7 @@ CREATE TABLE `taxi_quotes` (
   `time_fare` bigint(20) NOT NULL,
   `minimum_adjustment` bigint(20) NOT NULL DEFAULT 0,
   `total_fare` bigint(20) NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `payment_method` varchar(10) NOT NULL DEFAULT 'cash',
   `expires_at` timestamp NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -7171,13 +10059,14 @@ CREATE TABLE `taxi_quotes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_ride_counters
+-- connection: mysql
 CREATE TABLE `taxi_ride_counters` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `ride_id` bigint(20) unsigned NOT NULL,
   `driver_id` bigint(20) unsigned NOT NULL,
   `offer_id` bigint(20) unsigned DEFAULT NULL,
   `amount` bigint(20) NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `status` varchar(12) NOT NULL DEFAULT 'pending',
   `expires_at` timestamp NOT NULL,
   `responded_at` timestamp NULL DEFAULT NULL,
@@ -7193,6 +10082,7 @@ CREATE TABLE `taxi_ride_counters` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_ride_events
+-- connection: mysql
 CREATE TABLE `taxi_ride_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `ride_id` bigint(20) unsigned NOT NULL,
@@ -7212,6 +10102,7 @@ CREATE TABLE `taxi_ride_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_ride_issues
+-- connection: mysql
 CREATE TABLE `taxi_ride_issues` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `ride_id` bigint(20) unsigned NOT NULL,
@@ -7237,6 +10128,7 @@ CREATE TABLE `taxi_ride_issues` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_ride_offers
+-- connection: mysql
 CREATE TABLE `taxi_ride_offers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `ride_id` bigint(20) unsigned NOT NULL,
@@ -7256,6 +10148,7 @@ CREATE TABLE `taxi_ride_offers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_ride_stops
+-- connection: mysql
 CREATE TABLE `taxi_ride_stops` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `ride_id` bigint(20) unsigned NOT NULL,
@@ -7274,6 +10167,7 @@ CREATE TABLE `taxi_ride_stops` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_ride_track_points
+-- connection: mysql
 CREATE TABLE `taxi_ride_track_points` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `ride_id` bigint(20) unsigned NOT NULL,
@@ -7298,6 +10192,7 @@ CREATE TABLE `taxi_ride_track_points` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_rides
+-- connection: mysql
 CREATE TABLE `taxi_rides` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `code` varchar(20) NOT NULL,
@@ -7325,7 +10220,7 @@ CREATE TABLE `taxi_rides` (
   `platform_fee` bigint(20) NOT NULL DEFAULT 0,
   `driver_earnings` bigint(20) NOT NULL DEFAULT 0,
   `cancellation_fee` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `notes` varchar(255) DEFAULT NULL,
   `search_expires_at` timestamp NULL DEFAULT NULL,
   `assigned_at` timestamp NULL DEFAULT NULL,
@@ -7402,6 +10297,7 @@ CREATE TABLE `taxi_rides` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_safety_contacts
+-- connection: mysql
 CREATE TABLE `taxi_safety_contacts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -7419,6 +10315,7 @@ CREATE TABLE `taxi_safety_contacts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_safety_events
+-- connection: mysql
 CREATE TABLE `taxi_safety_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -7444,6 +10341,7 @@ CREATE TABLE `taxi_safety_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_saved_places
+-- connection: mysql
 CREATE TABLE `taxi_saved_places` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -7460,6 +10358,7 @@ CREATE TABLE `taxi_saved_places` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: taxi_vehicle_types
+-- connection: mysql
 CREATE TABLE `taxi_vehicle_types` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `code` varchar(30) NOT NULL,
@@ -7475,7 +10374,7 @@ CREATE TABLE `taxi_vehicle_types` (
   `cancellation_fee` bigint(20) NOT NULL DEFAULT 0,
   `waiting_per_minute` bigint(20) NOT NULL DEFAULT 0,
   `platform_fee_bps` smallint(5) unsigned DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `sort_order` smallint(5) unsigned NOT NULL DEFAULT 0,
   `metadata` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`metadata`)),
@@ -7495,6 +10394,7 @@ CREATE TABLE `taxi_vehicle_types` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: tour_bookings
+-- connection: mysql
 CREATE TABLE `tour_bookings` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reference` varchar(40) NOT NULL,
@@ -7537,6 +10437,7 @@ CREATE TABLE `tour_bookings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: tour_departures
+-- connection: mysql
 CREATE TABLE `tour_departures` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `tour_id` bigint(20) unsigned NOT NULL,
@@ -7557,6 +10458,7 @@ CREATE TABLE `tour_departures` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: tours
+-- connection: mysql
 CREATE TABLE `tours` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(160) NOT NULL,
@@ -7572,7 +10474,7 @@ CREATE TABLE `tours` (
   `images` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`images`)),
   `cover_image_url` varchar(500) DEFAULT NULL,
   `base_price` bigint(20) unsigned NOT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `min_participants` smallint(5) unsigned NOT NULL DEFAULT 1,
   `max_participants` smallint(5) unsigned NOT NULL DEFAULT 20,
   `operator_name` varchar(160) NOT NULL,
@@ -7591,9 +10493,10 @@ CREATE TABLE `tours` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_audit_events
+-- connection: mysql
 CREATE TABLE `trade_audit_events` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `subject_type` varchar(40) NOT NULL,
+  `subject_type` varchar(191) NOT NULL,
   `subject_id` bigint(20) unsigned NOT NULL,
   `organization_id` bigint(20) unsigned DEFAULT NULL,
   `actor_user_id` bigint(20) unsigned DEFAULT NULL,
@@ -7619,6 +10522,7 @@ CREATE TABLE `trade_audit_events` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_categories
+-- connection: mysql
 CREATE TABLE `trade_categories` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `parent_id` bigint(20) unsigned DEFAULT NULL,
@@ -7639,6 +10543,7 @@ CREATE TABLE `trade_categories` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_contracts
+-- connection: mysql
 CREATE TABLE `trade_contracts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(40) NOT NULL,
@@ -7648,7 +10553,7 @@ CREATE TABLE `trade_contracts` (
   `seller_org_id` bigint(20) unsigned DEFAULT NULL,
   `source_type` varchar(20) DEFAULT NULL,
   `source_id` bigint(20) unsigned DEFAULT NULL,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `value` bigint(20) unsigned NOT NULL DEFAULT 0,
   `starts_at` timestamp NULL DEFAULT NULL,
@@ -7683,6 +10588,7 @@ CREATE TABLE `trade_contracts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_dispute_evidence
+-- connection: mysql
 CREATE TABLE `trade_dispute_evidence` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `dispute_id` bigint(20) unsigned NOT NULL,
@@ -7700,6 +10606,7 @@ CREATE TABLE `trade_dispute_evidence` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_disputes
+-- connection: mysql
 CREATE TABLE `trade_disputes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -7738,6 +10645,7 @@ CREATE TABLE `trade_disputes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_documents
+-- connection: mysql
 CREATE TABLE `trade_documents` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned DEFAULT NULL,
@@ -7780,6 +10688,7 @@ CREATE TABLE `trade_documents` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_escrow_entries
+-- connection: mysql
 CREATE TABLE `trade_escrow_entries` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `hold_id` bigint(20) unsigned NOT NULL,
@@ -7808,10 +10717,11 @@ CREATE TABLE `trade_escrow_entries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_escrow_holds
+-- connection: mysql
 CREATE TABLE `trade_escrow_holds` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `amount` bigint(20) unsigned NOT NULL DEFAULT 0,
   `released_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
@@ -7840,6 +10750,7 @@ CREATE TABLE `trade_escrow_holds` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_favorites
+-- connection: mysql
 CREATE TABLE `trade_favorites` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -7854,6 +10765,7 @@ CREATE TABLE `trade_favorites` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_fx_rates
+-- connection: mysql
 CREATE TABLE `trade_fx_rates` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `base_currency` char(3) NOT NULL,
@@ -7875,6 +10787,7 @@ CREATE TABLE `trade_fx_rates` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_g2g_agreements
+-- connection: mysql
 CREATE TABLE `trade_g2g_agreements` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(40) NOT NULL,
@@ -7882,7 +10795,7 @@ CREATE TABLE `trade_g2g_agreements` (
   `seller_agency_org_id` bigint(20) unsigned NOT NULL,
   `title` varchar(200) NOT NULL,
   `description` longtext DEFAULT NULL,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `ceiling_amount` bigint(20) unsigned NOT NULL,
   `consumed_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
@@ -7922,6 +10835,7 @@ CREATE TABLE `trade_g2g_agreements` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_inquiries
+-- connection: mysql
 CREATE TABLE `trade_inquiries` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `trade_listing_id` bigint(20) unsigned NOT NULL,
@@ -7950,13 +10864,14 @@ CREATE TABLE `trade_inquiries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_inspection_providers
+-- connection: mysql
 CREATE TABLE `trade_inspection_providers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `organization_id` bigint(20) unsigned NOT NULL,
   `name` varchar(160) NOT NULL,
   `coverage` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`coverage`)),
   `base_fee` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `created_by` bigint(20) unsigned DEFAULT NULL,
@@ -7970,6 +10885,7 @@ CREATE TABLE `trade_inspection_providers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_inspections
+-- connection: mysql
 CREATE TABLE `trade_inspections` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(40) NOT NULL,
@@ -7980,7 +10896,7 @@ CREATE TABLE `trade_inspections` (
   `status` varchar(20) NOT NULL DEFAULT 'requested',
   `result` varchar(20) DEFAULT NULL,
   `fee` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `scheduled_at` datetime DEFAULT NULL,
   `started_at` datetime DEFAULT NULL,
@@ -8004,6 +10920,7 @@ CREATE TABLE `trade_inspections` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_listing_images
+-- connection: mysql
 CREATE TABLE `trade_listing_images` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `trade_listing_id` bigint(20) unsigned NOT NULL,
@@ -8017,6 +10934,7 @@ CREATE TABLE `trade_listing_images` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_listings
+-- connection: mysql
 CREATE TABLE `trade_listings` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -8029,7 +10947,7 @@ CREATE TABLE `trade_listings` (
   `quantity` bigint(20) unsigned DEFAULT NULL,
   `unit` varchar(30) DEFAULT NULL,
   `price` bigint(20) unsigned DEFAULT NULL,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `min_order` bigint(20) unsigned DEFAULT NULL,
   `location` varchar(120) DEFAULT NULL,
   `contact_phone` varchar(40) DEFAULT NULL,
@@ -8066,6 +10984,7 @@ CREATE TABLE `trade_listings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_negotiation_offers
+-- connection: mysql
 CREATE TABLE `trade_negotiation_offers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `negotiation_id` bigint(20) unsigned NOT NULL,
@@ -8079,7 +10998,7 @@ CREATE TABLE `trade_negotiation_offers` (
   `delivery_days` smallint(5) unsigned DEFAULT NULL,
   `payment_terms` varchar(255) DEFAULT NULL,
   `incoterm` varchar(8) DEFAULT NULL,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `total_amount` bigint(20) unsigned DEFAULT NULL,
   `notes` text DEFAULT NULL,
@@ -8099,6 +11018,7 @@ CREATE TABLE `trade_negotiation_offers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_negotiations
+-- connection: mysql
 CREATE TABLE `trade_negotiations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `rfq_id` bigint(20) unsigned NOT NULL,
@@ -8136,6 +11056,7 @@ CREATE TABLE `trade_negotiations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_order_items
+-- connection: mysql
 CREATE TABLE `trade_order_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -8164,6 +11085,7 @@ CREATE TABLE `trade_order_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_order_milestones
+-- connection: mysql
 CREATE TABLE `trade_order_milestones` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -8191,6 +11113,7 @@ CREATE TABLE `trade_order_milestones` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_orders
+-- connection: mysql
 CREATE TABLE `trade_orders` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(40) NOT NULL,
@@ -8206,7 +11129,7 @@ CREATE TABLE `trade_orders` (
   `tender_bid_id` bigint(20) unsigned DEFAULT NULL,
   `g2g_agreement_id` bigint(20) unsigned DEFAULT NULL,
   `contract_id` bigint(20) unsigned DEFAULT NULL,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `fx_rate` decimal(18,8) NOT NULL DEFAULT 1.00000000,
   `settlement_currency` char(3) NOT NULL DEFAULT 'ATT',
@@ -8256,7 +11179,7 @@ CREATE TABLE `trade_orders` (
   CONSTRAINT `chk_trade_orders_escrow` CHECK (`escrow_status` in ('none','funded','partially_released','released','frozen','refunded')),
   CONSTRAINT `chk_trade_orders_mode` CHECK (`mode` in ('b2c','b2b','g2b','g2g')),
   CONSTRAINT `chk_trade_orders_payment` CHECK (`payment_status` in ('unpaid','deposit_paid','funded','released','refunded','paid_external')),
-  CONSTRAINT `chk_trade_orders_source` CHECK (`source_type` in ('product','listing','quote','tender','agreement','manual')),
+  CONSTRAINT `chk_trade_orders_source` CHECK (`source_type` in ('product','listing','quote','tender','g2g_agreement','manual')),
   CONSTRAINT `chk_trade_orders_status` CHECK (`status` in ('pending_approval','pending_payment','funded','processing','ready_to_ship','shipped','delivered','accepted','completed','disputed','cancelled','refunded')),
   CONSTRAINT `chk_trade_orders_totals` CHECK (`total` >= `discount_total`),
   CONSTRAINT `fk_trade_orders_counterparty_approver` FOREIGN KEY (`counterparty_approved_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
@@ -8289,6 +11212,7 @@ CREATE TABLE `trade_orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_organization_members
+-- connection: mysql
 CREATE TABLE `trade_organization_members` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `organization_id` bigint(20) unsigned NOT NULL,
@@ -8314,6 +11238,7 @@ CREATE TABLE `trade_organization_members` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_organizations
+-- connection: mysql
 CREATE TABLE `trade_organizations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `kind` varchar(16) NOT NULL DEFAULT 'company',
@@ -8372,13 +11297,14 @@ CREATE TABLE `trade_organizations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_product_tiers
+-- connection: mysql
 CREATE TABLE `trade_product_tiers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `product_id` bigint(20) unsigned NOT NULL,
   `min_qty` bigint(20) unsigned NOT NULL,
   `max_qty` bigint(20) unsigned DEFAULT NULL,
   `unit_price` bigint(20) unsigned NOT NULL,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -8389,6 +11315,7 @@ CREATE TABLE `trade_product_tiers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_products
+-- connection: mysql
 CREATE TABLE `trade_products` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `organization_id` bigint(20) unsigned NOT NULL,
@@ -8401,7 +11328,7 @@ CREATE TABLE `trade_products` (
   `description` text DEFAULT NULL,
   `unit` varchar(30) DEFAULT NULL,
   `moq` bigint(20) unsigned DEFAULT NULL,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `price_min` bigint(20) unsigned DEFAULT NULL,
   `price_max` bigint(20) unsigned DEFAULT NULL,
@@ -8444,6 +11371,7 @@ CREATE TABLE `trade_products` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_quote_items
+-- connection: mysql
 CREATE TABLE `trade_quote_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `quote_id` bigint(20) unsigned NOT NULL,
@@ -8466,12 +11394,13 @@ CREATE TABLE `trade_quote_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_quotes
+-- connection: mysql
 CREATE TABLE `trade_quotes` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `rfq_id` bigint(20) unsigned NOT NULL,
   `supplier_org_id` bigint(20) unsigned NOT NULL,
   `created_by` bigint(20) unsigned NOT NULL,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `incoterm` varchar(8) DEFAULT NULL,
   `subtotal` bigint(20) unsigned NOT NULL DEFAULT 0,
@@ -8513,6 +11442,7 @@ CREATE TABLE `trade_quotes` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_reviews
+-- connection: mysql
 CREATE TABLE `trade_reviews` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -8554,6 +11484,7 @@ CREATE TABLE `trade_reviews` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_rfq_invites
+-- connection: mysql
 CREATE TABLE `trade_rfq_invites` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `rfq_id` bigint(20) unsigned NOT NULL,
@@ -8573,6 +11504,7 @@ CREATE TABLE `trade_rfq_invites` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_rfq_items
+-- connection: mysql
 CREATE TABLE `trade_rfq_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `rfq_id` bigint(20) unsigned NOT NULL,
@@ -8591,6 +11523,7 @@ CREATE TABLE `trade_rfq_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_rfqs
+-- connection: mysql
 CREATE TABLE `trade_rfqs` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `buyer_org_id` bigint(20) unsigned DEFAULT NULL,
@@ -8599,7 +11532,7 @@ CREATE TABLE `trade_rfqs` (
   `title` varchar(180) NOT NULL,
   `description` text DEFAULT NULL,
   `category` varchar(40) NOT NULL DEFAULT 'other',
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `destination_country` char(2) DEFAULT NULL,
   `destination_city` varchar(120) DEFAULT NULL,
@@ -8640,9 +11573,10 @@ CREATE TABLE `trade_rfqs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_risk_flags
+-- connection: mysql
 CREATE TABLE `trade_risk_flags` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `subject_type` varchar(120) NOT NULL,
+  `subject_type` varchar(191) NOT NULL,
   `subject_id` bigint(20) unsigned NOT NULL,
   `organization_id` bigint(20) unsigned DEFAULT NULL,
   `signal` varchar(40) NOT NULL,
@@ -8666,6 +11600,7 @@ CREATE TABLE `trade_risk_flags` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_sample_requests
+-- connection: mysql
 CREATE TABLE `trade_sample_requests` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(40) NOT NULL,
@@ -8677,7 +11612,7 @@ CREATE TABLE `trade_sample_requests` (
   `quantity` bigint(20) unsigned NOT NULL,
   `unit` varchar(30) DEFAULT NULL,
   `sample_price` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `status` varchar(20) NOT NULL DEFAULT 'requested',
   `shipping_address` varchar(500) DEFAULT NULL,
@@ -8710,6 +11645,7 @@ CREATE TABLE `trade_sample_requests` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_sanctions_entries
+-- connection: mysql
 CREATE TABLE `trade_sanctions_entries` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(200) NOT NULL,
@@ -8730,9 +11666,10 @@ CREATE TABLE `trade_sanctions_entries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_screening_results
+-- connection: mysql
 CREATE TABLE `trade_screening_results` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `subject_type` varchar(120) NOT NULL,
+  `subject_type` varchar(191) NOT NULL,
   `subject_id` bigint(20) unsigned NOT NULL,
   `organization_id` bigint(20) unsigned DEFAULT NULL,
   `matched_entry_id` bigint(20) unsigned DEFAULT NULL,
@@ -8755,6 +11692,7 @@ CREATE TABLE `trade_screening_results` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_shipments
+-- connection: mysql
 CREATE TABLE `trade_shipments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -8785,6 +11723,7 @@ CREATE TABLE `trade_shipments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_signature_requests
+-- connection: mysql
 CREATE TABLE `trade_signature_requests` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `contract_id` bigint(20) unsigned NOT NULL,
@@ -8812,6 +11751,7 @@ CREATE TABLE `trade_signature_requests` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_supplier_profiles
+-- connection: mysql
 CREATE TABLE `trade_supplier_profiles` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `organization_id` bigint(20) unsigned NOT NULL,
@@ -8839,6 +11779,7 @@ CREATE TABLE `trade_supplier_profiles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_tender_bid_items
+-- connection: mysql
 CREATE TABLE `trade_tender_bid_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `bid_id` bigint(20) unsigned NOT NULL,
@@ -8858,13 +11799,14 @@ CREATE TABLE `trade_tender_bid_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_tender_bids
+-- connection: mysql
 CREATE TABLE `trade_tender_bids` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `tender_id` bigint(20) unsigned NOT NULL,
   `supplier_org_id` bigint(20) unsigned NOT NULL,
   `submitted_by` bigint(20) unsigned NOT NULL,
   `status` varchar(16) NOT NULL DEFAULT 'draft',
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `total_amount` bigint(20) unsigned NOT NULL DEFAULT 0,
   `lead_time_days` smallint(5) unsigned DEFAULT NULL,
@@ -8893,6 +11835,7 @@ CREATE TABLE `trade_tender_bids` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_tender_clarifications
+-- connection: mysql
 CREATE TABLE `trade_tender_clarifications` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `tender_id` bigint(20) unsigned NOT NULL,
@@ -8917,6 +11860,7 @@ CREATE TABLE `trade_tender_clarifications` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_tender_evaluations
+-- connection: mysql
 CREATE TABLE `trade_tender_evaluations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `tender_id` bigint(20) unsigned NOT NULL,
@@ -8939,6 +11883,7 @@ CREATE TABLE `trade_tender_evaluations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_tender_lots
+-- connection: mysql
 CREATE TABLE `trade_tender_lots` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `tender_id` bigint(20) unsigned NOT NULL,
@@ -8958,6 +11903,7 @@ CREATE TABLE `trade_tender_lots` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_tenders
+-- connection: mysql
 CREATE TABLE `trade_tenders` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(40) NOT NULL,
@@ -8968,7 +11914,7 @@ CREATE TABLE `trade_tenders` (
   `method` varchar(12) NOT NULL DEFAULT 'open',
   `category` varchar(40) NOT NULL DEFAULT 'other',
   `budget` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `currency` char(3) NOT NULL DEFAULT 'ATT',
+  `currency` char(3) NOT NULL DEFAULT 'MMK',
   `currency_exponent` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `submission_deadline_at` datetime NOT NULL,
   `opening_at` datetime NOT NULL,
@@ -9014,6 +11960,7 @@ CREATE TABLE `trade_tenders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trade_verifications
+-- connection: mysql
 CREATE TABLE `trade_verifications` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `organization_id` bigint(20) unsigned NOT NULL,
@@ -9039,6 +11986,7 @@ CREATE TABLE `trade_verifications` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: trip_alerts
+-- connection: mysql
 CREATE TABLE `trip_alerts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -9080,7 +12028,24 @@ CREATE TABLE `trip_alerts` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- table: usage_records
+-- connection: business
+CREATE TABLE `usage_records` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `key` varchar(60) NOT NULL,
+  `period_start` date NOT NULL,
+  `period_end` date NOT NULL,
+  `quantity` bigint(20) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `usage_records_period_unique` (`workspace_id`,`app`,`key`,`period_start`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- table: user_addresses
+-- connection: mysql
 CREATE TABLE `user_addresses` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -9100,6 +12065,7 @@ CREATE TABLE `user_addresses` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: user_blocks
+-- connection: mysql
 CREATE TABLE `user_blocks` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `blocker_id` bigint(20) unsigned NOT NULL,
@@ -9114,6 +12080,7 @@ CREATE TABLE `user_blocks` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: user_notifications
+-- connection: mysql
 CREATE TABLE `user_notifications` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -9121,6 +12088,7 @@ CREATE TABLE `user_notifications` (
   `title` varchar(160) NOT NULL,
   `body` varchar(500) DEFAULT NULL,
   `data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`data`)),
+  `dedupe_key` varchar(64) DEFAULT NULL,
   `read_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -9129,10 +12097,12 @@ CREATE TABLE `user_notifications` (
   KEY `user_notifications_user_id_id_index` (`user_id`,`id`),
   KEY `user_notifications_user_id_read_at_index` (`user_id`,`read_at`),
   KEY `user_notifications_user_type_read_index` (`user_id`,`type`,`read_at`),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `user_notifications_user_dedupe_unique` (`user_id`,`dedupe_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: users
+-- connection: mysql
 CREATE TABLE `users` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `name` text DEFAULT NULL,
@@ -9192,6 +12162,7 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: vendor_orders
+-- connection: mysql
 CREATE TABLE `vendor_orders` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -9208,7 +12179,7 @@ CREATE TABLE `vendor_orders` (
   `total` bigint(20) NOT NULL DEFAULT 0,
   `commission_total` bigint(20) NOT NULL DEFAULT 0,
   `vendor_total` bigint(20) NOT NULL DEFAULT 0,
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `shipping` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`shipping`)),
   `payout_release_at` timestamp NULL DEFAULT NULL,
   `payout_released_at` timestamp NULL DEFAULT NULL,
@@ -9229,6 +12200,7 @@ CREATE TABLE `vendor_orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: vendor_shipments
+-- connection: mysql
 CREATE TABLE `vendor_shipments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `order_id` bigint(20) unsigned NOT NULL,
@@ -9257,6 +12229,7 @@ CREATE TABLE `vendor_shipments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: vendors
+-- connection: mysql
 CREATE TABLE `vendors` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -9320,6 +12293,7 @@ CREATE TABLE `vendors` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: wallet_transactions
+-- connection: mysql
 CREATE TABLE `wallet_transactions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `entry_group` varchar(26) DEFAULT NULL,
@@ -9353,6 +12327,7 @@ CREATE TABLE `wallet_transactions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: wallet_transfers
+-- connection: mysql
 CREATE TABLE `wallet_transfers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(32) NOT NULL,
@@ -9384,6 +12359,7 @@ CREATE TABLE `wallet_transfers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: wallet_withdrawals
+-- connection: mysql
 CREATE TABLE `wallet_withdrawals` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `number` varchar(32) NOT NULL,
@@ -9414,8 +12390,10 @@ CREATE TABLE `wallet_withdrawals` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: wallets
+-- connection: mysql
 CREATE TABLE `wallets` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `account_number` varchar(16) DEFAULT NULL,
   `type` varchar(20) NOT NULL DEFAULT 'user',
   `code` varchar(40) DEFAULT NULL,
   `name` varchar(80) DEFAULT NULL,
@@ -9430,11 +12408,13 @@ CREATE TABLE `wallets` (
   CONSTRAINT `wallets_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   KEY `wallets_status_index` (`status`),
   PRIMARY KEY (`id`),
+  UNIQUE KEY `wallets_account_number_unique` (`account_number`),
   UNIQUE KEY `wallets_code_unique` (`code`),
   UNIQUE KEY `wallets_user_id_unique` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: warehouse_slots
+-- connection: mysql
 CREATE TABLE `warehouse_slots` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `courier_partner_id` bigint(20) unsigned NOT NULL,
@@ -9451,6 +12431,7 @@ CREATE TABLE `warehouse_slots` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: webhook_deliveries
+-- connection: business
 CREATE TABLE `webhook_deliveries` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `event` varchar(100) NOT NULL,
@@ -9463,11 +12444,33 @@ CREATE TABLE `webhook_deliveries` (
   `delivered_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
+  `endpoint_id` bigint(20) unsigned DEFAULT NULL,
+  `workspace_id` bigint(20) unsigned DEFAULT NULL,
+  CONSTRAINT `webhook_deliveries_endpoint_id_foreign` FOREIGN KEY (`endpoint_id`) REFERENCES `webhook_endpoints` (`id`) ON DELETE SET NULL,
+  KEY `webhook_deliveries_endpoint_index` (`endpoint_id`),
   KEY `webhook_deliveries_event_status_index` (`event`,`status`),
+  KEY `webhook_deliveries_workspace_index` (`workspace_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: webhook_endpoints
+-- connection: business
+CREATE TABLE `webhook_endpoints` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `url` varchar(500) NOT NULL,
+  `secret_hash` varchar(64) NOT NULL,
+  `events` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`events`)),
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `webhook_endpoints_active_index` (`workspace_id`,`is_active`),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: wellness_appointments
+-- connection: mysql
 CREATE TABLE `wellness_appointments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reference` varchar(40) NOT NULL,
@@ -9513,6 +12516,7 @@ CREATE TABLE `wellness_appointments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: wellness_services
+-- connection: mysql
 CREATE TABLE `wellness_services` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `wellness_venue_id` bigint(20) unsigned NOT NULL,
@@ -9532,6 +12536,7 @@ CREATE TABLE `wellness_services` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: wellness_venues
+-- connection: mysql
 CREATE TABLE `wellness_venues` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(140) NOT NULL,
@@ -9548,7 +12553,7 @@ CREATE TABLE `wellness_venues` (
   `cover_image_url` varchar(500) DEFAULT NULL,
   `open_time` varchar(5) NOT NULL DEFAULT '08:00',
   `close_time` varchar(5) NOT NULL DEFAULT '20:00',
-  `currency` varchar(3) NOT NULL DEFAULT 'ATT',
+  `currency` varchar(3) NOT NULL DEFAULT 'MMK',
   `provider_user_id` bigint(20) unsigned DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'draft',
   `is_featured` tinyint(1) NOT NULL DEFAULT 0,
@@ -9564,6 +12569,7 @@ CREATE TABLE `wellness_venues` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- table: wishlist_items
+-- connection: mysql
 CREATE TABLE `wishlist_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) unsigned NOT NULL,
@@ -9579,5 +12585,82 @@ CREATE TABLE `wishlist_items` (
   KEY `wishlist_items_product_variant_id_foreign` (`product_variant_id`),
   PRIMARY KEY (`id`),
   UNIQUE KEY `wishlist_user_product_variant_unique` (`user_id`,`product_id`,`variant_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: workflow_run_logs
+-- connection: business
+CREATE TABLE `workflow_run_logs` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `run_id` bigint(20) unsigned NOT NULL,
+  `step_id` bigint(20) unsigned DEFAULT NULL,
+  `step_type` varchar(12) DEFAULT NULL,
+  `outcome` varchar(20) NOT NULL,
+  `detail` varchar(500) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  CONSTRAINT `workflow_run_logs_run_id_foreign` FOREIGN KEY (`run_id`) REFERENCES `workflow_runs` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `workflow_run_logs_step_id_foreign` FOREIGN KEY (`step_id`) REFERENCES `workflow_steps` (`id`) ON DELETE SET NULL,
+  KEY `workflow_run_logs_run_id_foreign` (`run_id`),
+  KEY `workflow_run_logs_step_id_foreign` (`step_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: workflow_runs
+-- connection: business
+CREATE TABLE `workflow_runs` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `workflow_id` bigint(20) unsigned NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `subject_id` bigint(20) unsigned NOT NULL,
+  `fingerprint` varchar(64) DEFAULT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'running',
+  `started_at` timestamp NULL DEFAULT NULL,
+  `finished_at` timestamp NULL DEFAULT NULL,
+  `error` varchar(500) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `workflow_runs_workflow_id_foreign` FOREIGN KEY (`workflow_id`) REFERENCES `workflows` (`id`) ON DELETE CASCADE,
+  KEY `workflow_runs_fingerprint_index` (`fingerprint`),
+  KEY `workflow_runs_subject_index` (`workspace_id`,`workflow_id`,`subject_type`,`subject_id`),
+  KEY `workflow_runs_workflow_id_foreign` (`workflow_id`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: workflow_steps
+-- connection: business
+CREATE TABLE `workflow_steps` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workflow_id` bigint(20) unsigned NOT NULL,
+  `step_type` varchar(12) NOT NULL DEFAULT 'action',
+  `position` int(10) unsigned NOT NULL DEFAULT 0,
+  `name` varchar(80) DEFAULT NULL,
+  `config` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`config`)),
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  CONSTRAINT `workflow_steps_workflow_id_foreign` FOREIGN KEY (`workflow_id`) REFERENCES `workflows` (`id`) ON DELETE CASCADE,
+  KEY `workflow_steps_order_index` (`workflow_id`,`step_type`,`position`),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- table: workflows
+-- connection: business
+CREATE TABLE `workflows` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `workspace_id` bigint(20) unsigned NOT NULL,
+  `app` varchar(40) NOT NULL,
+  `subject_type` varchar(40) NOT NULL,
+  `name` varchar(120) NOT NULL,
+  `description` varchar(300) DEFAULT NULL,
+  `version` int(10) unsigned NOT NULL DEFAULT 1,
+  `status` varchar(20) NOT NULL DEFAULT 'draft',
+  `is_active` tinyint(1) NOT NULL DEFAULT 0,
+  `created_by_member_id` bigint(20) unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  KEY `workflows_created_by_member_id_index` (`created_by_member_id`),
+  KEY `workflows_lookup_index` (`workspace_id`,`subject_type`,`is_active`),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `workflows_version_unique` (`workspace_id`,`subject_type`,`name`,`version`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

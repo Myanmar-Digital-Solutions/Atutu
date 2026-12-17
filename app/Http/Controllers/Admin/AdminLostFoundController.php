@@ -52,7 +52,7 @@ class AdminLostFoundController extends Controller
                 });
             })
             ->latest('id')
-            ->paginate(20, ['*'], 'posts_page')
+            ->paginate(100, ['*'], 'posts_page')
             ->withQueryString();
 
         $claims = LostFoundClaim::query()
@@ -66,7 +66,7 @@ class AdminLostFoundController extends Controller
                 });
             })
             ->latest('id')
-            ->paginate(20, ['*'], 'claims_page')
+            ->paginate(100, ['*'], 'claims_page')
             ->withQueryString();
 
         return view('admin.lost-found.index', [

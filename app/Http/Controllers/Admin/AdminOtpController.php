@@ -79,7 +79,7 @@ class AdminOtpController extends Controller
             )
             ->groupBy('phone')
             ->orderByDesc('total')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $summary = $this->windowStats($request);
@@ -192,7 +192,7 @@ class AdminOtpController extends Controller
             'attempts' => $query->orderByDesc('attempts')->orderByDesc('id'),
             default => $query->orderByDesc('id'),
         })
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $exportQuery = array_merge($request->except('page'), ['segment' => $segment]);

@@ -96,7 +96,10 @@ final class SuiteContext
             'app' => $app,
         ]);
 
-        $row->settings = array_replace_recursive(
+        // Top-level replace, not a recursive merge: array_replace_recursive keeps
+        // the old nested keys when the new value is an empty array, so clearing
+        // the last restated rung of a weight map would silently leave it behind.
+        $row->settings = array_replace(
             is_array($row->settings) ? $row->settings : [],
             array_filter($settings, static fn ($value): bool => $value !== null),
         );

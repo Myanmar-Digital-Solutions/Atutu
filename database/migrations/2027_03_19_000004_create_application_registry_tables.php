@@ -53,39 +53,41 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('organization_applications')) {
-            Schema::create('organization_applications', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('organization_applications')) {
+            Schema::connection('business')->create('organization_applications', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('app', 40);
                 $table->string('status', 20)->default('enabled');
                 $table->timestamp('enabled_at')->nullable();
                 $table->timestamp('disabled_at')->nullable();
-                $table->foreignId('changed_by_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+                $table->unsignedBigInteger('changed_by_member_id')->nullable();
                 $table->timestamps();
 
                 $table->unique(['workspace_id', 'app'], 'organization_applications_pair_unique');
                 $table->index(['workspace_id', 'status'], 'organization_applications_status_index');
+                $table->index('changed_by_member_id');
             });
         }
 
-        if (! Schema::hasTable('application_favorites')) {
-            Schema::create('application_favorites', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('application_favorites')) {
+            Schema::connection('business')->create('application_favorites', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
-                $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
+                $table->unsignedBigInteger('user_id');
                 $table->string('app', 40);
                 $table->timestamps();
 
                 $table->unique(['workspace_id', 'user_id', 'app'], 'application_favorites_pair_unique');
+                $table->index('user_id');
             });
         }
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('application_favorites');
-        Schema::dropIfExists('organization_applications');
+        Schema::connection('business')->dropIfExists('application_favorites');
+        Schema::connection('business')->dropIfExists('organization_applications');
 
         if (Schema::hasTable('mini_apps') && Schema::hasColumn('mini_apps', 'application_category_id')) {
             Schema::table('mini_apps', function (Blueprint $table): void {

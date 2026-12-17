@@ -1,0 +1,357 @@
+{
+  "views": [
+    {
+      "name": "book",
+      "hit": true
+    },
+    {
+      "name": "book-reader",
+      "hit": true
+    },
+    {
+      "name": "books-author",
+      "hit": true
+    },
+    {
+      "name": "books-authors",
+      "hit": true
+    },
+    {
+      "name": "books-home",
+      "hit": true
+    },
+    {
+      "name": "books-shelf",
+      "hit": true
+    }
+  ],
+  "api": [
+    {
+      "path": "/books/authors",
+      "hit": false
+    },
+    {
+      "path": "/books/authors/{id}",
+      "hit": false
+    },
+    {
+      "path": "/books/home",
+      "hit": false
+    },
+    {
+      "path": "/books/recent",
+      "hit": false
+    },
+    {
+      "path": "/books/shelves/{id}",
+      "hit": false
+    },
+    {
+      "path": "/books/{id}",
+      "hit": false
+    },
+    {
+      "path": "/books/{id}/claim",
+      "hit": false
+    },
+    {
+      "path": "/books/{id}/progress",
+      "hit": false
+    },
+    {
+      "path": "/books/{id}/sample",
+      "hit": false
+    },
+    {
+      "path": "/shop/cart",
+      "hit": false
+    },
+    {
+      "path": "/shop/products",
+      "hit": false
+    }
+  ],
+  "classes": [
+    {
+      "name": "active",
+      "hit": true
+    },
+    {
+      "name": "book-actions",
+      "hit": true
+    },
+    {
+      "name": "book-author-avatar",
+      "hit": true
+    },
+    {
+      "name": "book-cover",
+      "hit": true
+    },
+    {
+      "name": "book-facts",
+      "hit": true
+    },
+    {
+      "name": "book-my",
+      "hit": true
+    },
+    {
+      "name": "book-preview",
+      "hit": true
+    },
+    {
+      "name": "book-preview-body",
+      "hit": true
+    },
+    {
+      "name": "book-preview-frame",
+      "hit": true
+    },
+    {
+      "name": "book-preview-head",
+      "hit": true
+    },
+    {
+      "name": "books-bilingual",
+      "hit": true
+    },
+    {
+      "name": "books-bilingual-en",
+      "hit": false
+    },
+    {
+      "name": "books-bilingual-my",
+      "hit": true
+    },
+    {
+      "name": "books-my-block",
+      "hit": true
+    },
+    {
+      "name": "books-page",
+      "hit": false
+    },
+    {
+      "name": "books-rails",
+      "hit": true
+    },
+    {
+      "name": "books-shelf-count",
+      "hit": true
+    },
+    {
+      "name": "books-shelf-head",
+      "hit": true
+    },
+    {
+      "name": "btn",
+      "hit": true
+    },
+    {
+      "name": "btn-ghost",
+      "hit": true
+    },
+    {
+      "name": "btn-hero-ghost",
+      "hit": true
+    },
+    {
+      "name": "btn-inline",
+      "hit": true
+    },
+    {
+      "name": "btn-light",
+      "hit": true
+    },
+    {
+      "name": "btn-primary",
+      "hit": true
+    },
+    {
+      "name": "btn-secondary",
+      "hit": true
+    },
+    {
+      "name": "chip-btn",
+      "hit": true
+    },
+    {
+      "name": "chip-row",
+      "hit": true
+    },
+    {
+      "name": "detail-wrap",
+      "hit": false
+    },
+    {
+      "name": "icon-btn",
+      "hit": true
+    },
+    {
+      "name": "mini-actions",
+      "hit": true
+    },
+    {
+      "name": "mini-filter-row",
+      "hit": true
+    },
+    {
+      "name": "mini-hscroll",
+      "hit": true
+    },
+    {
+      "name": "mini-more",
+      "hit": true
+    },
+    {
+      "name": "mini-search",
+      "hit": true
+    },
+    {
+      "name": "mini-section",
+      "hit": true
+    },
+    {
+      "name": "mini-section-head",
+      "hit": true
+    },
+    {
+      "name": "mini-select",
+      "hit": true
+    },
+    {
+      "name": "mini-status",
+      "hit": true
+    },
+    {
+      "name": "mini-toolbar",
+      "hit": true
+    },
+    {
+      "name": "mini-wrap",
+      "hit": true
+    },
+    {
+      "name": "muted",
+      "hit": true
+    },
+    {
+      "name": "product-body",
+      "hit": true
+    },
+    {
+      "name": "product-byline",
+      "hit": true
+    },
+    {
+      "name": "product-grid",
+      "hit": true
+    },
+    {
+      "name": "product-name",
+      "hit": true
+    },
+    {
+      "name": "product-price",
+      "hit": true
+    },
+    {
+      "name": "product-price-row",
+      "hit": true
+    },
+    {
+      "name": "product-thumb",
+      "hit": true
+    },
+    {
+      "name": "reader",
+      "hit": true
+    },
+    {
+      "name": "reader-bar",
+      "hit": true
+    },
+    {
+      "name": "reader-count",
+      "hit": true
+    },
+    {
+      "name": "reader-foot",
+      "hit": true
+    },
+    {
+      "name": "reader-foot-actions",
+      "hit": true
+    },
+    {
+      "name": "reader-frame",
+      "hit": true
+    },
+    {
+      "name": "reader-jump",
+      "hit": true
+    },
+    {
+      "name": "reader-nav",
+      "hit": true
+    },
+    {
+      "name": "reader-progress",
+      "hit": false
+    },
+    {
+      "name": "reader-saved",
+      "hit": true
+    },
+    {
+      "name": "reader-stage",
+      "hit": true
+    },
+    {
+      "name": "reader-title",
+      "hit": true
+    },
+    {
+      "name": "reader-tools",
+      "hit": true
+    },
+    {
+      "name": "reader-zoom",
+      "hit": true
+    },
+    {
+      "name": "small",
+      "hit": true
+    },
+    {
+      "name": "spinner",
+      "hit": true
+    },
+    {
+      "name": "svc-list",
+      "hit": true
+    },
+    {
+      "name": "svc-thumb",
+      "hit": true
+    }
+  ],
+  "missing": [
+    "route /api/books/authors",
+    "route /api/books/authors/{id}",
+    "route /api/books/home",
+    "route /api/books/recent",
+    "route /api/books/shelves/{id}",
+    "route /api/books/{id}",
+    "route /api/books/{id}/claim",
+    "route /api/books/{id}/progress",
+    "route /api/books/{id}/sample",
+    "route /api/shop/cart",
+    "route /api/shop/products",
+    "css .books-bilingual-en",
+    "css .books-page",
+    "css .detail-wrap",
+    "css .reader-progress"
+  ]
+}

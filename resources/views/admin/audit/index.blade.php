@@ -70,7 +70,7 @@
                     </thead>
                     <tbody>
                         @forelse ($logs->take(10) as $log)
-                            <tr>
+                            <tr data-record="{{ route('admin.records.show', ['audit-log', $log->id]) }}">
                                 <td class="cell-sub">{{ $log->created_at?->format('M j, Y H:i:s') }}</td>
                                 <td>
                                     @if ($log->actor)
@@ -135,7 +135,7 @@
                 </thead>
                 <tbody>
                     @forelse ($logs as $log)
-                        <tr>
+                        <tr data-record="{{ route('admin.records.show', ['audit-log', $log->id]) }}">
                             <td class="cell-sub">{{ $log->created_at?->format('M j, Y H:i:s') }}</td>
                             <td>
                                 @if ($log->actor)

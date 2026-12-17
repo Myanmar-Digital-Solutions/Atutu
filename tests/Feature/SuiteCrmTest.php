@@ -88,7 +88,7 @@ class SuiteCrmTest extends TestCase
             'name' => 'Thida Aung',
             'city' => 'Bago',
             'terms_days' => 30,
-        ]);
+        ], 'business');
         $this->assertSame(1, Party::query()->where('workspace_id', $workspace->id)->count());
 
         // Pressing convert again does not make a second customer.
@@ -572,7 +572,7 @@ class SuiteCrmTest extends TestCase
 
         $this->deleteJson($this->crm('activities/'.$soon['id']))->assertOk();
         $this->assertSame(2, Activity::query()->where('workspace_id', $workspace->id)->count());
-        $this->assertDatabaseHas('crm_deals', ['id' => $deal['id'], 'name' => 'Warehouse lighting']);
+        $this->assertDatabaseHas('crm_deals', ['id' => $deal['id'], 'name' => 'Warehouse lighting'], 'business');
 
         // Deleting a deal takes its follow-ups with it; deleting a lead does the same.
         $this->assertSame(1, Activity::query()->where('deal_id', $deal['id'])->count());
@@ -775,7 +775,7 @@ class SuiteCrmTest extends TestCase
             'stage_id' => $foreignStageId,
         ]), 'stage_id');
 
-        $this->assertDatabaseCount('crm_deals', 0);
+        $this->assertDatabaseCount('crm_deals', 0, 'business');
 
         $deal = $this->deal('Dated deal', 5000);
         $this->assertNull($deal['expected_close_on']);

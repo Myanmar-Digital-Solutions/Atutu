@@ -11,7 +11,7 @@ use App\Modules\Accounting\Models\Party;
 use App\Modules\Accounting\Models\Payment;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
-use Illuminate\Support\Facades\DB;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -84,7 +84,7 @@ class BankRuleService
             $attributes['party_id'] ?? $rule?->party_id,
         );
 
-        return DB::transaction(function () use ($workspace, $actor, $attributes, $rule, $name, $action, $conditions, $accountId, $partyId): BankRule {
+        return BusinessSchema::transaction(function () use ($workspace, $actor, $attributes, $rule, $name, $action, $conditions, $accountId, $partyId): BankRule {
             $row = $rule ?? new BankRule(['workspace_id' => $workspace->id]);
 
             $row->fill([
@@ -240,7 +240,7 @@ class BankRuleService
     {
         $amount = abs((int) $row->amount);
 
-        return DB::transaction(function () use ($workspace, $actor, $row, $rule, $out, $amount): array {
+        return BusinessSchema::transaction(function () use ($workspace, $actor, $row, $rule, $out, $amount): array {
             if ($rule->action === BankRule::ACTION_IGNORE) {
                 $result = $this->bank->match($workspace, $this->actorOrFail($actor), $row, 'ignore');
 
@@ -395,7 +395,7 @@ class BankRuleService
 
         $documents = Document::query()
             ->where('workspace_id', $workspace->id)
-            ->whereIn('kind', [Document::KIND_INVOICE, Document::KIND_BILL])
+            ->whereIn('kind', [...Document::RECEIVABLE_KINDS, ...Document::PAYABLE_KINDS])
             ->open()
             ->where('balance', '>', 0)
             ->limit(500)

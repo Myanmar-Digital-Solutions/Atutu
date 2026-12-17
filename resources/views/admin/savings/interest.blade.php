@@ -69,7 +69,7 @@
                 </thead>
                 <tbody>
                     @forelse ($transactions as $transaction)
-                        <tr>
+                        <tr data-record="{{ route('admin.records.show', ['savings-transaction', $transaction->id]) }}">
                             <td>
                                 <div class="cell-main">{{ $transaction->created_at?->format('M j, Y') }}</div>
                                 <div class="cell-sub">{{ $transaction->created_at?->format('H:i') }}</div>

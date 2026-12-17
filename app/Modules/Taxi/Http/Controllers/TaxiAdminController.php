@@ -127,7 +127,7 @@ class TaxiAdminController extends Controller
             'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $limit = (int) ($validated['limit'] ?? 25);
+        $limit = (int) ($validated['limit'] ?? 100);
         $status = $validated['status'] ?? 'all';
         $search = trim((string) ($validated['q'] ?? ''));
 
@@ -323,7 +323,7 @@ class TaxiAdminController extends Controller
             'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $limit = (int) ($validated['limit'] ?? 25);
+        $limit = (int) ($validated['limit'] ?? 100);
         $status = $validated['status'] ?? 'all';
         $search = trim((string) ($validated['q'] ?? ''));
 
@@ -427,7 +427,7 @@ class TaxiAdminController extends Controller
             'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $limit = (int) ($validated['limit'] ?? 25);
+        $limit = (int) ($validated['limit'] ?? 100);
         $page = max(1, (int) $request->query('page', 1));
 
         $base = $this->settlementQuery($validated);
@@ -763,7 +763,7 @@ class TaxiAdminController extends Controller
             'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $limit = (int) ($validated['limit'] ?? 25);
+        $limit = (int) ($validated['limit'] ?? 100);
         $search = trim((string) ($validated['q'] ?? ''));
         $state = $validated['state'] ?? 'all';
 
@@ -841,15 +841,24 @@ class TaxiAdminController extends Controller
 
         $before = $fixedRoute->only(['fare', 'is_active', 'bidirectional']);
 
+        // A PATCH that does not mention a column leaves it alone. Reading the
+        // flags straight off the request would turn an omitted checkbox into
+        // "unchecked" and take a live route out of the rider's list.
         $fixedRoute->forceFill([
             ...$validated,
             'code' => $this->fixedRouteCode($validated['code'] ?? null, $validated['name'], $fixedRoute),
-            'vehicle_type_id' => $validated['vehicle_type_id'] ?? null,
-            'pickup_radius_m' => (int) ($validated['pickup_radius_m'] ?? 1000),
-            'dropoff_radius_m' => (int) ($validated['dropoff_radius_m'] ?? 1000),
-            'bidirectional' => $request->boolean('bidirectional'),
-            'is_active' => $request->boolean('is_active'),
-            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'vehicle_type_id' => array_key_exists('vehicle_type_id', $validated)
+                ? $validated['vehicle_type_id']
+                : $fixedRoute->vehicle_type_id,
+            'pickup_radius_m' => (int) ($validated['pickup_radius_m'] ?? $fixedRoute->pickup_radius_m ?? 1000),
+            'dropoff_radius_m' => (int) ($validated['dropoff_radius_m'] ?? $fixedRoute->dropoff_radius_m ?? 1000),
+            'bidirectional' => $request->has('bidirectional')
+                ? $request->boolean('bidirectional')
+                : (bool) $fixedRoute->bidirectional,
+            'is_active' => $request->has('is_active')
+                ? $request->boolean('is_active')
+                : (bool) $fixedRoute->is_active,
+            'sort_order' => (int) ($validated['sort_order'] ?? $fixedRoute->sort_order ?? 0),
         ])->save();
 
         $audit->log('admin.taxi_fixed_route_updated', $request->user(), $fixedRoute, [
@@ -1003,6 +1012,8 @@ class TaxiAdminController extends Controller
             'dropoff_radius_m' => ['nullable', 'integer', 'min:50', 'max:20000'],
             'fare' => ['required', 'integer', 'min:1'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:1000'],
+            'bidirectional' => ['sometimes', 'boolean'],
+            'is_active' => ['sometimes', 'boolean'],
         ];
     }
 

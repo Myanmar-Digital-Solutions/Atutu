@@ -10,7 +10,11 @@ use App\Modules\Dining\Models\DiningReservation;
 use App\Modules\Donations\Models\Donation;
 use App\Modules\Donations\Models\DonationCampaign;
 use App\Modules\Learning\Models\CourseEnrollment;
+use App\Modules\Legal\Models\LegalMatter;
 use App\Modules\Marketplace\Models\MarketplaceListing;
+use App\Modules\MarketPrices\Models\MarketPriceCategory;
+use App\Modules\MarketPrices\Models\MarketPriceItem;
+use App\Modules\MarketPrices\Models\MarketPriceQuote;
 use App\Modules\Savings\Models\SavingsAccount;
 use App\Modules\Shop\Models\MusicTip;
 use App\Modules\Shop\Models\Order;
@@ -26,6 +30,7 @@ use App\Modules\Simulation\Activities\LeadTour;
 use App\Modules\Simulation\Activities\ParkSavings;
 use App\Modules\Simulation\Activities\PerformMusic;
 use App\Modules\Simulation\Activities\PublishBook;
+use App\Modules\Simulation\Activities\RepresentClient;
 use App\Modules\Simulation\Activities\RunDonationDrive;
 use App\Modules\Simulation\Activities\RunTeahouse;
 use App\Modules\Simulation\Activities\RunTradeDesk;
@@ -34,7 +39,9 @@ use App\Modules\Simulation\Activities\SeePatient;
 use App\Modules\Simulation\Activities\SellArtwork;
 use App\Modules\Simulation\Activities\SellCounter;
 use App\Modules\Simulation\Activities\ServeKitchen;
+use App\Modules\Simulation\Activities\TakeToMarket;
 use App\Modules\Simulation\Activities\TeachClass;
+use App\Modules\Simulation\Activities\TrainClient;
 use App\Modules\Simulation\Models\SimAction;
 use App\Modules\Simulation\Models\SimCitizen;
 use App\Modules\Simulation\Models\SimRun;
@@ -43,6 +50,7 @@ use App\Modules\Simulation\Services\CitizenFactory;
 use App\Modules\Simulation\Services\SimulationEngine;
 use App\Modules\Simulation\Support\ActivityOutcome;
 use App\Modules\Simulation\Support\MoneyGuard;
+use App\Modules\Simulation\Support\PersonaCatalog;
 use App\Modules\Simulation\Support\Randomness;
 use App\Modules\Simulation\Support\SimContext;
 use App\Modules\Taxi\Models\TaxiDriver;
@@ -54,6 +62,7 @@ use App\Modules\Trade\Models\TradeOrganizationMember;
 use App\Modules\Trade\Models\TradeQuote;
 use App\Modules\Trade\Models\TradeRfq;
 use App\Modules\Users\Models\User;
+use App\Modules\Wallet\Models\WalletTransaction;
 use App\Modules\Wellness\Models\WellnessAppointment;
 use App\Modules\Wellness\Models\WellnessVenue;
 use Database\Seeders\DeliverySeeder;
@@ -105,17 +114,43 @@ class SimulationTownTest extends TestCase
                 ->where('status', TradeOrganization::STATUS_ACTIVE)
                 ->exists()
         );
+
+        // Every trade the catalogue knows must be practised by somebody in town, or
+        // a citizen would advertise a service nobody can provide.
+        $practised = SimCitizen::query()->get()
+            ->map(fn (SimCitizen $citizen): string => (string) $citizen->personaValue('profession'))
+            ->unique()
+            ->values()
+            ->all();
+
+        $this->assertSame(
+            [],
+            array_values(array_diff(array_column(PersonaCatalog::occupations(), 'profession'), $practised)),
+            'Trades with nobody in town who does them.',
+        );
+
+        // Fitness and yoga personas own a studio, not a clinic, so a neighbour can
+        // book a class the same way they book a consultation.
+        $this->assertSame(2, WellnessVenue::query()
+            ->whereIn('type', [WellnessVenue::TYPE_GYM, WellnessVenue::TYPE_YOGA])
+            ->where('status', WellnessVenue::STATUS_PUBLISHED)
+            ->count());
     }
 
     public function test_each_profession_activity_acts_against_its_module(): void
     {
         $this->seedTown();
+        $this->openMarketBoard();
 
         $this->openCampaign('flood-relief-baskets');
 
         $this->drive(DriveRide::class, 'ride hailing driver');
         $this->drive(DeliverParcel::class, 'courier');
         $this->drive(SeePatient::class, 'doctor');
+        $brief = $this->drive(RepresentClient::class, 'lawyer');
+        $this->drive(RepresentClient::class, 'lawyer');
+        $this->drive(RepresentClient::class, 'lawyer');
+        $verdict = $this->drive(RepresentClient::class, 'lawyer');
         $this->drive(SellArtwork::class, 'painter');
         $this->drive(PerformMusic::class, 'singer');
         $this->drive(RunDonationDrive::class, 'social worker');
@@ -123,6 +158,10 @@ class SimulationTownTest extends TestCase
         $this->drive(HostEvent::class, 'event organizer');
         $this->drive(TeachClass::class, 'teacher');
         $this->drive(RunTradeDesk::class, 'trader');
+        $gym = $this->drive(TrainClient::class, 'fitness trainer');
+        $this->drive(TrainClient::class, 'yoga instructor');
+        $basket = $this->drive(TakeToMarket::class, 'farmer');
+        $this->drive(TakeToMarket::class, 'fisherman');
 
         $this->assertSame(TaxiRide::STATUS_COMPLETED, TaxiRide::query()->latest('id')->firstOrFail()->status);
         $this->assertSame(Delivery::STATUS_DELIVERED, Delivery::query()->latest('id')->firstOrFail()->status);
@@ -134,6 +173,32 @@ class SimulationTownTest extends TestCase
         $this->assertGreaterThan(0, BookingTicket::query()->count());
         $this->assertTrue(CourseEnrollment::query()->exists());
         $this->assertSame(TradeRfq::STATUS_OPEN, TradeRfq::query()->latest('id')->firstOrFail()->status);
+
+        // The trainer sells a session on the same booking rail the clinic uses, and
+        // the grower's morning leaves a real report on the price board.
+        $this->assertGreaterThan(0, (int) $gym->metadata['fee']);
+        $this->assertTrue(WellnessVenue::query()
+            ->whereIn('type', [WellnessVenue::TYPE_GYM, WellnessVenue::TYPE_YOGA])
+            ->exists());
+        $this->assertSame(2, MarketPriceQuote::query()->where('source', MarketPriceQuote::SOURCE_USER)->count());
+        $this->assertGreaterThan(0, (int) $basket->metadata['cash_in_hand']);
+        $this->assertGreaterThan(0, (int) $this->citizenOf('farmer')->asset('cash_in_hand', 0));
+
+        // The lawyer takes the retainer into the platform's keeping, works the file
+        // and pockets it only when the matter ends.
+        $this->assertGreaterThan(0, (int) $brief->metadata['retainer']);
+        $this->assertContains(
+            LegalMatter::query()->latest('id')->firstOrFail()->status,
+            LegalMatter::FINAL_STATUSES,
+        );
+        $this->assertSame((int) $brief->metadata['retainer'], (int) $verdict->amount);
+        $this->assertTrue(
+            WalletTransaction::query()->where('reason', WalletTransaction::REASON_LEGAL_FEE_PAID)->exists(),
+        );
+
+        // Nineteen trades moved real money through their own modules, so the books
+        // have to close: no balance floats, no leg is missing a contra.
+        $this->artisan('ledger:verify')->assertExitCode(0);
     }
 
     public function test_the_shopfloor_and_care_personas_work_their_own_trades(): void
@@ -274,6 +339,33 @@ class SimulationTownTest extends TestCase
         // lands on slot 62, after five employer slots absorbed workers 29) and
         // every business role at least once.
         app(CitizenFactory::class)->seed('MM', 66);
+    }
+
+    /**
+     * A price board the growers can sell from. The full seeder also lays down
+     * months of quote history, which this test does not need: two master items are
+     * enough for a farmer to bring rice and a fisherman to bring catfish to town.
+     */
+    private function openMarketBoard(): void
+    {
+        $staples = MarketPriceCategory::query()->create([
+            'slug' => 'staples',
+            'name' => 'Rice & cooking',
+            'icon' => 'bag',
+            'position' => 1,
+            'is_active' => true,
+        ]);
+
+        foreach ([
+            ['slug' => 'paddy-rice', 'name' => 'Paddy rice', 'unit' => 'bag'],
+            ['slug' => 'catfish', 'name' => 'Catfish', 'unit' => 'viss'],
+        ] as $index => $goods) {
+            MarketPriceItem::query()->create($goods + [
+                'category_id' => $staples->id,
+                'position' => $index,
+                'is_active' => true,
+            ]);
+        }
     }
 
     private function openCampaign(string $slug): void

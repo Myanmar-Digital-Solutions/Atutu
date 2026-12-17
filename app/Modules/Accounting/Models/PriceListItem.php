@@ -2,12 +2,14 @@
 
 namespace App\Modules\Accounting\Models;
 
-use App\Modules\MarketPrices\Models\MarketPriceItem;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PriceListItem extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     protected $table = 'price_list_items';
 
     protected $fillable = [
@@ -31,6 +33,6 @@ class PriceListItem extends Model
 
     public function item(): BelongsTo
     {
-        return $this->belongsTo(MarketPriceItem::class, 'item_id');
+        return $this->belongsTo(Item::class, 'item_id');
     }
 }

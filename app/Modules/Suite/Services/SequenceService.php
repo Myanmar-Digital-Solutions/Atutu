@@ -3,6 +3,7 @@
 namespace App\Modules\Suite\Services;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -30,7 +31,7 @@ class SequenceService
      */
     public function allocate(SuiteWorkspace $workspace, string $key, ?callable $seed = null): int
     {
-        return DB::transaction(function () use ($workspace, $key, $seed): int {
+        return BusinessSchema::transaction(function () use ($workspace, $key, $seed): int {
             $row = $this->table()
                 ->where('workspace_id', $workspace->id)
                 ->where('key', $key)
@@ -81,6 +82,6 @@ class SequenceService
 
     private function table(): Builder
     {
-        return DB::table('suite_sequences');
+        return DB::connection('business')->table('suite_sequences');
     }
 }

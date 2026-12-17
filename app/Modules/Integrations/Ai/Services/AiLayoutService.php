@@ -2,6 +2,7 @@
 
 namespace App\Modules\Integrations\Ai\Services;
 
+use App\Modules\Integrations\Ai\AiProviders;
 use App\Modules\Integrations\Ai\Contracts\AiClient;
 use App\Modules\Integrations\Ai\Layouts\LayoutTargets;
 use App\Modules\Integrations\Models\AiLayoutRequest;
@@ -169,7 +170,7 @@ class AiLayoutService
             'layout' => $layout,
             'error' => $error,
             'driver' => $this->ai->driverName(),
-            'model' => (string) config('services.ai.gemini.model', ''),
+            'model' => AiProviders::activeModel(),
             'attempts' => $request->attempts + 1,
             'applied_at' => $applied ? now() : null,
             'generated_at' => now(),

@@ -70,7 +70,7 @@
                 </thead>
                 <tbody>
                     @forelse ($reactions as $reaction)
-                        <tr>
+                        <tr data-record="{{ route('admin.records.show', ['moment-reaction', $reaction->id]) }}">
                             <td>
                                 @if ($reaction->user !== null)
                                     <a class="cell-main" href="{{ route('admin.users.show', $reaction->user_id) }}">{{ $reaction->user->displayName() }}</a>

@@ -72,7 +72,7 @@ abstract class AccountingController extends Controller
         return Carbon::parse((string) $validated[$key])->startOfDay();
     }
 
-    protected function perPage(Request $request, int $default = 25): int
+    protected function perPage(Request $request, int $default = 100): int
     {
         $validated = $request->validate([
             'per_page' => ['nullable', 'integer', 'min:1', 'max:200'],

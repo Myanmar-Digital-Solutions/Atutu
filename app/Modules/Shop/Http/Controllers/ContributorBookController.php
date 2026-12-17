@@ -76,6 +76,9 @@ class ContributorBookController extends Controller
 
         $validated['vendor_id'] = null;
         $validated['contributor_id'] = $request->user()->id;
+        // The byline is what an author page and a search read, and a contributor
+        // writing under their own name should not have to repeat it.
+        $validated['author_name'] = trim((string) ($validated['author_name'] ?? '')) ?: $request->user()->name;
         $validated['product_type'] = Product::TYPE_EBOOK;
         $validated['slug'] = $this->uniqueSlug($validated['name']);
         $validated['currency'] = strtoupper($validated['currency'] ?? config('atutu.shop.currency', 'MMK'));
@@ -357,6 +360,10 @@ class ContributorBookController extends Controller
             'publisher_id' => ['nullable', 'integer', 'exists:publishers,id'],
             'name' => ['required', 'string', 'max:160'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'author_name' => ['nullable', 'string', 'max:160'],
+            'pages' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'language' => ['nullable', 'string', 'size:2'],
+            'release_date' => ['nullable', 'date'],
             'sku' => [
                 'nullable',
                 'string',

@@ -96,6 +96,56 @@ class LeaveService
     }
 
     /**
+     * The day-counting rule in one sentence, for anything that has to explain the
+     * figure rather than merely show it. Written here so the answer cannot drift
+     * from the arithmetic above.
+     */
+    public static function countingRule(): string
+    {
+        return 'A request owns every calendar day from its first date to its last, weekends included. Days are charged to the year each day falls in, so a leave that straddles 31 December splits between two allowances instead of landing on one.';
+    }
+
+    /**
+     * How `balances()` arrives at a remaining figure.
+     */
+    public static function balanceRule(): string
+    {
+        return 'Remaining is the annual allowance minus the days already approved, and pending requests count too — otherwise two approvers could each grant the same week. A type with no allowance is unlimited, so it reports no remaining figure.';
+    }
+
+    /**
+     * Who is covered by an approved request on one date, and the sentence saying so.
+     *
+     * This is the only place the rule is written. The People dashboard reads its
+     * `on leave` figure here, the attendance sheet decides `on leave` rather than
+     * `absent` from the same rows, and the built-in guide quotes `predicate` instead
+     * of describing the count in its own words — so a number on a screen and the
+     * explanation of it are one query, not two that happen to agree today.
+     *
+     * @return array{count: int, employee_ids: list<int>, predicate: string}
+     */
+    public function approvedOn(string $date): array
+    {
+        $employeeIds = LeaveRequest::query()
+            ->where('status', 'approved')
+            ->whereDate('from_date', '<=', $date)
+            ->whereDate('to_date', '>=', $date)
+            ->distinct()
+            ->pluck('employee_profile_id')
+            ->values()
+            ->all();
+
+        return [
+            'count' => count($employeeIds),
+            'employee_ids' => $employeeIds,
+            'predicate' => sprintf(
+                'Approved leave requests whose span covers %s — from_date on or before that day, to_date on or after it — counted once per employee.',
+                $date,
+            ),
+        ];
+    }
+
+    /**
      * Refuse a request that would take a capped type past its annual allowance.
      *
      * Pending requests count against the allowance as well: two people may not

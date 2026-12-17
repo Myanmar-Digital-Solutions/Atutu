@@ -9,6 +9,7 @@ use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
 use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
@@ -43,7 +44,7 @@ class SuitePeopleTest extends TestCase
         $leave = $this->postJson('/api/v1/suite/people/leave', [
             'leave_type_id' => $type, 'from_date' => '2027-02-01', 'to_date' => '2027-02-02', 'reason' => 'private reason',
         ])->assertCreated()->json('data.request.id');
-        $this->assertNotSame('private reason', DB::table('hr_leave_requests')->where('id', $leave)->value('reason'));
+        $this->assertNotSame('private reason', DB::connection('business')->table('hr_leave_requests')->where('id', $leave)->value('reason'));
         $this->postJson('/api/v1/suite/people/leave', [
             'leave_type_id' => $type, 'from_date' => '2027-02-02', 'to_date' => '2027-02-03',
         ])->assertUnprocessable();
@@ -81,7 +82,7 @@ class SuitePeopleTest extends TestCase
         ])->assertUnprocessable();
         $this->patchJson('/api/v1/suite/people/employees/'.$profileB->id, ['status' => 'offboarded'])->assertNotFound();
         $this->postJson('/api/v1/suite/people/employees', ['member_id' => $seatA->id, 'employment_type' => 'full_time', 'workspace_id' => $b->id])->assertCreated();
-        $this->assertDatabaseHas('employee_profiles', ['workspace_id' => $a->id, 'user_id' => $viewer->id]);
+        $this->assertDatabaseHas('employee_profiles', ['workspace_id' => $a->id, 'user_id' => $viewer->id], 'business');
 
         Sanctum::actingAs($viewer);
         $this->postJson('/api/v1/suite/people/leave', ['leave_type_id' => $foreignType, 'from_date' => '2027-01-01', 'to_date' => '2027-01-01'])->assertUnprocessable();
@@ -108,14 +109,14 @@ class SuitePeopleTest extends TestCase
     {
         [$workspace, $owner] = $this->workspace('directory');
         [$otherWorkspace] = $this->workspace('directory-other');
-        $department = DB::table('organization_departments')->insertGetId([
+        $department = DB::connection('business')->table('organization_departments')->insertGetId([
             'workspace_id' => $workspace->id,
             'name' => 'Operations',
             'status' => 'active',
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        $foreignDepartment = DB::table('organization_departments')->insertGetId([
+        $foreignDepartment = DB::connection('business')->table('organization_departments')->insertGetId([
             'workspace_id' => $otherWorkspace->id,
             'name' => 'Elsewhere',
             'status' => 'active',
@@ -324,7 +325,7 @@ class SuitePeopleTest extends TestCase
             'leave_type_id' => $type, 'from_date' => '2027-05-10', 'to_date' => '2027-05-12',
         ])->assertCreated()->json('data.request.id');
 
-        DB::table('hr_leave_requests')->insert([
+        DB::connection('business')->table('hr_leave_requests')->insert([
             'workspace_id' => $workspace->id,
             'employee_profile_id' => $workerId,
             'leave_type_id' => $type,
@@ -341,6 +342,9 @@ class SuitePeopleTest extends TestCase
 
     public function test_dashboard_surfaces_attendance_leave_milestones_and_headcount(): void
     {
+        // Pin the hour: the default 09:00 workday start would otherwise label a
+        // check-in made at 09:07 (the hour CI happened to run) as late.
+        $this->travelTo(Carbon::parse(now('UTC')->toDateString().' 08:00:00', 'UTC'));
         [$workspace, $owner, $ownerSeat] = $this->workspace('dashboard');
         $workspace->update(['timezone' => 'UTC']);
         $worker = User::factory()->create(['name' => 'Birthday Person']);

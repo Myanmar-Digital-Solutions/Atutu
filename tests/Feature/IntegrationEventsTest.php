@@ -11,6 +11,7 @@ use App\Modules\Taxi\Models\TaxiDriver;
 use App\Modules\Taxi\Models\TaxiQuote;
 use App\Modules\Taxi\Models\TaxiVehicleType;
 use App\Modules\Users\Models\User;
+use App\Modules\Wallet\Models\WalletTransaction;
 use App\Modules\Wallet\Services\WalletService;
 use App\Modules\Wallet\Services\WalletTransferService;
 use Database\Seeders\TaxiSeeder;
@@ -92,7 +93,7 @@ class IntegrationEventsTest extends TestCase
         $this->assertDatabaseHas('webhook_deliveries', [
             'event' => 'order.paid',
             'status' => 'delivered',
-        ]);
+        ], 'business');
 
         Http::assertSent(function ($request): bool {
             return $request->url() === 'https://hooks.example.test/atutu'
@@ -168,7 +169,7 @@ class IntegrationEventsTest extends TestCase
         $this->assertDatabaseHas('webhook_deliveries', [
             'event' => 'wallet.topup',
             'status' => 'delivered',
-        ]);
+        ], 'business');
     }
 
     public function test_wallet_transfer_notifies_the_recipient_and_emits_webhooks(): void
@@ -181,7 +182,7 @@ class IntegrationEventsTest extends TestCase
         app(WalletService::class)->credit(
             $sender,
             10000,
-            \App\Modules\Wallet\Models\WalletTransaction::REASON_ADJUSTMENT,
+            WalletTransaction::REASON_ADJUSTMENT,
             null,
             'Test funding',
         );
@@ -196,7 +197,7 @@ class IntegrationEventsTest extends TestCase
         $this->assertDatabaseHas('webhook_deliveries', [
             'event' => 'wallet.transfer_received',
             'status' => 'delivered',
-        ]);
+        ], 'business');
     }
 
     public function test_checkout_emits_an_order_created_event(): void
@@ -247,7 +248,7 @@ class IntegrationEventsTest extends TestCase
         $this->assertDatabaseHas('webhook_deliveries', [
             'event' => 'order.created',
             'status' => 'delivered',
-        ]);
+        ], 'business');
     }
 
     public function test_taxi_booking_and_acceptance_emit_integration_events(): void
@@ -273,8 +274,8 @@ class IntegrationEventsTest extends TestCase
             ->assertOk()
             ->assertJsonPath('ride.status', 'assigned');
 
-        $this->assertDatabaseHas('webhook_deliveries', ['event' => 'taxi.ride_requested']);
-        $this->assertDatabaseHas('webhook_deliveries', ['event' => 'taxi.ride_assigned']);
+        $this->assertDatabaseHas('webhook_deliveries', ['event' => 'taxi.ride_requested'], 'business');
+        $this->assertDatabaseHas('webhook_deliveries', ['event' => 'taxi.ride_assigned'], 'business');
         $this->assertDatabaseHas('user_notifications', [
             'user_id' => $rider->id,
             'type' => 'taxi.ride_assigned',

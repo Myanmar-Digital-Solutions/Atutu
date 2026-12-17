@@ -32,6 +32,14 @@ class Call extends Model
 
     public const PARTICIPANT_LEFT = 'left';
 
+    public const OUTCOME_LIVE = 'live';
+
+    public const OUTCOME_ANSWERED = 'answered';
+
+    public const OUTCOME_MISSED = 'missed';
+
+    public const OUTCOME_DECLINED = 'declined';
+
     /**
      * @var list<string>
      */
@@ -170,6 +178,42 @@ class Call extends Model
         }
 
         return (int) $this->answered_at->diffInSeconds($this->ended_at ?? now());
+    }
+
+    /**
+     * How a call that is already over ended, the same way for every participant,
+     * so a broadcast payload cannot carry a different verdict than the list.
+     */
+    public function outcome(): string
+    {
+        if (! $this->isFinished()) {
+            return self::OUTCOME_LIVE;
+        }
+
+        if ($this->answered_at !== null) {
+            return self::OUTCOME_ANSWERED;
+        }
+
+        return $this->wasDeclined() ? self::OUTCOME_DECLINED : self::OUTCOME_MISSED;
+    }
+
+    private function wasDeclined(): bool
+    {
+        if ($this->ended_reason === 'rejected') {
+            return true;
+        }
+
+        if (! $this->isGroup() || $this->ended_reason !== 'no_answer') {
+            return false;
+        }
+
+        return $this->participants
+            ->reject(fn ($user) => $user->id === $this->caller_id)
+            ->isNotEmpty()
+            && $this->participants->every(
+                fn ($user) => $user->id === $this->caller_id
+                    || $user->pivot?->status === self::PARTICIPANT_DECLINED,
+            );
     }
 
     public function otherUserId(int $userId): ?int

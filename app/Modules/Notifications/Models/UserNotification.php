@@ -18,6 +18,7 @@ class UserNotification extends Model
         'title',
         'body',
         'data',
+        'dedupe_key',
         'read_at',
     ];
 

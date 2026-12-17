@@ -62,7 +62,7 @@
                 </thead>
                 <tbody>
                     @forelse ($events as $event)
-                        <tr>
+                        <tr @if ($event->device) data-href="{{ route('admin.devices.show', $event->device) }}" @endif>
                             <td>
                                 <div class="cell-main">{{ $event->name }}</div>
                                 <div class="cell-sub mono">

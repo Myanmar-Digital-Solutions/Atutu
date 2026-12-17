@@ -36,6 +36,7 @@ final class ResultService
         private readonly VoteTallyService $tally,
         private readonly WalletService $wallets,
         private readonly NotificationService $notifications,
+        private readonly ApplicationProcessingService $processing,
     ) {}
 
     /**
@@ -151,6 +152,25 @@ final class ResultService
         $category = $result->category;
         $edition = $result->edition;
 
+        // The envelope is open, so every filing in this category now has an answer to give
+        // its owner — including the ones that did not win. Placed before the broadcast and
+        // the notifications so a member polling their entry reads a decided status rather
+        // than watching the winner announced on a second screen while their own record
+        // still says "approved".
+        try {
+            $this->processing->announce(
+                AwardResult::query()->where('award_category_id', (int) $result->award_category_id)->with('nominee.application')->get(),
+                $operator,
+            );
+        } catch (Throwable $exception) {
+            // An entry that never learned its result is a record to repair; a reveal that
+            // fails halfway because of it loses the ceremony for the whole room.
+            Log::warning('Awards result could not be written back to the filings.', [
+                'award_result_id' => (int) $result->id,
+                'error' => $exception->getMessage(),
+            ]);
+        }
+
         if ($edition !== null && $edition->status !== AwardEdition::STATUS_REVEALED) {
             $edition->forceFill(['status' => AwardEdition::STATUS_REVEALED])->save();
         }
@@ -171,9 +191,15 @@ final class ResultService
             }
         }
 
-        if ($category !== null && $result->is_winner && $result->nominee?->user_id !== null) {
+        // The winner is who the award is about, not whoever typed the name into the form.
+        // `user_id` on a ballot line is the member who raised or filed it, so congratulating
+        // it told the fan they had won and never mentioned the artist. Older rows carry no
+        // subject, so those still fall back rather than going silent.
+        $winner = $result->nominee?->subject_user_id ?? $result->nominee?->user_id;
+
+        if ($category !== null && $result->is_winner && $winner !== null) {
             $this->notifications->notify(
-                $result->nominee->user_id,
+                $winner,
                 'award.won',
                 $category->name,
                 $result->nominee->name.' won '.$category->name.'.',

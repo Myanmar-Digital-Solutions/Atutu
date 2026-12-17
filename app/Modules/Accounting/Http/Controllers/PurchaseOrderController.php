@@ -37,7 +37,9 @@ class PurchaseOrderController extends AccountingController
             ->when(($validated['status'] ?? 'all') !== 'all', fn ($q) => $q->where('status', $validated['status']))
             ->when($validated['party_id'] ?? null, fn ($q, $id) => $q->where('party_id', (int) $id));
 
-        $rows = $query->latest('id')->paginate($this->perPage($request));
+        // The order belongs to the rows only: an aggregate carrying it asks
+        // MySQL for a column that no GROUP BY explains.
+        $rows = (clone $query)->latest('id')->paginate($this->perPage($request));
 
         return response()->json($this->page(
             $rows,
@@ -45,7 +47,7 @@ class PurchaseOrderController extends AccountingController
             [
                 'from' => $from->toDateString(),
                 'to' => $to->toDateString(),
-                'value' => (int) $query->selectRaw('coalesce(sum(grand_total), 0) as total')->value('total'),
+                'value' => (int) $query->selectRaw('coalesce(sum(grand_total), 0) as total')->first()?->total,
                 'outstanding' => (int) Document::query()
                     ->where('workspace_id', $workspace->id)
                     ->where('kind', Document::KIND_ORDER)
@@ -204,12 +206,14 @@ class PurchaseOrderController extends AccountingController
             'discount' => ['nullable', 'integer', 'min:0'],
             'items' => [$create ? 'required' : 'sometimes', 'array', 'min:1', 'max:200'],
             'items.*.item_id' => ['nullable', 'integer'],
-            'items.*.description' => ['required', 'string', 'max:255'],
+            'items.*.accounting_item_id' => ['nullable', 'integer'],
+            'items.*.description' => ['nullable', 'string', 'max:255'],
             'items.*.unit' => ['nullable', 'string', 'max:40'],
             'items.*.quantity' => ['nullable', 'numeric', 'gt:0'],
-            'items.*.unit_price' => ['required', 'integer', 'min:0'],
+            'items.*.unit_price' => ['nullable', 'integer', 'min:0'],
             'items.*.tax_rate_id' => ['nullable', 'integer'],
             'items.*.expense_account_id' => ['nullable', 'integer'],
+            'items.*.income_account_id' => ['nullable', 'integer'],
             'place' => ['sometimes', 'boolean'],
         ];
     }

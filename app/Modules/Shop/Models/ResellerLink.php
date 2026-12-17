@@ -94,7 +94,7 @@ class ResellerLink extends Model
 
     public function shareUrl(): string
     {
-        $template = (string) config('atutu.shop.reseller.share_url', '{app_url}/r/{token}');
+        $template = (string) config('atutu.shop.reseller.share_url', '{app_url}/web/?resell={token}');
 
         return str_replace(
             ['{app_url}', '{token}'],

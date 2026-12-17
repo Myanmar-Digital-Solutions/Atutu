@@ -232,7 +232,7 @@ class FlightRadarTest extends TestCase
 
         $this->assertSame(config('flight_radar.map.min_zoom'), $map['min_zoom']);
         $this->assertSame(config('flight_radar.map.default_zoom'), $map['zoom']);
-        $this->assertSame(['street', 'satellite'], $layers->pluck('key')->all());
+        $this->assertSame(['street'], $layers->pluck('key')->all());
         $this->assertLessThan((int) $map['max_zoom'], (int) $map['min_zoom']);
         $this->assertSame(['latitude', 'longitude'], array_keys($map['center']));
 
@@ -247,12 +247,17 @@ class FlightRadarTest extends TestCase
             // Tiles come from key-free public endpoints, so nothing secret leaves the server.
             $this->assertStringNotContainsString('key=', $layer['url']);
             $this->assertStringNotContainsString('key=', (string) ($layer['overlay']['url'] ?? ''));
+
+            // Every layer is OpenStreetMap, so no imagery provider is embedded.
+            $this->assertSame(
+                'tile.openstreetmap.org',
+                parse_url($layer['url'], PHP_URL_HOST),
+                "Layer [{$layer['key']}] is not drawing OpenStreetMap tiles.",
+            );
+            $this->assertStringContainsString('OpenStreetMap', $layer['attribution']);
         }
 
-        $overlay = $layers->firstWhere('key', 'satellite')['overlay'] ?? null;
-
-        $this->assertNotNull($overlay, 'Satellite imagery needs a label overlay to be readable.');
-        $this->assertStringContainsString('{z}', $overlay['url']);
+        $this->assertNull($layers->first()['overlay'], 'Only the street layer is left, so no overlay is handed out.');
 
         foreach ($meta['glyph'] as $state => $colour) {
             $this->assertMatchesRegularExpression('/^#[0-9A-Fa-f]{6}$/', $colour, "Glyph colour [$state] is not a hex.");

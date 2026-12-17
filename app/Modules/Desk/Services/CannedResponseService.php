@@ -110,7 +110,9 @@ class CannedResponseService
             throw ValidationException::withMessages(['title' => ['Name the answer, up to 120 characters.']]);
         }
 
-        $code = $this->taken($attributes, 'code', null) ?? $response?->code;
+        // A stated null is the agent taking the shortcut away; only an absent key
+        // keeps the code already on file.
+        $code = $this->taken($attributes, 'code', $response?->code);
         $code = $code === null ? null : mb_strtoupper(trim((string) $code));
 
         if ($code !== null && $code === '') {

@@ -252,7 +252,7 @@ class CitizenFactory
         $persona = $this->persona($rng, $occupation, $country, $clock);
         $username = 'sim'.str_pad((string) $slot, 5, '0', STR_PAD_LEFT);
 
-        $user = $existing ?? new User();
+        $user = $existing ?? new User;
 
         $user->forceFill([
             'name' => $persona['display_name'],
@@ -750,16 +750,38 @@ class CitizenFactory
     }
 
     /**
-     * A health persona owns a published practice with one bookable service, so
-     * neighbours can make real appointments the way they would with any other
-     * venue. Written straight to the table for the same reason as the taxi
-     * profile: there is no service path a simulated provider can pass review-free.
+     * A health or fitness persona owns a published practice with one bookable
+     * service, so neighbours can make real appointments the way they would with
+     * any other venue. Written straight to the table for the same reason as the
+     * taxi profile: there is no service path a simulated provider can pass review-free.
      */
     private function wellnessClinic(SimCitizen $citizen, array $occupation, Randomness $rng): void
     {
         $trades = [
-            'doctor' => ['clinic', 'Clinic', 'General consultation', 'Fever, cough, blood pressure and general check-ups.', 30, 10000, 25000],
-            'nurse' => ['nursing', 'Nursing Practice', 'Nursing care visit', 'Dressings, injections, blood pressure and follow-up care.', 30, 6000, 15000],
+            'doctor' => [
+                'prefix' => 'clinic', 'honorific' => 'Dr ', 'suffix' => 'Clinic',
+                'venue' => WellnessVenue::TYPE_CLINIC, 'type' => 'consultation',
+                'service' => 'General consultation', 'minutes' => 30, 'min' => 10000, 'max' => 25000,
+                'notes' => 'Fever, cough, blood pressure and general check-ups.',
+            ],
+            'nurse' => [
+                'prefix' => 'nursing', 'honorific' => '', 'suffix' => 'Nursing Practice',
+                'venue' => WellnessVenue::TYPE_CLINIC, 'type' => 'nursing',
+                'service' => 'Nursing care visit', 'minutes' => 30, 'min' => 6000, 'max' => 15000,
+                'notes' => 'Dressings, injections, blood pressure and follow-up care.',
+            ],
+            'fitness trainer' => [
+                'prefix' => 'gym', 'honorific' => '', 'suffix' => 'Fitness Studio',
+                'venue' => WellnessVenue::TYPE_GYM, 'type' => 'training',
+                'service' => 'Personal training hour', 'minutes' => 60, 'min' => 6000, 'max' => 18000,
+                'notes' => 'Strength, conditioning and a programme written for you.',
+            ],
+            'yoga instructor' => [
+                'prefix' => 'yoga', 'honorific' => '', 'suffix' => 'Yoga Studio',
+                'venue' => WellnessVenue::TYPE_YOGA, 'type' => 'class',
+                'service' => 'Hatha class', 'minutes' => 60, 'min' => 4000, 'max' => 12000,
+                'notes' => 'Breath, posture and a slow morning stretch.',
+            ],
         ];
 
         $trade = $trades[(string) $occupation['profession']] ?? null;
@@ -768,18 +790,16 @@ class CitizenFactory
             return;
         }
 
-        [$prefix, $suffix, $service, $notes, $minutes, $minFee, $maxFee] = $trade;
-
         $area = (string) $citizen->personaValue('home_area', 'Yangon');
-        $name = ($prefix === 'clinic' ? 'Dr ' : '').$citizen->personaValue('first_name', 'Su')."'s ".$suffix;
+        $name = $trade['honorific'].$citizen->personaValue('first_name', 'Su')."'s ".$trade['suffix'];
 
         $venue = WellnessVenue::query()->updateOrCreate(
             ['provider_user_id' => $citizen->user->id],
             [
-                'slug' => 'sim-'.$prefix.'-'.str_pad((string) $citizen->user->id, 5, '0', STR_PAD_LEFT),
+                'slug' => 'sim-'.$trade['prefix'].'-'.str_pad((string) $citizen->user->id, 5, '0', STR_PAD_LEFT),
                 'name' => $name,
-                'type' => WellnessVenue::TYPE_CLINIC,
-                'description' => $notes.' Walk-ins welcome in '.$area.'.',
+                'type' => $trade['venue'],
+                'description' => $trade['notes'].' Walk-ins welcome in '.$area.'.',
                 'address' => $area.', Yangon',
                 'city' => 'Yangon',
                 'area' => $area,
@@ -795,12 +815,12 @@ class CitizenFactory
         );
 
         WellnessService::query()->updateOrCreate(
-            ['wellness_venue_id' => $venue->id, 'name' => $service],
+            ['wellness_venue_id' => $venue->id, 'name' => $trade['service']],
             [
-                'type' => $prefix === 'clinic' ? 'consultation' : 'nursing',
-                'description' => $notes,
-                'duration_minutes' => $minutes,
-                'price' => $rng->between('service-price', $minFee, $maxFee),
+                'type' => $trade['type'],
+                'description' => $trade['notes'],
+                'duration_minutes' => $trade['minutes'],
+                'price' => $rng->between('service-price', $trade['min'], $trade['max']),
                 'capacity' => 6,
                 'is_active' => true,
                 'position' => 1,
@@ -885,7 +905,13 @@ class CitizenFactory
             static fn (array $role): bool => $role['account_type'] !== 'business',
         ));
 
-        return $workers[($slot - 1) % max(1, count($workers))];
+        // The trade is picked from the worker slots counted among themselves, not
+        // from the raw slot number: every sixth slot belongs to an employer, so a
+        // bare `$slot - 1` would land two citizens on one trade and leave another
+        // trade — a painter, say — with nobody in town who does it.
+        $workerSlot = $slot - intdiv($slot, 6) - 1;
+
+        return $workers[$workerSlot % max(1, count($workers))];
     }
 
     /**

@@ -2,11 +2,14 @@
 
 namespace App\Modules\Authorization\Models;
 
+use App\Modules\Shared\Models\Concerns\KeepsPlatformConnection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Permission extends Model
 {
+    use KeepsPlatformConnection;
+
     protected $table = 'suite_permissions';
 
     protected $fillable = [

@@ -221,6 +221,33 @@ class PaymentTest extends TestCase
             ->assertJsonPath('data.0.amount', 5000);
     }
 
+    public function test_admin_payment_detail_shows_the_wallet_account_it_touched(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $method = $this->postJson('/api/payment-methods', $this->cardPayload())->json();
+        $payment = Payment::query()->findOrFail(
+            $this->postJson('/api/wallet/topups', [
+                'amount' => 5000,
+                'payment_method_id' => $method['id'],
+            ])->json('payment.id')
+        );
+
+        $wallet = app(WalletService::class)->wallet($user);
+
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get(route('admin.payments.show', $payment))
+            ->assertOk()
+            ->assertSee('Wallet account')
+            ->assertSee('Open wallet ledger')
+            ->assertSee(trim(chunk_split($wallet->account_number, 4, ' ')), false)
+            ->assertSee('Wallet ledger entries')
+            ->assertSee('Payment gateway clearing')
+            ->assertSee('+5,000', false);
+    }
+
     private function actingAsSanctum(User $user): static
     {
         Sanctum::actingAs($user);

@@ -66,6 +66,7 @@ tags:
   - name: Rewards
   - name: Donations
   - name: Lost and found
+  - name: Legal
   - name: Mingalarpar
   - name: Learning
   - name: Mindfulness
@@ -81,7 +82,9 @@ tags:
   - name: Tickets
   - name: Awards
   - name: Live
+  - name: Games
   - name: Shorts
+  - name: GrabIT
   - name: Dining
   - name: Cinema
   - name: Tours
@@ -2035,6 +2038,141 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '422': { $ref: '#/components/responses/Unprocessable' }
 
+  /mini-apps/releases:
+    get:
+      operationId: getMiniAppReleases
+      tags: [MiniApps]
+      summary: The downloadable shelf for this member's device
+      description: >
+        Every bundle this member may receive in one response, so a launch costs
+        one request instead of one per tile. The caller sends what it already
+        holds in `installed` and gets a per-app `state` back. Nothing here is
+        publicly cacheable: rollout bucket, host build and entitlement all narrow
+        the answer. The artifact link is not part of this response; it is signed
+        on demand by the download endpoint.
+      parameters:
+        - name: channel
+          in: query
+          required: false
+          schema: { type: string, enum: [stable, beta] }
+        - name: host
+          in: query
+          required: false
+          schema: { type: string, example: '1.9.0' }
+        - name: installed
+          in: query
+          required: false
+          description: Comma-separated `slug@version` pairs the device already holds.
+          schema: { type: string, maxLength: 4000, example: 'shop@1.4.0,taxi@0.9.2' }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /mini-apps/{app}/release:
+    get:
+      operationId: getMiniAppRelease
+      tags: [MiniApps]
+      summary: One released bundle with its manifest and release notes
+      description: >
+        Returns the release this member's device is eligible for, including the
+        manifest and the publisher's notes. A slug with no eligible release
+        answers 404 rather than an empty body.
+      parameters:
+        - name: app
+          in: path
+          required: true
+          schema: { type: string, example: shop }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /mini-apps/{app}/ui:
+    get:
+      operationId: getMiniAppUiSpec
+      tags: [MiniApps]
+      summary: A server-driven page spec for one screen
+      description: >
+        Only server-driven (SDUI) bundles answer here; a native or web bundle is
+        refused with 409 because its files reference each other and must arrive
+        whole. `link` selects a screen declared in the published manifest, never
+        an arbitrary archive entry: a value the manifest does not name is a 404
+        rather than a path into the bundle.
+      parameters:
+        - name: app
+          in: path
+          required: true
+          schema: { type: string, example: shop }
+        - name: link
+          in: query
+          required: false
+          description: Manifest link key; omitted means the manifest's entry screen.
+          schema: { type: string, example: home }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /mini-apps/{app}/release/download:
+    post:
+      operationId: postMiniAppReleaseDownload
+      tags: [MiniApps]
+      summary: Sign a short-lived download link for a bundle
+      description: >
+        Bytes are never served from a stable path. A phone asks for one signed
+        link at the moment it means to install, which is also the only moment the
+        entitlement floor is re-read instead of trusting a catalog answer cached
+        minutes earlier. `download_url` expires after `link_ttl` seconds.
+      parameters:
+        - name: app
+          in: path
+          required: true
+          schema: { type: string, example: shop }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /mini-apps/{app}/installs:
+    post:
+      operationId: postMiniAppInstallReport
+      tags: [MiniApps]
+      summary: Report the outcome of installing or updating a bundle
+      description: >
+        One row per member and slug, rewritten on every report, so a rollout is
+        observable without a per-device log. A failed install carries the error
+        text; a successful one carries bytes and duration. An unregistered slug
+        is a 404.
+      parameters:
+        - name: app
+          in: path
+          required: true
+          schema: { type: string, example: shop }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version, status]
+              properties:
+                version: { type: string, maxLength: 32 }
+                status: { type: string, enum: [installed, updated, failed, removed] }
+                platform: { type: string, maxLength: 20 }
+                host: { type: string, maxLength: 20 }
+                device: { type: string, maxLength: 120 }
+                bytes: { type: integer, minimum: 0 }
+                duration_ms: { type: integer, minimum: 0, maximum: 3600000 }
+                error: { type: string, maxLength: 500 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
   /mini-apps/{app}/launch:
     post:
       operationId: postMiniAppLaunch
@@ -2485,6 +2623,55 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Ok' }
 
+  /prices/scan:
+    post:
+      operationId: postMarketPriceScan
+      tags: [Prices]
+      summary: Scan an item photo, barcode or name for its catalogue prices
+      description: |
+        One picture, one printed code or one search term in, priced cards out.
+        Send `barcode`, `image` (JPG, PNG or WebP) or `q`; `barcode` wins, then
+        `image`, then `q`. The upload is read inside the request and thrown
+        away — nothing is stored, so there is no scan gallery and no member
+        photo kept.
+
+        `barcode` is matched against the item master's own barcode column after
+        normalising to 14-digit GTIN, so an UPC-A and its EAN-13 twin resolve to
+        one row. A code with a failing check digit, or one the catalogue does
+        not carry, is not an error: it returns `results: []` with a `reason` and
+        the `suggestions`, and never a guessed price.
+
+        `engine` says how the answer was reached: `barcode` for a code, `vision`
+        when the picture was read, `text` for a typed name, `unavailable` when
+        no AI provider can read photos. `unavailable` always carries a `reason`,
+        and the caller falls back to typing the name. `where_to_buy` is filled on
+        the top card only, and `suggestions` only when nothing matched.
+
+        `prefer: barcode` asks the photo to be read for its printed code first,
+        for a browser that cannot decode bars itself. The digits are normalised
+        and check-digit verified exactly as a scanned `barcode` is, so a misread
+        is refused rather than priced as the neighbouring product; when no code
+        agrees, the same photo is priced by what it shows and `note` says so.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image: { type: string, format: binary }
+                q: { type: string, maxLength: 80, example: ကြက်သွန် }
+                barcode: { type: string, maxLength: 64, example: "00614141000012", description: 'EAN-8, UPC-A, EAN-13 or GTIN-14, with or without spaces and dashes' }
+                prefer: { type: string, enum: [barcode], description: 'With image: read the printed code off the photo before naming the item' }
+                region: { type: string, description: A region key from /prices/meta }
+                latitude: { type: number, format: float, minimum: -90, maximum: 90 }
+                longitude: { type: number, format: float, minimum: -180, maximum: 180 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
   /prices/alerts:
     get:
       operationId: getMarketPriceAlerts
@@ -2534,6 +2721,323 @@ paths:
         '201': { $ref: '#/components/responses/Created' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /books/home:
+    get:
+      operationId: getBooksHome
+      tags: [Books]
+      summary: The shelved Books front page
+      description: |
+        The reading home in one read: library stats, the ebook categories that
+        actually hold visible titles, every filled shelf with its first items,
+        the caller's continue-reading strip and the books they viewed recently.
+        A signed-in reader sees their own progress; the shelves and categories
+        are the same catalogue the Shop shows.
+      responses:
+        '200':
+          description: Home rails and counters.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [stats, categories, shelves, continue_reading, recently_viewed, currency]
+                properties:
+                  stats: { type: object }
+                  categories: { type: array, items: { type: object } }
+                  shelves: { type: array, items: { type: object } }
+                  continue_reading: { type: array, items: { type: object } }
+                  recently_viewed: { type: array, items: { type: object } }
+                  currency: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /books/shelves/{shelf}:
+    get:
+      operationId: getBooksShelvesShelf
+      tags: [Books]
+      summary: One shelf, paged
+      description: |
+        The books on one curated shelf, newest first, `limit` (max 50) per page.
+        `has_more` says whether another page exists without returning a total.
+      parameters:
+        - { name: shelf, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9-]+$' } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Shelf metadata and its page of books.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [shelf, data, has_more, page]
+                properties:
+                  shelf: { type: object }
+                  data: { type: array, items: { type: object } }
+                  has_more: { type: boolean }
+                  page: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /books/authors:
+    get:
+      operationId: getBooksAuthors
+      tags: [Books]
+      summary: Browse the authors on the shelf
+      description: |
+        Authors with at least one visible ebook, most recent title first. `q`
+        filters the name case-insensitively; `has_more` compares the window with
+        the catalogue-wide author count.
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 30 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200':
+          description: Author rows.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, has_more, total]
+                properties:
+                  data: { type: array, items: { type: object } }
+                  has_more: { type: boolean }
+                  total: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /books/authors/{author}:
+    get:
+      operationId: getBooksAuthorsAuthor
+      tags: [Books]
+      summary: One author and every book of theirs
+      description: |
+        The author is named by URL-encoded display name (the `slug` the author
+        rows carry), because a name may contain spaces and punctuation. An
+        author nobody sells answers 404.
+      parameters:
+        - { name: author, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The author and their books.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [author, data]
+                properties:
+                  author: { type: object }
+                  data: { type: array, items: { type: object } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /books/recent:
+    get:
+      operationId: getBooksRecent
+      tags: [Books]
+      summary: Books I looked at recently
+      description: |
+        The "recently viewed" strip, newest first, capped at 20. Viewing a book
+        detail page is what records a row, so this is a read of the caller's own
+        trail and never of anyone else's.
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 20, default: 12 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    delete:
+      operationId: deleteBooksRecent
+      tags: [Books]
+      summary: Clear my recently viewed books
+      description: |
+        Forgets the caller's own trail. The books themselves and any other
+        reader's trail are untouched.
+      responses:
+        '200':
+          description: Clear confirmation.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cleared]
+                properties:
+                  cleared: { type: integer, description: How many trail rows were removed. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /books/progress:
+    get:
+      operationId: getBooksProgress
+      tags: [Books]
+      summary: Every bookmark I have saved, in one read
+      description: |
+        My library lists the whole shelf at once, so it asks for the page each title
+        was left on in a single call rather than one per row. Finished books stay in
+        the list with `completed` true so the shelf can label them.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /books/{product}:
+    get:
+      operationId: getBooksProduct
+      tags: [Books]
+      summary: One book with everything a reader needs before opening it
+      description: |
+        The book page: the product, reading metadata (format, pages, language,
+        author, whether it is free), the caller's access to the file, the saved
+        bookmark, a signed sample URL when a preview exists, the shelves it sits
+        on, more by the author and related titles. Opening this page records the
+        view in the caller's recently-viewed strip. A non-ebook or an invisible
+        title answers 404.
+      parameters:
+        - { name: product, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Book detail.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [product, book, access, progress, sample_url, shelves, more_from_author, related]
+                properties:
+                  product: { type: object }
+                  book: { type: object }
+                  access: { type: object }
+                  progress: { type: object }
+                  sample_url: { type: string, nullable: true }
+                  shelves: { type: array, items: { type: object } }
+                  more_from_author: { type: array, items: { type: object } }
+                  related: { type: array, items: { type: object } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /books/{product}/claim:
+    post:
+      operationId: postBooksProductClaim
+      tags: [Books]
+      summary: Claim a free book
+      description: |
+        Grants the caller access to a free title without buying it and returns
+        the fresh access record. A paid title is refused with 422 rather than
+        silently charging the wallet. Send an `Idempotency-Key`: the route is
+        deduped, so a retried claim never writes twice.
+      parameters:
+        - { name: product, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Idempotency-Key: { type: string, description: 'Header, 8-128 characters.' }
+      responses:
+        '200':
+          description: Access granted.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [granted, access]
+                properties:
+                  granted: { type: boolean, enum: [true] }
+                  access: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /books/{product}/sample:
+    get:
+      operationId: getBooksProductSample
+      tags: [Books]
+      summary: A signed link to the book's preview
+      description: |
+        A time-limited URL to the stored preview (the TTL is the digital-file
+        setting), with its size when known. A book without a preview answers
+        404. Budgeted like a read of a digital file, not a page view.
+      parameters:
+        - { name: product, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Preview link.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, size, expires_at]
+                properties:
+                  url: { type: string }
+                  size: { type: integer, nullable: true }
+                  expires_at: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /books/{product}/progress:
+    get:
+      operationId: getBooksProductProgress
+      tags: [Books]
+      summary: Where I stopped in this book
+      description: |
+        The caller's own bookmark for the title, or an empty progress when they
+        have never opened it.
+      parameters:
+        - { name: product, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The saved bookmark.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [progress]
+                properties:
+                  progress: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    put:
+      operationId: putBooksProductProgress
+      tags: [Books]
+      summary: Save my place in this book
+      description: |
+        Writes the page the reader is on, with the total page count when the
+        reader's copy knows it, and answers with the stored bookmark. Budgeted
+        like a page-turn rather than a page view.
+      parameters:
+        - { name: product, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [page]
+              properties:
+                page: { type: integer, minimum: 1, maximum: 100000 }
+                page_count: { type: integer, minimum: 1, maximum: 100000, nullable: true }
+      responses:
+        '200':
+          description: The saved bookmark.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [progress]
+                properties:
+                  progress: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
 
   /books/submissions/publishers:
     get:
@@ -3699,6 +4203,146 @@ paths:
         '200': { $ref: '#/components/responses/Ok' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  /legal/meta:
+    get:
+      operationId: getLegalMeta
+      tags: [Legal]
+      summary: Get legal practice configuration
+      description: Returns the matter kinds, the retainer range and the escrow wording the clients render.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /legal/mine:
+    get:
+      operationId: getLegalMine
+      tags: [Legal]
+      summary: List the caller's matters
+      description: Matter files are private — this returns only matters where the caller is the lawyer or the client.
+      parameters:
+        - { name: role, in: query, schema: { type: string, enum: [all, lawyer, client], default: all } }
+        - { name: status, in: query, schema: { type: string, enum: [open, hearing, settled, judged, withdrawn, closed, active] } }
+        - { name: kind, in: query, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string, maxLength: 80 } }
+        - { name: before_id, in: query, schema: { type: integer, minimum: 1 } }
+        - $ref: '#/components/parameters/Limit100'
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /legal/matters:
+    post:
+      operationId: postLegalMatters
+      tags: [Legal]
+      summary: Open a matter with an approved lawyer
+      description: |
+        The lawyer must hold an approved HireMe profile under the `lawyer` profession.
+        A retainer above zero is escrowed from the client's wallet as the matter opens;
+        0 records a pro bono matter and moves no money.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lawyer_id, kind, title]
+              properties:
+                lawyer_id: { type: integer, minimum: 1 }
+                kind: { type: string, enum: [civil, criminal, family, land, contract, labour, company, licence, notary, advice] }
+                title: { type: string, maxLength: 160 }
+                summary: { type: string, maxLength: 4000 }
+                forum: { type: string, maxLength: 160 }
+                fee: { type: integer, minimum: 0, description: 'Retainer held in escrow; range comes from /legal/meta' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /legal/matters/{matter}:
+    get:
+      operationId: getLegalMatter
+      tags: [Legal]
+      summary: Show a matter file with its diary
+      parameters:
+        - { name: matter, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /legal/matters/{matter}/updates:
+    post:
+      operationId: postLegalMatterUpdates
+      tags: [Legal]
+      summary: Log a note, filing or hearing on the matter
+      description: Either side may add a note; only the lawyer may record a filing or set a hearing.
+      parameters:
+        - { name: matter, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, body]
+              properties:
+                kind: { type: string, enum: [note, filing, hearing] }
+                body: { type: string, maxLength: 4000 }
+                court: { type: string, maxLength: 160 }
+                court_case_number: { type: string, maxLength: 80 }
+                hearing_at: { type: string, format: date-time }
+                appearance: { type: string, enum: [in_person, written] }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /legal/matters/{matter}/close:
+    post:
+      operationId: postLegalMatterClose
+      tags: [Legal]
+      summary: Close a matter and release the retainer
+      description: Only the lawyer can close. A held retainer is paid out and an outcome entry is added to the diary.
+      parameters:
+        - { name: matter, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status, outcome]
+              properties:
+                status: { type: string, enum: [settled, judged, closed] }
+                outcome: { type: string, maxLength: 4000 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /legal/matters/{matter}/withdraw:
+    post:
+      operationId: postLegalMatterWithdraw
+      tags: [Legal]
+      summary: Withdraw a matter and return the retainer
+      description: Only the client can withdraw. Any held retainer goes back to the client's wallet.
+      parameters:
+        - { name: matter, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 4000 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   /lost-found:
     get:
@@ -5927,11 +6571,16 @@ paths:
     get:
       operationId: getDiscover
       tags: [Discovery]
-      summary: Search jobs, crews, professionals, businesses, products, listings, courses, events, stays, tours, wellness and artists
+      summary: Search jobs, crews, professionals, businesses, products, listings, prices, courses, words, events, stays, tours, bus lines, wellness and artists
+      description: >
+        One search across the economy. `group=reference` narrows to the
+        reference shelf — market price entries with their published quote, YBS
+        bus lines, and dictionary words — alongside the work, business,
+        learning, places and creator groups returned in `meta.catalog`.
       parameters:
         - { name: q, in: query, schema: { type: string, maxLength: 80 } }
         - { name: types, in: query, schema: { type: string, maxLength: 200 } }
-        - { name: group, in: query, schema: { type: string, enum: [work, business, learn, places, creator] } }
+        - { name: group, in: query, schema: { type: string, enum: [work, business, learn, places, reference, creator] } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 10 } }
       responses:
         '200': { $ref: '#/components/responses/Ok' }
@@ -10280,6 +10929,358 @@ paths:
                 properties:
                   data: { type: object }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /gigs:
+    get:
+      operationId: getGigs
+      tags: [Jobs]
+      summary: The day-work board
+      description: |
+        Live gigs whose duty date has not passed, soonest first, each with the
+        wage held per person, the slots still open and whether the caller may ask
+        for one. `q` matches the title, area or description; `category` narrows to
+        one kind of work. A job still waiting for review, and one whose day has
+        gone by, are not listed.
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: category, in: query, schema: { type: string, enum: [load_carry, cleaning, shop_help, farm, event, delivery, repair, other] } }
+      responses:
+        '200':
+          description: Gig cards.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, title, category, wage_amount, currency, slots, filled_slots, status, can_apply]
+                      properties:
+                        id: { type: integer }
+                        title: { type: string }
+                        category: { type: string }
+                        area: { type: string, nullable: true }
+                        wage_amount: { type: integer, description: "What one worker is paid, in the smallest unit." }
+                        currency: { type: string }
+                        wage_unit: { type: string, enum: [job, hour, day] }
+                        duration_hours: { type: integer, nullable: true }
+                        duty_on: { type: string, format: date }
+                        starts_at: { type: string, nullable: true, description: 'Start time as `HH:MM`.' }
+                        slots: { type: integer }
+                        filled_slots: { type: integer }
+                        status: { type: string, enum: [pending, open, working, closed, cancelled, expired] }
+                        can_apply: { type: boolean }
+                        my_application: { type: string, nullable: true, description: "The caller's own application status, if they asked." }
+                        poster: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    post:
+      operationId: postGigs
+      tags: [Jobs]
+      summary: Put a day's work on the board
+      description: |
+        Takes `wage_amount x slots` out of the poster's wallet into the gig
+        clearing account before the row exists, so every advertised wage is
+        provably paid for. A poster who cannot cover the whole bill is refused and
+        nothing is written. The wage has to sit between the configured minimum and
+        maximum, `slots` between 1 and the per-gig cap, and `duty_on` inside the
+        booking window. When the board needs review the gig comes back `pending`
+        with the money already held. Idempotent: send an `Idempotency-Key`.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, category, wage_amount, duty_on]
+              properties:
+                title: { type: string, maxLength: 160 }
+                description: { type: string, nullable: true, maxLength: 2000 }
+                category: { type: string, enum: [load_carry, cleaning, shop_help, farm, event, delivery, repair, other] }
+                area: { type: string, nullable: true, maxLength: 160 }
+                latitude: { type: number, nullable: true, minimum: -90, maximum: 90 }
+                longitude: { type: number, nullable: true, minimum: -180, maximum: 180 }
+                wage_amount: { type: integer, minimum: 1, description: "Per person, in the smallest unit." }
+                wage_unit: { type: string, enum: [job, hour, day], default: job }
+                duration_hours: { type: integer, nullable: true, minimum: 1, maximum: 24 }
+                slots: { type: integer, minimum: 1, default: 1, description: "How many workers the hold covers." }
+                duty_on: { type: string, format: date }
+                starts_at: { type: string, nullable: true, description: 'Start time as `HH:MM`.' }
+      responses:
+        '201':
+          description: The posted gig with what it holds.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /gigs/mine:
+    get:
+      operationId: getGigsMine
+      tags: [Jobs]
+      summary: My jobs and my days of work
+      description: |
+        Three views in one call: `posted` — gigs the caller funded, each with the
+        money still held, released and refunded and how many requests or payouts
+        wait on them; `taken` — the slots they asked for or worked, newest first;
+        `earned` — what the board has paid them and what is still owed. `as=taken`
+        only fills `taken`; `status` filters by gig or application status.
+      parameters:
+        - { name: as, in: query, schema: { type: string, enum: [posted, taken], default: posted } }
+        - { name: status, in: query, schema: { type: string, enum: [pending, open, working, closed, cancelled, expired] } }
+      responses:
+        '200':
+          description: My board activity.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [posted, taken, earned]
+                    properties:
+                      posted: { type: array, items: { type: object } }
+                      taken: { type: array, items: { type: object } }
+                      earned:
+                        type: object
+                        required: [currency, earned_total, earned_month, awaiting_release, awaiting_count, paid_count]
+                        properties:
+                          currency: { type: string }
+                          earned_total: { type: integer }
+                          earned_month: { type: integer }
+                          awaiting_release: { type: integer, description: "Accepted or finished wages the poster has not paid yet." }
+                          awaiting_count: { type: integer }
+                          paid_count: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /gigs/{gig}:
+    get:
+      operationId: getGigsGig
+      tags: [Jobs]
+      summary: One gig, with its hold and its requests
+      description: |
+        The card plus the description, coordinates, the caller's own application
+        and — for the poster or an admin — every request with its worker, frozen
+        payout and which actions are open on it. A gig nobody has published yet
+        answers 404 to anyone but its poster.
+      parameters:
+        - { name: gig, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Gig detail.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /gigs/{gig}/apply:
+    post:
+      operationId: postGigsGigApply
+      tags: [Jobs]
+      summary: Ask for a slot
+      description: |
+        Records the caller against an open gig that still has a slot. The poster's
+        money is already held, so applying can never promise a wage that is not
+        there. A member cannot apply to their own job or twice to the same one.
+        Idempotent: send an `Idempotency-Key`.
+      parameters:
+        - { name: gig, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message: { type: string, nullable: true, maxLength: 500 }
+      responses:
+        '201':
+          description: The submitted application.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /gigs/{gig}/cancel:
+    post:
+      operationId: postGigsGigCancel
+      tags: [Jobs]
+      summary: Take my job off the board
+      description: |
+        Pays anyone already marked done, returns whatever the poster never spent
+        to their wallet and closes the gig. Requests nobody answered are declined.
+        Only the poster or an admin may do this, and only while the job is pending,
+        open or working. Idempotent: send an `Idempotency-Key`.
+      parameters:
+        - { name: gig, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, nullable: true, maxLength: 280 }
+      responses:
+        '200':
+          description: The closed gig with its settled hold.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { type: object }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /gig-applications/{application}/withdraw:
+    post:
+      operationId: postGigApplicationsApplicationWithdraw
+      tags: [Jobs]
+      summary: Pull my request back
+      description: |
+        Withdraws the caller's own request while the poster has not answered it.
+        Another member's request answers 403.
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /gig-applications/{application}/accept:
+    post:
+      operationId: postGigApplicationsApplicationAccept
+      tags: [Jobs]
+      summary: Give a worker the slot
+      description: |
+        Freezes the gig's wage onto the application as the payout, fills one slot
+        and moves the gig to `working` once the last slot goes. Only the poster,
+        and only while a slot is still open; answering the same request twice is
+        refused rather than silently ignored.
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /gig-applications/{application}/decline:
+    post:
+      operationId: postGigApplicationsApplicationDecline
+      tags: [Jobs]
+      summary: Turn a request down
+      description: |
+        Declines an unanswered request and tells the worker, leaving the slot open
+        for somebody else. The held wage is untouched.
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /gig-applications/{application}/done:
+    post:
+      operationId: postGigApplicationsApplicationDone
+      tags: [Jobs]
+      summary: Say the work is finished
+      description: |
+        The worker marks their accepted slot done and notifies the poster. This
+        starts the grace period after which the wage pays itself, so a poster who
+        goes quiet cannot hold the money back.
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /gig-applications/{application}/release:
+    post:
+      operationId: postGigApplicationsApplicationRelease
+      tags: [Jobs]
+      summary: Pay a finished slot
+      description: |
+        Moves the frozen payout from the gig clearing account into the worker's
+        wallet and adds it to the gig's released total. The amount is never taken
+        from the caller, and a hold that cannot cover it stops the payment. Paying
+        the same application twice pays once.
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /gig-applications/{application}/rate:
+    post:
+      operationId: postGigApplicationsApplicationRate
+      tags: [Jobs]
+      summary: Rate the work that was paid
+      description: |
+        One 1-5 star rating with an optional note, by the poster, once the wage has
+        actually been released. It moves no money and cannot be changed afterwards.
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                note: { type: string, nullable: true, maxLength: 280 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Unprocessable' }
         '429': { $ref: '#/components/responses/Throttled' }
@@ -14998,6 +15999,52 @@ paths:
       responses:
         '204': { $ref: '#/components/responses/NoContent' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /web-push/subscriptions:
+    post:
+      operationId: postWebPushSubscription
+      tags: [Notifications]
+      summary: Register a browser push subscription
+      description: >
+        A subscription follows the browser, not the login: the same endpoint
+        registered again from another account is moved to that account instead
+        of being rejected or duplicated. The endpoint must be an https URL and
+        both browser keys are validated as base64url values.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [endpoint, p256, auth]
+              properties:
+                endpoint: { type: string, maxLength: 512, example: 'https://fcm.googleapis.com/fcm/send/abc123' }
+                p256: { type: string, maxLength: 120, description: The browser's base64url P-256 public key. }
+                auth: { type: string, maxLength: 120, description: The browser's base64url auth secret. }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    delete:
+      operationId: deleteWebPushSubscription
+      tags: [Notifications]
+      summary: Remove the member's subscription for a browser endpoint
+      description: >
+        Only the caller's own rows are touched: an endpoint registered by
+        another member answers with `deleted: 0` rather than removing it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [endpoint]
+              properties:
+                endpoint: { type: string, maxLength: 512 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   /trip-alerts:
     get:
@@ -21070,6 +22117,298 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: 'Award voting is switched off, or that ceremony is not one a fan may open.' }
 
+  /awards/applications/meta:
+    get:
+      operationId: getAwardsApplicationsMeta
+      tags: [Awards]
+      summary: Everything the entry form needs before a member types
+      description: >-
+        Which categories are open and published, what each one asks for, the verticals and entry
+        types it accepts, the eligibility rules that can block an entry, and where the member
+        stands against their ceilings. One read so the form never renders a spinner where its
+        rules should be.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Award applications are switched off for this installation. }
+
+  /awards/applications/mine:
+    get:
+      operationId: getAwardsApplicationsMine
+      tags: [Awards]
+      summary: My filings, with the counts that decide whether to file again
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { type: string }
+        - name: vertical
+          in: query
+          required: false
+          schema: { type: string, maxLength: 40 }
+        - name: per_page
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 15 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Award applications are switched off for this installation. }
+
+  /awards/applications:
+    post:
+      operationId: postAwardsApplication
+      tags: [Awards]
+      summary: File an entry in an open category, with its evidence
+      description: >-
+        The category's own field schema is applied on top of the common rules, so a form that
+        declares a required date is refused before the service sees it and the message names the
+        field the member skipped. Evidence travels as multipart keys beginning with `evidence`,
+        either `evidence[slot]` or `evidence_<slot>`, matching the slots the category declares.
+      parameters:
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, maxLength: 100 } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [award_category_id]
+              properties:
+                award_category_id: { type: integer, minimum: 1 }
+                entry_type: { type: string }
+                subject_user_id: { type: integer, minimum: 1 }
+                vendor_id: { type: integer, minimum: 1 }
+                name: { type: string, maxLength: 160 }
+                name_myanmar: { type: string, maxLength: 160 }
+                work_title: { type: string, maxLength: 200 }
+                work_url: { type: string, maxLength: 500 }
+                representative_name: { type: string, maxLength: 160 }
+                city: { type: string, maxLength: 120 }
+                bio: { type: string, maxLength: 4000 }
+                consent: { type: boolean }
+                payload:
+                  type: object
+                  description: The category's free-form answers, keyed by its field schema.
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Award applications are switched off for this installation. }
+        '422': { description: 'A rule the category declared is unmet, the category is closed, or the quota is spent.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /awards/applications/{application}:
+    get:
+      operationId: getAwardsApplication
+      tags: [Awards]
+      summary: One filing in full — stage, evidence, timeline and outcome
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'No such filing, or it is not one this member may read.' }
+    patch:
+      operationId: patchAwardsApplication
+      tags: [Awards]
+      summary: Answer a request for changes with a new revision
+      description: >-
+        A revision, not an edit: the filing the member first sent stays readable underneath the
+        one they send back, so both sides can see what was asked and what was given.
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, maxLength: 100 } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                award_category_id: { type: integer, minimum: 1 }
+                name: { type: string, maxLength: 160 }
+                name_myanmar: { type: string, maxLength: 160 }
+                work_title: { type: string, maxLength: 200 }
+                work_url: { type: string, maxLength: 500 }
+                representative_name: { type: string, maxLength: 160 }
+                city: { type: string, maxLength: 120 }
+                bio: { type: string, maxLength: 4000 }
+                payload: { type: object }
+                consent: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'No such filing, or it is no longer the member’s to change.' }
+        '422': { description: A field the category requires is missing or invalid. }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /awards/applications/{application}/timeline:
+    get:
+      operationId: getAwardsApplicationTimeline
+      tags: [Awards]
+      summary: What has happened to a filing, step by step
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'No such filing, or it is not one this member may read.' }
+
+  /awards/applications/{application}/withdraw:
+    post:
+      operationId: postAwardsApplicationWithdraw
+      tags: [Awards]
+      summary: Withdraw a filing that has not been decided
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, maxLength: 100 } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, maxLength: 500 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'No such filing, or it is not one this member owns.' }
+        '422': { description: 'The filing is already decided and cannot be withdrawn.' }
+
+  /awards/applications/{application}/documents:
+    post:
+      operationId: postAwardsApplicationDocument
+      tags: [Awards]
+      summary: Attach a file or a link to a filing that is still editable
+      description: >-
+        Send either a `file` upload or a `url`, not both. A file is answered with the evidence
+        route as its URL because the disk is private and that route is the only door.
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, maxLength: 100 } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+                url: { type: string, maxLength: 500 }
+                field: { type: string, maxLength: 60 }
+                caption: { type: string, maxLength: 300 }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'No such filing, or it is not one this member may change.' }
+        '422': { description: 'Neither a file nor a URL was sent, or the upload is too large.' }
+
+  /awards/applications/{application}/documents/{document}:
+    delete:
+      operationId: deleteAwardsApplicationDocument
+      tags: [Awards]
+      summary: Remove one attachment from a filing that is still editable
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: document, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'No such filing or attachment, or they are not the member’s to change.' }
+
+  /awards/applications/{application}/support:
+    post:
+      operationId: postAwardsApplicationSupport
+      tags: [Awards]
+      summary: Second somebody else's entry
+      description: >-
+        One row per member per entry behind a unique index, so a retried click answers with the
+        same count and `meta.created` says whether this call added the row.
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: Idempotency-Key, in: header, required: false, schema: { type: string, maxLength: 100 } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'No such entry, or it is not open to support.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    delete:
+      operationId: deleteAwardsApplicationSupport
+      tags: [Awards]
+      summary: Take back a seconding
+      parameters:
+        - { name: application, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'No such entry, or this member had not supported it.' }
+
+  /awards/applications/evidence/{document}:
+    get:
+      operationId: getAwardsApplicationEvidence
+      tags: [Awards]
+      summary: Stream one attachment to the member who owns it or a reviewer
+      description: >-
+        Evidence has no public path: the disk is private and this authorised route is the only
+        door. Supporting an entry makes a member a reader of its progress, not of its paperwork.
+      parameters:
+        - { name: document, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { description: 'The file itself, streamed inline.' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'No such attachment, or the caller is not entitled to it.' }
+
+  /awards/my/recognitions:
+    get:
+      operationId: getAwardsMyRecognitions
+      tags: [Awards]
+      summary: Certificates, badges and points a member has been given
+      description: >-
+        Includes recognitions still waiting on a processing run, so a stuck award is visible
+        rather than absent. The verification code travels with each row.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /awards/certificates/{code}:
+    get:
+      operationId: getAwardsCertificate
+      tags: [Awards]
+      summary: Check a certificate code — public
+      description: >-
+        A revoked certificate answers `valid: false` with its detail rather than a 404, so a
+        reader learns the truth instead of concluding the code was never issued. Never cached:
+        a revoked code must not keep passing for the life of a page cache.
+      security: []
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9\-]+$' } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { description: 'Award applications are switched off, or no such code was issued.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
   /awards/vote:
     post:
       operationId: postAwardsVote
@@ -21304,6 +22643,150 @@ paths:
         '404': { description: 'Unknown or unpublished fixture, or the Live hub is switched off.' }
         '422': { $ref: '#/components/responses/Unprocessable' }
         '429': { $ref: '#/components/responses/Throttled' }
+
+  /games:
+    get:
+      operationId: getGamesShelf
+      tags: [Games]
+      summary: The games shelf — what is playable, what is worth a score, and what a member is playing
+      description: >-
+        A catalogue of games is advertising copy its maker wrote, so this reads without a token.
+        It is never response-cached all the same, because a member's shelf also carries what she
+        last opened and which of her claims still wait at the review desk. A game row carries the
+        maker's name, the platforms and the scoreboard definition, and never a playback address:
+        the address only comes back from `/games/{game}/play`, on the click that opens the door.
+        Rows of kind `physical` have no address at all — chinlone is played on a lawn — so their
+        pages carry rules instead of a button.
+      security: []
+      parameters:
+        - name: genre
+          in: query
+          schema: { type: string, enum: [all, arcade, board, casual, driving, mmorpg, puzzle, racing, simulation, sports, strategy, traditional, trivia], default: all }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 40, default: 20 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { description: The Games hub is switched off for this installation. }
+
+  /games/{game}:
+    get:
+      operationId: getGame
+      tags: [Games]
+      summary: "One game's page — the maker's credit, the rules, the board and the member's own record"
+      description: >-
+        The `game` segment is the slug. Signed-in or not, the page answers with the attribution the
+        maker asked for and the scoreboard's own definitions (`score_metric`, `score_unit`,
+        `higher_is_better`); a bearer token adds the member's best verified number and her open
+        claims. There is no play address here either, and a row whose `kind` is `physical` reports
+        `claimable: false` because there is no session behind a claim on a real board.
+      security: []
+      parameters:
+        - { name: game, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9-]+$' } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { description: 'Unknown, archived or unpublished game, or the Games hub is switched off.' }
+
+  /games/{game}/leaderboard:
+    get:
+      operationId: getGameLeaderboard
+      tags: [Games]
+      summary: Verified best-per-member, ranked the way this game says is good
+      description: >-
+        Only verified claims reach a board, and only one number per member — the best, which is the
+        highest or the lowest depending on the game: a golf round is won by the smaller number. The
+        board is a read of the claims table, so a claim a human has not looked at cannot nudge anybody
+        down it. A bearer token adds `mine`, which is that member's own verified best and may be null.
+      security: []
+      parameters:
+        - { name: game, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9-]+$' } }
+        - name: metric
+          in: query
+          schema: { type: string, maxLength: 60 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { description: 'Unknown or unpublished game, or the Games hub is switched off.' }
+
+  /games/{game}/play:
+    post:
+      operationId: postGamePlay
+      tags: [Games]
+      summary: Open the maker's game — write the play row and get the address back
+      description: >-
+        This is the only door to the game itself. Atutu hosts nothing: the address handed back is the
+        maker's own page, or the Android package where the maker publishes one, and only https ever
+        leaves this call. The row it writes is the receipt a later score claim is checked against, so
+        an opening inside the session window is counted once per member and game, and an anonymous one
+        by a salted hash of the address, never by the address itself. `source` picks the store link for
+        a phone; a physical row answers with `url: null` and the rules note instead of a dead button.
+      security: []
+      parameters:
+        - { name: game, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9-]+$' } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source: { type: string, enum: [web, android, ios], default: web }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { description: 'Unknown or unpublished game, or the Games hub is switched off.' }
+        '422': { description: 'This row has no verified play address, so there is no door to open.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /games/{game}/scores:
+    post:
+      operationId: postGameScoreClaim
+      tags: [Games]
+      summary: Claim a score — a claim, not a result
+      description: >-
+        Atutu cannot see inside a game it does not host, so a number arrives as a claim and waits for
+        a person. It is filed only against a real play session inside the claim window, refused if the
+        game's own grace period has not passed since it was opened, and folded into the existing
+        pending claim when the same member files the same number twice. Nothing is paid here: ATT is
+        credited when a reviewer accepts the claim, and a member may file only a set number a day.
+        `evidence_url` is a screenshot link the reviewer can open.
+      parameters:
+        - { name: game, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9-]+$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value]
+              properties:
+                metric: { type: string, maxLength: 60 }
+                value: { type: number, minimum: 0, maximum: 10000000 }
+                display: { type: string, maxLength: 120 }
+                evidence_url: { type: string, format: uri, maxLength: 500, pattern: '^https://' }
+                note: { type: string, maxLength: 200 }
+      responses:
+        '202': { $ref: '#/components/responses/Accepted' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Unknown or unpublished game, or the Games hub is switched off.' }
+        '422': { description: 'No game here with that metric, no play session behind the claim, the grace period has not passed, or the daily claim allowance is used up.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /games/scores/mine:
+    get:
+      operationId: getMyGameScoreClaims
+      tags: [Games]
+      summary: This member's own recent claims across every game, with the daily allowance left
+      description: >-
+        The shelf shows what a human has not read yet, so nobody files the same number twice and
+        nobody wonders where a claim went. `quota` carries the day's limit, what has been used and
+        what is left; each row answers `pending`, `verified` or `rejected` with the reviewer's note
+        and the points the desk actually paid.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: The Games hub is switched off for this installation. }
 
   /shorts:
     get:
@@ -21696,6 +23179,404 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: Shorts are switched off for this installation. }
+
+  /grabit/meta:
+    get:
+      operationId: getGrabitMeta
+      tags: [GrabIT]
+      summary: What may be grabbed, what one grab costs, and what has been spent
+      description: >-
+        One round-trip for the whole app: which resolvers an operator left switched on, the file
+        kinds and extensions the engine accepts, the per-file and per-member ceilings, the member's
+        own preferences and the queue tally. Every number is already clamped against the platform's
+        cap, so a client that only offers what this returns can never send a wish the server will
+        refuse. `kinds` are labelled in Burmese with `?lang=my`.
+      parameters:
+        - { name: lang, in: query, schema: { type: string, enum: [en, my], default: en } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'GrabIT is switched off for this installation.' }
+
+  /grabit/search:
+    get:
+      operationId: searchGrabitVideos
+      tags: [GrabIT]
+      summary: Find a video by words instead of by paste
+      description: >-
+        YouTube's public results page is the only catalogue the engine reads, so this is a thin door
+        over it rather than a search index of Atutu's own. Results are never stored: a member who
+        wants one of them pastes it, and the ordinary link path takes over from there. When an
+        operator switches search off the endpoint still answers 200 with an empty list and
+        `meta.available` false, because the screen has to know the difference between "nothing
+        found" and "not offered here".
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 120 } }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 25, default: 10 }
+          description: Further cut by `grabit.sources.search_limit`.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'GrabIT is switched off for this installation.' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /grabit/prefs:
+    get:
+      operationId: getGrabitPrefs
+      tags: [GrabIT]
+      summary: The member's own download settings
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'GrabIT is switched off for this installation.' }
+
+    patch:
+      operationId: patchGrabitPrefs
+      tags: [GrabIT]
+      summary: Change how future grabs behave
+      description: >-
+        A partial update: a field left out keeps its value. Each number is clamped twice — by the
+        validator, so a client is told what it got wrong, and again against the operator's cap, so a
+        wish can never outvote a limit. `folderLabel` is a name for a folder Atutu cannot see (the
+        member's own browser saves into it), so it is carried back for the member's eyes only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                folder_label: { type: string, maxLength: 60 }
+                max_concurrent: { type: integer, minimum: 1, maximum: 6 }
+                slices: { type: integer, minimum: 1, maximum: 12, description: 'Never above `grabit.parallel.max_slices`.' }
+                default_quality: { type: string, enum: [best, '2160', '1440', '1080', '720', '480', '360', audio] }
+                default_audio_format: { type: string, enum: [m4a] }
+                default_audio_bitrate: { type: string, enum: ['128', '192', '256', '320'] }
+                notify_done: { type: boolean }
+                notify_failed: { type: boolean }
+                notify_queued: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'GrabIT is switched off for this installation.' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /grabit/links:
+    get:
+      operationId: listGrabitLinks
+      tags: [GrabIT]
+      summary: The member's own paste history
+      description: >-
+        Newest first, one row per address, with what the resolver learned about it. A link whose
+        page refused is still listed: the row carries the reason so the card can offer a retry,
+        which is a different thing from a member who never pasted it.
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 120 }, description: 'Matched against the title and the address.' }
+        - { name: host, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: status, in: query, schema: { type: string, enum: [resolving, ready, error, queued] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'GrabIT is switched off for this installation.' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+    post:
+      operationId: postGrabitLink
+      tags: [GrabIT]
+      summary: Paste a link and read the page behind it
+      description: >-
+        The one GrabIT call that is allowed to be slow: the engine opens the address, and the answer
+        is a card — title, kind, length, thumbnail, the sizes on offer, or the reason there are
+        none. The address is treated as hostile input: it must be http(s) with no credentials, and
+        its host has to resolve outside loopback, private, link-local and the cloud metadata ranges,
+        with every redirect hop re-checked, because a download service is an SSRF request by
+        construction. Pasting the same address twice returns the existing row with 200 rather than
+        re-reading the page.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: { type: string, maxLength: 1024 }
+                source:
+                  type: string
+                  enum: [manual, search, chat]
+                  default: manual
+                  description: Where the paste came from, so history can say.
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '200': { description: 'The address was already in the history; the stored card is returned.' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'GrabIT is switched off for this installation.' }
+        '422':
+          description: >-
+            Not a link Atutu will open. `error.code` is the reason the client paints — `empty_link`,
+            `bad_url`, `private_host`, `blocked_host`, `unresolved_host`, `file_type`,
+            `unsupported_site`, `source_disabled`, `site_changed`, `no_streams`, `no_video` — and
+            `error.details` carries `hint` and `retryable`.
+          content:
+            application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '502': { description: 'The site could not be reached (`network`, `http_error`).' }
+        '504': { description: 'The site took too long to answer (`timeout`).' }
+
+  /grabit/links/{link}:
+    parameters:
+      - { name: link, in: path, required: true, schema: { type: integer, minimum: 1 } }
+
+    get:
+      operationId: getGrabitLink
+      tags: [GrabIT]
+      summary: One pasted link with the grabs it produced
+      description: >-
+        The card plus its last 50 queue rows, which is how the client shows a playlist's progress
+        without polling a second endpoint. Another member's link is simply not here: 404, not 403.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Unknown link, or GrabIT is switched off.' }
+
+    delete:
+      operationId: deleteGrabitLink
+      tags: [GrabIT]
+      summary: Forget a link and delete every copy it made
+      description: >-
+        Refused while one of its downloads is still running — a row the pump holds open cannot be
+        pulled out from under it — so the client cancels first and deletes after. The stored bytes go
+        with the row, not the history alone.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Unknown link, or GrabIT is switched off.' }
+        '422': { description: 'A download from this link is still running.' }
+
+  /grabit/links/{link}/retry:
+    parameters:
+      - { name: link, in: path, required: true, schema: { type: integer, minimum: 1 } }
+
+    post:
+      operationId: retryGrabitLink
+      tags: [GrabIT]
+      summary: Read the page again
+      description: >-
+        A link that failed keeps its row and its reason, so the retry button has something to point
+        at. The page is re-opened from scratch: a host that changed its page between two attempts is
+        exactly what a retry is for.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Unknown link, or GrabIT is switched off.' }
+        '422': { description: 'Still not a link Atutu can open; `error.code` says why.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '502': { description: 'The site could not be reached.' }
+        '504': { description: 'The site took too long to answer.' }
+
+  /grabit/grabs:
+    get:
+      operationId: listGrabitGrabs
+      tags: [GrabIT]
+      summary: The download queue, newest first
+      description: >-
+        Rows and progress only — nothing here moves bytes, so the list answers in milliseconds even
+        while a 200 MB file is on the wire. `status=active` is everything still running or parked and
+        `finished` is everything settled; both are shorthands over the seven real states
+        (`queued`, `working`, `waiting`, `done`, `failed`, `canceled`, `purged`). `meta.stats` carries
+        the running count, kept bytes and remaining allowance for the header.
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: kind, in: query, schema: { type: string, enum: [video, audio, image, archive, doc, pdf, file] } }
+        - { name: status, in: query, schema: { type: string, enum: [queued, working, waiting, done, failed, canceled, purged, active, finished] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'GrabIT is switched off for this installation.' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+    post:
+      operationId: postGrabitGrab
+      tags: [GrabIT]
+      summary: Ask for a file
+      description: >-
+        Writes queue rows; the background pump (`grabit:pump`) is what contacts the host. The link is
+        resolved again rather than reusing the address from the paste, because TikTok, Facebook and
+        YouTube all hand out stream links that expire within hours. A playlist answers with one row
+        per selected entry, capped by `grabit.sources.max_playlist_entries`; a duplicate of a request
+        already queued returns that row instead of a second copy of the same file. `mode: audio` is a
+        request for the sound alone, which sites that publish one muxed file refuse with
+        `audio_unsupported`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [link_id]
+              properties:
+                link_id: { type: integer, minimum: 1 }
+                mode: { type: string, enum: [file, audio], default: file }
+                quality: { type: string, enum: [best, '2160', '1440', '1080', '720', '480', '360', audio] }
+                slices: { type: integer, minimum: 1, maximum: 64, description: 'Parallel connections; a host that ignores Range is demoted to one.' }
+                priority: { type: integer, minimum: 0, maximum: 5 }
+                entries:
+                  type: array
+                  items: { type: integer, minimum: 0 }
+                  description: Playlist entry indexes to take; empty means every entry in the playlist.
+      responses:
+        '201': { description: 'The queue rows, in the order the pump will take them.' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: 'Unknown link, or GrabIT is switched off.' }
+        '422': { description: '`too_large`, `live_unsupported`, `audio_unsupported` or a refused file type; `meta`-free, the reason is `error.code`.' }
+        '429': { description: 'Daily job, monthly byte or concurrent-grab allowance spent (`quota`), or the read throttle.' }
+
+  /grabit/grabs/{grab}:
+    parameters:
+      - { name: grab, in: path, required: true, schema: { type: integer, minimum: 1 } }
+
+    get:
+      operationId: getGrabitGrab
+      tags: [GrabIT]
+      summary: One row, with a download address
+      description: >-
+        Progress as the pump last reported it: `bytes_done`, `bytes_total`, `progress`, `speed_bps`,
+        `eta_seconds`, plus `download_url`. A local disk hands back this API's own file door — the
+        member's token is the credential — and a cloud disk hands back a short presigned address.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Unknown grab, or GrabIT is switched off.' }
+
+    delete:
+      operationId: deleteGrabitGrab
+      tags: [GrabIT]
+      summary: Delete a queue row and its bytes
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Unknown grab, or GrabIT is switched off.' }
+
+  /grabit/grabs/{grab}/file:
+    parameters:
+      - { name: grab, in: path, required: true, schema: { type: integer, minimum: 1 } }
+
+    get:
+      operationId: downloadGrabitGrabFile
+      tags: [GrabIT]
+      summary: The member's own copy, from private storage
+      description: >-
+        The only door onto a stored copy when the disk has no public URL: the row is loaded through
+        the member's own account, so another member's file is a 404 rather than a 403. The bytes are
+        ranged and named, and the filename is rebuilt from the title with the slashes, control
+        characters and reserved names stripped — a host's own filename never reaches a path. A cloud
+        disk answers 302 with a presigned address instead of pulling the file through PHP.
+      parameters:
+        - { name: Range, in: header, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: The file.
+          content:
+            application/octet-stream: { schema: { type: string, format: binary } }
+            video/mp4: { schema: { type: string, format: binary } }
+            video/webm: { schema: { type: string, format: binary } }
+            audio/mp4: { schema: { type: string, format: binary } }
+            application/pdf: { schema: { type: string, format: binary } }
+            application/zip: { schema: { type: string, format: binary } }
+        '206': { description: 'The requested byte range.' }
+        '302': { description: 'Redirect to a presigned address on a cloud disk.' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Unknown grab, or Atutu holds no copy of it.' }
+        '410': { description: 'The copy is past its retention window (`expired`) — grab it again.' }
+
+  /grabit/grabs/{grab}/cancel:
+    parameters:
+      - { name: grab, in: path, required: true, schema: { type: integer, minimum: 1 } }
+
+    post:
+      operationId: cancelGrabitGrab
+      tags: [GrabIT]
+      summary: Stop a download and keep what arrived
+      description: >-
+        The row is marked canceled and the part file stays: `meta.stopped` says whether a live
+        transfer was actually interrupted, and a working row is left for the pump to notice, since it
+        is the process holding the file open and therefore the only one that can close it.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Unknown grab, or GrabIT is switched off.' }
+
+  /grabit/grabs/{grab}/retry:
+    parameters:
+      - { name: grab, in: path, required: true, schema: { type: integer, minimum: 1 } }
+
+    post:
+      operationId: retryGrabitGrab
+      tags: [GrabIT]
+      summary: Put a finished, failed or canceled row back in the queue
+      description: >-
+        Resolves the source again rather than reusing the stream address on the row, which has
+        probably expired. A row that is already live is returned as it stands, so a double tap cannot
+        start two copies of one file.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Unknown grab, or GrabIT is switched off.' }
+        '422': { description: 'The page behind it will not open again; `error.code` says why.' }
+        '429': { description: 'Allowance spent, or the site is answering too slowly to be asked again.' }
+        '502': { description: 'The site could not be reached.' }
+        '504': { description: 'The site took too long to answer.' }
+
+  /grabit/grabs/{grab}/purge:
+    parameters:
+      - { name: grab, in: path, required: true, schema: { type: integer, minimum: 1 } }
+
+    post:
+      operationId: purgeGrabitGrab
+      tags: [GrabIT]
+      summary: Delete the copy and keep the record
+      description: >-
+        The member's own early version of the retention sweep: history still shows the file was got,
+        but the bytes leave this box. `meta.purged` is false when there was no copy to remove.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Unknown grab, or GrabIT is switched off.' }
+
+  /grabit/thumb/{token}:
+    get:
+      operationId: getGrabitThumb
+      tags: [GrabIT]
+      summary: A link's thumbnail, re-served under its own token
+      description: >-
+        The one GrabIT door that is not signed in, because a frame inside an `<img>` tag cannot carry
+        a bearer token. The token is the credential: 32 random hex characters written when the link
+        was resolved, and unguessable. Media CDNs refuse a request whose referrer is not their own, so
+        hotlinking fails where this succeeds — and nothing else about the row is reachable through
+        it: no title, no queue, no member.
+      security: []
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string, pattern: '^[0-9a-f]{32}$' } }
+      responses:
+        '200':
+          description: The image.
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+        '302': { description: 'Redirect to a presigned address on a cloud disk.' }
+        '404': { description: 'Unknown token, its link has no stored thumbnail, or GrabIT is switched off.' }
+        '429': { $ref: '#/components/responses/Throttled' }
 
   /tickets/orders:
     get:
@@ -23000,10 +24881,11 @@ paths:
       summary: Open the Business Suite for the current workspace
       description: |
         Returns the workspace the caller is seated in, every workspace they can
-        switch to, the apps that workspace unlocks, its members and the seat
-        balance. Send `X-Atutu-Workspace` (or `?workspace_id=`) to switch; asking
-        for a workspace without a seat is refused with 403. With no seat anywhere
-        the payload reports `workspace: null` and lists nothing.
+        switch to, the apps that workspace unlocks, its members, the seat balance and
+        the `billing` block holding the plan it is on with the plans it can buy. Send
+        `X-Atutu-Workspace` (or `?workspace_id=`) to switch; asking for a workspace
+        without a seat is refused with 403. With no seat anywhere the payload reports
+        `workspace: null` and lists nothing.
       parameters:
         - { name: workspace_id, in: query, schema: { type: integer, minimum: 1 }, description: Preferred when the header is absent. }
         - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 }, description: Workspace id to act inside. }
@@ -23012,6 +24894,30 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/web-entry:
+    post:
+      operationId: postSuiteWebEntry
+      tags: [Suite]
+      summary: Mint a one-time ticket that opens the web desk
+      description: >
+        Exchanges the signed-in session for a short-lived ticket the web client
+        redeems at the suite entry screen. Pass a workspace to land straight in
+        that desk; a workspace the caller holds no seat in is refused.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                workspace: { type: integer, minimum: 1, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
 
   /suite/workspaces:
     get:
@@ -23053,6 +24959,112 @@ paths:
       responses:
         '201': { $ref: '#/components/responses/Created' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/plans:
+    get:
+      operationId: getSuitePlans
+      tags: [Suite]
+      summary: List the Business Suite plans a workspace can subscribe to
+      description: |
+        The catalogue the paywall is lifted by: each plan carries the price in the
+        market currency (`Ks`), the seat cap and the apps it sells. An app outside
+        that list stays locked whatever the workspace switched on. `paywall: true`
+        says the platform requires a paid plan before any suite app opens.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/subscription:
+    get:
+      operationId: getSuiteSubscription
+      tags: [Suite]
+      summary: Read the plan the current workspace is on
+      description: |
+        The plan, its period, whether it still pays (`licensed`), the days left and
+        the invoices raised against it, together with the plans the workspace could
+        move to. No plan on a platform with the paywall on means every suite app is
+        closed.
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    post:
+      operationId: postSuiteSubscription
+      tags: [Suite]
+      summary: Subscribe the workspace to a plan and pay for it from the wallet
+      description: |
+        Only a workspace admin or the owner may buy. The payer's wallet is debited the
+        plan price in ATT, a payment and an invoice are written, and the apps the plan
+        sells open on the next request. Any plan running before this one is closed, so
+        a workspace never holds two licences at once; an insufficient balance leaves the
+        previous plan untouched.
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: Idempotency-Key, in: header, schema: { type: string }, description: Replays the first response instead of charging twice. }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [suite_plan_id]
+              properties:
+                suite_plan_id: { type: integer }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/subscription/renew:
+    post:
+      operationId: postSuiteSubscriptionRenew
+      tags: [Suite]
+      summary: Pay for another period on the plan the workspace already holds
+      description: |
+        Renewing early adds a period onto the time still running instead of restarting
+        it. Passing `suite_plan_id` renews onto that plan instead, which is an upgrade
+        and starts a fresh period.
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                suite_plan_id: { type: integer }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/subscription/cancel:
+    post:
+      operationId: postSuiteSubscriptionCancel
+      tags: [Suite]
+      summary: Stop paying for the suite
+      description: |
+        The period ends with the request rather than running out, so the apps close
+        immediately. Data is left in place: subscribing again reopens the same
+        workspace.
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/Unprocessable' }
         '429': { $ref: '#/components/responses/Throttled' }
 
@@ -23245,6 +25257,95 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/apps/{app}:
+    patch:
+      operationId: patchSuiteAppsApp
+      tags: [Suite]
+      summary: Switch a suite app on or off for the workspace
+      description: |
+        The workspace switchboard. Turning an app on never overrules the plan: an
+        app the plan does not sell stays closed and the answer says why, because
+        the workspace and the plan are two different decisions. Only a workspace
+        admin or the owner may throw the switch; an unknown slug answers 404.
+      parameters:
+        - { name: app, in: path, required: true, schema: { type: string } }
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        '200':
+          description: The app's new state.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [app, enabled, open, locked_reason]
+                properties:
+                  app: { type: string }
+                  enabled: { type: boolean, description: Whether the workspace switched the app on. }
+                  open: { type: boolean, description: 'Whether the plan also sells it, so it may actually be opened.' }
+                  locked_reason: { type: string, nullable: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/apps/{app}/favorite:
+    parameters:
+      - { name: app, in: path, required: true, schema: { type: string } }
+      - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: postSuiteAppsAppFavorite
+      tags: [Suite]
+      summary: Keep a suite app among my favourites
+      description: |
+        Pins an app to this member's own favourites. The pin is personal, so it
+        needs no admin seat, and pinning an app twice is harmless. An unknown
+        slug answers 404.
+      responses:
+        '201':
+          description: The app is favourited.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [app, favorite]
+                properties:
+                  app: { type: string }
+                  favorite: { type: boolean, enum: [true] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    delete:
+      operationId: deleteSuiteAppsAppFavorite
+      tags: [Suite]
+      summary: Stop keeping a suite app among my favourites
+      description: |
+        Removes the caller's own pin. Unpinning an app that was not pinned is
+        harmless; an unknown slug answers 404.
+      responses:
+        '200':
+          description: The app is no longer favourited.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [app, favorite]
+                properties:
+                  app: { type: string }
+                  favorite: { type: boolean, enum: [false] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/Throttled' }
 
   /suite/attachments:
@@ -24313,6 +26414,354 @@ paths:
         '422': { $ref: '#/components/responses/Unprocessable' }
         '429': { $ref: '#/components/responses/Throttled' }
 
+  /suite/accounting/items:
+    get:
+      operationId: getSuiteAccountingItems
+      tags: [Books]
+      summary: List the item catalogue
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: kind, in: query, schema: { type: string, enum: [sales, purchase, both, all] } }
+        - { name: status, in: query, schema: { type: string, enum: [active, archived, all] } }
+        - { name: stock, in: query, schema: { type: string, enum: [tracked, all] } }
+        - { name: q, in: query, schema: { type: string, maxLength: 80 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    post:
+      operationId: postSuiteAccountingItems
+      tags: [Books]
+      summary: Add a line item to the catalogue
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, kind]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 160 }
+                code: { type: string, maxLength: 32, nullable: true }
+                item_id: { type: integer, nullable: true }
+                kind: { type: string, enum: [sales, purchase, both] }
+                unit: { type: string, maxLength: 40, nullable: true }
+                income_account_id: { type: integer, nullable: true }
+                purchase_account_id: { type: integer, nullable: true }
+                tax_rate_id: { type: integer, nullable: true }
+                sales_price: { type: integer, minimum: 0, nullable: true }
+                purchase_price: { type: integer, minimum: 0, nullable: true }
+                track_stock: { type: boolean }
+                reorder_point: { type: number, minimum: 0, maximum: 1000000000 }
+                opening_quantity: { type: number, minimum: -1000000000, maximum: 1000000000 }
+                opening_on: { type: string, format: date, nullable: true }
+                description: { type: string, maxLength: 1000, nullable: true }
+                is_active: { type: boolean }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /suite/accounting/items/options:
+    get:
+      operationId: getSuiteAccountingItemsOptions
+      tags: [Books]
+      summary: The priced lines a document form offers
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: direction, in: query, schema: { type: string, enum: [in, out] } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/item-master:
+    get:
+      operationId: getSuiteAccountingItemMaster
+      tags: [Books]
+      summary: Search the shared platform item master
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: q, in: query, schema: { type: string, maxLength: 60 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/item-master/{item}/preview:
+    get:
+      operationId: getSuiteAccountingItemMasterItemPreview
+      tags: [Books]
+      summary: Preview a master item before adopting it
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: item, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /suite/accounting/items/{item}:
+    get:
+      operationId: getSuiteAccountingItemsItem
+      tags: [Books]
+      summary: Read one catalogue item and where it was used
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: item, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: patchSuiteAccountingItemsItem
+      tags: [Books]
+      summary: Change a catalogue item
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: item, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 2, maxLength: 160 }
+                code: { type: string, maxLength: 32, nullable: true }
+                item_id: { type: integer, nullable: true }
+                kind: { type: string, enum: [sales, purchase, both] }
+                unit: { type: string, maxLength: 40, nullable: true }
+                income_account_id: { type: integer, nullable: true }
+                purchase_account_id: { type: integer, nullable: true }
+                tax_rate_id: { type: integer, nullable: true }
+                sales_price: { type: integer, minimum: 0, nullable: true }
+                purchase_price: { type: integer, minimum: 0, nullable: true }
+                track_stock: { type: boolean }
+                reorder_point: { type: number, minimum: 0, maximum: 1000000000 }
+                opening_on: { type: string, format: date, nullable: true }
+                description: { type: string, maxLength: 1000, nullable: true }
+                is_active: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    delete:
+      operationId: deleteSuiteAccountingItemsItem
+      tags: [Books]
+      summary: Archive a catalogue item
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: item, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /suite/accounting/stock:
+    get:
+      operationId: getSuiteAccountingStock
+      tags: [Books]
+      summary: The shelf — quantity on hand, its value at cost, and what is running out
+      description: Every figure is the sum of the movements the documents wrote, so the shelf cannot disagree with the papers beside it. Nothing here posts a journal.
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: state, in: query, schema: { type: string, enum: [all, ok, low, out] } }
+        - { name: q, in: query, schema: { type: string, maxLength: 80 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/items/{item}/stock-moves:
+    get:
+      operationId: getSuiteAccountingItemsItemStockMoves
+      tags: [Books]
+      summary: The movements behind one shelf figure, newest first
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: item, in: path, required: true, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/items/{item}/stock-adjustment:
+    post:
+      operationId: postSuiteAccountingItemsItemStockAdjustment
+      tags: [Books]
+      summary: Correct the shelf after counting it
+      description: The only stock write that is typed rather than caused by a document, so it has to say why. A negative quantity takes goods off, a positive one puts them on.
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: item, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity, reason]
+              properties:
+                quantity: { type: number, minimum: -1000000000, maximum: 1000000000 }
+                reason: { type: string, minLength: 2, maxLength: 255 }
+                on: { type: string, format: date, nullable: true }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/price-lists:
+    get:
+      operationId: getSuiteAccountingPriceLists
+      tags: [Books]
+      summary: List the price lists
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: status, in: query, schema: { type: string, enum: [active, archived, all] } }
+        - { name: q, in: query, schema: { type: string, maxLength: 80 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    post:
+      operationId: postSuiteAccountingPriceLists
+      tags: [Books]
+      summary: Add a price list
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, items]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 120 }
+                party_id: { type: integer, nullable: true }
+                starts_at: { type: string, format: date, nullable: true }
+                ends_at: { type: string, format: date, nullable: true }
+                status: { type: string, enum: [active, archived] }
+                items:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [item_id, unit_amount]
+                    properties:
+                      item_id: { type: integer }
+                      unit_amount: { type: integer, minimum: 0 }
+                      min_quantity: { type: integer, minimum: 1 }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /suite/accounting/price-lists/options:
+    get:
+      operationId: getSuiteAccountingPriceListsOptions
+      tags: [Books]
+      summary: The lists that apply to a party on a date
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: party_id, in: query, schema: { type: integer } }
+        - { name: on, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/price-lists/{priceList}:
+    get:
+      operationId: getSuiteAccountingPriceListsPriceList
+      tags: [Books]
+      summary: Read one price list
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: priceList, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: patchSuiteAccountingPriceListsPriceList
+      tags: [Books]
+      summary: Change a price list
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: priceList, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 2, maxLength: 120 }
+                party_id: { type: integer, nullable: true }
+                starts_at: { type: string, format: date, nullable: true }
+                ends_at: { type: string, format: date, nullable: true }
+                status: { type: string, enum: [active, archived] }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [item_id, unit_amount]
+                    properties:
+                      item_id: { type: integer }
+                      unit_amount: { type: integer, minimum: 0 }
+                      min_quantity: { type: integer, minimum: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    delete:
+      operationId: deleteSuiteAccountingPriceListsPriceList
+      tags: [Books]
+      summary: Archive a price list
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: priceList, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /suite/accounting/documents:
     get:
       operationId: getSuiteAccountingDocuments
@@ -24468,6 +26917,261 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Unprocessable' }
         '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/documents/{document}/note:
+    post:
+      operationId: postSuiteAccountingDocumentsDocumentNote
+      tags: [Books]
+      summary: Draft an internal note against an issued document
+      description: >
+        Never posts. The note is staged with what it would say, so the operator
+        can issue a credit note from it through the ordinary document routes.
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: document, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                issue_date: { type: string, format: date, nullable: true }
+                notes: { type: string, maxLength: 1000, nullable: true }
+                amount: { type: integer, minimum: 1, nullable: true }
+                items:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    properties:
+                      accounting_item_id: { type: integer, nullable: true }
+                      description: { type: string, maxLength: 255, nullable: true }
+                      quantity: { type: number, exclusiveMinimum: 0 }
+                      unit_price: { type: integer, minimum: 0 }
+                      tax_rate_id: { type: integer, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /suite/accounting/documents/{document}/send:
+    post:
+      operationId: postSuiteAccountingDocumentsDocumentSend
+      tags: [Books]
+      summary: Deliver a document to its recipient and record the attempt
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: document, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to: { type: string, maxLength: 190, nullable: true }
+                template_id: { type: integer, nullable: true }
+                subject: { type: string, maxLength: 240, nullable: true }
+                body: { type: string, maxLength: 8000, nullable: true }
+                message: { type: string, maxLength: 4000, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /suite/accounting/documents/{document}/remind:
+    post:
+      operationId: postSuiteAccountingDocumentsDocumentRemind
+      tags: [Books]
+      summary: Send a payment reminder for an outstanding balance
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: document, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to: { type: string, maxLength: 190, nullable: true }
+                template_id: { type: integer, nullable: true }
+                message: { type: string, maxLength: 4000, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /suite/accounting/documents/{document}/pdf:
+    get:
+      operationId: getSuiteAccountingDocumentsDocumentPdf
+      tags: [Books]
+      summary: Render a document as a PDF
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: document, in: path, required: true, schema: { type: integer } }
+        - { name: template_id, in: query, schema: { type: integer } }
+        - { name: record, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: The rendered PDF stream
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /suite/accounting/documents/{document}/events:
+    get:
+      operationId: getSuiteAccountingDocumentsDocumentEvents
+      tags: [Books]
+      summary: The delivery history of a document
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: document, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /suite/accounting/templates:
+    get:
+      operationId: getSuiteAccountingTemplates
+      tags: [Books]
+      summary: List the document templates
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    post:
+      operationId: postSuiteAccountingTemplates
+      tags: [Books]
+      summary: Add a document template
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, kind]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 120 }
+                kind: { type: string, enum: [quote, invoice, bill, cash_sale, cash_purchase, any] }
+                subject: { type: string, maxLength: 240, nullable: true }
+                greeting: { type: string, maxLength: 2000, nullable: true }
+                body: { type: string, maxLength: 8000, nullable: true }
+                terms: { type: string, maxLength: 4000, nullable: true }
+                footer: { type: string, maxLength: 2000, nullable: true }
+                reminder_subject: { type: string, maxLength: 240, nullable: true }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /suite/accounting/templates/{template}:
+    patch:
+      operationId: patchSuiteAccountingTemplatesTemplate
+      tags: [Books]
+      summary: Change a document template
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: template, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 2, maxLength: 120 }
+                kind: { type: string, enum: [quote, invoice, bill, cash_sale, cash_purchase, any] }
+                subject: { type: string, maxLength: 240, nullable: true }
+                greeting: { type: string, maxLength: 2000, nullable: true }
+                body: { type: string, maxLength: 8000, nullable: true }
+                terms: { type: string, maxLength: 4000, nullable: true }
+                footer: { type: string, maxLength: 2000, nullable: true }
+                reminder_subject: { type: string, maxLength: 240, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    delete:
+      operationId: deleteSuiteAccountingTemplatesTemplate
+      tags: [Books]
+      summary: Archive a document template
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: template, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /suite/accounting/templates/{template}/preview:
+    post:
+      operationId: postSuiteAccountingTemplatesTemplatePreview
+      tags: [Books]
+      summary: Preview a template against a real document
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: template, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [document_id]
+              properties:
+                document_id: { type: integer }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /suite/accounting/documents/{document}/template:
+    get:
+      operationId: getSuiteAccountingDocumentsDocumentTemplate
+      tags: [Books]
+      summary: The template that would be chosen for a document
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: document, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /suite/accounting/documents/{document}/credit-note:
     post:
@@ -24949,6 +27653,211 @@ paths:
       operationId: getSuiteAccountingReportsCashFlow
       tags: [Books]
       summary: How the money accounts moved, by the event that moved them
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/budgets:
+    get:
+      operationId: getSuiteAccountingBudgets
+      tags: [Books]
+      summary: List the budgets
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    post:
+      operationId: postSuiteAccountingBudgets
+      tags: [Books]
+      summary: Set a budget for an account and period
+      description: A plan never posts; the figures it is judged against come from the variance report.
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [account_id, period_start, amount]
+              properties:
+                account_id: { type: integer }
+                period_start: { type: string, maxLength: 10 }
+                period_end: { type: string, nullable: true }
+                amount: { type: integer, minimum: 0, maximum: 1000000000000 }
+                notes: { type: string, maxLength: 2000, nullable: true }
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      month: { type: string }
+                      amount: { type: integer, minimum: 0 }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /suite/accounting/budgets/{budget}:
+    get:
+      operationId: getSuiteAccountingBudgetsBudget
+      tags: [Books]
+      summary: Read one budget and its lines
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: budget, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: patchSuiteAccountingBudgetsBudget
+      tags: [Books]
+      summary: Change a budget
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: budget, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account_id: { type: integer }
+                period_start: { type: string, maxLength: 10 }
+                period_end: { type: string, nullable: true }
+                amount: { type: integer, minimum: 0, maximum: 1000000000000 }
+                notes: { type: string, maxLength: 2000, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    delete:
+      operationId: deleteSuiteAccountingBudgetsBudget
+      tags: [Books]
+      summary: Drop a budget without touching the ledger
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: budget, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /suite/accounting/reports/budget-vs-actual:
+    get:
+      operationId: getSuiteAccountingReportsBudgetVsActual
+      tags: [Books]
+      summary: Compare planned budgets with posted movement
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/reports/sales-by-item:
+    get:
+      operationId: getSuiteAccountingReportsSalesByItem
+      tags: [Books]
+      summary: Sales totalled by catalogue item
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/reports/sales-by-customer:
+    get:
+      operationId: getSuiteAccountingReportsSalesByCustomer
+      tags: [Books]
+      summary: Sales totalled by customer
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/reports/purchases-by-vendor:
+    get:
+      operationId: getSuiteAccountingReportsPurchasesByVendor
+      tags: [Books]
+      summary: Purchases totalled by vendor
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/reports/expenses-by-account:
+    get:
+      operationId: getSuiteAccountingReportsExpensesByAccount
+      tags: [Books]
+      summary: Spending totalled by expense account
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/reports/payments:
+    get:
+      operationId: getSuiteAccountingReportsPayments
+      tags: [Books]
+      summary: The payment history over a range
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/accounting/reports/wallet-reconciliation:
+    get:
+      operationId: getSuiteAccountingReportsWalletReconciliation
+      tags: [Books]
+      summary: Reconcile wallet movements against the ledger
       parameters:
         - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
         - { name: from, in: query, schema: { type: string, format: date } }
@@ -29793,6 +32702,65 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/Throttled' }
 
+  /suite/assistant/topics:
+    get:
+      operationId: getSuiteAssistantTopics
+      tags: [Suite]
+      summary: What the built-in guide can be asked, and what this seat recently asked it
+      description: |
+        The guide answers from this codebase only — no model, no network call, no
+        key — so this is the whole list of what it can say, grouped the way the
+        desk groups it, plus the prompts it offers an empty screen.
+
+        It sits on the plain workspace gate rather than an app gate: help is the one
+        surface a workspace needs while it is still deciding what to buy. Passing
+        `thread` reads that seat's own conversation back, with every link decided
+        again for this read, because a permission or a plan may have moved since the
+        question was asked. A thread belonging to another seat answers as if it did
+        not exist.
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+        - { name: thread, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /suite/assistant/ask:
+    post:
+      operationId: postSuiteAssistantAsk
+      tags: [Suite]
+      summary: Ask the guide one question and keep it on the seat's thread
+      description: |
+        A figure in an answer is the number the screen itself shows, read live from
+        the same service, and the rule behind it is quoted rather than retyped — so
+        help and the desk cannot drift apart. A destination the asking seat may not
+        open comes back with `url: null`, the permission or role it lacks and, where
+        the seat could fix it, the page that fixes it; nothing is linked that the
+        platform would refuse. `app` is only where the question was asked from and
+        breaks a tie between two entries. Omitting `thread` starts a new
+        conversation.
+      parameters:
+        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string, maxLength: 300 }
+                thread: { type: integer, minimum: 1 }
+                app: { type: string, maxLength: 40 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -30349,6 +33317,10 @@ components:
         discoverable: { type: boolean }
         message_privacy: { $ref: '#/components/schemas/Privacy' }
         call_privacy: { $ref: '#/components/schemas/Privacy' }
+        ringtone_style:
+          type: string
+          enum: [classic, modern]
+          description: Ring played on an incoming call; classic is the old telephone bell, modern a smartphone melody.
         last_seen_visibility: { $ref: '#/components/schemas/Privacy' }
         profile_photo_visibility: { $ref: '#/components/schemas/Privacy' }
         location_privacy: { $ref: '#/components/schemas/Privacy' }
@@ -30483,6 +33455,10 @@ components:
         discoverable: { type: boolean }
         message_privacy: { $ref: '#/components/schemas/Privacy' }
         call_privacy: { $ref: '#/components/schemas/Privacy' }
+        ringtone_style:
+          type: string
+          enum: [classic, modern]
+          description: Ring played on an incoming call; classic is the old telephone bell, modern a smartphone melody.
         last_seen_visibility: { $ref: '#/components/schemas/Privacy' }
         profile_photo_visibility: { $ref: '#/components/schemas/Privacy' }
         location_privacy: { $ref: '#/components/schemas/Privacy' }
@@ -30685,6 +33661,11 @@ components:
           schema: { $ref: '#/components/schemas/ErrorEnvelope' }
     Throttled:
       description: Rate limit exceeded
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    ServiceUnavailable:
+      description: A dependency the action needs is not configured or reachable
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorEnvelope' }

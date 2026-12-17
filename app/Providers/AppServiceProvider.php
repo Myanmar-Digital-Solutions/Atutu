@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Modules\Calls\Events\CallStarted;
 use App\Modules\Chat\Events\MessageSent;
+use App\Modules\GrabIT\Contracts\ByteStream;
+use App\Modules\GrabIT\Support\GrabByteStream;
+use App\Modules\GrabIT\Support\SourceRegistry;
 use App\Modules\Integrations\Ai\AiManager;
 use App\Modules\Integrations\Ai\Contracts\AiClient;
 use App\Modules\Integrations\Listeners\DispatchWebhookForCall;
@@ -11,15 +14,23 @@ use App\Modules\Integrations\Listeners\DispatchWebhookForMessage;
 use App\Modules\Integrations\Listeners\DispatchWebhookForUserRegistered;
 use App\Modules\Integrations\Listeners\SendPushOnCallStarted;
 use App\Modules\Integrations\Listeners\SendPushOnMessageSent;
+use App\Modules\Integrations\Listeners\SendWebPushOnNotificationCreated;
+use App\Modules\Integrations\Push\Contracts\BrowserPushSender;
 use App\Modules\Integrations\Push\Contracts\PushSender;
 use App\Modules\Integrations\Push\PushManager;
+use App\Modules\Integrations\Push\WebPushSender;
 use App\Modules\Integrations\Sms\Contracts\SmsSender;
 use App\Modules\Integrations\Sms\SmsManager;
 use App\Modules\MiniApps\Platform\CapabilityRegistry;
 use App\Modules\MiniApps\Platform\ClassLocator;
 use App\Modules\MiniApps\Platform\DeepLinkResolver;
 use App\Modules\MiniApps\Platform\PlatformEventBus;
+use App\Modules\MiniApps\Support\Bundle\BundleSigner;
+use App\Modules\MiniApps\Support\Bundle\BundleStore;
+use App\Modules\MiniApps\Support\Bundle\ReleaseCatalog;
+use App\Modules\MiniApps\Support\Bundle\ReleasePublisher;
 use App\Modules\MiniApps\Support\Manifest\ManifestRegistry;
+use App\Modules\Notifications\Events\NotificationCreated;
 use App\Modules\Notifications\Listeners\NotifyOnCallStarted;
 use App\Modules\Notifications\Listeners\NotifyOnMessageSent;
 use App\Modules\Payments\Models\Payment;
@@ -32,12 +43,16 @@ use App\Modules\Shared\Support\MarketResolver;
 use App\Modules\Shared\Support\Phone;
 use App\Modules\Shared\Uploads\Scanning\MalwareScanner;
 use App\Modules\Shared\Uploads\Scanning\UploadScanManager;
+use App\Modules\Suite\Support\BusinessSchema;
+use App\Modules\Suite\Support\BusinessSchemaConnector;
 use App\Modules\Suite\Support\SuiteContext;
 use App\Modules\Taxi\Services\TaxiPlatformSettings;
+use App\Modules\Territory\Support\TerritoryContext;
 use App\Modules\Trade\Events\TradeOrderUpdated;
 use App\Modules\Trade\Models\TradeOrder;
 use App\Modules\Users\Events\UserRegistered;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Connectors\ConnectionFactory;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Events\MessageSending;
@@ -63,6 +78,8 @@ class AppServiceProvider extends ServiceProvider
             (string) config('services.push.driver', 'log'),
         ));
 
+        $this->app->singleton(BrowserPushSender::class, fn () => new WebPushSender);
+
         $this->app->singleton(AiClient::class, fn () => new AiManager(
             (string) config('services.ai.driver', 'gemini'),
         ));
@@ -83,11 +100,49 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(PlatformEventBus::class);
 
         /*
+         * Bundle delivery sits on top of that same scan. The signer and the store read
+         * configuration at construction, so they are built here rather than left to
+         * reflection, which would silently hand every release an empty keyring.
+         */
+        $this->app->singleton(BundleStore::class, fn (): BundleStore => BundleStore::default());
+        $this->app->bind(BundleSigner::class, fn (): BundleSigner => BundleSigner::fromConfig());
+        $this->app->singleton(ReleasePublisher::class);
+        $this->app->singleton(ReleaseCatalog::class);
+
+        /*
+         * GrabIT. The resolver list is built by hand — order decides which site
+         * answers a paste — so one registry per request is what keeps a link and the
+         * grab made from it on the same answer. The stream is bound to its contract
+         * because the engine pumps bytes through the interface and a test replaces it.
+         */
+        $this->app->singleton(SourceRegistry::class, fn (): SourceRegistry => SourceRegistry::make());
+        $this->app->bind(ByteStream::class, GrabByteStream::class);
+
+        /*
          * Request-scoped workspace. EnsureSuiteWorkspace writes it once; every
          * suite service reads the same instance, so a tenant resolved from a
          * member seat can never be re-derived from request input later.
          */
         $this->app->scoped(SuiteContext::class);
+
+        /*
+         * Request-scoped territory. EnsureTerritoryAgent writes it from the caller's
+         * own live hold; the BelongsToTerritory scope reads it, so the ground a
+         * person represents is decided by their appointment and never by the query
+         * string they typed.
+         */
+        $this->app->scoped(TerritoryContext::class);
+
+        /*
+         * The Business Suite schema. Resolving `business` provisions atutu_business
+         * when it does not exist yet, so migrate and a fresh checkout work without
+         * somebody first remembering to create the database.
+         */
+        $this->app->resolving('db', function ($db): void {
+            $db->extend(BusinessSchema::CONNECTION, BusinessSchemaConnector::register(
+                $this->app->make(ConnectionFactory::class),
+            ));
+        });
 
         /*
          * Request-scoped market. The API middleware replaces this instance
@@ -110,6 +165,7 @@ class AppServiceProvider extends ServiceProvider
         $this->guardProductionPaymentDriver();
         $this->guardProductionOtpShortcut();
         $this->guardBlindIndexKey();
+        $this->makeServedLocalMediaSeekable();
 
         try {
             $this->app->make(SettingsConfigurator::class)->apply();
@@ -148,6 +204,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('suite-portal', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.suite_portal', 60)))
             ->by('suite-portal:'.$request->ip()));
 
+        // The hand-off ticket is a credential that crosses an address bar, so the
+        // public half of the exchange gets its own IP bucket: minting is already
+        // covered by the signed-in allowance, but spending is reached by whoever
+        // holds the link.
+        RateLimiter::for('suite-entry', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.suite_entry', 20)))
+            ->by('suite-entry:'.$request->ip()));
+
         // Letting a stranger write into somebody's ledger-adjacent workspace is
         // the direction that needs a ceiling: submissions are counted per address
         // against the workspace whose door they knocked on, so one noisy shop
@@ -163,6 +226,21 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('user-api', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.user_api', 240)))
             ->by('user:'.($request->user()?->id ?? $request->ip())));
+
+        // GrabIT's queue endpoints are ordinary reads and ride the member's own
+        // allowance, but a paste makes Atutu fetch somebody else's page. That cost
+        // is per member, and search is metered apart from it so a member browsing a
+        // results list cannot spend their ability to save a link.
+        RateLimiter::for('grabit-reads', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.grabit_reads', 20)))
+            ->by('grabit:'.($request->user()?->id ?? $request->ip())));
+
+        RateLimiter::for('grabit-search', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.grabit_search', 20)))
+            ->by('grabit-search:'.($request->user()?->id ?? $request->ip())));
+
+        // Thumbnails are fetched by an image tag with no token in it, so the only
+        // identity available is the address asking.
+        RateLimiter::for('grabit-thumbs', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.grabit_thumbs', 240)))
+            ->by('grabit-thumb:'.$request->ip()));
 
         TradeOrder::updated(function (TradeOrder $order): void {
             if ($order->wasChanged(['status', 'payment_status', 'escrow_status'])) {
@@ -284,6 +362,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('price-reports', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.price_reports', 10)))
             ->by('price-reports:'.($request->user()?->id ?? $request->ip())));
 
+        RateLimiter::for('price-scan', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.price_scan', 20)))
+            ->by('price-scan:'.($request->user()?->id ?? $request->ip())));
+
         RateLimiter::for('trade-writes', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.trade_writes', 60)))
             ->by('trade-writes:'.($request->user()?->id ?? $request->ip())));
 
@@ -323,6 +404,11 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('awards-nominations', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.awards_nominations', 10)))
             ->by('awards-nominations:'.($request->user()?->id ?? $request->ip())));
+
+        // An entry carries evidence, so a filing is a heavier request than a nomination and
+        // a member retyping a rejected form should not exhaust the bucket mid-correction.
+        RateLimiter::for('awards-applications', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.awards_applications', 12)))
+            ->by('awards-applications:'.($request->user()?->id ?? $request->ip())));
 
         RateLimiter::for('shorts-writes', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.shorts_writes', 10)))
             ->by('shorts-writes:'.($request->user()?->id ?? $request->ip())));
@@ -374,6 +460,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(CallStarted::class, DispatchWebhookForCall::class);
         Event::listen(CallStarted::class, NotifyOnCallStarted::class);
         Event::listen(UserRegistered::class, DispatchWebhookForUserRegistered::class);
+        Event::listen(NotificationCreated::class, SendWebPushOnNotificationCreated::class);
     }
 
     /**
@@ -465,6 +552,30 @@ class AppServiceProvider extends ServiceProvider
 
         if (is_string($problem) && $problem !== '') {
             throw new \RuntimeException($problem);
+        }
+    }
+
+    /**
+     * Make the framework's own local-disk file route seekable.
+     *
+     * `Storage::serve()` falls back to a StreamedResponse when no disk carries a serve
+     * callback, so a chat video attachment answered a byte-range request with the whole
+     * file at 200 — an unscrubbable player. That route already gates the path by
+     * signature, so only the response class needed changing.
+     */
+    private function makeServedLocalMediaSeekable(): void
+    {
+        foreach ((array) config('filesystems.disks') as $disk => $settings) {
+            if (($settings['driver'] ?? null) !== 'local' || empty($settings['serve'])) {
+                continue;
+            }
+
+            app('filesystem')->disk($disk)->serveUsing(
+                fn ($request, string $path, array $headers = []) => response()->file(
+                    app('filesystem')->disk($disk)->path($path),
+                    $headers + ['Accept-Ranges' => 'bytes'],
+                )
+            );
         }
     }
 }

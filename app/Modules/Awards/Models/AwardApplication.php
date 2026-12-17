@@ -19,12 +19,30 @@ use Illuminate\Support\Carbon;
  * at the end. A member asking "what happened to my entry?" is answered by all three, which
  * is why they are separate columns rather than one long status string.
  *
- * `subject_lock` is the duplicate rule. It holds "<category>|<subject>" while the entry is
- * live or decided and is nulled when the entry is withdrawn, so the database itself refuses
- * a second filing for the same artist in the same category no matter who submits it.
+ * `subject_lock` is the duplicate rule. A self-entry claims `c<category>:<subject>` for as
+ * long as it is live, and the claim is released on withdrawal or rejection so the slot is not
+ * burned. A nominee filing leaves it null: many members may second one artist, and a unique
+ * column that treated those as duplicates would reject the second fan for agreeing with the
+ * first. Withdrawn and rejected rows therefore read as unlocked, which is the point.
  */
 class AwardApplication extends Model
 {
+    /**
+     * Mirrors the column defaults so a freshly created entry reports its own state without
+     * being read back. The API resource renders `processing_status` straight after `submit()`,
+     * and a null there shows the member a blank where "not started" belongs.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'entry_type' => self::ENTRY_SELF,
+        'status' => self::STATUS_SUBMITTED,
+        'eligibility_status' => self::ELIGIBILITY_UNCHECKED,
+        'processing_status' => self::PROCESSING_NOT_STARTED,
+        'revision' => 1,
+        'supports_count' => 0,
+    ];
+
     public const STATUS_SUBMITTED = 'submitted';
 
     public const STATUS_UNDER_REVIEW = 'under_review';
@@ -85,6 +103,25 @@ class AwardApplication extends Model
         self::PROCESSING_NOT_STARTED,
         self::PROCESSING_COMPLETE,
         self::PROCESSING_FAILED,
+    ];
+
+    /**
+     * What the ballot said, written only when an envelope is actually opened.
+     *
+     * A separate column from `status` because a sealed result is not a decision yet: an
+     * entry whose category has been tallied but not revealed still reads as pending to its
+     * owner, which is the truth the presenter has not told the room.
+     */
+    public const RESULT_SHORTLISTED = 'shortlisted';
+
+    public const RESULT_WON = 'won';
+
+    public const RESULT_NOT_SELECTED = 'not_selected';
+
+    public const RESULT_STATUSES = [
+        self::RESULT_SHORTLISTED,
+        self::RESULT_WON,
+        self::RESULT_NOT_SELECTED,
     ];
 
     /**
@@ -312,6 +349,18 @@ class AwardApplication extends Model
         return $this->status === self::STATUS_CHANGES_REQUESTED
             && $this->corrections_due_at !== null
             && $at->gt($this->corrections_due_at);
+    }
+
+    /**
+     * The duplicate claim for a subject within one category.
+     *
+     * The category is part of the key because a member entitled to enter three categories
+     * must not be stopped at the first one: the exclusive thing is "this subject's own filing
+     * in this award", not "this subject, anywhere on the platform".
+     */
+    public static function lockFor(int $categoryId, string $signature): string
+    {
+        return 'c'.$categoryId.':'.$signature;
     }
 
     /**

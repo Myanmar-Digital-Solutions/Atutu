@@ -11,8 +11,8 @@ use App\Modules\Accounting\Models\Party;
 use App\Modules\Accounting\Models\Payment;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -51,7 +51,7 @@ class BankService
         $opening = (int) ($attributes['opening_balance'] ?? 0);
         $openingOn = Carbon::parse((string) ($attributes['opening_balance_on'] ?? now()))->startOfDay();
 
-        $account = DB::transaction(function () use ($workspace, $attributes, $kind, $name, $chart, $opening, $openingOn): BankAccount {
+        $account = BusinessSchema::transaction(function () use ($workspace, $attributes, $kind, $name, $chart, $opening, $openingOn): BankAccount {
             $glCode = match ($kind) {
                 BankAccount::KIND_WALLET => ChartOfAccounts::WALLET,
                 BankAccount::KIND_CASH => ChartOfAccounts::CASH,
@@ -167,7 +167,7 @@ class BankService
 
         $amount = abs((int) $row->amount);
 
-        return DB::transaction(function () use ($workspace, $actor, $row, $mode, $attributes, $amount): array {
+        return BusinessSchema::transaction(function () use ($workspace, $actor, $row, $mode, $attributes, $amount): array {
             if ($mode === 'ignore') {
                 $row->forceFill(['status' => BankTransaction::STATUS_IGNORED])->save();
 

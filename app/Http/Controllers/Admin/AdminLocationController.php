@@ -77,7 +77,7 @@ class AdminLocationController extends Controller
         $locations = $this->filteredLocations($request, $search, $screen)
             ->latest('captured_at')
             ->latest('id')
-            ->paginate(50)
+            ->paginate(100)
             ->withQueryString();
 
         $screens = $this->screenOptions();
@@ -99,7 +99,7 @@ class AdminLocationController extends Controller
 
         $this->applyDateRange($rows, $request, 'captured_at');
 
-        $rows = $rows->paginate(30)->withQueryString();
+        $rows = $rows->paginate(100)->withQueryString();
 
         $stats = $this->locationStats();
 
@@ -128,7 +128,7 @@ class AdminLocationController extends Controller
             ->with(['user', 'device'])
             ->whereIn('id', $latest)
             ->orderByDesc('captured_at')
-            ->paginate(40)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = $this->locationStats();

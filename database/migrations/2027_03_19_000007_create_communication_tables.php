@@ -30,10 +30,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('message_templates')) {
-            Schema::create('message_templates', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('message_templates')) {
+            Schema::connection('business')->create('message_templates', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->nullable()->constrained('suite_workspaces')->nullOnDelete();
+                $table->unsignedBigInteger('workspace_id')->nullable();
                 $table->string('kind', 20)->default('in_app');
                 $table->string('key', 80);
                 $table->string('name', 120);
@@ -47,10 +47,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('announcements')) {
-            Schema::create('announcements', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('announcements')) {
+            Schema::connection('business')->create('announcements', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->nullable()->constrained('suite_workspaces')->nullOnDelete();
+                $table->unsignedBigInteger('workspace_id')->nullable();
                 $table->string('scope', 10)->default('workspace');
                 $table->string('audience', 20)->default('all');
                 $table->string('app', 40)->nullable();
@@ -58,19 +58,20 @@ return new class extends Migration
                 $table->text('body');
                 $table->timestamp('published_at')->nullable();
                 $table->timestamp('expires_at')->nullable();
-                $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('created_by')->nullable();
                 $table->timestamps();
 
                 $table->index(['scope', 'published_at'], 'announcements_publish_index');
                 $table->index(['workspace_id', 'audience'], 'announcements_audience_index');
+                $table->index('created_by');
             });
         }
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('announcements');
-        Schema::dropIfExists('message_templates');
+        Schema::connection('business')->dropIfExists('announcements');
+        Schema::connection('business')->dropIfExists('message_templates');
         Schema::dropIfExists('notification_preferences');
     }
 };

@@ -7,8 +7,8 @@ use App\Modules\Accounting\Models\DocumentItem;
 use App\Modules\Accounting\Models\Party;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -23,6 +23,7 @@ class PurchaseOrderService
 {
     public function __construct(
         private readonly DocumentService $documents,
+        private readonly StockService $stock,
     ) {}
 
     /**
@@ -106,7 +107,9 @@ class PurchaseOrderService
 
         $on = ($on ?? now())->copy()->startOfDay();
 
-        DB::transaction(function () use ($order, $lines, $on): void {
+        $arrived = [];
+
+        BusinessSchema::transaction(function () use ($workspace, $order, $lines, $on, &$arrived): void {
             foreach (array_values($lines) as $index => $line) {
                 $item = $order->items->firstWhere('id', (int) ($line['line_id'] ?? 0));
 
@@ -133,7 +136,13 @@ class PurchaseOrderService
                     'received_quantity' => min($received, $ordered),
                     'received_on' => $on,
                 ])->save();
+
+                $arrived[] = ['accounting_item_id' => $item->accounting_item_id, 'quantity' => $quantity];
             }
+
+            // The delivery is the stock event, not the invoice for it: goods that
+            // arrived are on the shelf whether or not the vendor has billed yet.
+            $this->stock->forReceipt($workspace, $order, $arrived, $on);
         });
 
         $order = $order->fresh()->load('items');
@@ -164,18 +173,13 @@ class PurchaseOrderService
         $lines = $order->items
             ->filter(static fn (DocumentItem $item): bool => (float) $item->received_quantity > 0)
             ->map(static fn (DocumentItem $item): array => [
-                'item_id' => $item->item_id,
-                'description' => $item->description,
-                'unit' => $item->unit,
+                ...$item->asLine(),
                 'quantity' => (float) $item->received_quantity,
-                'unit_price' => (int) $item->unit_price,
-                'tax_rate_id' => $item->tax_rate_id,
-                'expense_account_id' => $item->expense_account_id,
             ])
             ->values()
             ->all();
 
-        return DB::transaction(function () use ($workspace, $order, $actor, $attributes, $lines): Document {
+        return BusinessSchema::transaction(function () use ($workspace, $order, $actor, $attributes, $lines): Document {
             $bill = $this->documents->create($workspace, $actor, [
                 'kind' => Document::KIND_BILL,
                 'party_id' => $order->party_id,

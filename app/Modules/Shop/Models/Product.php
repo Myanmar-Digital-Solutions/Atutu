@@ -7,6 +7,7 @@ use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -64,6 +65,9 @@ class Product extends Model
         'slug',
         'product_type',
         'description',
+        'author_name',
+        'pages',
+        'language',
         'sku',
         'price',
         'sale_price',
@@ -127,6 +131,7 @@ class Product extends Model
             'length_cm' => 'integer',
             'tags' => 'array',
             'variant_options' => 'array',
+            'pages' => 'integer',
             'digital_size' => 'integer',
             'duration_seconds' => 'integer',
             'track_number' => 'integer',
@@ -198,6 +203,23 @@ class Product extends Model
         return $this->hasMany(ProductView::class);
     }
 
+    public function shelves(): BelongsToMany
+    {
+        return $this->belongsToMany(BookShelf::class, 'book_shelf_product', 'product_id', 'book_shelf_id')
+            ->withPivot('position')
+            ->withTimestamps();
+    }
+
+    public function grants(): HasMany
+    {
+        return $this->hasMany(ProductGrant::class);
+    }
+
+    public function progressRecords(): HasMany
+    {
+        return $this->hasMany(BookProgress::class);
+    }
+
     public function playEvents(): HasMany
     {
         return $this->hasMany(MusicPlayEvent::class);
@@ -210,7 +232,7 @@ class Product extends Model
 
     public function hasPreview(): bool
     {
-        return $this->isMusic()
+        return $this->isDigital()
             && $this->preview_path !== null
             && $this->preview_path !== '';
     }
@@ -327,6 +349,39 @@ class Product extends Model
     public function isEbook(): bool
     {
         return $this->product_type === self::TYPE_EBOOK;
+    }
+
+    /**
+     * A zero-price book is not a discount to be paid with a coupon; it is a title
+     * the seller opened up, so access runs through a grant instead of an order.
+     */
+    public function isFree(): bool
+    {
+        return $this->isDigital() && $this->effectivePrice() <= 0;
+    }
+
+    /**
+     * The byline a reader searches and an author page groups by. Royalty splits may
+     * carry the same person with a role, but the listing field is what the catalogue
+     * shows, so a book with no byline simply has no author rather than a guessed one.
+     */
+    public function authorLine(): ?string
+    {
+        $name = trim((string) ($this->author_name ?? ''));
+
+        return $name === '' ? null : $name;
+    }
+
+    /**
+     * @return array{format: string, pages: int|null, language: string|null}
+     */
+    public function bookMetadata(): array
+    {
+        return [
+            'format' => $this->digitalMimeIsEpub() ? 'epub' : 'pdf',
+            'pages' => $this->pages === null ? null : (int) $this->pages,
+            'language' => $this->language,
+        ];
     }
 
     /**

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "screen": "saved",
+  "title": { "en": "Saved words", "my": "သိမ်းဆည်းထားသော စကားလုံးများ" },
+  "refresh": { "endpoint": "dictionary/favorites", "path": "data" },
+  "sections": [
+    {
+      "id": "saved",
+      "component": "list",
+      "source": { "endpoint": "dictionary/favorites", "path": "data" },
+      "item": {
+        "component": "tile",
+        "title": "$item.word",
+        "subtitle": "$item.myanmar",
+        "trailing": "$item.part_of_speech",
+        "onTap": { "action": "open", "screen": "entry", "params": { "id": "$item.id", "term": "$item.word" } }
+      },
+      "empty": {
+        "title": { "en": "Nothing saved yet", "my": "မသိမ်းရသေးပါ" },
+        "message": { "en": "Open a word and tap Save." }
+      }
+    }
+  ]
+}

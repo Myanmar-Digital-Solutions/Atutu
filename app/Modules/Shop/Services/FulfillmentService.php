@@ -2,6 +2,7 @@
 
 namespace App\Modules\Shop\Services;
 
+use App\Modules\MiniApps\Platform\PlatformEventBus;
 use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Shop\Models\Order;
 use App\Modules\Shop\Models\OrderItem;
@@ -21,7 +22,10 @@ class FulfillmentService
         Order::STATUS_COMPLETED => 3,
     ];
 
-    public function __construct(private readonly NotificationService $notifications) {}
+    public function __construct(
+        private readonly NotificationService $notifications,
+        private readonly PlatformEventBus $events,
+    ) {}
 
     public function createForOrder(Order $order): void
     {
@@ -42,6 +46,24 @@ class FulfillmentService
 
     public function markPaid(Order $order): void
     {
+        $this->events->publish('shop.order.paid', [
+            'order_id' => (int) $order->id,
+            'order_number' => $order->number,
+            'buyer_id' => (int) $order->user_id,
+            'status' => $order->status,
+            'fulfillment_type' => $order->fulfillment_type,
+            'total' => (int) $order->total,
+            'currency' => $order->currency,
+            'vendor_ids' => OrderItem::query()
+                ->where('order_id', $order->id)
+                ->whereNotNull('vendor_id')
+                ->distinct()
+                ->pluck('vendor_id')
+                ->map(fn ($id): int => (int) $id)
+                ->values()
+                ->all(),
+        ], $order->user, 'shop');
+
         $hasDigitalItems = OrderItem::query()
             ->where('order_id', $order->id)
             ->whereIn('product_type', [Product::TYPE_MUSIC, Product::TYPE_EBOOK])

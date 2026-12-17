@@ -54,7 +54,7 @@
                 </thead>
                 <tbody>
                     @forelse ($recentFailures as $failure)
-                        <tr>
+                        <tr data-href="{{ route('admin.webhooks.show', $failure) }}">
                             <td>
                                 <div class="cell-main">
                                     <a href="{{ route('admin.webhooks.show', $failure) }}">#{{ $failure->id }}</a>

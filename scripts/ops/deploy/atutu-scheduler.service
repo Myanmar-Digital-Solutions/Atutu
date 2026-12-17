@@ -1,0 +1,34 @@
+# Laravel scheduler as a systemd oneshot, driven by atutu-scheduler.timer.
+#
+# Install:
+#   cp scripts/ops/deploy/atutu-scheduler.{service,timer} /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now atutu-scheduler.timer
+#   systemctl list-timers atutu-scheduler.timer
+#
+# A timer instead of `schedule:work` because a crash in one command cannot then
+# take the whole schedule down with it, and journald keeps one entry per run.
+# routes/console.php has every-minute work in it (health:heartbeat, taxi:sweep,
+# wallet:expire, outbox:relay), so the interval has to be one minute. /api/v1/health
+# reads that heartbeat and reports degraded two minutes after the timer stops.
+#
+# schedule:run takes its own cache lock, so overlapping runs are impossible even
+# if a pass outlives the minute.
+
+[Unit]
+Description=Atutu scheduled commands (one pass)
+Documentation=file:/var/www/atutu/docs/deploy.md
+After=mariadb.service redis-server.service
+Wants=redis-server.service
+
+[Service]
+Type=oneshot
+User=atutu
+Group=www-data
+WorkingDirectory=/var/www/atutu
+ExecStart=/usr/bin/php8.4 artisan schedule:run --no-interaction
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/www/atutu/storage /var/www/atutu/bootstrap/cache

@@ -9,6 +9,19 @@
         cannot catch MySQL-only migration behaviour (dropped foreign keys,
         index name limits, generated columns). Point DB_DATABASE at a scratch
         schema: RefreshDatabase migrates it, so never use a live database.
+
+        DB_BUSINESS_DATABASE is pinned here for the same reason. 46 migrations
+        build the suite half on the second `business` connection, and
+        RefreshDatabase runs them through — left to inherit .env they would
+        rebuild the live workspace schema. The scratch names are created empty
+        and dropped by the developer, never by the suite.
+
+        Empty them before every run: `bash scripts/ci/reset-mysql-test-databases.sh`.
+        `migrate:fresh` only resets the default connection, so suite tables left
+        by an earlier run make every business migration re-apply into existing
+        tables and every Feature test in the process fails. The CI job and
+        `scripts/ci/run-all.sh` (with its mysql flag) do this first; a bare
+        `artisan test -c phpunit.mysql.xml` after a partial run does not.
     -->
     <testsuites>
         <testsuite name="Unit">
@@ -28,6 +41,16 @@
         <env name="APP_ENV" value="testing"/>
         <env name="APP_URL" value="http://localhost"/>
         <env name="ATUTU_OTP_FIXED_CODE" value=""/>
+        <env name="ATUTU_OTP_FALLBACK_CODE" value=""/>
+        <!-- The same fixtures the SQLite lane assumes: free posting, no paywall. -->
+        <env name="ATUTU_HIRE_ME_POSTING_FEE" value="0"/>
+        <env name="ATUTU_HIRE_ME_POSTING_REFUND_MINUTES" value="0"/>
+        <env name="ATUTU_SUITE_REQUIRE_PAID_PLAN" value="false"/>
+        <env name="SMS_DRIVER" value="log"/>
+        <env name="PUSH_DRIVER" value="log"/>
+        <!-- A keys directory the suite never creates, so browser push stays a no-op even
+             after "php artisan web-push:keys" has written the real pair on this machine. -->
+        <env name="WEB_PUSH_KEYS_PATH" value="storage/app/testing-web-push"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
@@ -39,6 +62,12 @@
         <env name="DB_USERNAME" value="root"/>
         <env name="DB_PASSWORD" value=""/>
         <env name="DB_URL" value=""/>
+        <!--
+            The suite half of the schema, on the second connection. A scratch
+            name of its own, never the .env value: see the header above.
+        -->
+        <env name="DB_BUSINESS_DATABASE" value="atutu_business_test"/>
+        <env name="DB_BUSINESS_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

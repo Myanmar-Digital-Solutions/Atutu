@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0284C7">
+<title>Natural Disasters &amp; Alerts</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top__place">
+    <span class="top__city" id="city-name">Myanmar</span>
+    <span class="top__updated" id="updated"></span>
+  </div>
+  <div class="top__now" id="now">
+    <span class="top__temp" id="temp">--</span>
+    <span class="top__cond" id="cond"></span>
+  </div>
+</header>
+
+<main>
+  <section class="panel" id="alerts-panel">
+    <h2 class="panel__title">
+      <span>Alerts</span>
+      <span class="panel__count" id="alert-count"></span>
+    </h2>
+    <div id="alerts"><p class="empty">Loading alerts…</p></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel__title"><span>Next days</span></h2>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel__title"><span>Area</span></h2>
+    <div class="cities" id="cities"></div>
+    <button class="btn" id="follow" type="button">Alert me for this area</button>
+  </section>
+
+  <p class="note" id="disclaimer"></p>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

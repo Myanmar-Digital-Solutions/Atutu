@@ -25,11 +25,20 @@ php artisan migrate --seed
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
+The seeder projects the mini-app manifests into the launcher. After changing a
+manifest on an existing database, re-run that projection:
+`php artisan mini-apps:discover --sync` (drop `--sync` to only report drift).
+
 Start the realtime server in a second terminal:
 
 ```bash
 php artisan reverb:start
 ```
+
+On this XAMPP box use `powershell -File scripts/ops/reverb-service.ps1` instead:
+it restarts Reverb if it dies, and `-Install` registers it to start at logon.
+An unsupervised `reverb:start` in a terminal that closes is the single most
+common reason calls stop working.
 
 In `local`, OTP codes are written to `storage/logs/sms.log`, exposed as
 `debug_code` in the OTP response, and logged. The app uses these demo accounts
@@ -48,6 +57,10 @@ live.
 | `BROADCAST_CONNECTION` | `reverb` | Realtime broadcaster |
 | `REVERB_APP_KEY` | `atutu-key` | Must match the Flutter `REVERB_APP_KEY` |
 | `REVERB_HOST` / `REVERB_PORT` | `127.0.0.1` / `8080` | Reverb endpoint |
+| `REVERB_SERVER_PORT` | `8080` | Port Reverb listens on; must match the `/app/` proxy |
+| `ATUTU_CALL_STUN_URLS` | Google STUN | Comma/newline-separated, sent to clients as ICE servers |
+| `ATUTU_CALL_TURN_URL` | – | Required for calls across NAT/mobile data |
+| `ATUTU_CALL_FORCE_RELAY` | `false` | Force `iceTransportPolicy: relay` for every call |
 | `SMS_DRIVER` | `log` | SMS gateway driver |
 | `ATUTU_DEFAULT_COUNTRY_CODE` | `95` | Expands local `09…` numbers |
 | `ATUTU_OTP_TTL` | `300` | Code lifetime in seconds |
@@ -75,6 +88,9 @@ live.
 | `ATUTU_SHOP_SHIPPING_FEE` | `0` | Flat shipping fee added at checkout |
 | `ATUTU_SHOP_MAX_QUANTITY` | `99` | Max quantity per cart line |
 | `ATUTU_PLATFORM_FEE_PERCENT` | `10` | Default platform fee (%) on seller sales (editable in Settings → Shop) |
+| `ATUTU_RESELLER_COMMISSION_BPS` | `1000` | Default cut a shop offers a reseller, in basis points (2%–40% allowed) |
+| `ATUTU_RESELLER_MONTHLY_CAP` | `250000` | Commission a member may be paid in a month before the rest waits for an admin |
+| `ATUTU_RESELLER_REQUIRE_APPROVAL` | `true` | New reseller programmes need an admin ok before members can sell them |
 | `ATUTU_BUSINESS_AUTO_RENEW` | `true` | Auto-renew business plans by default |
 | `ATUTU_BUSINESS_RENEW_AHEAD_DAYS` | `3` | Charge renewals this many days before expiry |
 | `ATUTU_BUSINESS_MAX_RENEWAL_FAILURES` | `3` | Failed auto-renew attempts before switching auto-renew off |
@@ -128,11 +144,11 @@ live.
 | `PUSH_DRIVER` | `log` | Push driver (`log` or `fcm`) |
 | `FCM_CREDENTIALS_PATH` | – | Service-account JSON path for FCM HTTP v1 |
 | `FCM_CREDENTIALS_JSON` | – | Inline service-account JSON (wins over the path) |
-| `AI_DRIVER` | `gemini` | AI provider (`gemini` or `disabled`), editable in Settings → Integrations |
-| `GEMINI_API_KEY` | – | Google Gemini API key (stored encrypted when saved in Settings) |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | Default Gemini model |
-| `GEMINI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta` | Gemini endpoint (point at a proxy if the server region is unsupported) |
-| `GEMINI_TIMEOUT` | `30` | Gemini request timeout in seconds |
+| `AI_DRIVER` | `gemini` | AI provider — `gemini`, `openai`, `anthropic`, `groq`, `mistral`, `deepseek`, `xai`, `ollama` or `disabled`, editable in Settings → Integrations |
+| `{PREFIX}_API_KEY` | – | Provider key, one of `GEMINI_`, `OPENAI_`, `ANTHROPIC_`, `GROQ_`, `MISTRAL_`, `DEEPSEEK_`, `XAI_`, `OLLAMA_` (stored encrypted when saved in Settings) |
+| `{PREFIX}_MODEL` | per provider | Model id asked of that provider: `gemini-3.8-flash`, `gpt-5.4-mini`, `claude-sonnet-4-6`, `openai/gpt-oss-120b`, `mistral-small-latest`, `deepseek-chat`, `grok-4-fast`, `llama3.1` |
+| `{PREFIX}_BASE_URL` | vendor endpoint | Request endpoint — point at a proxy in a supported region when the server is blocked |
+| `{PREFIX}_TIMEOUT` | `30` | Per-provider request timeout in seconds |
 | `ATUTU_AI_LAYOUT_ENABLED` | `false` | Let the scheduler ask the AI provider for layouts (Settings → Integrations) |
 | `ATUTU_AI_LAYOUT_APPLY` | `false` | Write accepted layouts onto records instead of storing suggestions only |
 | `ATUTU_AI_LAYOUT_AUTO_QUEUE` | `false` | Auto-queue featured businesses and upcoming showtimes that lack a layout |
@@ -556,6 +572,16 @@ Ringing calls expire after 90 seconds, and busy users receive
 `409 {code: "busy"}`. When the last invitee declines or only one participant
 remains joined, the call ends automatically.
 
+Nothing in this section is enough on its own to make a call connect. A browser
+only exposes `getUserMedia` on a secure origin, an https page cannot open a
+`ws://` socket, and `GET /api/app/config` advertises a port-less
+`wss://<host>` that only works if the web server proxies `/app/` to Reverb.
+The proxy, the certificate, a supervised Reverb process and the TURN env keys
+are therefore part of the feature — see
+[`docs/calls-https-fix.md`](docs/calls-https-fix.md), and run
+`scripts/ops/local-dev-tls.sh` plus `scripts/ops/reverb-service.ps1` after any
+XAMPP upgrade or host/IP change.
+
 ## Devices and install tracking
 
 Every app install gets a stable `install_id` (generated by the client) and an
@@ -955,7 +981,7 @@ subtracted so refunded payouts do not inflate income):
 | --- | --- |
 | `work` – Work & HireMe | HireMe settlements |
 | `crew` – Crew payouts | Crew settlements and their reversals |
-| `business` – Business sales | Shop sales, trade escrow releases, PointBid private sales |
+| `business` – Business sales | Shop sales, reseller commissions, trade escrow releases, PointBid private sales |
 | `creator` – Creator income | Royalties, music royalties/tips, course earnings |
 | `services` – Services & gigs | Stays, tickets, dining, cinema, tours, wellness, taxi and found-and-lost rewards |
 | `rewards` – Rewards & referrals | Job referral rewards |
@@ -1025,7 +1051,7 @@ screen that already handles it.
 | `roles` | `GoService::roles()` | seller / professional / employer / trader / courier hats, each from the row that grants it |
 | `money` | `IncomeService::categoryTotals()` + wallet | today, this month, pending payout and withdrawals waiting on admin |
 | `actions` | HireMe, Shop, Delivery, Marketplace, Jobs | work waiting on the member, priority first, with `screen` and `params` to open it |
-| `quick` | the member's missing hats | doors that set up an earning app (sell, offer a service, post work, cash out) |
+| `quick` | the member's missing hats | doors that set up an earning app (sell, sell for a cut, offer a service, post work, cash out) |
 | `streams` | `IncomeService::opportunities()` | the same seven ways to earn the income hub shows |
 
 The tile line uses the two light queries `queue()` (rows waiting now, shown as a
@@ -1125,6 +1151,42 @@ platform fee so the ledger always mirrors the order. Individual shops can carry
 an explicit fee override; clearing it makes the shop follow the platform
 default. Admin screens for shops, fee overrides and suspension live at
 `/admin/shop/vendors`.
+
+### Reselling
+
+A reseller is a member who shares somebody else's product and keeps a cut of the
+sale their link brings. The cut is taken out of `vendor_amount` — after the
+platform fee, before the shop is credited — so the buyer's total never moves and
+Atutu never pays a commission out of its own revenue.
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/reseller/overview` | – | Wallet currency, monthly cap, totals, `held_count`/`held_amount`, my links and recent commissions |
+| `GET` | `/api/reseller/catalogue` | `q?`, `limit?` | Approved programmes with the cut, what one sale pays, clicks, sales, reseller count and my own link |
+| `POST` | `/api/reseller/programs/{program}/join` | `channel?` (`link`, `telegram`, `facebook`, `viber`, `whatsapp`, `other`) | My link (`201`), reused when I already have one |
+| `GET` | `/api/reseller/links/{token}` | – | Public preview: product, shop, pitch, cut — counts one click, `404` once the programme closes |
+| `POST` | `/api/reseller/links/{link}` | `resume?` | My link, paused or resumed |
+| `GET` | `/api/vendor/reseller` | – | Rate bands and my programmes with what each has paid out |
+| `POST` | `/api/vendor/reseller` | `product_id`, `commission_bps`, `pitch?` | Programme (`201`, `422` outside the band) |
+| `PATCH` | `/api/vendor/reseller/{program}` | `commission_bps?`, `pitch?` | Programme — a new rate reopens review and tells the members already selling it |
+| `POST` | `/api/vendor/reseller/{program}/close` · `/reopen` | – | Programme |
+
+Checkout accepts `reseller_token`; the resolved link is stored on the order item
+so settlement, refund and the retry command all pay or reverse the same earning
+once (unique on `order_item_id` + `user_id`). A member cannot earn on their own
+shop, and buying through your own link earns nothing. Commission rates stay
+inside `ATUTU_RESELLER_MIN_BPS`–`ATUTU_RESELLER_MAX_BPS`; `require_approval`
+(default on) puts a new programme in the admin queue before resellers can pick
+it up. A commission that would push a member past `ATUTU_RESELLER_MONTHLY_CAP`
+waits as `pending` with a note instead of paying itself, and `/admin/approvals`
+(→ **Held commissions**) releases or declines it; **Reseller programmes** is the
+same page's review queue. Releases are audited and stamped `released_by`.
+Share links come from `ATUTU_RESELLER_SHARE_URL`, which defaults to
+`{app_url}/web/?resell={token}` — the PWA stores the token before sign-in and
+sends it with the next checkout. Commissions credit the wallet as
+`reseller_earning` (reversed as `reseller_reversal`), so they land in the
+`business` income stream, and the `resell` mini app carries the shelf, the
+catalogue, the commissions and the shop-side programme screen.
 
 ## Business accounts
 
@@ -1589,8 +1651,8 @@ run is cleared on the next seed. Feature coverage lives in
 ## Mini app accents
 
 Every mini app owns exactly one accent colour, and that colour is pinned to the
-module. `App\Modules\MiniApps\Support\MiniAppPalette::COLORS` maps all 49 module
-slugs to 49 unique hex values (45 of them are launcher tiles) and is the only
+module. `App\Modules\MiniApps\Support\MiniAppPalette::COLORS` maps all 53 module
+slugs to 53 unique hex values (all 49 launcher tiles among them) and is the only
 source of truth.
 
 - **Server.** `AbstractMiniAppModule::color()` resolves through the palette, so a
@@ -1720,9 +1782,11 @@ choice is made.
 The Bus Guide mini-app serves Yangon YBS lines from `bus_routes`. Each row is one
 line variant (`line_number` + `origin` + `destination`, unique together) and may
 carry a fare in ATT, a 24-hour service window, an ordered stop list, per-stop
-details (road, township, English labels, coordinates) and notes. All detail fields
-are optional: when they are missing the API and UI say "ask the conductor" rather
-than inventing data.
+details (road, township, English labels, coordinates) and notes. The seeder writes
+the standard YBS cash fare (400 Ks per ride, 350 Ks with a YPS card) on every
+line; an admin can still override a line whose fare differs. The remaining detail
+fields are optional: when they are missing the API and UI say "ask the conductor"
+rather than inventing data.
 
 | Method | Path | Notes |
 | --- | --- | --- |
@@ -1741,9 +1805,9 @@ unique coordinate.
 The member web app (`public/web/`) adds a guide with a six-step ride flow,
 payment/etiquette/lost-property guidance and copyable Burmese phrases. Its fare
 and service-hours figures are aggregated from the live route data (a range from
-the entered fares and the widest service window); when a field has not been
-entered the guide, routes list and line detail say "Ask the conductor" instead of
-showing a default. The routes view is cache-first: it renders the last list stored
+the seeded/entered fares and the widest service window); when a field has not been
+entered — hours, intermediate stops — the guide, routes list and line detail say
+"Ask the conductor" instead of showing a default. The routes view is cache-first: it renders the last list stored
 under `atutu.bus.routes.v1`, refreshes in the background, filters locally while
 typing and swaps in a debounced server search after 300 ms. Lines are grouped by
 number with every variant listed; the detail view shows the stop timeline (with
@@ -1761,8 +1825,8 @@ route's stop list clears its imported `stop_details` so the timeline cannot mix
 old and new stops. Every mutation and the export/import are audit-logged.
 
 Seed data comes from the community-maintained yangonbusroute.com list (lines and
-termini only, November 2026); fares, hours and intermediate stops are entered by
-admins. A separate snapshot (`database/data/ybs/route-stops.json`, documented in
+termini, November 2026) plus the standard YBS fare of 400 Ks (350 Ks on a YPS
+card); hours and intermediate stops are entered by admins or imported. A separate snapshot (`database/data/ybs/route-stops.json`, documented in
 `database/data/ybs/SOURCE.md`) adds current stop sequences, roads and townships
 from yangonbusroute.com plus coordinates and English names from
 [thantthet/YBS-Data](https://github.com/thantthet/YBS-Data) (CC BY-SA 4.0).
@@ -2718,16 +2782,22 @@ endpoint is no longer configured and are written to `audit_logs`.
 
 ## AI provider
 
-Google Gemini is the platform-wide default AI provider. It is managed in
-**Settings → Integrations → AI assistant** (`AI_DRIVER`, `GEMINI_API_KEY`,
-`GEMINI_MODEL`, `GEMINI_BASE_URL`, `GEMINI_TIMEOUT`); a key saved there is
-stored encrypted and overrides the environment default, and leaving the key
-blank keeps the current one. Modules resolve
+Google Gemini is the platform-wide default AI provider, and seven others can
+take its place. Every provider is configured in
+**Settings → Integrations**, which shows one section per provider (API key,
+model, base URL, timeout) and keeps each saved key encrypted in the `settings`
+table, overriding the environment default; leaving a key blank keeps the
+current one, so switching providers does not lose the keys saved for the
+others. The same list drives `services.ai.*` and `AI_DRIVER`, so a provider is
+never offered in the console without a config block behind it. Groq, Mistral,
+DeepSeek, xAI and Ollama speak the OpenAI chat-completions format and share
+that client, which also means an OpenAI-compatible gateway can be pointed at
+any of them; Ollama is keyless for local servers. Modules resolve
 `App\Modules\Integrations\Ai\Contracts\AiClient` from the container and call
 `generate(string $prompt): string`; the `disabled` driver refuses with a clear
-error instead of fabricating output. Note: the Gemini API rejects requests
-from unsupported regions (`User location is not supported for the API use`) —
-route `GEMINI_BASE_URL` through a proxy in a supported region if the server is
+error instead of fabricating output. Note: vendor APIs reject requests from
+unsupported regions (`User location is not supported for the API use`) — route
+that provider's base URL through a proxy in a supported region if the server is
 blocked.
 
 ### AI layout automation
@@ -2954,14 +3024,33 @@ never mix.
   per-play accrual, capped per creator per day and unique per (clip, viewer)
   window so a replay cannot be paid twice.
 - `award_editions` / `award_categories` / `award_nominees` – the ceremony: an
-  edition owns categories, a category owns nominees (`position`, counters,
-  `is_winner`).
-- `award_rounds` – the phases inside an edition (`nomination`/`vote`/`result`) with
-  their windows, `votes_per_att` pricing and reveal mode.
-- `award_nominations` / `award_votes` / `award_jury_scores` / `award_results` –
-  member nominations, ballots (unique per round/member/nominee/source/`vote_day`,
-  which is the free allowance expressed as an index), jury weights and the sealed
-  result rows a ceremony reveals from.
+  edition owns categories, a category owns the shortlist (`position`, the
+  `votes_count`/`nominations_count`/`supports_count` counters and `jury_score`).
+  A nominee row is a ballot line, not a member's filing; `award_application_id`
+  says which filing put it there and `subject_user_id` is the person the award is
+  about, which is who a win notifies.
+- `award_rounds` – the phases inside an edition (`nomination`/`vote`/`final`) with
+  their windows, free allowance, `votes_per_att` boost pricing and lock/reveal times.
+- `award_applications` – the one entry point for every awards filing across every
+  mini-app: `entry_type` (`self`/`nominee`), `vertical`, the review `status`, the
+  separate `processing_status`, `eligibility_status` plus the `eligibility_snapshot`
+  a decision can be replayed from, `decision_code`, `revision`/`parent_id` for a
+  corrections round, and `subject_signature`/`subject_lock` so one live self-entry
+  holds one subject.
+- `award_eligibility_rules` – the published conditions, scoped
+  `global`/`vertical`/`edition`/`category` against a closed `rule_key` vocabulary,
+  narrowest scope winning per key. Nothing gates an entry that is not a row here
+  (or a config floor).
+- `award_application_documents` / `award_application_events` /
+  `award_application_supports` – evidence with a `kind` and review state, the
+  append-only timeline a member reads as their progress, and secondings (unique per
+  member per entry, so a campaign cannot inflate "most nominated").
+- `award_recognitions` – what a winner receives: certificate, badge and points
+  rows, one per winner per kind, with a `verification_code` a third party checks.
+- `award_votes` / `award_jury_scores` / `award_results` – ballots (unique per
+  round/member/nominee/source/`vote_day`, which is the free allowance expressed as
+  an index, plus a per-member idempotency key), jury weights, and the sealed result
+  rows a ceremony reveals one category at a time.
 - `reports` – polymorphic reports with status, reviewer and resolution note.
 - `personal_access_tokens` – Sanctum tokens.
 

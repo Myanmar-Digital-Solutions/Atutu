@@ -8,9 +8,11 @@ use App\Modules\BusinessAccounts\Services\BusinessAccountService;
 use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Shared\Support\BlindIndex;
 use App\Modules\Shop\Models\Vendor;
+use App\Modules\Subscriptions\Services\SuiteSubscriptionService;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteSetting;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteApps;
 use App\Modules\Suite\Support\SuiteAvailability;
 use App\Modules\Suite\Support\SuiteSettings;
@@ -38,6 +40,7 @@ class WorkspaceService
         private readonly BusinessAccountService $accounts,
         private readonly SuiteAvailability $availability,
         private readonly ApplicationRegistry $registry,
+        private readonly SuiteSubscriptionService $billing,
     ) {}
 
     /**
@@ -89,10 +92,18 @@ class WorkspaceService
         // The most senior seat wins, so an owner who also holds a weaker seat
         // elsewhere never lands there. The CASE is spelled out because FIELD() is
         // MySQL-only and the suite is tested on SQLite.
-        $member = $query
+        $seats = $query
             ->orderByRaw("case role when 'owner' then 0 when 'admin' then 1 when 'manager' then 2 when 'agent' then 3 else 4 end")
             ->orderByDesc('id')
-            ->first();
+            ->get();
+
+        // A suspension locks one tenant, not the person holding it: when nothing was
+        // asked for, the senior seat in a workspace still in business is used. If
+        // every seat is locked the senior one is still returned, because the gate
+        // names the refusal a caller needs rather than pretending no seat exists.
+        $member = $seats->first(
+            fn (SuiteMember $seat): bool => $seat->workspace !== null && ! $seat->workspace->isSuspended(),
+        ) ?? $seats->first();
 
         return $member === null || $member->workspace === null
             ? null
@@ -144,22 +155,42 @@ class WorkspaceService
     {
         $this->assertRoleAtLeast($actor, SuiteMember::ROLE_ADMIN);
 
-        $workspace->fill(array_filter([
-            'name' => $this->text($attributes['name'] ?? null, 160),
-            'category' => in_array((string) ($attributes['category'] ?? ''), SuiteWorkspace::CATEGORIES, true)
-                ? (string) $attributes['category']
-                : null,
-            'industry' => array_key_exists('industry', $attributes) ? $this->text($attributes['industry'], 80) : null,
-            'description' => array_key_exists('description', $attributes) ? $this->text($attributes['description'], 1000) : null,
-            'phone' => array_key_exists('phone', $attributes) ? $this->text($attributes['phone'], 40) : null,
-            'email' => array_key_exists('email', $attributes) ? $this->text($attributes['email'], 160) : null,
-            'address' => array_key_exists('address', $attributes) ? $this->text($attributes['address'], 300) : null,
-            'website' => array_key_exists('website', $attributes) ? $this->text($attributes['website'], 255) : null,
-            'tax_registration_number' => array_key_exists('tax_registration_number', $attributes)
-                ? $this->text($attributes['tax_registration_number'], 60)
-                : null,
-            'timezone' => array_key_exists('timezone', $attributes) ? $this->text($attributes['timezone'], 64) : null,
-        ], static fn ($value): bool => $value !== null));
+        return $this->applyAttributes($workspace, $attributes);
+    }
+
+    /**
+     * The columns a workspace describes itself with, written once from either side.
+     *
+     * Kept out of `update()` so the operator console can correct a name, a currency
+     * or a fiscal year without anybody having to hold a seat they do not hold.
+     */
+    private function applyAttributes(SuiteWorkspace $workspace, array $attributes): SuiteWorkspace
+    {
+        // A field the caller did not send keeps its value; a field sent blank is
+        // cleared. The three columns the schema will not hold null for — the name,
+        // the category that picks the starter apps, the timezone the payroll and
+        // attendance dates are read in — keep theirs instead of being emptied.
+        $writes = [];
+
+        foreach (['industry' => 80, 'description' => 1000, 'phone' => 40, 'email' => 160, 'address' => 300, 'website' => 255, 'tax_registration_number' => 60] as $field => $max) {
+            if (array_key_exists($field, $attributes)) {
+                $writes[$field] = $this->text($attributes[$field], $max);
+            }
+        }
+
+        foreach (['name' => 160, 'timezone' => 64] as $field => $max) {
+            $value = $this->text($attributes[$field] ?? null, $max);
+
+            if ($value !== null) {
+                $writes[$field] = $value;
+            }
+        }
+
+        if (in_array((string) ($attributes['category'] ?? ''), SuiteWorkspace::CATEGORIES, true)) {
+            $writes['category'] = (string) $attributes['category'];
+        }
+
+        $workspace->fill($writes);
 
         if (array_key_exists('fiscal_month_start', $attributes)) {
             $workspace->fiscal_month_start = min(12, max(1, (int) $attributes['fiscal_month_start']));
@@ -205,6 +236,40 @@ class WorkspaceService
             throw ValidationException::withMessages([$field => ['You already hold a seat in this workspace.']]);
         }
 
+        return $this->placeSeat(
+            $workspace,
+            $target,
+            $role,
+            $jobTitle,
+            (int) $actor->user_id,
+            $field,
+            'Upgrade the business plan to add your team.',
+        );
+    }
+
+    /**
+     * The write an invitation and a seating from the operator console both end in.
+     *
+     * The cap is checked against a locked workspace row: two people who seat in the
+     * same instant would each count a team the other has not written yet, and the
+     * plan would end up paying for seats it does not cover. A suspended seat is
+     * reopened rather than stacked beside the old one.
+     *
+     * `$field` names the input a refusal is reported against, so a merchant sees the
+     * complaint beside the box they typed into and an operator sees it beside the
+     * workspace picker. `$capAdvice` says who can fix the cap, which differs by hand.
+     *
+     * @param  null|int  $invitedBy  the seat that invited them, or null when the platform seated them
+     */
+    private function placeSeat(
+        SuiteWorkspace $workspace,
+        User $target,
+        string $role,
+        ?string $jobTitle,
+        ?int $invitedBy,
+        string $field,
+        string $capAdvice,
+    ): SuiteMember {
         $existing = $this->memberFor($workspace, $target);
 
         if ($existing !== null && $existing->status !== SuiteMember::STATUS_SUSPENDED) {
@@ -213,18 +278,14 @@ class WorkspaceService
             ]);
         }
 
-        $member = DB::transaction(function () use ($workspace, $target, $actor, $role, $jobTitle, $existing, $field): SuiteMember {
-            // The cap is checked against a locked workspace row. Two admins who
-            // invite in the same instant would each count a team the other has
-            // not written yet, and the plan would end up paying for seats it
-            // does not cover.
+        $member = DB::transaction(function () use ($workspace, $target, $role, $jobTitle, $existing, $invitedBy, $field, $capAdvice): SuiteMember {
             SuiteWorkspace::query()->whereKey($workspace->id)->lockForUpdate()->first();
 
             $seats = $this->seats($workspace);
 
             if ($existing === null && $seats['remaining'] <= 0) {
                 throw ValidationException::withMessages([
-                    $field => ['A '.($seats['plan'] ?? 'free').' plan covers '.$seats['allowed'].' seats. Upgrade the business plan to add your team.'],
+                    $field => ['A '.($seats['plan'] ?? 'free').' plan covers '.$seats['allowed'].' seats. '.$capAdvice],
                 ]);
             }
 
@@ -233,7 +294,7 @@ class WorkspaceService
                     'role' => $role,
                     'status' => SuiteMember::STATUS_ACTIVE,
                     'job_title' => $jobTitle ?? $existing->job_title,
-                    'invited_by' => $actor->user_id,
+                    'invited_by' => $invitedBy ?? $existing->invited_by,
                     'joined_at' => now(),
                 ])->save();
 
@@ -246,7 +307,7 @@ class WorkspaceService
                 'role' => $role,
                 'status' => SuiteMember::STATUS_ACTIVE,
                 'job_title' => $jobTitle,
-                'invited_by' => $actor->user_id,
+                'invited_by' => $invitedBy,
                 'joined_at' => now(),
             ]);
         });
@@ -302,6 +363,19 @@ class WorkspaceService
     ): SuiteMember {
         $this->assertRoleAtLeast($actor, SuiteMember::ROLE_ADMIN);
 
+        $member->forceFill(['app_roles' => $this->cleanAppRoles($appRoles)])->save();
+
+        return $member;
+    }
+
+    /**
+     * Per-app overrides reduced to what the suite recognises, with the blanks the
+     * form leaves for "same as the workspace role" dropped rather than stored.
+     *
+     * @param  array<string, string|null>  $appRoles
+     */
+    private function cleanAppRoles(array $appRoles): ?array
+    {
         $clean = [];
 
         foreach ($appRoles as $app => $role) {
@@ -318,9 +392,7 @@ class WorkspaceService
             $clean[$app] = $this->assertRole((string) $role);
         }
 
-        $member->forceFill(['app_roles' => $clean === [] ? null : $clean])->save();
-
-        return $member;
+        return $clean === [] ? null : $clean;
     }
 
     public function remove(SuiteWorkspace $workspace, SuiteMember $actor, SuiteMember $member): void
@@ -384,6 +456,105 @@ class WorkspaceService
         });
     }
 
+    /* ------------------------------------------------------------------
+     * The platform's own hand on a tenant, for the operator console.
+     *
+     * The merchant rules still apply here — the seat cap, the role ladder, the
+     * owner seat nobody takes away — because these write through the same private
+     * paths an invitation does. What they leave out is the workspace actor: an
+     * operator holds no seat, so `invited_by` stays empty and who clicked is
+     * recorded in the audit log by the controller instead.
+     * ------------------------------------------------------------------ */
+
+    /**
+     * Seat someone in a workspace the platform is staffing, by account rather than
+     * by the phone number an invitation has to look up.
+     */
+    public function platformSeat(SuiteWorkspace $workspace, User $target, string $role, ?string $jobTitle = null): SuiteMember
+    {
+        return $this->placeSeat(
+            $workspace,
+            $target,
+            $this->assertRole($role),
+            $jobTitle,
+            null,
+            'user_id',
+            'Move the workspace onto a bigger plan to seat another person.',
+        );
+    }
+
+    public function platformRole(SuiteMember $member, string $role, ?string $jobTitle = null): SuiteMember
+    {
+        $role = $this->assertRole($role);
+
+        if ($member->isOwner()) {
+            throw ValidationException::withMessages(['role' => ['The workspace owner keeps the owner role.']]);
+        }
+
+        $member->forceFill([
+            'role' => $role,
+            'job_title' => $jobTitle ?? $member->job_title,
+        ])->save();
+
+        return $member;
+    }
+
+    /**
+     * @param  array<string, string|null>  $appRoles
+     */
+    public function platformAppRoles(SuiteMember $member, array $appRoles): SuiteMember
+    {
+        $member->forceFill(['app_roles' => $this->cleanAppRoles($appRoles)])->save();
+
+        return $member;
+    }
+
+    public function platformUnseat(SuiteMember $member): void
+    {
+        if ($member->isOwner()) {
+            throw ValidationException::withMessages(['member' => ['The workspace owner cannot be removed.']]);
+        }
+
+        $member->delete();
+    }
+
+    /**
+     * One app's switch for a workspace, written by the platform.
+     *
+     * The first row written for a tenant moves it into the registry's explicit mode,
+     * where every app without a row closes. Seeding what was already open first is
+     * what stops the console from switching five apps off while turning one off.
+     */
+    public function platformAppSwitch(SuiteWorkspace $workspace, string $app, bool $open): void
+    {
+        SuiteApps::app($app);
+
+        $this->registry->seedEnablement($workspace);
+
+        $open
+            ? $this->registry->enable($workspace, $app)
+            : $this->registry->disable($workspace, $app);
+    }
+
+    public function platformStatus(SuiteWorkspace $workspace, string $status): SuiteWorkspace
+    {
+        if (! in_array($status, SuiteWorkspace::STATUSES, true)) {
+            throw ValidationException::withMessages(['status' => ['Choose active or suspended.']]);
+        }
+
+        $workspace->forceFill(['status' => $status])->save();
+
+        return $workspace;
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function platformDetails(SuiteWorkspace $workspace, array $attributes): SuiteWorkspace
+    {
+        return $this->applyAttributes($workspace, $attributes);
+    }
+
     /**
      * @return array{used: int, allowed: int, remaining: int, plan: string|null}
      */
@@ -402,16 +573,34 @@ class WorkspaceService
 
     public function seatLimit(SuiteWorkspace $workspace): int
     {
-        return $this->planName($workspace) === null
+        $plan = $this->billing->licensedPlan($workspace);
+
+        // A suite plan states its own seat cap; one that stays silent falls back to
+        // the platform's paid allowance rather than to the free tier.
+        if ($plan !== null) {
+            return max(1, (int) ($plan->seat_limit ?? config('atutu.suite.paid_seats', 15)));
+        }
+
+        return $this->businessPlanName($workspace) === null
             ? max(1, (int) config('atutu.suite.free_seats', 3))
             : max(1, (int) config('atutu.suite.paid_seats', 15));
     }
 
     /**
-     * A workspace counts as paid through any linked vendor holding a current
-     * subscription, because business plans are bought against the seller account.
+     * The plan the workspace is on. A suite subscription wins over a seller's business
+     * plan because it is the one that actually pays for these apps; the vendor plan
+     * remains the answer for a workspace that was set up before suite licensing.
      */
     public function planName(SuiteWorkspace $workspace): ?string
+    {
+        return $this->billing->licensedPlan($workspace)?->name ?? $this->businessPlanName($workspace);
+    }
+
+    /**
+     * A workspace also counts as paid through any linked vendor holding a current
+     * subscription, because business plans are bought against the seller account.
+     */
+    private function businessPlanName(SuiteWorkspace $workspace): ?string
     {
         if ($workspace->business_id === null) {
             return null;
@@ -478,6 +667,15 @@ class WorkspaceService
                 'apps' => [],
                 'members' => [],
                 'seats' => null,
+                'billing' => [
+                    'paywall' => SuiteAvailability::requiresPaidPlan(),
+                    'licensed' => false,
+                    'open' => ! SuiteAvailability::requiresPaidPlan(),
+                    'plan' => null,
+                    'status' => null,
+                    'invoices' => [],
+                    'plans' => $this->billing->plans(),
+                ],
                 ...self::cataloguePayload(),
             ];
         }
@@ -502,6 +700,7 @@ class WorkspaceService
             'workspaces' => $workspaces,
             'apps' => $this->appPayload($workspace, $member),
             'seats' => $this->seats($workspace),
+            'billing' => $this->billing->status($workspace, false),
             'members' => SuiteMember::query()
                 ->where('workspace_id', $workspace->id)
                 ->with('user')
@@ -598,7 +797,7 @@ class WorkspaceService
      */
     private function insertWorkspace(User $user, array $attributes, string $name, string $slug): SuiteWorkspace
     {
-        return DB::transaction(function () use ($user, $attributes, $name, $slug): SuiteWorkspace {
+        return BusinessSchema::transaction(function () use ($user, $attributes, $name, $slug): SuiteWorkspace {
             $workspace = SuiteWorkspace::query()->create([
                 'name' => $name,
                 'slug' => $slug,
@@ -712,7 +911,12 @@ class WorkspaceService
         return $role;
     }
 
-    private function findByContact(?string $phone, ?string $username): ?User
+    /**
+     * The account a phone number or @username names, for a merchant who invites by
+     * the contact they already know. The operator console resolves its seat the same
+     * way rather than keeping a second copy of the blind-index lookup.
+     */
+    public function findByContact(?string $phone, ?string $username): ?User
     {
         $phone = trim((string) $phone);
         $username = trim((string) $username);

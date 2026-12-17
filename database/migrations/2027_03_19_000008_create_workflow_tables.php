@@ -21,10 +21,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('workflows')) {
-            Schema::create('workflows', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('workflows')) {
+            Schema::connection('business')->create('workflows', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('app', 40);
                 $table->string('subject_type', 40);
                 $table->string('name', 120);
@@ -32,16 +32,17 @@ return new class extends Migration
                 $table->unsignedInteger('version')->default(1);
                 $table->string('status', 20)->default('draft');
                 $table->boolean('is_active')->default(false);
-                $table->foreignId('created_by_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+                $table->unsignedBigInteger('created_by_member_id')->nullable();
                 $table->timestamps();
 
                 $table->unique(['workspace_id', 'subject_type', 'name', 'version'], 'workflows_version_unique');
                 $table->index(['workspace_id', 'subject_type', 'is_active'], 'workflows_lookup_index');
+                $table->index('created_by_member_id');
             });
         }
 
-        if (! Schema::hasTable('workflow_steps')) {
-            Schema::create('workflow_steps', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('workflow_steps')) {
+            Schema::connection('business')->create('workflow_steps', function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('workflow_id')->constrained('workflows')->cascadeOnDelete();
                 $table->string('step_type', 12)->default('action');
@@ -55,10 +56,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('workflow_runs')) {
-            Schema::create('workflow_runs', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('workflow_runs')) {
+            Schema::connection('business')->create('workflow_runs', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->foreignId('workflow_id')->constrained('workflows')->cascadeOnDelete();
                 $table->string('subject_type', 40);
                 $table->unsignedBigInteger('subject_id');
@@ -74,8 +75,8 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('workflow_run_logs')) {
-            Schema::create('workflow_run_logs', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('workflow_run_logs')) {
+            Schema::connection('business')->create('workflow_run_logs', function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('run_id')->constrained('workflow_runs')->cascadeOnDelete();
                 $table->foreignId('step_id')->nullable()->constrained('workflow_steps')->nullOnDelete();
@@ -86,15 +87,15 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('approvals')) {
-            Schema::create('approvals', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('approvals')) {
+            Schema::connection('business')->create('approvals', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('app', 40);
                 $table->string('subject_type', 40);
                 $table->unsignedBigInteger('subject_id');
                 $table->string('title', 200);
-                $table->foreignId('requested_by_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+                $table->unsignedBigInteger('requested_by_member_id')->nullable();
                 $table->string('status', 20)->default('pending');
                 $table->unsignedBigInteger('current_step_id')->nullable();
                 $table->timestamp('requested_at')->nullable();
@@ -103,43 +104,47 @@ return new class extends Migration
 
                 $table->index(['workspace_id', 'app', 'subject_type', 'subject_id'], 'approvals_subject_index');
                 $table->index(['workspace_id', 'status'], 'approvals_status_index');
+                $table->index('requested_by_member_id');
             });
         }
 
-        if (! Schema::hasTable('approval_steps')) {
-            Schema::create('approval_steps', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('approval_steps')) {
+            Schema::connection('business')->create('approval_steps', function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('approval_id')->constrained('approvals')->cascadeOnDelete();
                 $table->unsignedInteger('position')->default(1);
-                $table->foreignId('approver_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+                $table->unsignedBigInteger('approver_member_id')->nullable();
                 $table->string('min_role', 20)->nullable();
                 $table->string('status', 20)->default('waiting');
-                $table->foreignId('decided_by_member_id')->nullable()->constrained('suite_members')->nullOnDelete();
+                $table->unsignedBigInteger('decided_by_member_id')->nullable();
                 $table->timestamp('decided_at')->nullable();
                 $table->string('note', 500)->nullable();
                 $table->timestamps();
 
                 $table->index(['approval_id', 'position'], 'approval_steps_order_index');
+                $table->index('decided_by_member_id');
+                $table->index('approver_member_id');
             });
         }
 
-        if (! Schema::hasTable('approval_actions')) {
-            Schema::create('approval_actions', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('approval_actions')) {
+            Schema::connection('business')->create('approval_actions', function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('approval_id')->constrained('approvals')->cascadeOnDelete();
                 $table->foreignId('step_id')->nullable()->constrained('approval_steps')->nullOnDelete();
-                $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+                $table->unsignedBigInteger('user_id')->nullable();
                 $table->string('action', 20);
                 $table->string('note', 500)->nullable();
                 $table->timestamp('acted_at')->useCurrent();
                 $table->timestamp('created_at')->useCurrent();
+                $table->index('user_id');
             });
         }
 
-        if (! Schema::hasTable('scheduled_tasks')) {
-            Schema::create('scheduled_tasks', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('scheduled_tasks')) {
+            Schema::connection('business')->create('scheduled_tasks', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('app', 40)->nullable();
                 $table->string('name', 120);
                 $table->string('frequency', 20)->default('daily');
@@ -157,10 +162,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('webhook_endpoints')) {
-            Schema::create('webhook_endpoints', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('webhook_endpoints')) {
+            Schema::connection('business')->create('webhook_endpoints', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('name', 120);
                 $table->string('url', 500);
                 $table->string('secret_hash', 64);
@@ -172,8 +177,8 @@ return new class extends Migration
             });
         }
 
-        if (Schema::hasTable('webhook_deliveries') && ! Schema::hasColumn('webhook_deliveries', 'endpoint_id')) {
-            Schema::table('webhook_deliveries', function (Blueprint $table): void {
+        if (Schema::connection('business')->hasTable('webhook_deliveries') && ! Schema::connection('business')->hasColumn('webhook_deliveries', 'endpoint_id')) {
+            Schema::connection('business')->table('webhook_deliveries', function (Blueprint $table): void {
                 $table->foreignId('endpoint_id')->nullable()->constrained('webhook_endpoints')->nullOnDelete();
                 $table->unsignedBigInteger('workspace_id')->nullable();
 
@@ -185,22 +190,22 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (Schema::hasTable('webhook_deliveries') && Schema::hasColumn('webhook_deliveries', 'endpoint_id')) {
-            Schema::table('webhook_deliveries', function (Blueprint $table): void {
+        if (Schema::connection('business')->hasTable('webhook_deliveries') && Schema::connection('business')->hasColumn('webhook_deliveries', 'endpoint_id')) {
+            Schema::connection('business')->table('webhook_deliveries', function (Blueprint $table): void {
                 $table->dropConstrainedForeignId('endpoint_id');
                 $table->dropIndex('webhook_deliveries_workspace_index');
                 $table->dropColumn('workspace_id');
             });
         }
 
-        Schema::dropIfExists('webhook_endpoints');
-        Schema::dropIfExists('scheduled_tasks');
-        Schema::dropIfExists('approval_actions');
-        Schema::dropIfExists('approval_steps');
-        Schema::dropIfExists('approvals');
-        Schema::dropIfExists('workflow_run_logs');
-        Schema::dropIfExists('workflow_runs');
-        Schema::dropIfExists('workflow_steps');
-        Schema::dropIfExists('workflows');
+        Schema::connection('business')->dropIfExists('webhook_endpoints');
+        Schema::connection('business')->dropIfExists('scheduled_tasks');
+        Schema::connection('business')->dropIfExists('approval_actions');
+        Schema::connection('business')->dropIfExists('approval_steps');
+        Schema::connection('business')->dropIfExists('approvals');
+        Schema::connection('business')->dropIfExists('workflow_run_logs');
+        Schema::connection('business')->dropIfExists('workflow_runs');
+        Schema::connection('business')->dropIfExists('workflow_steps');
+        Schema::connection('business')->dropIfExists('workflows');
     }
 };

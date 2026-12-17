@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminNotificationController extends Controller
 {
@@ -176,7 +177,7 @@ class AdminNotificationController extends Controller
             ->groupBy('user_id')
             ->orderBy($column, $direction)
             ->orderByDesc('user_id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $deliveries = UserNotification::query()->count();
@@ -214,7 +215,7 @@ class AdminNotificationController extends Controller
             ->when($search !== '', fn (Builder $query) => $query->where('type', 'like', "%{$search}%"))
             ->groupBy('type')
             ->orderBy($column, $direction)
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $topType = UserNotification::query()
@@ -261,7 +262,7 @@ class AdminNotificationController extends Controller
         return view('admin.notifications.broadcast', compact('stats', 'recentBroadcasts', 'types'));
     }
 
-    public function exportList(Request $request, AuditLogger $audit): \Symfony\Component\HttpFoundation\StreamedResponse
+    public function exportList(Request $request, AuditLogger $audit): StreamedResponse
     {
         $search = trim((string) $request->query('q'));
         $type = (string) $request->query('type', 'all');
@@ -312,7 +313,7 @@ class AdminNotificationController extends Controller
         $notifications = $this->filteredNotifications($request, $search, $type, $state, $userId)
             ->when($sort === 'oldest', fn (Builder $q) => $q->orderBy('id'))
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $total = UserNotification::query()->count();
@@ -440,13 +441,14 @@ class AdminNotificationController extends Controller
 
         if ($validated['audience'] === 'user') {
             $user = User::query()->findOrFail((int) $validated['user_id']);
-            $sent = $notifications->notify(
+            $delivered = $notifications->notify(
                 $user,
                 $validated['type'],
                 $validated['title'],
                 $validated['body'] ?? null,
                 ['source' => 'admin_broadcast'],
-            ) !== null ? 1 : 0;
+            );
+            $sent = $delivered?->wasRecentlyCreated ? 1 : 0;
         } else {
             $ids = User::query()
                 ->whereNull('banned_at')
@@ -471,6 +473,8 @@ class AdminNotificationController extends Controller
 
         return redirect()
             ->route('admin.notifications.compose')
-            ->with('status', 'Notification delivered to '.number_format($sent).' recipient(s).');
+            ->with('status', $sent > 0
+                ? 'Notification delivered to '.number_format($sent).' recipient(s).'
+                : 'Everyone in that audience already has this notification today, so nothing was pushed again.');
     }
 }

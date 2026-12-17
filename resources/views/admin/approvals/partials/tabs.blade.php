@@ -4,6 +4,10 @@
         ['tab' => 'topups', 'label' => 'Top-up receipts', 'count' => $counts['topups'] ?? null],
         ['tab' => 'methods', 'label' => 'Payment methods', 'count' => $counts['methods'] ?? null],
         ['tab' => 'withdrawals', 'label' => 'Withdrawals', 'count' => $counts['withdrawals'] ?? null],
+        ['tab' => 'programs', 'label' => 'Reseller programmes', 'count' => $counts['programs'] ?? null],
+        ['tab' => 'commissions', 'label' => 'Held commissions', 'count' => $counts['commissions'] ?? null],
+        ['tab' => 'gigs', 'label' => 'Gigs to review', 'count' => $counts['gigs'] ?? null],
+        ['tab' => 'gig_holds', 'label' => 'Unsettled gig holds', 'count' => $counts['gig_holds'] ?? null],
     ];
 @endphp
 

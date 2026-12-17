@@ -72,7 +72,7 @@
                 </thead>
                 <tbody>
                     @forelse ($donations as $donation)
-                        <tr>
+                        <tr data-record="{{ route('admin.records.show', ['donation', $donation->id]) }}">
                             <td>
                                 <div class="mono">{{ $donation->reference ?? '#'.$donation->id }}</div>
                                 @if ($donation->recurring_plan_id)

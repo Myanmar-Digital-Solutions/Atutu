@@ -2,7 +2,9 @@
 
 namespace App\Modules\Shared\Console\Commands;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Console\Command;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -13,6 +15,14 @@ use Illuminate\Support\Facades\DB;
  * `scripts/ci/verify-migrations.sh` compares it against a scratch rebuild — so
  * regenerate from a database with no pending migrations, or the file records
  * the un-migrated shape and the next rebuild fails the check.
+ *
+ * Both connections are dumped. Twenty-one suite tables (`accounting_*`,
+ * `crm_*`, `desk_*`, `help_*`, `webhook_deliveries`) are created on the second
+ * `business` connection, and a snapshot of the default one alone loses them —
+ * which reads as drift on every rebuild and quietly retired the gate. A table
+ * is recorded under the connection that owns it, ordered by name, so a checkout
+ * where both halves share one schema and one where they are split write the
+ * same file.
  */
 class SchemaBaseline extends Command
 {
@@ -20,7 +30,7 @@ class SchemaBaseline extends Command
         {--output=docs/atutu/schema-baseline/schema.sql : File to write}
         {--check : Compare against the file instead of writing it}';
 
-    protected $description = 'Dump a normalized schema baseline, or verify the database matches it';
+    protected $description = 'Dump a normalized schema baseline for both connections, or verify the database matches it';
 
     public function handle(): int
     {
@@ -64,27 +74,56 @@ class SchemaBaseline extends Command
 
     private function dump(): string
     {
-        $driver = DB::connection()->getDriverName();
+        return $this->defaultConnection()->getDriverName() === 'sqlite'
+            ? $this->dumpSqlite()
+            : $this->dumpMysql();
+    }
 
-        return $driver === 'sqlite' ? $this->dumpSqlite() : $this->dumpMysql();
+    /**
+     * Every connection holding a table, deduplicated when both halves resolve
+     * to the same schema so an unsplit checkout is not dumped twice.
+     *
+     * @return array<string, ConnectionInterface>
+     */
+    private function connections(): array
+    {
+        $default = (string) config('database.default');
+        $names = array_values(array_unique([$default, BusinessSchema::CONNECTION]));
+
+        $seen = [];
+        $connections = [];
+
+        foreach ($names as $name) {
+            $connection = DB::connection($name);
+            $identity = $connection->getDriverName().'|'.(string) $connection->getDatabaseName();
+
+            if (isset($seen[$identity])) {
+                continue;
+            }
+
+            $seen[$identity] = true;
+            $connections[$name] = $connection;
+        }
+
+        return $connections;
+    }
+
+    private function defaultConnection(): ConnectionInterface
+    {
+        return DB::connection((string) config('database.default'));
     }
 
     private function dumpMysql(): string
     {
-        $database = DB::getDatabaseName();
-        $output = "-- ATUTU schema baseline\n-- database: {$database}\n\n";
+        $output = $this->header();
 
-        $tables = collect(DB::select('SHOW TABLES'))
-            ->map(fn ($row): string => (string) array_values((array) $row)[0])
-            ->sort()
-            ->values();
-
-        foreach ($tables as $table) {
-            $row = DB::selectOne('SHOW CREATE TABLE `'.str_replace('`', '``', $table).'`');
+        foreach ($this->tables() as $entry) {
+            $row = DB::connection($entry['connection'])
+                ->selectOne('SHOW CREATE TABLE `'.str_replace('`', '``', $entry['table']).'`');
             $values = array_values((array) $row);
             $create = (string) end($values);
 
-            $output .= '-- table: '.$table."\n".$this->normalize($create).";\n\n";
+            $output .= $this->tableHeader($entry).$this->normalize($create).";\n\n";
         }
 
         return $output;
@@ -92,21 +131,77 @@ class SchemaBaseline extends Command
 
     private function dumpSqlite(): string
     {
-        $output = "-- ATUTU schema baseline\n-- database: sqlite\n\n";
+        $output = $this->header();
 
-        $rows = DB::select(
-            "SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
-        );
+        $entries = [];
 
-        foreach ($rows as $row) {
-            if (! is_string($row->sql) || $row->sql === '') {
-                continue;
+        foreach ($this->connections() as $connection => $instance) {
+            $rows = $instance->select(
+                "SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+            );
+
+            foreach ($rows as $row) {
+                if (! is_string($row->sql) || $row->sql === '') {
+                    continue;
+                }
+
+                $entries[] = ['connection' => $connection, 'table' => (string) $row->name, 'sql' => $row->sql];
             }
+        }
 
-            $output .= '-- table: '.$row->name."\n".$this->normalize($row->sql).";\n\n";
+        foreach ($this->ordered($entries) as $entry) {
+            $output .= $this->tableHeader($entry).$this->normalize($entry['sql']).";\n\n";
         }
 
         return $output;
+    }
+
+    /**
+     * The tables of every connection, each tagged with the connection holding
+     * it and sorted by name so the file does not depend on connection order.
+     *
+     * @return list<array{connection: string, table: string}>
+     */
+    private function tables(): array
+    {
+        $entries = [];
+
+        foreach ($this->connections() as $connection => $instance) {
+            $rows = $instance->select('SHOW TABLES');
+
+            foreach ($rows as $row) {
+                $entries[] = ['connection' => $connection, 'table' => (string) array_values((array) $row)[0]];
+            }
+        }
+
+        return $this->ordered($entries);
+    }
+
+    /**
+     * @param  list<array{connection: string, table: string}>  $entries
+     * @return list<array{connection: string, table: string}>
+     */
+    private function ordered(array $entries): array
+    {
+        usort($entries, fn (array $a, array $b): int => [$a['table'], $a['connection']] <=> [$b['table'], $b['connection']]);
+
+        return array_values($entries);
+    }
+
+    private function header(): string
+    {
+        $default = $this->defaultConnection();
+        $database = (string) $default->getDatabaseName();
+
+        return "-- ATUTU schema baseline\n-- database: {$database}\n\n";
+    }
+
+    /**
+     * @param  array{connection: string, table: string}  $entry
+     */
+    private function tableHeader(array $entry): string
+    {
+        return '-- table: '.$entry['table']."\n".'-- connection: '.$entry['connection']."\n";
     }
 
     /**
@@ -121,6 +216,11 @@ class SchemaBaseline extends Command
         $sql = preg_replace('/ AUTO_INCREMENT=\d+/', '', $sql) ?? $sql;
         $sql = preg_replace('/\r\n?/', "\n", $sql) ?? $sql;
         $sql = preg_replace('/^-- database: .*\n?/m', '', $sql) ?? $sql;
+
+        // Which connection a table sits on is where it is created, not how it is
+        // shaped: the same migrations must reproduce the same baseline whether or
+        // not this checkout has run business:split.
+        $sql = preg_replace('/^-- connection: .*\n?/m', '', $sql) ?? $sql;
 
         $output = [];
         $block = [];

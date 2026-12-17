@@ -15,9 +15,9 @@ use App\Modules\Suite\Models\SuiteWorkspace;
 use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Testing\TestResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -229,7 +229,7 @@ class SuiteCrmLeadsTest extends TestCase
 
         $this->assertFalse($retired['is_active']);
         $this->assertSame(1, $retired['leads']);
-        $this->assertDatabaseHas('crm_lead_statuses', ['id' => $status['id']]);
+        $this->assertDatabaseHas('crm_lead_statuses', ['id' => $status['id']], 'business');
 
         $this->assertFieldError($this->postJson($this->crm('leads'), [
             'name' => 'Too late for that',
@@ -693,7 +693,7 @@ class SuiteCrmLeadsTest extends TestCase
             'subject_type' => 'lead',
             'format' => 'csv',
             'row_count' => 2,
-        ]);
+        ], 'business');
 
         // A sheet with no rows in it is refused before a job is written, so nothing
         // is left sitting in 'processing' with no run ever coming for it.
@@ -858,7 +858,7 @@ class SuiteCrmLeadsTest extends TestCase
 
         // Untouched on the other side of the wall.
         $this->assertSame(0, $this->getJson($this->crm('leads/'.$leadId))->assertOk()->json('data.lead.rating'));
-        $this->assertDatabaseHas('crm_leads', ['id' => $leadId, 'deleted_at' => null]);
+        $this->assertDatabaseHas('crm_leads', ['id' => $leadId, 'deleted_at' => null], 'business');
     }
 
     /**

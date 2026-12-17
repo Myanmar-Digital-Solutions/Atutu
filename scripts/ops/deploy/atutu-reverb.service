@@ -1,0 +1,40 @@
+# Atutu Reverb websocket server.
+#
+# Install:
+#   cp scripts/ops/deploy/atutu-reverb.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now atutu-reverb.service
+#   ss -ltnp | grep 8080        # must show 127.0.0.1, not 0.0.0.0
+#
+# The host/port flags override REVERB_SERVER_HOST/PORT from .env, and they are
+# loopback on purpose: nginx is the only thing that should reach the socket,
+# through the /app/ proxy block. Bind 0.0.0.0 here and the websocket is
+# published without TLS, which an https page then cannot use at all.
+#
+# Reverb reads its app key/secret and the cached config at boot, so it has to
+# be restarted whenever .env or bootstrap/cache changes — deploy.sh does that.
+
+[Unit]
+Description=Atutu Reverb websocket server
+Documentation=file:/var/www/atutu/docs/deploy.md
+After=network-online.target redis-server.service
+Wants=network-online.target redis-server.service
+
+[Service]
+Type=simple
+User=atutu
+Group=www-data
+WorkingDirectory=/var/www/atutu
+ExecStart=/usr/bin/php8.4 artisan reverb:start --host=127.0.0.1 --port=8080
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=60
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/www/atutu/storage /var/www/atutu/bootstrap/cache
+
+[Install]
+WantedBy=multi-user.target

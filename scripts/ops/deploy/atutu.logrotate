@@ -1,0 +1,19 @@
+# Log rotation for storage/logs (LOG_STACK=single writes laravel.log).
+#
+# Install:
+#   cp scripts/ops/deploy/atutu.logrotate /etc/logrotate.d/atutu
+#   logrotate --debug /etc/logrotate.d/atutu     # dry run
+#
+# copytruncate, not create: queue and Reverb are long-running processes that
+# keep the log file open. With create they would go on writing to the rotated
+# inode and the new file would stay empty until the services restart.
+
+/var/www/atutu/storage/logs/*.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

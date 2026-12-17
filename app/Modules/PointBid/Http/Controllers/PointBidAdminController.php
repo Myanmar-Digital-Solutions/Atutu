@@ -126,7 +126,7 @@ class PointBidAdminController extends Controller
                 fn (Builder $query) => $query->where('buyer_id', (int) $validated['buyer_id']),
             )
             ->latest('id')
-            ->paginate((int) ($validated['limit'] ?? 30), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
+            ->paginate((int) ($validated['limit'] ?? 100), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
 
         return $this->paginated($request, $paginator, PointBidPrivateTransactionResource::class);
     }
@@ -166,7 +166,7 @@ class PointBidAdminController extends Controller
                 fn (Builder $query) => $query->where('marketplace_listing_id', (int) $validated['listing_id']),
             )
             ->latest('id')
-            ->paginate((int) ($validated['limit'] ?? 30), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
+            ->paginate((int) ($validated['limit'] ?? 100), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
 
         return $this->paginated($request, $paginator, PointBidPredictionResource::class);
     }
@@ -208,7 +208,7 @@ class PointBidAdminController extends Controller
                 fn (Builder $query) => $query->where('seller_id', (int) $validated['seller_id']),
             )
             ->latest('id')
-            ->paginate((int) ($validated['limit'] ?? 30), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
+            ->paginate((int) ($validated['limit'] ?? 100), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
 
         return response()->json([
             'data' => collect($paginator->items())
@@ -299,7 +299,7 @@ class PointBidAdminController extends Controller
                 fn (Builder $query) => $query->where('marketplace_listing_id', (int) $validated['listing_id']),
             )
             ->latest('id')
-            ->paginate((int) ($validated['limit'] ?? 30), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
+            ->paginate((int) ($validated['limit'] ?? 100), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
 
         return $this->paginated($request, $paginator, PointBidPrivateOfferResource::class);
     }
@@ -334,7 +334,7 @@ class PointBidAdminController extends Controller
                 fn (Builder $query) => $query->where('actor_id', (int) $validated['actor_id']),
             )
             ->latest('id')
-            ->paginate((int) ($validated['limit'] ?? 50), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
+            ->paginate((int) ($validated['limit'] ?? 100), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
 
         return $this->paginated($request, $paginator, PointBidAuditEventResource::class);
     }
@@ -388,7 +388,7 @@ class PointBidAdminController extends Controller
                 fn (Builder $query) => $query->where('pointbid_private_transaction_id', (int) $validated['transaction_id']),
             )
             ->latest('id')
-            ->paginate((int) ($validated['limit'] ?? 30), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
+            ->paginate((int) ($validated['limit'] ?? 100), ['*'], 'page', max(1, (int) ($validated['page'] ?? 1)));
 
         return response()->json([
             'data' => collect($query->items())

@@ -145,6 +145,7 @@ class GamesHubController extends Controller
                     'value' => (float) $score->value,
                     'line' => $score->line(),
                     'status' => $score->status,
+                    'note' => $score->note,
                     'review_note' => $score->review_note,
                     'reward_points' => (int) $score->reward_points,
                     'claimed_at' => $score->created_at?->toIso8601String(),

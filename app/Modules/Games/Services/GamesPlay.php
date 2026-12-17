@@ -26,16 +26,18 @@ final class GamesPlay
     public function open(Game $game, ?User $viewer, Request $request, ?string $source = null): array
     {
         $source = $this->source($request, $source);
-        $session = $this->record($game, $viewer, $request, $source);
 
+        // A heritage row is a page of rules, not a door. Counting a read of it as an
+        // opening would put figures like "12 people playing chinlone right now" on the
+        // shelf, and the number would be a lie about a lawn.
         if ($game->kind === Game::KIND_PHYSICAL) {
             return [
                 'kind' => $game->kind,
                 'url' => null,
                 'message' => $this->physicalNote($game),
-                'counted' => $session !== null,
-                'plays_count' => (int) $game->fresh()->plays_count,
-                'playing_now' => $this->catalog->playingNow($game),
+                'counted' => false,
+                'plays_count' => (int) $game->plays_count,
+                'playing_now' => 0,
             ];
         }
 
@@ -46,6 +48,8 @@ final class GamesPlay
                 'game' => ['This game has no verified address yet, so there is nothing to open.'],
             ]);
         }
+
+        $session = $this->record($game, $viewer, $request, $source);
 
         return [
             'kind' => $game->kind,
@@ -122,7 +126,7 @@ final class GamesPlay
 
     private function physicalNote(Game $game): string
     {
-        return $game->name.' is played on a real floor, not in a browser. The rules are kept on this page so you can find a game near you.';
+        return $game->name.' is played off a screen, not in a browser. Its rules live on this page so you can find a game near you.';
     }
 
     private function scoreNote(Game $game): ?string
@@ -132,10 +136,18 @@ final class GamesPlay
         }
 
         $wait = $game->minPlaySeconds() > 0
-            ? ' Wait at least '.ceil($game->minPlaySeconds() / 60).' minute(s) after opening it.'
+            ? ' Play for at least '.$this->minutes($game->minPlaySeconds()).' first.'
             : '';
 
-        return 'You can claim a '.$game->score_metric.' after playing.'.$wait.' A person checks each claim before it reaches the board or pays ATT.';
+        return 'Claim your best '.lcfirst((string) $game->bestScoreLine()).' when you are done.'.$wait
+            .' A person reads every claim before it reaches the board or pays ATT.';
+    }
+
+    private function minutes(int $seconds): string
+    {
+        $minutes = (int) ceil($seconds / 60);
+
+        return $minutes.' minute'.($minutes === 1 ? '' : 's');
     }
 
     private function ipHash(Request $request): ?string

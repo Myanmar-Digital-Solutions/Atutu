@@ -39,6 +39,7 @@
 
             <div class="profile-actions">
                 <a class="btn" href="{{ route('admin.users.index') }}">Back to users</a>
+                <a class="btn" href="{{ route('admin.suite.user', $user) }}">Business Suite</a>
                 <a class="btn" href="{{ route('admin.users.export', $user) }}">Export data</a>
                 <form method="POST" action="{{ route('admin.users.verify', $user) }}">
                     @csrf

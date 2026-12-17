@@ -22,7 +22,7 @@ final class MomentsManifest extends AbstractMiniAppModule
 
     protected string $icon = 'image';
 
-    protected string $color = '#07C160';
+    protected string $color = '#EC4899';
 
     protected int $position = 37;
 

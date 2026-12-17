@@ -60,7 +60,7 @@ class GoldStockController extends GoldPosController
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        $rows = $this->stock->movements($workspace, $validated, $this->perPage($request, 30), (int) ($validated['page'] ?? 1));
+        $rows = $this->stock->movements($workspace, $validated, $this->perPage($request, 100), (int) ($validated['page'] ?? 1));
 
         return response()->json($this->page(
             $rows,

@@ -29,7 +29,7 @@ final class AwardsManifest extends AbstractMiniAppModule
 
     protected string $icon = 'trophy';
 
-    protected string $color = '#EAB308';
+    protected string $color = '#D4A017';
 
     protected int $position = 42;
 

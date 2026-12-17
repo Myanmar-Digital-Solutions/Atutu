@@ -31,6 +31,7 @@ return [
         'Origin',
         'X-Requested-With',
         'X-Request-Id',
+        'X-Host-Version',
     ],
 
     'exposed_headers' => ['X-Request-Id'],

@@ -118,7 +118,7 @@ class AdminPointBidController extends Controller
 
         $auctions = $this->applyDateRange($auctions, $request, 'created_at')
             ->latest('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $statusCounts = PointBidAuction::query()
@@ -188,7 +188,7 @@ class AdminPointBidController extends Controller
 
         $deals = $this->applyDateRange($deals, $request, 'created_at')
             ->latest('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         $statusCounts = PointBidPrivateTransaction::query()
@@ -223,7 +223,7 @@ class AdminPointBidController extends Controller
             ->orderByDesc('score')
             ->orderByDesc('wins')
             ->orderBy('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [

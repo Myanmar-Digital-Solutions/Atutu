@@ -3,6 +3,7 @@
 .env
 .env.backup
 .env.production
+/Server.env
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -19,6 +20,7 @@
 /storage
 /.backup
 /.ref
+/Atutu.zip
 /atutu_uitest
 *.tmp.json
 /vendor

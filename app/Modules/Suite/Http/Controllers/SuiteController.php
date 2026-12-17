@@ -10,6 +10,7 @@ use App\Modules\Suite\Support\SuiteAccess;
 use App\Modules\Suite\Support\SuiteApps;
 use App\Modules\Suite\Support\SuiteContext;
 use App\Modules\Suite\Support\SuiteSettings;
+use App\Modules\Suite\Support\SuiteWebEntry;
 use App\Modules\Users\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -73,6 +74,42 @@ class SuiteController extends Controller
         return response()->json([
             'workspace' => $this->workspacePayload($workspace, $workspaces),
         ], 201);
+    }
+
+    /**
+     * Cut the ticket that opens the browser suite for this same account.
+     *
+     * The desk asking already knows who the person is by token; this passes that
+     * identity to a session, so a member who signed in by OTP or a device code
+     * reaches their launcher instead of a password door. The workspace is the one
+     * the desk is showing, and only when this caller really holds a seat in it.
+     */
+    public function webEntry(
+        Request $request,
+        WorkspaceService $workspaces,
+        SuiteWebEntry $entries,
+    ): JsonResponse {
+        $validated = $request->validate([
+            'workspace' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $user = $request->user();
+        $workspaceId = isset($validated['workspace']) ? (int) $validated['workspace'] : null;
+
+        if ($workspaceId !== null) {
+            abort_if(
+                $workspaces->resolve($user, $workspaceId) === null,
+                403,
+                'You do not hold a seat in that workspace.',
+            );
+        }
+
+        $ticket = $entries->issue($user, $workspaceId);
+
+        return response()->json([
+            'url' => route('suite.entry', ['ticket' => $ticket]),
+            'expires_in' => SuiteWebEntry::TTL_SECONDS,
+        ]);
     }
 
     public function updateWorkspace(
@@ -245,12 +282,12 @@ class SuiteController extends Controller
 
         $context->require($app, SuiteAccess::ACTION_MANAGE);
 
-        $validated = $request->validate([
+        $request->validate([
             'settings' => ['required', 'array'],
             ...SuiteSettings::rules($app),
         ]);
 
-        $settings = SuiteSettings::clean($app, (array) $validated['settings']);
+        $settings = SuiteSettings::clean($app, (array) $request->input('settings', []));
 
         $row = $context->putSettings($app, $settings);
 

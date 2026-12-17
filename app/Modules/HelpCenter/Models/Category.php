@@ -3,6 +3,7 @@
 namespace App\Modules\HelpCenter\Models;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Category extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     protected $table = 'help_categories';
 
     /** @var list<string> */

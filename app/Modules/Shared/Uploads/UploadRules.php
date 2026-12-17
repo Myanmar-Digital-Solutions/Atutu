@@ -25,13 +25,17 @@ class UploadRules
         'video/x-matroska',
     ];
 
-    // Android's AAC recorder writes an ISO-BMFF (.m4a) container that fileinfo
-    // reports as video/mp4, so MP4 containers must also pass for voice notes.
+    // Recorders put audio in containers fileinfo reads as video: Android's AAC
+    // recorder writes an ISO-BMFF (.m4a) reported as video/mp4 and the browser
+    // MediaRecorder writes Opus into WebM reported as video/webm. Both wrappers
+    // must pass, or a voice note is rejected for its container rather than its
+    // content; MessageController still stores the audio mime the client sent.
     public const AUDIO_MIMES = [
         'audio/*',
         'application/ogg',
         'video/mp4',
         'application/mp4',
+        'video/webm',
     ];
 
     public const DOCUMENT_MIMES = [
@@ -84,6 +88,21 @@ class UploadRules
     public static function document(int $maxKb = 25600): array
     {
         return ['file', 'max:'.max(1, $maxKb), 'mimetypes:'.implode(',', self::DOCUMENT_MIMES)];
+    }
+
+    /**
+     * Award paperwork: a photo of a licence or a scanned PDF of a contract, so
+     * images and documents share one allowlist.
+     *
+     * @return list<string>
+     */
+    public static function evidence(int $maxKb = 8192): array
+    {
+        return [
+            'file',
+            'max:'.max(1, $maxKb),
+            'mimetypes:'.implode(',', array_merge(self::IMAGE_MIMES, self::DOCUMENT_MIMES)),
+        ];
     }
 
     /**

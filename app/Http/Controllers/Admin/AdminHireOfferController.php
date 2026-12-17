@@ -25,7 +25,7 @@ class AdminHireOfferController extends Controller
         $offers = $this->query($request)
             ->with(['request', 'professional', 'profile', 'creator', 'sessions'])
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.hireme.offers', [

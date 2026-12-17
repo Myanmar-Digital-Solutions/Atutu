@@ -2,6 +2,7 @@
 
 namespace App\Modules\Suite\Models;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +16,8 @@ use Illuminate\Support\Str;
  */
 class Tag extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     protected $table = 'suite_tags';
 
     protected $fillable = [

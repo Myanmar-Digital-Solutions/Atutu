@@ -53,28 +53,34 @@ class TaxiMapTest extends TestCase
         $this->assertGreaterThan(0, $map['default_zoom']);
     }
 
-    public function test_client_maps_do_not_default_to_the_policy_limited_tile_host(): void
+    public function test_every_map_surface_draws_openstreetmap_tiles(): void
     {
         $this->rider();
 
-        // tile.openstreetmap.org blocks clients that exceed its volunteer usage
-        // policy, so neither the server default nor the web client may rely on it.
-        $this->assertStringNotContainsString(
+        // OpenStreetMap is the source everywhere: the server hands out its tile
+        // host, and the web client keeps the CDN mirror of the same OSM data
+        // only as the failover for when the volunteer server throttles us.
+        $this->assertSame(
             'tile.openstreetmap.org',
-            (string) parse_url(config('atutu.taxi.map.tile_url'), PHP_URL_HOST),
+            parse_url((string) config('atutu.taxi.map.tile_url'), PHP_URL_HOST),
+        );
+        $this->assertStringContainsString('OpenStreetMap', (string) config('atutu.taxi.map.tile_attribution'));
+
+        $shared = (string) file_get_contents(public_path('web/map-basemap.js'));
+
+        $this->assertMatchesRegularExpression('/const MAP_BASEMAPS = \[\s*\{[^}]*tile\.openstreetmap\.org/s', $shared);
+        $this->assertStringContainsString(
+            'basemaps.cartocdn.com',
+            $shared,
+            'The mirror of the same OSM data must stay as a failover source.',
         );
 
         $js = (string) file_get_contents(public_path('web/app.js'));
 
-        // The shared source leads with the CDN mirror and keeps the policy host
-        // only as the last resort, so a blocked provider degrades instead of
-        // painting 403 tiles across every map.
-        $this->assertMatchesRegularExpression('/const MAP_BASEMAPS = \[\s*\{[^}]*basemaps\.cartocdn\.com/s', $js);
-        $this->assertStringContainsString("'https://tile.openstreetmap.org/{z}/{x}/{y}.png'", $js);
         $this->assertSame(
             0,
-            preg_match("/window\.L\.tileLayer\(\s*'https:\/\/[^']*tile\.openstreetmap\.org/", $js),
-            'Every map surface must source tiles through addMapBasemap, not a hard-coded host.',
+            substr_count($js, 'const MAP_BASEMAPS'),
+            'The tile list lives in map-basemap.js, not in the shell bundle.',
         );
         $this->assertGreaterThanOrEqual(
             7,
@@ -82,10 +88,45 @@ class TaxiMapTest extends TestCase
             'Each Leaflet surface must register its basemap through the shared helper.',
         );
 
-        $this->assertStringNotContainsString(
+        // The admin and agent Blade maps use the same helper instead of pinning
+        // a tile host, so a throttled source degrades in one place for all of them.
+        foreach ([
+            'resources/views/admin/taxi/live.blade.php',
+            'resources/views/admin/locations/map.blade.php',
+            'resources/views/admin/territory/boundaries.blade.php',
+            'resources/views/territory/fence.blade.php',
+            'resources/views/admin/miniapps/business.blade.php',
+        ] as $view) {
+            $blade = (string) file_get_contents(base_path($view));
+
+            $this->assertStringContainsString('web/map-basemap.js', $blade, "{$view} never loads the shared basemap helper.");
+            $this->assertStringContainsString('AtutuMapBasemap.addBasemap(', $blade, "{$view} must source tiles through the shared helper.");
+            $this->assertStringNotContainsString('L.tileLayer(', $blade, "{$view} must not pin a tile host.");
+        }
+
+        $this->assertSame(
             'tile.openstreetmap.org',
-            (string) parse_url(config('flight_radar.map.layers')[0]['url'], PHP_URL_HOST),
+            parse_url((string) config('flight_radar.map.layers')[0]['url'], PHP_URL_HOST),
         );
+    }
+
+    public function test_map_links_point_at_openstreetmap_not_google(): void
+    {
+        $js = (string) file_get_contents(public_path('web/app.js'));
+
+        $this->assertStringNotContainsString(
+            'google.com/maps',
+            $js,
+            'Embedded maps are OpenStreetMap, so links out must name the same place.',
+        );
+        $this->assertMatchesRegularExpression('/function osmLink\(\{ latitude, longitude/', $js);
+        $this->assertStringContainsString('https://www.openstreetmap.org/directions?to=', $js);
+        $this->assertStringContainsString('https://www.openstreetmap.org/?mlat=', $js);
+
+        $blade = (string) file_get_contents(resource_path('views/admin/miniapps/business.blade.php'));
+
+        $this->assertStringNotContainsString('google.com/maps', $blade);
+        $this->assertStringContainsString('openstreetmap.org/?mlat=', $blade);
     }
 
     public function test_place_search_returns_saved_and_landmark_matches(): void

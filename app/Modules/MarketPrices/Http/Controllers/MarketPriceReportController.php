@@ -21,7 +21,7 @@ class MarketPriceReportController extends Controller
             ->with('item.category')
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         return response()->json([

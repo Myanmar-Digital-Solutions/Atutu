@@ -104,6 +104,153 @@
 
     <section class="panel">
         <div class="panel-head">
+            <div class="panel-heading">
+                <h2 class="panel-title">Wallet account</h2>
+                @if ($wallet)
+                    <span class="badge {{ $wallet->isRestricted() ? 'is-red' : 'is-green' }}">{{ $wallet->isRestricted() ? 'Frozen' : 'Active' }}</span>
+                @endif
+            </div>
+            @if ($wallet)
+                <a class="btn btn-sm" href="{{ route('admin.wallets.show', $wallet) }}">Open wallet ledger</a>
+            @endif
+        </div>
+
+        @if ($wallet)
+            <div class="detail-grid">
+                <div>
+                    <div class="detail-label">Available balance</div>
+                    <div class="detail-value">{{ \App\Modules\Wallet\Support\Money::format($wallet->balance, $wallet->currency) }}</div>
+                </div>
+                <div>
+                    <div class="detail-label">Wallet number</div>
+                    <div class="detail-value mono">{{ trim(chunk_split((string) $wallet->account_number, 4, ' ')) ?: '—' }}</div>
+                </div>
+                <div>
+                    <div class="detail-label">Account holder</div>
+                    <div class="detail-value">
+                        @if ($payment->user)
+                            <a href="{{ route('admin.users.show', $payment->user_id) }}">{{ $payment->user->displayName() }}</a>
+                        @else
+                            Deleted member
+                        @endif
+                    </div>
+                </div>
+                <div>
+                    <div class="detail-label">Transaction PIN</div>
+                    <div class="detail-value">{{ $payment->user?->hasWalletPin() ? 'Configured' : 'Not set' }}</div>
+                </div>
+                <div>
+                    <div class="detail-label">Account opened</div>
+                    <div class="detail-value">{{ $wallet->created_at?->format('M j, Y') ?? '—' }}</div>
+                </div>
+                @if ($wallet->isRestricted())
+                    <div>
+                        <div class="detail-label">Restriction</div>
+                        <div class="detail-value">
+                            {{ $wallet->restricted_at?->format('M j, Y H:i') ?? '—' }}
+                            @if ($wallet->restriction_reason)
+                                · {{ $wallet->restriction_reason }}
+                            @endif
+                        </div>
+                    </div>
+                @endif
+            </div>
+        @else
+            <div class="panel-body">
+                <div class="notice">This member has no wallet account, so nothing was posted to a ledger for this payment.</div>
+            </div>
+        @endif
+    </section>
+
+    @if ($wallet)
+        <section class="panel">
+            <div class="panel-head">
+                <div class="panel-heading">
+                    <h2 class="panel-title">Wallet ledger entries</h2>
+                    <span class="badge is-gray">{{ number_format($walletEntries->count()) }} {{ Str::plural('entry', $walletEntries->count()) }}</span>
+                </div>
+            </div>
+
+            @if ($walletEntries->isEmpty())
+                <div class="panel-body">
+                    <div class="notice">
+                        @if ($payment->isPending() && $payment->isManual())
+                            This top-up is waiting for approval. The credit posts to wallet #{{ $wallet->id }} once it is approved.
+                        @else
+                            No ledger entry has been posted for this payment.
+                        @endif
+                    </div>
+                </div>
+            @else
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Direction</th>
+                                <th>Account</th>
+                                <th>Reason</th>
+                                <th class="num">Amount</th>
+                                <th class="num">Balance after</th>
+                                <th>Counterparty</th>
+                                <th>Posted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($walletEntries as $entry)
+                                <tr>
+                                    <td>
+                                        <span class="badge {{ $entry->type === 'credit' ? 'is-green' : 'is-red' }}">{{ ucfirst($entry->type) }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="cell-main">
+                                            @if ($entry->wallet?->isSystem())
+                                                {{ $entry->wallet->label() }}
+                                            @else
+                                                {{ $entry->wallet?->user?->displayName() ?? 'Deleted member' }}
+                                            @endif
+                                        </div>
+                                        <div class="cell-sub mono">
+                                            {{ $entry->wallet?->isSystem() ? $entry->wallet->code : 'wallet #'.$entry->wallet_id }}
+                                            @if ($entry->wallet_id === $wallet->id)
+                                                · this account
+                                            @endif
+                                        </div>
+                                    </td>
+                                    <td class="cell-sub">
+                                        {{ ucfirst(str_replace('_', ' ', $entry->reason)) }}
+                                        @if ($entry->description)
+                                            <div>{{ $entry->description }}</div>
+                                        @endif
+                                    </td>
+                                    <td class="num">{{ $entry->type === 'credit' ? '+' : '−' }}{{ number_format($entry->amount) }}</td>
+                                    <td class="num">{{ number_format($entry->balance_after) }}</td>
+                                    <td class="cell-sub">
+                                        @if ($entry->counterpartyWallet)
+                                            @if ($entry->counterpartyWallet->isSystem())
+                                                {{ $entry->counterpartyWallet->label() }}
+                                                <div class="mono">{{ $entry->counterpartyWallet->code }}</div>
+                                            @else
+                                                <a href="{{ route('admin.wallets.show', $entry->counterpartyWallet) }}">{{ $entry->counterpartyWallet->user?->displayName() ?? 'Deleted member' }}</a>
+                                            @endif
+                                        @else
+                                            —
+                                        @endif
+                                    </td>
+                                    <td class="cell-sub">{{ $entry->created_at?->format('M j, Y H:i') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <div class="panel-foot">
+                    <p class="field-help" style="margin: 0;">Both legs of the posting are shown, so the customer account and the contra account can be reconciled from this payment alone.</p>
+                </div>
+            @endif
+        </section>
+    @endif
+
+    <section class="panel">
+        <div class="panel-head">
             <h2 class="panel-title">Customer payment history</h2>
             @if ($payment->user)
                 <a class="btn btn-sm" href="{{ route('admin.payments.transactions', ['q' => $payment->user->phone]) }}">Filter payments</a>

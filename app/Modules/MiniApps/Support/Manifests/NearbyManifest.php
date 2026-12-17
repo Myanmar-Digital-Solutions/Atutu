@@ -23,7 +23,7 @@ final class NearbyManifest extends AbstractMiniAppModule
 
     protected string $icon = 'near_me';
 
-    protected string $color = '#1ABC9C';
+    protected string $color = '#0D9488';
 
     protected int $position = 6;
 

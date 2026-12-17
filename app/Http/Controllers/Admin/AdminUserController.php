@@ -162,7 +162,7 @@ class AdminUserController extends Controller
             default => $query->orderByDesc('id'),
         };
 
-        $users = $query->paginate(20)->withQueryString();
+        $users = $query->paginate(100)->withQueryString();
 
         $stats = $this->stats();
         $series = $this->dailySeries($request, 'users', 'created_at', 'COUNT(*)', 14);

@@ -8,6 +8,7 @@ use App\Modules\HireMe\Models\HireOffer;
 use App\Modules\HireMe\Models\HireProfile;
 use App\Modules\HireMe\Models\HireReview;
 use App\Modules\HireMe\Models\HireServiceRequest;
+use App\Modules\HireMe\Services\HireConversationService;
 use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -35,7 +36,7 @@ class HireMeEarningsAndAdminApiTest extends TestCase
     private function serviceRequest(User $customer, User $professional): HireServiceRequest
     {
         return HireServiceRequest::query()->create([
-            'code' => 'HIR-EARN-'.uniqid(),
+            'code' => 'HIR-EARN-'.substr(uniqid(), -8),
             'customer_id' => $customer->id,
             'professional_id' => $professional->id,
             'profession' => HireProfile::PROFESSION_ENGINEER,
@@ -104,7 +105,7 @@ class HireMeEarningsAndAdminApiTest extends TestCase
 
         $offer = HireOffer::query()->create([
             'request_id' => $request->id,
-            'conversation_id' => 1,
+            'conversation_id' => app(HireConversationService::class)->between($customer, $professional)->id,
             'created_by' => $customer->id,
             'offered_by' => HireOffer::OFFERED_BY_CUSTOMER,
             'professional_id' => $professional->id,

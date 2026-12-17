@@ -14,7 +14,9 @@ use App\Modules\Simulation\Support\SimContext;
 
 /**
  * A courier runs one delivery: a neighbour ships a parcel, the courier takes it
- * from the pickup address to the dropoff and hands it over.
+ * from the pickup address to the dropoff and hands it over. The same run is what a
+ * lorry driver or a logistics operator spends their day on, so all three trades
+ * claim it.
  *
  * The run is booked cash-on-delivery, so the fee rides in the courier's pocket
  * until it reaches the partner — the same off-ledger treatment a Marketplace
@@ -61,7 +63,7 @@ class DeliverParcel extends SimActivity
      */
     public function professions(): array
     {
-        return ['courier'];
+        return ['courier', 'lorry driver', 'logistics operator'];
     }
 
     public function earns(): bool

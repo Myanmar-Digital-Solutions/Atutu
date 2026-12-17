@@ -1,0 +1,249 @@
+2c2
+< -- database: atutu_regen
+---
+> -- database: atutu
+49c49
+<   KEY `accounting_bank_accounts_wallet_user_id_index` (`wallet_user_id`),
+---
+>   KEY `accounting_bank_accounts_wallet_user_id_foreign` (`wallet_user_id`),
+79c79
+<   KEY `accounting_bank_rules_created_by_index` (`created_by`),
+---
+>   KEY `accounting_bank_rules_created_by_foreign` (`created_by`),
+205c205
+<   KEY `accounting_document_items_item_id_index` (`item_id`),
+---
+>   KEY `accounting_document_items_item_id_foreign` (`item_id`),
+286c286
+<   KEY `accounting_documents_created_by_index` (`created_by`),
+---
+>   KEY `accounting_documents_created_by_foreign` (`created_by`),
+372c372
+<   KEY `accounting_journals_created_by_index` (`created_by`),
+---
+>   KEY `accounting_journals_created_by_foreign` (`created_by`),
+406c406
+<   KEY `accounting_parties_user_id_index` (`user_id`),
+---
+>   KEY `accounting_parties_user_id_foreign` (`user_id`),
+456c456
+<   KEY `accounting_payments_created_by_index` (`created_by`),
+---
+>   KEY `accounting_payments_created_by_foreign` (`created_by`),
+482c482
+<   KEY `accounting_portal_links_created_by_index` (`created_by`),
+---
+>   KEY `accounting_portal_links_created_by_foreign` (`created_by`),
+484c484
+<   KEY `accounting_portal_links_revoked_by_index` (`revoked_by`),
+---
+>   KEY `accounting_portal_links_revoked_by_foreign` (`revoked_by`),
+514c514
+<   KEY `accounting_recurring_rules_created_by_index` (`created_by`),
+---
+>   KEY `accounting_recurring_rules_created_by_foreign` (`created_by`),
+565,566c565,566
+<   KEY `accounting_tax_periods_created_by_index` (`created_by`),
+<   KEY `accounting_tax_periods_filed_by_index` (`filed_by`),
+---
+>   KEY `accounting_tax_periods_created_by_foreign` (`created_by`),
+>   KEY `accounting_tax_periods_filed_by_foreign` (`filed_by`),
+700c700
+<   KEY `announcements_created_by_index` (`created_by`),
+---
+>   KEY `announcements_created_by_foreign` (`created_by`),
+721c721
+<   KEY `api_logs_user_id_index` (`user_id`),
+---
+>   KEY `api_logs_user_id_foreign` (`user_id`),
+752c752
+<   KEY `application_favorites_user_id_index` (`user_id`),
+---
+>   KEY `application_favorites_user_id_foreign` (`user_id`),
+789c789
+<   KEY `approval_actions_user_id_index` (`user_id`),
+---
+>   KEY `approval_actions_user_id_foreign` (`user_id`),
+808,809c808,809
+<   KEY `approval_steps_approver_member_id_index` (`approver_member_id`),
+<   KEY `approval_steps_decided_by_member_id_index` (`decided_by_member_id`),
+---
+>   KEY `approval_steps_approver_member_id_foreign` (`approver_member_id`),
+>   KEY `approval_steps_decided_by_member_id_foreign` (`decided_by_member_id`),
+830c830
+<   KEY `approvals_requested_by_member_id_index` (`requested_by_member_id`),
+---
+>   KEY `approvals_requested_by_member_id_foreign` (`requested_by_member_id`),
+2795,2796c2795,2796
+<   KEY `crm_activities_assigned_member_id_index` (`assigned_member_id`),
+<   KEY `crm_activities_created_by_index` (`created_by`),
+---
+>   KEY `crm_activities_assigned_member_id_foreign` (`assigned_member_id`),
+>   KEY `crm_activities_created_by_foreign` (`created_by`),
+2857c2857
+<   KEY `crm_deals_created_by_index` (`created_by`),
+---
+>   KEY `crm_deals_created_by_foreign` (`created_by`),
+2859c2859
+<   KEY `crm_deals_owner_member_id_index` (`owner_member_id`),
+---
+>   KEY `crm_deals_owner_member_id_foreign` (`owner_member_id`),
+2883c2883
+<   KEY `crm_forecast_targets_member_id_index` (`member_id`),
+---
+>   KEY `crm_forecast_targets_member_id_foreign` (`member_id`),
+2902c2902
+<   KEY `crm_lead_conversions_actor_member_id_index` (`actor_member_id`),
+---
+>   KEY `crm_lead_conversions_actor_member_id_foreign` (`actor_member_id`),
+2928c2928
+<   KEY `crm_lead_history_actor_member_id_index` (`actor_member_id`),
+---
+>   KEY `crm_lead_history_actor_member_id_foreign` (`actor_member_id`),
+3001d3000
+<   `converted_by` bigint(20) unsigned DEFAULT NULL,
+3005a3005
+>   `converted_by` bigint(20) unsigned DEFAULT NULL,
+3010c3010,3011
+<   KEY `crm_leads_created_by_index` (`created_by`),
+---
+>   KEY `crm_leads_converted_by_foreign` (`converted_by`),
+>   KEY `crm_leads_created_by_foreign` (`created_by`),
+3012c3013
+<   KEY `crm_leads_owner_member_id_index` (`owner_member_id`),
+---
+>   KEY `crm_leads_owner_member_id_foreign` (`owner_member_id`),
+3290c3291
+<   KEY `desk_canned_responses_created_by_index` (`created_by`),
+---
+>   KEY `desk_canned_responses_created_by_foreign` (`created_by`),
+3316c3317
+<   KEY `desk_sla_policies_escalate_to_member_id_index` (`escalate_to_member_id`),
+---
+>   KEY `desk_sla_policies_escalate_to_member_id_foreign` (`escalate_to_member_id`),
+3333c3334
+<   KEY `desk_threads_author_member_id_index` (`author_member_id`),
+---
+>   KEY `desk_threads_author_member_id_foreign` (`author_member_id`),
+3371,3372c3372,3373
+<   KEY `desk_tickets_assignee_member_id_index` (`assignee_member_id`),
+<   KEY `desk_tickets_created_by_index` (`created_by`),
+---
+>   KEY `desk_tickets_assignee_member_id_foreign` (`assignee_member_id`),
+>   KEY `desk_tickets_created_by_foreign` (`created_by`),
+3819c3820
+<   KEY `employee_profiles_reports_to_member_id_index` (`reports_to_member_id`),
+---
+>   KEY `employee_profiles_reports_to_member_id_foreign` (`reports_to_member_id`),
+3821c3822
+<   KEY `employee_profiles_user_id_index` (`user_id`),
+---
+>   KEY `employee_profiles_user_id_foreign` (`user_id`),
+3863c3864
+<   KEY `export_jobs_requested_by_member_id_index` (`requested_by_member_id`),
+---
+>   KEY `export_jobs_requested_by_member_id_foreign` (`requested_by_member_id`),
+4099c4100
+<   KEY `gold_pos_lots_item_id_index` (`item_id`),
+---
+>   KEY `gold_pos_lots_item_id_foreign` (`item_id`),
+4130c4131
+<   KEY `gold_pos_movements_actor_member_id_index` (`actor_member_id`),
+---
+>   KEY `gold_pos_movements_actor_member_id_foreign` (`actor_member_id`),
+4157c4158
+<   KEY `gold_pos_pawn_payments_actor_member_id_index` (`actor_member_id`),
+---
+>   KEY `gold_pos_pawn_payments_actor_member_id_foreign` (`actor_member_id`),
+4200c4201
+<   KEY `gold_pos_pawns_created_by_index` (`created_by`),
+---
+>   KEY `gold_pos_pawns_created_by_foreign` (`created_by`),
+4230c4231
+<   KEY `gold_pos_rates_created_by_index` (`created_by`),
+---
+>   KEY `gold_pos_rates_created_by_foreign` (`created_by`),
+4300c4301
+<   KEY `gold_pos_tickets_created_by_index` (`created_by`),
+---
+>   KEY `gold_pos_tickets_created_by_foreign` (`created_by`),
+4428c4429
+<   KEY `help_articles_author_member_id_index` (`author_member_id`),
+---
+>   KEY `help_articles_author_member_id_foreign` (`author_member_id`),
+4899c4900
+<   KEY `hr_leave_requests_reviewed_by_member_id_index` (`reviewed_by_member_id`),
+---
+>   KEY `hr_leave_requests_reviewed_by_member_id_foreign` (`reviewed_by_member_id`),
+4958c4959
+<   KEY `import_jobs_started_by_member_id_index` (`started_by_member_id`),
+---
+>   KEY `import_jobs_started_by_member_id_foreign` (`started_by_member_id`),
+5025c5026
+<   KEY `integrations_connected_by_member_id_index` (`connected_by_member_id`),
+---
+>   KEY `integrations_connected_by_member_id_foreign` (`connected_by_member_id`),
+7591c7592
+<   KEY `organization_applications_changed_by_member_id_index` (`changed_by_member_id`),
+---
+>   KEY `organization_applications_changed_by_member_id_foreign` (`changed_by_member_id`),
+7636c7637
+<   KEY `organization_departments_head_member_id_index` (`head_member_id`),
+---
+>   KEY `organization_departments_head_member_id_foreign` (`head_member_id`),
+7661c7662
+<   KEY `organization_invitations_accepted_member_id_index` (`accepted_member_id`),
+---
+>   KEY `organization_invitations_accepted_member_id_foreign` (`accepted_member_id`),
+7663c7664
+<   KEY `organization_invitations_invited_by_index` (`invited_by`),
+---
+>   KEY `organization_invitations_invited_by_foreign` (`invited_by`),
+7705c7706
+<   KEY `organization_teams_lead_member_id_index` (`lead_member_id`),
+---
+>   KEY `organization_teams_lead_member_id_foreign` (`lead_member_id`),
+9438c9439
+<   KEY `suite_attachments_uploaded_by_member_id_index` (`uploaded_by_member_id`),
+---
+>   KEY `suite_attachments_uploaded_by_member_id_foreign` (`uploaded_by_member_id`),
+9524c9525
+<   KEY `suite_billing_invoices_payment_id_index` (`payment_id`),
+---
+>   KEY `suite_billing_invoices_payment_id_foreign` (`payment_id`),
+9604a9606
+>   KEY `suite_members_branch_id_foreign` (`branch_id`),
+9605a9608
+>   KEY `suite_members_department_id_foreign` (`department_id`),
+9692c9695
+<   KEY `suite_role_permissions_granted_by_member_id_index` (`granted_by_member_id`),
+---
+>   KEY `suite_role_permissions_granted_by_member_id_foreign` (`granted_by_member_id`),
+9758c9761
+<   KEY `suite_subscriptions_payment_id_index` (`payment_id`),
+---
+>   KEY `suite_subscriptions_payment_id_foreign` (`payment_id`),
+9761c9764
+<   KEY `suite_subscriptions_suite_plan_id_index` (`suite_plan_id`),
+---
+>   KEY `suite_subscriptions_suite_plan_id_foreign` (`suite_plan_id`),
+9778c9781
+<   KEY `suite_taggings_tagged_by_member_id_index` (`tagged_by_member_id`),
+---
+>   KEY `suite_taggings_tagged_by_member_id_foreign` (`tagged_by_member_id`),
+9809,9811c9812,9814
+<   KEY `suite_user_permissions_granted_by_member_id_index` (`granted_by_member_id`),
+<   KEY `suite_user_permissions_member_id_index` (`member_id`),
+<   KEY `suite_user_permissions_permission_id_index` (`permission_id`),
+---
+>   KEY `suite_user_permissions_granted_by_member_id_foreign` (`granted_by_member_id`),
+>   KEY `suite_user_permissions_member_id_foreign` (`member_id`),
+>   KEY `suite_user_permissions_permission_id_foreign` (`permission_id`),
+9831c9834
+<   KEY `suite_views_owner_member_id_index` (`owner_member_id`),
+---
+>   KEY `suite_views_owner_member_id_foreign` (`owner_member_id`),
+12661c12664
+<   KEY `workflows_created_by_member_id_index` (`created_by_member_id`),
+---
+>   KEY `workflows_created_by_member_id_foreign` (`created_by_member_id`),

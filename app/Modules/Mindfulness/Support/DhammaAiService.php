@@ -170,7 +170,7 @@ PROMPT;
     public static function describeFailure(Throwable $e): string
     {
         if ($e instanceof RuntimeException && str_contains($e->getMessage(), 'not configured')) {
-            return 'AI assistant is not configured yet. Please set the Gemini API key in Settings > Integrations.';
+            return 'AI assistant is not configured yet. Please set an AI provider API key in Settings > Integrations.';
         }
 
         return 'Dhamma AI is busy right now. Please try again in a moment.';

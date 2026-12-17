@@ -103,7 +103,7 @@ class AdminMomentController extends Controller
             ->when($sort === 'likes', fn (Builder $q) => $q->orderByDesc('reactions_count'))
             ->when($sort === 'comments', fn (Builder $q) => $q->orderByDesc('comments_count'))
             ->when($sort === 'newest', fn (Builder $q) => $q->orderByDesc('id'))
-            ->paginate(24)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = $this->momentStats();
@@ -149,7 +149,7 @@ class AdminMomentController extends Controller
 
         $comments = $this->applyDateRange($comments, $request, 'created_at')
             ->when($sort === 'oldest', fn (Builder $q) => $q->orderBy('id'), fn (Builder $q) => $q->orderByDesc('id'))
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -193,7 +193,7 @@ class AdminMomentController extends Controller
 
         $reactions = $this->applyDateRange($reactions, $request, 'created_at')
             ->latest('id')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $breakdown = MomentReaction::query()
@@ -264,7 +264,7 @@ class AdminMomentController extends Controller
                 });
             })
             ->latest('id')
-            ->paginate(24)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -300,7 +300,7 @@ class AdminMomentController extends Controller
                 });
             })
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $counts = Moment::query()
@@ -362,7 +362,7 @@ class AdminMomentController extends Controller
 
         $reports = $this->applyDateRange($reports, $request, 'created_at')
             ->latest('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $counts = Report::query()

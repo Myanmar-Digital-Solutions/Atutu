@@ -118,7 +118,7 @@ class AdminBusinessAccountController extends Controller
                 ->where('status', $status))
             ->with(['addon', 'vendor', 'user'])
             ->latest('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.business.purchases', [
@@ -141,7 +141,7 @@ class AdminBusinessAccountController extends Controller
         $subscriptions = $this->subscriptionQuery($search, $status)
             ->with(['plan', 'vendor', 'user'])
             ->latest('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.business.subscribers', [
@@ -174,7 +174,7 @@ class AdminBusinessAccountController extends Controller
             ->when($status !== 'all', fn (Builder $query) => $query->where('status', $status))
             ->with(['vendor', 'user'])
             ->latest('id')
-            ->paginate(20)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.business.broadcasts', [

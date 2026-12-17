@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Models;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -39,6 +40,8 @@ class RecurringRule extends Model
     public const STATUS_FINISHED = 'finished';
 
     public const STATUSES = [self::STATUS_ACTIVE, self::STATUS_PAUSED, self::STATUS_FINISHED];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'accounting_recurring_rules';
 

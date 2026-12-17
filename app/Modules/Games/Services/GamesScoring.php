@@ -7,8 +7,8 @@ use App\Modules\Games\Models\GameScore;
 use App\Modules\Games\Models\GameSession;
 use App\Modules\Memberships\Models\LoyaltyTransaction;
 use App\Modules\Memberships\Services\LoyaltyService;
-use App\Modules\Rewards\Support\EarnProgram;
 use App\Modules\Notifications\Services\NotificationService;
+use App\Modules\Rewards\Support\EarnProgram;
 use App\Modules\Users\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -219,15 +219,16 @@ final class GamesScoring
     }
 
     /**
-     * The review desk: newest first, because a claim a member is waiting on is the
-     * only one that still matters.
+     * The review desk: oldest first, because a claim a member is still waiting on is
+     * the only one that matters; `id` breaks a tie inside the same second.
      */
-    public function reviewQueue(string $status = GameScore::STATUS_PENDING, int $perPage = 30): LengthAwarePaginator
+    public function reviewQueue(string $status = GameScore::STATUS_PENDING, int $perPage = 100): LengthAwarePaginator
     {
         return GameScore::query()
             ->with(['game:id,name,slug,score_unit,score_metric,higher_is_better', 'user:id,name,username', 'session:id,created_at,game_id'])
             ->where('status', $status)
             ->orderBy('created_at')
+            ->orderBy('id')
             ->paginate($perPage)
             ->withQueryString();
     }
@@ -265,7 +266,7 @@ final class GamesScoring
             $approve
                 ? $score->line().' on '.($score->game?->name ?? 'the game').' is on the leaderboard'.($reward > 0 ? " · {$reward} points added" : '').'.'
                 : 'A reviewer could not confirm '.$score->line().'. '.($note !== null ? 'Note: '.$note : 'Claim it again with a screenshot next time.'),
-            ['game_id' => (int) $score->game_id, 'score_id' => (int) $score->id, 'status' => $score->status],
+            ['game_id' => (int) $score->game_id, 'slug' => $score->game?->slug, 'score_id' => (int) $score->id, 'status' => $score->status],
         );
 
         return $score->refresh();

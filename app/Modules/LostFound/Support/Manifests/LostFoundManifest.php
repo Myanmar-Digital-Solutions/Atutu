@@ -26,7 +26,7 @@ final class LostFoundManifest extends AbstractMiniAppModule
 
     protected string $icon = 'search';
 
-    protected string $color = '#9A3412';
+    protected string $color = '#64748B';
 
     protected int $position = 39;
 

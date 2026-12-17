@@ -17,13 +17,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('accounting_portal_links')) {
+        if (Schema::connection('business')->hasTable('accounting_portal_links')) {
             return;
         }
 
-        Schema::create('accounting_portal_links', function (Blueprint $table): void {
+        Schema::connection('business')->create('accounting_portal_links', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('party_id')->constrained('accounting_parties')->cascadeOnDelete();
             $table->string('label', 120)->nullable();
             $table->char('token_hash', 64)->unique();
@@ -32,17 +32,19 @@ return new class extends Migration
             $table->timestamp('revoked_at')->nullable();
             $table->timestamp('last_seen_at')->nullable();
             $table->unsignedInteger('seen_count')->default(0);
-            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->foreignId('revoked_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('revoked_by')->nullable();
             $table->timestamps();
 
             $table->index(['workspace_id', 'party_id']);
             $table->index(['workspace_id', 'revoked_at']);
+            $table->index('revoked_by');
+            $table->index('created_by');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('accounting_portal_links');
+        Schema::connection('business')->dropIfExists('accounting_portal_links');
     }
 };

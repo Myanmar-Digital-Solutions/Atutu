@@ -6,6 +6,7 @@ use App\Modules\Crm\Models\Lead;
 use App\Modules\Crm\Models\LeadSource;
 use App\Modules\Crm\Models\LeadStatus;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 
@@ -300,9 +301,18 @@ class LeadConfigService
             $order[] = $row;
         }
 
-        foreach ($order as $index => $row) {
-            $row->forceFill(['position' => $index + 1])->save();
-        }
+        // One transaction, because half a picklist renumbered is a list whose
+        // rows share numbers. A row already carrying the number it would be
+        // given is left alone rather than written again.
+        BusinessSchema::transaction(function () use ($order): void {
+            foreach ($order as $index => $row) {
+                if ((int) $row->position === $index + 1) {
+                    continue;
+                }
+
+                $row->forceFill(['position' => $index + 1])->save();
+            }
+        });
 
         return $this->catalogue($workspace, $list);
     }

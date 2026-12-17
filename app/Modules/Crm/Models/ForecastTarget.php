@@ -4,6 +4,7 @@ namespace App\Modules\Crm\Models;
 
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ForecastTarget extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     protected $table = 'crm_forecast_targets';
 
     protected $fillable = [

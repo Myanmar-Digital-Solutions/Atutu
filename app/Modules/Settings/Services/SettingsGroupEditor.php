@@ -4,8 +4,11 @@ namespace App\Modules\Settings\Services;
 
 use App\Modules\Security\Services\AuditLogger;
 use App\Modules\Settings\Support\ApiUrlResolver;
+use App\Modules\Settings\Support\SettingImageStorage;
 use App\Modules\Settings\Support\SettingsSchema;
+use App\Modules\Shared\Uploads\UploadRules;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 
 class SettingsGroupEditor
@@ -14,6 +17,7 @@ class SettingsGroupEditor
         private readonly SettingsSchema $schema,
         private readonly SettingsRepository $settings,
         private readonly ApiUrlResolver $apiUrls,
+        private readonly SettingImageStorage $images,
     ) {}
 
     /**
@@ -34,6 +38,13 @@ class SettingsGroupEditor
         $values = [];
         $configured = [];
         $secretSet = [];
+
+        // Stated on the field so the form describes the same ceiling it validates against.
+        foreach ($fields as $key => $field) {
+            if (($field['type'] ?? 'text') === 'image') {
+                $fields[$key]['max_kb'] = $this->images->maxKb();
+            }
+        }
 
         foreach ($fields as $key => $field) {
             $storageKey = $this->schema->storageKey($group, $key);
@@ -91,6 +102,7 @@ class SettingsGroupEditor
 
         $toStore = [];
         $toForget = [];
+        $toDelete = [];
         $changed = [];
 
         foreach ($fields as $key => $field) {
@@ -120,6 +132,30 @@ class SettingsGroupEditor
 
             $type = $field['type'] ?? 'text';
 
+            if ($type === 'image') {
+                $previous = (string) $this->settings->get($storageKey, '');
+
+                if (! empty($clear[$key])) {
+                    $toForget[] = $storageKey;
+                    $toDelete[] = $previous;
+                    $changed[] = $key;
+
+                    continue;
+                }
+
+                // An untouched file input is not submitted at all, so the saved
+                // asset stays put until the admin picks a replacement.
+                $file = $request->file('settings.'.$key);
+
+                if ($file instanceof UploadedFile) {
+                    $toStore[$storageKey] = $this->images->store($file, $group, $key);
+                    $toDelete[] = $previous;
+                    $changed[] = $key;
+                }
+
+                continue;
+            }
+
             if ($type === 'boolean') {
                 $toStore[$storageKey] = (bool) ($input[$key] ?? false);
                 $changed[] = $key;
@@ -146,6 +182,12 @@ class SettingsGroupEditor
 
         foreach ($toForget as $key) {
             $this->settings->forget($key);
+        }
+
+        // Only after the new value is persisted, so a failed upload never
+        // destroys the asset the site is currently showing.
+        foreach ($toDelete as $url) {
+            $this->images->delete($url);
         }
 
         $audit->log('settings.updated', null, null, [
@@ -180,6 +222,12 @@ class SettingsGroupEditor
         foreach ($fields as $key => $field) {
             $path = 'settings.'.$key;
             $type = $field['type'] ?? 'text';
+
+            if ($type === 'image') {
+                $rules[$path] = ['nullable', ...UploadRules::image($this->images->maxKb())];
+
+                continue;
+            }
 
             if ($type === 'boolean') {
                 $rules[$path] = ['nullable', 'boolean'];

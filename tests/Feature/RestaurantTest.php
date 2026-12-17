@@ -285,7 +285,7 @@ class RestaurantTest extends TestCase
             ->assertOk()
             ->assertJsonPath('item_count', 1)
             ->assertJsonPath('items.0.product.id', $secondDish->id)
-            ->assertJsonPath('restaurant.id', $second->id);
+            ->assertJsonPath('restaurant.id', $secondDish->vendor_id);
     }
 
     public function test_pickup_checkout_skips_shipping_and_enforces_the_minimum_order(): void

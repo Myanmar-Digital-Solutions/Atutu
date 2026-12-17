@@ -1,0 +1,135 @@
+{
+  "_readme": "Screen-level reference for the Atutu Books parity work, captured from a live Zoho Books org on 2026-11-22. Third-party reference data for layout and information-architecture comparison only. Never copy Zoho logos, brand names, artwork or marketing copy into the Atutu product.",
+  "chrome": {
+    "top_band": ["Navigate To (Alt+0) command palette", "app switcher", "org switcher", "scoped global search", "plan banner + Upgrade", "notifications", "user avatar"],
+    "left_nav_collapse": true
+  },
+  "nav": {
+    "Home": ["Dashboard", "Getting Started", "Recent Updates"],
+    "Items": ["Items", "Price Lists"],
+    "Sales": ["Customers", "Estimates", "Invoices", "Sales Receipts", "Recurring Invoices", "Payment Links", "Payments Received", "Credit Notes", "Retainer Invoices"],
+    "Purchases": ["Vendors", "Expenses"],
+    "Time Tracking": ["Projects", "Timesheet"],
+    "Banking": [],
+    "Accountant": ["Manual Journals", "Chart of Accounts"],
+    "Reports": [],
+    "Documents": []
+  },
+  "list_page_shape": {
+    "header": "left: the list's own title chip (e.g. 'All Invoices'); right: 'New'",
+    "headers_style": "flat single tier, uppercase, no grouped column bands",
+    "summary_strip": "only on Invoices and Banking — not on every list",
+    "row_action": "View"
+  },
+  "screens": {
+    "invoices": {
+      "route": "#/invoices",
+      "title": "All Invoices",
+      "summary_strip": {
+        "label": "PAYMENT SUMMARY",
+        "metrics": ["Total Outstanding Receivables", "Due Today", "Due Within 30 Days", "Overdue Invoice", "Average No. of Days for Getting Paid"]
+      },
+      "columns": ["Date", "Invoice#", "Order Number", "Customer Name", "Status", "Due Date", "Amount", "Balance Due"],
+      "status_render": "inline text, late rows read 'OVERDUE BY 94 DAYS'"
+    },
+    "invoice_form": {
+      "route": "#/invoices/new",
+      "title": "New Invoice",
+      "fields": ["Customer Name", "Invoice#", "Order Number", "Invoice Date", "Terms", "Due Date", "Salesperson", "Subject", "Terms & Conditions"],
+      "actions": ["Scan Item", "Bulk Actions", "Add Items in Bulk", "Save as Draft", "Save and Send", "Cancel", "Make Recurring"]
+    },
+    "invoice_record": {
+      "route": "#/invoices/{id}",
+      "keeps_app_frame": true,
+      "actions": ["Edit", "Send Email", "Share", "PDF/Print", "Journal", "Change"],
+      "tabs": ["Payments Received {n}"]
+    },
+    "customers": {
+      "route": "#/contacts",
+      "title": "All Customers",
+      "columns": ["Name", "Company Name", "Email", "Work Phone", "Receivables (BCY)"]
+    },
+    "vendors": {
+      "route": "#/vendors",
+      "title": "All Vendors",
+      "columns": ["Name", "Company Name", "Email", "Work Phone", "Payables (BCY)", "Unused Credits (BCY)"]
+    },
+    "estimates": {
+      "route": "#/quotes",
+      "title": "All Estimates",
+      "columns": ["Date", "Estimate Number", "Reference#", "Customer Name", "Estimate Status", "Total"]
+    },
+    "expenses": {
+      "route": "#/expenses",
+      "title": "All Expenses",
+      "secondary_tab": "Receipts Inbox",
+      "columns": ["Date", "Expense Account", "Reference#", "Vendor Name", "Paid Through", "Customer Name", "Status", "Amount"]
+    },
+    "items": {
+      "route": "#/inventory/product/variantslist",
+      "title": "Active Items",
+      "columns": ["Name", "Purchase Description", "Purchase Rate", "Description", "Rate", "Stock On Hand", "Usage Unit"],
+      "atutu_gap": "Stock On Hand has no backing data in Atutu — no stock tracking exists in the Accounting module"
+    },
+    "payments_received": {
+      "route": "#/paymentsreceived",
+      "title": "All Received Payments",
+      "columns": ["Date", "Payment #", "Type", "Reference number", "Customer Name", "Invoice#", "Mode", "Amount", "Unused Amount", "Status"]
+    },
+    "banking": {
+      "route": "#/banking",
+      "title": "Banking Overview",
+      "actions": ["Add Manually", "Manage Transaction Rules", "More"],
+      "secondary_tab": "All Accounts",
+      "period": "Last 30 days",
+      "summary_strip": ["Cash In Hand", "Bank Balance"],
+      "chart": "dual-line cash vs bank with a Hide Chart toggle",
+      "columns": ["Account Details", "Uncategorized", "Amount in Bank", "Amount in Zoho Books"]
+    },
+    "chart_of_accounts": {
+      "route": "#/accountant/chartofaccounts",
+      "title": "Active Accounts",
+      "columns": ["Account Name", "Account Code", "Account Type", "Documents", "Parent Account Name"],
+      "note": "no debit/credit/balance columns; balances are read from reports"
+    },
+    "journals": {
+      "route": "#/accountant/journals",
+      "title": "All Manual Journals",
+      "empty_state": "Title plus a two-line explanation and a call to start"
+    },
+    "reports_center": {
+      "route": "#/reports?report_group={group}",
+      "rail": ["Home", "Favorites", "Shared Reports", "Scheduled Reports", "Business Overview", "Sales", "Inventory Valuation", "Receivables", "Retention", "Payments Received", "Recurring Invoices", "Payables", "Purchases and Expenses", "Taxes", "Banking", "Projects and Timesheet", "Currency", "Activity", "Automation"],
+      "count": "66 reports",
+      "columns": ["Report Name", "Report Category", "Created By", "Last Visited", "Schedule", "More Actions"]
+    },
+    "report_detail": {
+      "route": "#/reports/{slug}?from_date&to_date&filter_by&cash_based",
+      "breadcrumb": "Business Overview > Profit and Loss",
+      "range_line": "From 01 Nov 2026 To 30 Nov 2026",
+      "actions": ["Export", "Run Report"],
+      "filter_panel": ["Date Range", "Report Basis (Accrual|Cash)", "More Filters", "Filter Accounts", "Accounts Without Zero Balance", "Advanced Filters"],
+      "columns": ["Account", "Total"]
+    },
+    "dashboard": {
+      "route": "#/home/dashboard",
+      "greeting": "Hello, {user} + workspace name",
+      "actions": ["Dashboard | Getting Started | Recent Updates", "New"],
+      "widgets": [
+        { "title": "Total Receivables", "parts": ["Total Unpaid Invoices", "comparator bar", "Current", "Overdue"], "action": "New" },
+        { "title": "Total Payables", "parts": ["Total Unpaid Bills", "comparator bar", "Current", "Overdue"], "action": "New" },
+        { "title": "Cash Flow", "parts": ["opening cash", "Incoming (+)", "Outgoing (-)", "closing cash (=)"], "period": "This Fiscal Year" },
+        { "title": "Income and Expense", "parts": ["Total Income", "Total Expenses", "Accrual/Cash toggle", "bar chart", "footnote"], "period": "This Fiscal Year" },
+        { "title": "Top Expenses", "period": "This Fiscal Year" },
+        { "title": "Projects" },
+        { "title": "Bank and Credit Cards" },
+        { "title": "Account Watchlist", "basis": "Accrual" }
+      ]
+    }
+  },
+  "formatting": {
+    "currency": "MMK1,200,000.00 — code prefix, comma grouping, two decimals",
+    "date": "05 Oct 2026",
+    "empty_state": "sentence case explanation, never a bare 'no rows'"
+  }
+}

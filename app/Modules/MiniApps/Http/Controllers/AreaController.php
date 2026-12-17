@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Cache;
 
 class AreaController extends Controller
 {
-    public const CACHE_KEY = 'atutu.miniapps.areas.v2';
+    public const CACHE_KEY = Area::CACHE_KEY;
 
     public function index(Request $request): JsonResponse
     {

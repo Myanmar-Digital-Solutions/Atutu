@@ -2,6 +2,7 @@
 
 namespace App\Modules\Shared\Http\Middleware;
 
+use App\Modules\Users\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,7 +29,7 @@ class ResolveOptionalViewer
             }
 
             if ($user !== null) {
-                $request->setUserResolver(fn (): \App\Modules\Users\Models\User => $user);
+                $request->setUserResolver(fn (): User => $user);
             }
         }
 

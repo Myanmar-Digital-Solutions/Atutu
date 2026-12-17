@@ -91,6 +91,7 @@
             </div>
             <div class="topbar-meta">
                 <span class="badge is-gray">{{ now()->format('D, M j Y') }}</span>
+                @include('partials.notification-bell', ['bellSurface' => 'merchant'])
             </div>
         </header>
 

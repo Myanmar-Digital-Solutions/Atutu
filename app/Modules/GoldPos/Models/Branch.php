@@ -3,6 +3,7 @@
 namespace App\Modules\GoldPos\Models;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Branch extends Model
 {
+    protected $connection = BusinessSchema::CONNECTION;
+
     protected $table = 'gold_pos_branches';
 
     protected $fillable = [

@@ -42,6 +42,10 @@ class TripAlert extends Model
 
     public const CONTEXT_CINEMA = 'cinema';
 
+    public const CONTEXT_EVENT = 'event';
+
+    public const CONTEXT_STAY = 'stay';
+
     public const CONTEXTS = [
         self::CONTEXT_TRAVEL,
         self::CONTEXT_HIRE,
@@ -49,6 +53,8 @@ class TripAlert extends Model
         self::CONTEXT_MARKET,
         self::CONTEXT_DELIVERY,
         self::CONTEXT_CINEMA,
+        self::CONTEXT_EVENT,
+        self::CONTEXT_STAY,
     ];
 
     public const AUDIENCE_CUSTOMER = 'customer';
@@ -98,6 +104,10 @@ class TripAlert extends Model
 
     public const SOURCE_CINEMA_ORDER = 'cinema_order';
 
+    public const SOURCE_EVENT_TICKET_ORDER = 'event_ticket_order';
+
+    public const SOURCE_STAY = 'stay';
+
     public const SOURCE_TYPES = [
         self::SOURCE_TAXI_RIDE,
         self::SOURCE_HIRE_REQUEST,
@@ -105,6 +115,8 @@ class TripAlert extends Model
         self::SOURCE_MARKET_REDEMPTION,
         self::SOURCE_DELIVERY,
         self::SOURCE_CINEMA_ORDER,
+        self::SOURCE_EVENT_TICKET_ORDER,
+        self::SOURCE_STAY,
     ];
 
     /**

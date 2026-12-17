@@ -26,7 +26,7 @@ final class GoManifest extends AbstractMiniAppModule
 
     protected string $icon = 'bolt';
 
-    protected string $color = '#9D174D';
+    protected string $color = '#14B8A6';
 
     protected int $position = 45;
 

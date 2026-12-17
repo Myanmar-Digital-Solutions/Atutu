@@ -55,6 +55,13 @@ class SuiteBooksDepthTest extends TestCase
         $this->assertSame(0, (int) $this->getJson($this->books('reports/aged?side=payables'))
             ->assertOk()->json('data.total'));
 
+        // The list adds up what it lists in the same request. An order by left on
+        // the query turns that sum into SQL MySQL refuses to run.
+        $listed = $this->getJson($this->books('orders?status=ordered'))->assertOk();
+
+        $this->assertSame(10000, (int) $listed->json('meta.value'));
+        $this->assertSame($order['number'], $listed->json('data.0.number'));
+
         $partial = $this->postJson($this->books('orders/'.$order['id'].'/receive'), [
             'lines' => [['line_id' => $line, 'quantity' => 2]],
         ])->assertOk()->json('data');
@@ -381,7 +388,7 @@ class SuiteBooksDepthTest extends TestCase
 
         // The clear token is never stored: only its digest is, and only that is
         // ever handed back out again.
-        $this->assertDatabaseMissing('accounting_portal_links', ['token_hash' => $token]);
+        $this->assertDatabaseMissing('accounting_portal_links', ['token_hash' => $token], 'business');
         $this->assertArrayNotHasKey('token', $this->getJson($this->books('portal-links'))->assertOk()->json('data')[0]);
 
         $home = $this->getJson('/api/v1/portal/books?key='.$token)->assertOk()->json('data');

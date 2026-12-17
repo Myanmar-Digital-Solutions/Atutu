@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Models;
 
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -33,6 +34,8 @@ class Payment extends Model
     public const STATUS_RECORDED = 'recorded';
 
     public const STATUS_VOID = 'void';
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'accounting_payments';
 

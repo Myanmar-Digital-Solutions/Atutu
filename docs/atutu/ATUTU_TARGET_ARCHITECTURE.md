@@ -274,7 +274,7 @@ No bundler is required. Native ES modules are supported by every target browser.
 | Metrics | none | Ledger sum, order throughput, redemption rate, queue depth |
 | Alerts | none | Ledger imbalance = page; mock driver in prod = page |
 | Backups | manual note | Scheduled dump + weekly restore drill |
-| CI/CD | none | Tests, Pint, PHPStan (new code), OpenAPI gate, MySQL lane |
+| CI/CD | `.github/workflows/ci.yml` authored 2026-11-23, never executed (no remote) — `scripts/ci/run-all.sh` runs the same gates locally | Tests, Pint, PHPStan (new code), OpenAPI gate, MySQL lane |
 | Test engines | SQLite only | SQLite + MariaDB |
 
 Ledger integrity becomes a scheduled invariant check (it is already queryable and already zero):

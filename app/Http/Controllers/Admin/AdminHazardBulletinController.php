@@ -48,7 +48,7 @@ class AdminHazardBulletinController extends Controller
             ->when($filters['state'] === 'expired', fn (Builder $query) => $query->whereNotNull('expires_at')->where('expires_at', '<=', now()))
             ->when($filters['state'] === 'hidden', fn (Builder $query) => $query->where('is_active', false))
             ->orderByDesc('published_at')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         return view('admin.weather.bulletins', [

@@ -22,13 +22,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('crm_stages') || Schema::hasTable('crm_stage_gates')) {
+        if (! Schema::connection('business')->hasTable('crm_stages') || Schema::connection('business')->hasTable('crm_stage_gates')) {
             return;
         }
 
-        Schema::create('crm_stage_gates', function (Blueprint $table): void {
+        Schema::connection('business')->create('crm_stage_gates', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+            $table->unsignedBigInteger('workspace_id');
             $table->foreignId('pipeline_id')->constrained('crm_pipelines')->cascadeOnDelete();
             $table->foreignId('stage_id')->constrained('crm_stages')->cascadeOnDelete();
             $table->json('required_fields')->nullable();
@@ -45,6 +45,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('crm_stage_gates');
+        Schema::connection('business')->dropIfExists('crm_stage_gates');
     }
 };

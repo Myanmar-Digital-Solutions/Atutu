@@ -67,6 +67,8 @@ class LoyaltyTransaction extends Model
 
     public const SOURCE_GAMES_SCORE = 'games_score';
 
+    public const SOURCE_AWARD_RECOGNITION = 'award_recognition';
+
     public $timestamps = false;
 
     /**

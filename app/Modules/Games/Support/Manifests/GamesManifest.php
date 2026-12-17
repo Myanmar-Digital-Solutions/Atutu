@@ -32,9 +32,9 @@ final class GamesManifest extends AbstractMiniAppModule
 
     protected string $icon = 'games';
 
-    protected string $color = '#12B886';
+    protected string $color = '#6366F1';
 
-    protected int $position = 46;
+    protected int $position = 47;
 
     protected string $module = 'Games';
 
@@ -67,7 +67,9 @@ final class GamesManifest extends AbstractMiniAppModule
     public function notifications(): array
     {
         return [
-            NotificationRoute::for('game.score_reviewed', 'games.game', ['game_id']),
+            // The slug travels with the id because the game page is addressed by the
+            // maker's own name; a client that only has the number has to go looking.
+            NotificationRoute::for('game.score_reviewed', 'games.game', ['slug', 'game_id']),
         ];
     }
 

@@ -1,0 +1,19 @@
+# Drives atutu-scheduler.service once a minute, on the second.
+#
+# Install with the service:
+#   cp scripts/ops/deploy/atutu-scheduler.{service,timer} /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now atutu-scheduler.timer
+
+[Unit]
+Description=Run the Atutu scheduler every minute
+
+[Timer]
+OnCalendar=*:*:00
+AccuracySec=1s
+# A box that was down for an hour runs the missed pass on boot instead of
+# waiting for the next whole minute.
+Persistent=true
+Unit=atutu-scheduler.service
+
+[Install]
+WantedBy=timers.target

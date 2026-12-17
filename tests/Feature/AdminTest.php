@@ -7,6 +7,9 @@ use App\Modules\Calls\Models\Call;
 use App\Modules\Chat\Models\Conversation;
 use App\Modules\Chat\Models\Message;
 use App\Modules\Users\Models\User;
+use App\Modules\Wallet\Models\Wallet;
+use App\Modules\Wallet\Models\WalletTransaction;
+use App\Modules\Wallet\Services\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -134,6 +137,84 @@ class AdminTest extends TestCase
         $this->get(route('admin.calls.index'))->assertOk()->assertSee('completed');
         $this->get(route('admin.otps.index'))->assertOk();
         $this->get(route('admin.otps.codes'))->assertOk()->assertSee($other->phone);
+    }
+
+    public function test_dashboard_graphs_platform_profit_per_day_week_and_month(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Profit for Atutu')
+            ->assertSee('Nothing booked into platform revenue yet.');
+
+        // The ledger migration opens the platform revenue account, and the graph
+        // reads the net of the entries booked against it.
+        $revenue = Wallet::query()->firstOrCreate(
+            ['code' => WalletService::ACCOUNT_PLATFORM_REVENUE],
+            [
+                'type' => Wallet::TYPE_SYSTEM,
+                'name' => 'Platform revenue',
+                'balance' => 0,
+                'currency' => 'ATT',
+            ],
+        );
+
+        $revenue->balance = 20_000;
+        $revenue->save();
+
+        $entries = [
+            [now(), WalletTransaction::TYPE_CREDIT, WalletTransaction::REASON_PLATFORM_FEE, 5_000],
+            [now()->subDay(), WalletTransaction::TYPE_CREDIT, WalletTransaction::REASON_SUITE_PLAN, 3_000],
+            [now(), WalletTransaction::TYPE_DEBIT, WalletTransaction::REASON_PLATFORM_FEE_REVERSAL, 1_000],
+            [now()->subDays(20), WalletTransaction::TYPE_DEBIT, WalletTransaction::REASON_AD_REFUND, 4_000],
+            [now()->subDays(40), WalletTransaction::TYPE_CREDIT, WalletTransaction::REASON_JOB_POSTING, 9_000],
+            [now()->subDays(400), WalletTransaction::TYPE_CREDIT, WalletTransaction::REASON_MEMBERSHIP, 8_000],
+        ];
+
+        foreach ($entries as [$at, $type, $reason, $amount]) {
+            DB::table('wallet_transactions')->insert([
+                'wallet_id' => $revenue->id,
+                'type' => $type,
+                'reason' => $reason,
+                'amount' => $amount,
+                'currency' => 'ATT',
+                'balance_after' => $revenue->balance,
+                'created_at' => $at,
+                'updated_at' => $at,
+            ]);
+        }
+
+        // Only the two most recent days and today's reversal fall in the daily
+        // window, so the older entries must not leak into the total.
+        $this->get(route('admin.dashboard', ['profit' => 'daily']))
+            ->assertOk()
+            ->assertSee('Profit for Atutu · Daily')
+            ->assertSee('7,000 ATT')
+            ->assertDontSee('12,000 ATT')
+            ->assertSee('Average per day');
+
+        // The four older weeks land in the twelve week window, and the week
+        // holding only the ad refund paints below the axis.
+        $this->get(route('admin.dashboard', ['profit' => 'weekly']))
+            ->assertOk()
+            ->assertSee('Profit for Atutu · Weekly')
+            ->assertSee('12,000 ATT')
+            ->assertSee('is-negative')
+            ->assertSee('profit=monthly', false);
+
+        // Twelve months reach the job posting but not the year-old membership,
+        // which stays in the lifetime figure instead.
+        $this->get(route('admin.dashboard', ['profit' => 'monthly']))
+            ->assertOk()
+            ->assertSee('Profit for Atutu · Monthly')
+            ->assertSee('12,000 ATT')
+            ->assertSee('Lifetime profit');
+
+        // An unknown tab falls back to the daily graph instead of erroring.
+        $this->get(route('admin.dashboard', ['profit' => 'hourly']))
+            ->assertOk()
+            ->assertSee('Profit for Atutu · Daily');
     }
 
     public function test_admin_can_ban_and_unban_a_user_and_tokens_are_revoked(): void

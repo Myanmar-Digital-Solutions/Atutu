@@ -1,6 +1,6 @@
 # Atutu — Vision & Product Strategy
 
-Last updated: 2026-11-08
+Last updated: 2026-11-22
 
 ## 1. The promise
 
@@ -84,6 +84,44 @@ they found, discussed, delivered and were reviewed for — inside Atutu.*
 | **Prove it** | Certificates, reviews, history | `Learning`, `HireMe` reviews, job application timeline |
 | **Serve customers** | Run a business on Atutu | `BusinessAccounts`, `Marketplace`, `Shop`, `Mingalarpar` |
 | **Live nearby** | Daily life in one app | `Taxi`, `Delivery`, `Bills`, `Moments`, `Donations` |
+| **Practise the trade** | Each profession does its own work and keeps its own record | `Legal`, `Wellness`, `Learning`, `Dining`, `Tours`, `Bookings`, `Trade`, `Savings`, `MarketPrices`, `Donations` |
+
+### 6.1 The profession floor
+
+A pillar is only real if the person in it can do the work. Each trade therefore has
+a module that speaks its vocabulary and a record the profession itself would keep —
+a matter file for a lawyer, an appointment for a nurse, a class booking for a
+trainer, a price report for a farmer, an RFQ for a trader.
+
+The town simulation is where that promise is checked. Every persona works through
+the same service an ordinary member uses, so the module cannot drift into a demo:
+
+| Profession | Activity → module | What the platform keeps |
+| --- | --- | --- |
+| Doctor, nurse | `SeePatient`, `CareVisit` → `Wellness` | published clinic, appointment, settled fee |
+| Fitness trainer, yoga instructor | `TrainClient` → `Wellness` | gym or yoga studio, class booking |
+| Lawyer | `RepresentClient` → `Legal` | matter, diary of filings and hearings, retainer in escrow released on the verdict |
+| Painter | `SellArtwork`, `SellItem` → `Marketplace` | listing sold to a neighbour |
+| Singer | `PerformMusic` → `Shop` | released track, tips as cash in hand |
+| Cook, baker | `ServeKitchen` → `Shop` | kitchen menu, order and shipment |
+| Tea shop owner, waiter | `RunTeahouse`, `SeatTable` → `Dining` | table, reservation, deposit and tip |
+| Teacher, tutor, student | `TeachClass`, `AttendClass` → `Learning` | course, enrollment, progress |
+| Book publisher, writer | `PublishBook` → `Shop` | e-book product |
+| Trader, financier | `RunTradeDesk`, `ParkSavings` → `Trade`, `Savings` | RFQ, quote, award, savings plan |
+| Farmer, fisherman | `TakeToMarket` → `MarketPrices` | basket sold plus a member price report on the board |
+| Motorbike and car driver, courier, lorry driver, logistics operator | `DriveRide`, `DeliverParcel` → `Taxi`, `Delivery` | approved driver, ride and parcel records |
+| Tour guide | `LeadTour` → `Tours` | itinerary and booking |
+| Event organizer | `HostEvent` → `Bookings` | published event and tickets |
+| Shop keeper, pharmacist | `SellCounter` → `Shop` | counter sale |
+| Social worker | `RunDonationDrive` → `Donations` | campaign and donation |
+| Job seeker, any unattached trade | `WorkApply`, `WorkBid`, `WorkGig`, `PostJob`, `HireRequest` → `Jobs`, `HireMe` | application, bid, gig, vacancy |
+
+`PersonaCatalog` (54 trades, 46 of them working for someone or for themselves and 8
+running a business) is the single source for who lives in town. The town test holds
+two invariants: every trade in the catalogue is actually practised by somebody
+seeded, and every profession named by an activity is a real occupation. A trade the
+catalogue knows but no module serves is treated as a gap in the product, not a
+limitation of the simulation.
 
 ## 7. The "work together" layer (v1)
 

@@ -213,7 +213,7 @@ class ObservabilityTest extends TestCase
             'url' => 'https://hooks.example.test/atutu',
             'status' => 'delivered',
             'response_status' => 200,
-        ]);
+        ], 'business');
 
         $this->assertTrue(AuditLog::query()
             ->where('action', 'admin.webhook_retried')

@@ -44,7 +44,7 @@ return new class extends Migration
             // a favour, and the credit line is how it is paid.
             $table->string('publisher', 160)->nullable();
             $table->string('publisher_url', 500)->nullable();
-            $table->string('attribution', 200)->nullable();
+            $table->string('attribution', 500)->nullable();
             $table->string('terms_url', 500)->nullable();
 
             $table->string('kind', 20)->default('playable');

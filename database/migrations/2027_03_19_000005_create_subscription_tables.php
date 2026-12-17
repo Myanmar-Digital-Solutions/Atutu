@@ -50,28 +50,30 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('suite_subscriptions')) {
-            Schema::create('suite_subscriptions', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('suite_subscriptions')) {
+            Schema::connection('business')->create('suite_subscriptions', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
-                $table->foreignId('suite_plan_id')->constrained('suite_plans')->restrictOnDelete();
+                $table->unsignedBigInteger('workspace_id');
+                $table->unsignedBigInteger('suite_plan_id');
                 $table->string('status', 20)->default('active');
                 $table->timestamp('current_period_start')->nullable();
                 $table->timestamp('current_period_end')->nullable();
                 $table->timestamp('trial_ends_at')->nullable();
                 $table->timestamp('cancelled_at')->nullable();
-                $table->foreignId('payment_id')->nullable()->constrained('payments')->nullOnDelete();
+                $table->unsignedBigInteger('payment_id')->nullable();
                 $table->bigInteger('price_paid')->default(0);
                 $table->string('currency', 3)->default('MMK');
                 $table->timestamps();
 
                 $table->index(['workspace_id', 'status'], 'suite_subscriptions_status_index');
                 $table->index(['status', 'current_period_end'], 'suite_subscriptions_renewal_index');
+                $table->index('payment_id');
+                $table->index('suite_plan_id');
             });
         }
 
-        if (! Schema::hasTable('suite_subscription_items')) {
-            Schema::create('suite_subscription_items', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('suite_subscription_items')) {
+            Schema::connection('business')->create('suite_subscription_items', function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('subscription_id')->constrained('suite_subscriptions')->cascadeOnDelete();
                 $table->string('kind', 20)->default('addon_app');
@@ -85,11 +87,11 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('suite_billing_invoices')) {
-            Schema::create('suite_billing_invoices', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('suite_billing_invoices')) {
+            Schema::connection('business')->create('suite_billing_invoices', function (Blueprint $table): void {
                 $table->id();
                 $table->string('number', 40)->unique();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->foreignId('subscription_id')->nullable()->constrained('suite_subscriptions')->nullOnDelete();
                 $table->string('status', 20)->default('draft');
                 $table->date('period_start')->nullable();
@@ -102,18 +104,19 @@ return new class extends Migration
                 $table->bigInteger('total')->default(0);
                 $table->bigInteger('amount_paid')->default(0);
                 $table->timestamp('paid_at')->nullable();
-                $table->foreignId('payment_id')->nullable()->constrained('payments')->nullOnDelete();
+                $table->unsignedBigInteger('payment_id')->nullable();
                 $table->timestamp('voided_at')->nullable();
                 $table->text('notes')->nullable();
                 $table->timestamps();
 
                 $table->index(['workspace_id', 'status'], 'suite_billing_invoices_status_index');
                 $table->index(['status', 'due_date'], 'suite_billing_invoices_due_index');
+                $table->index('payment_id');
             });
         }
 
-        if (! Schema::hasTable('suite_billing_invoice_items')) {
-            Schema::create('suite_billing_invoice_items', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('suite_billing_invoice_items')) {
+            Schema::connection('business')->create('suite_billing_invoice_items', function (Blueprint $table): void {
                 $table->id();
                 $table->foreignId('billing_invoice_id')->constrained('suite_billing_invoices')->cascadeOnDelete();
                 $table->string('description', 200);
@@ -126,10 +129,10 @@ return new class extends Migration
             });
         }
 
-        if (! Schema::hasTable('usage_records')) {
-            Schema::create('usage_records', function (Blueprint $table): void {
+        if (! Schema::connection('business')->hasTable('usage_records')) {
+            Schema::connection('business')->create('usage_records', function (Blueprint $table): void {
                 $table->id();
-                $table->foreignId('workspace_id')->constrained('suite_workspaces')->cascadeOnDelete();
+                $table->unsignedBigInteger('workspace_id');
                 $table->string('app', 40);
                 $table->string('key', 60);
                 $table->date('period_start');
@@ -144,11 +147,11 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('usage_records');
-        Schema::dropIfExists('suite_billing_invoice_items');
-        Schema::dropIfExists('suite_billing_invoices');
-        Schema::dropIfExists('suite_subscription_items');
-        Schema::dropIfExists('suite_subscriptions');
+        Schema::connection('business')->dropIfExists('usage_records');
+        Schema::connection('business')->dropIfExists('suite_billing_invoice_items');
+        Schema::connection('business')->dropIfExists('suite_billing_invoices');
+        Schema::connection('business')->dropIfExists('suite_subscription_items');
+        Schema::connection('business')->dropIfExists('suite_subscriptions');
         Schema::dropIfExists('suite_plan_features');
         Schema::dropIfExists('suite_plans');
     }

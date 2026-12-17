@@ -49,7 +49,7 @@
     <section class="panel">
         <div class="panel-head">
             <h2 class="panel-title">Workspaces</h2>
-            <span class="cell-sub">Everything here belongs to one merchant account and is read-only</span>
+            <span class="cell-sub">One merchant account each; the seats, plans, switches and status are changed on the workspace page</span>
         </div>
         <div class="table-wrap">
             <table class="table">
@@ -111,10 +111,12 @@
     <section class="panel">
         <div class="panel-body">
             <p class="cell-sub" style="margin: 0;">
-                A workspace only ever shows its own numbers, and only to the people holding a seat in it. Nothing on this page
-                changes a seat, a role or an app setting — those belong to the merchant and are checked against their own
-                permissions inside the suite. The status a workspace is recorded with is not yet a switch anything reads,
-                so it is shown for information only.
+                A workspace only ever shows its own numbers, and only to the people holding a seat in it. The console changes
+                a seat, a role, an app switch or a licence through the same services the suite uses on its own tenants, so the
+                seat cap and the role ladder bind an operator exactly as they bind a merchant, and every write is audited
+                against the operator who made it. Ownership is the one thing that never moves from here: the owner hands it
+                over inside the suite. A suspended workspace is a real lock-out — both suite gates refuse it until it is
+                reactivated. To follow one person instead of one workspace, open their account and use Business Suite there.
             </p>
         </div>
     </section>

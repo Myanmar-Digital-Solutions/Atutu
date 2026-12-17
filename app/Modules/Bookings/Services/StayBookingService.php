@@ -7,6 +7,7 @@ use App\Modules\Bookings\Models\BookingProperty;
 use App\Modules\Bookings\Models\BookingRoomType;
 use App\Modules\Bookings\Models\BookingStay;
 use App\Modules\Bookings\Models\BookingStayReview;
+use App\Modules\MiniApps\Platform\PlatformEventBus;
 use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Users\Models\User;
 use App\Modules\Wallet\Models\WalletTransaction;
@@ -22,6 +23,7 @@ class StayBookingService
     public function __construct(
         private readonly WalletService $wallets,
         private readonly NotificationService $notifications,
+        private readonly PlatformEventBus $events,
     ) {}
 
     /**
@@ -263,7 +265,30 @@ class StayBookingService
             );
         }
 
+        $this->publish($stay, 'stays.booking.confirmed', $guest);
+
         return $stay;
+    }
+
+    /**
+     * The fact a confirmed or cancelled stay tells the platform. Trip Alerts owns
+     * the journey to a property, so it reacts here instead of this app having to
+     * know what an arrival reminder is.
+     */
+    private function publish(BookingStay $stay, string $fact, ?User $actor): void
+    {
+        $this->events->publish($fact, [
+            'stay_id' => (int) $stay->id,
+            'property_id' => (int) $stay->booking_property_id,
+            'guest_id' => (int) $stay->user_id,
+            'provider_id' => $stay->provider_user_id !== null ? (int) $stay->provider_user_id : null,
+            'reference' => $stay->reference,
+            'status' => $stay->status,
+            'check_in' => optional($stay->check_in)->toIso8601String(),
+            'check_out' => optional($stay->check_out)->toIso8601String(),
+            'total' => (int) $stay->total,
+            'currency' => $stay->currency,
+        ], $actor, 'stays');
     }
 
     public function cancel(BookingStay $stay, User $actor, ?string $reason = null, bool $force = false): BookingStay
@@ -341,6 +366,8 @@ class StayBookingService
                 ['stay_id' => $cancelled->id],
             );
         }
+
+        $this->publish($cancelled, 'stays.booking.cancelled', $actor);
 
         return $cancelled;
     }

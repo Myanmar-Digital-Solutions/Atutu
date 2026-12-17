@@ -2,6 +2,7 @@
 
 namespace App\Modules\Suite\Models;
 
+use App\Modules\Shared\Models\Concerns\KeepsPlatformConnection;
 use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class SuiteMember extends Model
 {
+    use KeepsPlatformConnection;
+
     public const ROLE_OWNER = 'owner';
 
     public const ROLE_ADMIN = 'admin';

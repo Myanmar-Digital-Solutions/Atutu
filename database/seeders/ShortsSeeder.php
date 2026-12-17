@@ -282,8 +282,11 @@ class ShortsSeeder extends Seeder
      */
     private function follows(User $creator, Collection $creators): void
     {
-        foreach ($creators as $other) {
-            if ((int) $other->id === (int) $creator->id || $other->id % 3 === 0) {
+        foreach ($creators->values() as $index => $other) {
+            // The slot, not the primary key: MySQL burns auto-increment values that a
+            // rolled-back test transaction never used, so `id % 3` could leave a lane
+            // run with nobody following anybody.
+            if ((int) $other->id === (int) $creator->id || $index % 3 === 0) {
                 continue;
             }
 

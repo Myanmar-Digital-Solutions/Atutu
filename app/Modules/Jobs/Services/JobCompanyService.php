@@ -175,16 +175,21 @@ class JobCompanyService
     }
 
     /**
-     * @return Collection<int, JobCompanyFollow>
+     * Tell a company's followers that it published a job.
+     *
+     * The message depends only on the posting, so the follower list is delivered as
+     * one bulk write instead of an insert per follower — the publish request used to
+     * carry all of them.
+     *
+     * @return Collection<int, int>
      */
     public function notifyFollowers(JobPosting $posting): Collection
     {
-        $sent = collect();
-
         if ($posting->job_company_id === null || ! $this->notificationsEnabled()) {
-            return $sent;
+            return collect();
         }
 
+        $followers = collect();
         $seen = [];
 
         JobCompanyFollow::query()
@@ -192,7 +197,7 @@ class JobCompanyService
             ->where('notify', true)
             ->where('user_id', '!=', $posting->user_id)
             ->orderBy('id')
-            ->chunkById(200, function ($follows) use ($posting, $sent, &$seen): void {
+            ->chunkById(200, function ($follows) use ($followers, &$seen): void {
                 foreach ($follows as $follow) {
                     if (isset($seen[$follow->user_id])) {
                         continue;
@@ -200,23 +205,30 @@ class JobCompanyService
 
                     $seen[$follow->user_id] = true;
 
-                    $this->notifications->notify(
-                        $follow->user_id,
-                        'job.company_new_job',
-                        'New job at '.$posting->company,
-                        $posting->title.' in '.($posting->location ?: 'Myanmar').'.',
-                        [
-                            'job_posting_id' => $posting->id,
-                            'job_company_id' => $posting->job_company_id,
-                        ],
-                    );
-
-                    $follow->forceFill(['last_notified_at' => now()])->save();
-                    $sent->push($follow->user_id);
+                    $followers->push($follow);
                 }
             });
 
-        return $sent;
+        if ($followers->isEmpty()) {
+            return $followers;
+        }
+
+        $this->notifications->notifyMany(
+            $followers->map(static fn (JobCompanyFollow $follow): int => (int) $follow->user_id)->all(),
+            'job.company_new_job',
+            'New job at '.$posting->company,
+            $posting->title.' in '.($posting->location ?: 'Myanmar').'.',
+            [
+                'job_posting_id' => $posting->id,
+                'job_company_id' => $posting->job_company_id,
+            ],
+        );
+
+        JobCompanyFollow::query()
+            ->whereIn('id', $followers->map(static fn (JobCompanyFollow $follow): int => (int) $follow->id)->all())
+            ->update(['last_notified_at' => now()]);
+
+        return $followers->map(static fn (JobCompanyFollow $follow): int => (int) $follow->user_id)->values();
     }
 
     public function storeMedia(JobCompany $company, UploadedFile $file, string $kind): JobCompany

@@ -23,7 +23,7 @@ final class StaysManifest extends AbstractMiniAppModule
 
     protected string $icon = 'hotel';
 
-    protected string $color = '#0E7490';
+    protected string $color = '#0D9488';
 
     protected int $position = 24;
 
@@ -32,6 +32,11 @@ final class StaysManifest extends AbstractMiniAppModule
     public function consumes(): array
     {
         return ['wallet.charge', 'wallet.refund', 'chat.share', 'rewards.award'];
+    }
+
+    public function publishes(): array
+    {
+        return ['stays.booking.confirmed', 'stays.booking.cancelled'];
     }
 
     /**

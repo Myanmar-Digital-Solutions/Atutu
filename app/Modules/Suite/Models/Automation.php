@@ -2,6 +2,7 @@
 
 namespace App\Modules\Suite\Models;
 
+use App\Modules\Suite\Support\BusinessSchema;
 use App\Modules\Suite\Support\SuiteApps;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -69,6 +70,8 @@ class Automation extends Model
     public const MAX_ACTIONS = 8;
 
     public const MAX_CONDITIONS = 8;
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'suite_automations';
 

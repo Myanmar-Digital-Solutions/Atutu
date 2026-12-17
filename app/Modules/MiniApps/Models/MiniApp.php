@@ -2,6 +2,7 @@
 
 namespace App\Modules\MiniApps\Models;
 
+use App\Modules\MiniApps\Support\Bundle\BundleTier;
 use Illuminate\Database\Eloquent\Model;
 
 class MiniApp extends Model
@@ -19,6 +20,9 @@ class MiniApp extends Model
         'is_active',
         'module',
         'version',
+        'delivery',
+        'downloadable',
+        'min_host_version',
         'capabilities',
         'links',
         'entities',
@@ -36,6 +40,7 @@ class MiniApp extends Model
         return [
             'position' => 'integer',
             'is_active' => 'boolean',
+            'downloadable' => 'boolean',
             'capabilities' => 'array',
             'links' => 'array',
             'entities' => 'array',
@@ -43,6 +48,18 @@ class MiniApp extends Model
             'financial' => 'boolean',
             'synced_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Whether a phone has to fetch this app's screens before it can show them.
+     *
+     * The column is a projection of the manifest, and an older database may not have it
+     * yet, so the tier is what answers when the row predates the release platform.
+     */
+    public function isDownloadable(): bool
+    {
+        return (bool) ($this->getAttributeValue('downloadable')
+            ?? BundleTier::isRemote((string) ($this->getAttributeValue('delivery') ?? BundleTier::NATIVE)));
     }
 
     /**

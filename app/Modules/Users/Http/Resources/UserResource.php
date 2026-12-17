@@ -53,6 +53,7 @@ class UserResource extends JsonResource
                 'discoverable' => (bool) $this->discoverable,
                 'message_privacy' => $this->message_privacy,
                 'call_privacy' => $this->call_privacy,
+                'ringtone_style' => $this->ringtone_style ?: User::RINGTONE_CLASSIC,
                 'last_seen_visibility' => $this->last_seen_visibility,
                 'profile_photo_visibility' => $this->profile_photo_visibility,
                 'location_privacy' => $this->location_privacy,

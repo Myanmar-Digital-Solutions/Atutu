@@ -50,6 +50,11 @@ class BusRoute extends Model
     /**
      * Match every whitespace-separated term against the line number, termini,
      * stop list or notes. Wildcards typed by the user are treated literally.
+     *
+     * The stop columns are JSON, and MariaDB keeps JSON as `longtext` with a
+     * binary collation — a bare LIKE there is case-sensitive, so a member
+     * typing "insein" found nothing while SQLite matched "Insein Market". The
+     * cast plus `lower()` on both sides makes every engine compare alike.
      */
     public function scopeSearch(Builder $query, string $term): Builder
     {
@@ -63,8 +68,8 @@ class BusRoute extends Model
                     ->orWhereRaw("origin like ? escape '!'", [$pattern])
                     ->orWhereRaw("destination like ? escape '!'", [$pattern])
                     ->orWhereRaw("notes like ? escape '!'", [$pattern])
-                    ->orWhereRaw("stops like ? escape '!'", [$pattern])
-                    ->orWhereRaw("stop_details like ? escape '!'", [$pattern]);
+                    ->orWhereRaw("lower(cast(stops as char)) like lower(?) escape '!'", [$pattern])
+                    ->orWhereRaw("lower(cast(stop_details as char)) like lower(?) escape '!'", [$pattern]);
             });
         }
 

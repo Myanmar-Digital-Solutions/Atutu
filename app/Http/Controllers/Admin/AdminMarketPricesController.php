@@ -8,6 +8,7 @@ use App\Modules\MarketPrices\Models\MarketPriceCategory;
 use App\Modules\MarketPrices\Models\MarketPriceItem;
 use App\Modules\MarketPrices\Models\MarketPriceQuote;
 use App\Modules\MarketPrices\Services\MarketPriceService;
+use App\Modules\MarketPrices\Support\ItemBarcode;
 use App\Modules\MarketPrices\Support\MarketPriceImageStorage;
 use App\Modules\Security\Services\AuditLogger;
 use App\Modules\Shared\Http\Controllers\Controller;
@@ -17,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -107,7 +109,7 @@ class AdminMarketPricesController extends Controller
             ->when($filters['sort'] === 'name', fn (Builder $query) => $query->orderBy('name'))
             ->when($filters['sort'] === 'newest', fn (Builder $query) => $query->latest('id'))
             ->when($filters['sort'] === 'position', fn (Builder $query) => $query->orderBy('position')->orderBy('name'))
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $editing = $request->filled('edit')
@@ -357,7 +359,7 @@ class AdminMarketPricesController extends Controller
             ->with(['item.category', 'submitter', 'reviewer'])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -500,7 +502,7 @@ class AdminMarketPricesController extends Controller
             ))
             ->when($region !== '', fn (Builder $query) => $query->where('region', $region))
             ->orderByDesc('updated_at')
-            ->paginate(30)
+            ->paginate(100)
             ->withQueryString();
 
         $stats = [
@@ -593,7 +595,53 @@ class AdminMarketPricesController extends Controller
             'is_featured' => $request->boolean('is_featured'),
             'is_active' => $request->boolean('is_active', true),
             'position' => (int) ($validated['position'] ?? 0),
+            'barcode' => $this->barcodeInput($request, $item),
         ];
+    }
+
+    /**
+     * The printed code as the catalogue stores it, or a message an admin can act on.
+     *
+     * The value is checked and stored in its normalised GTIN form, which is what lets
+     * a 12-digit UPC-A and the 13-digit EAN-13 printed on the same pack be seen as one
+     * code by the clash test below and by the scanner.
+     *
+     * An empty box clears the column — a bag of loose produce should not keep an old
+     * code — but a payload that never mentions the field leaves it alone, because the
+     * panel always posts the box and only a partial write can arrive without it.
+     */
+    private function barcodeInput(Request $request, ?MarketPriceItem $item): ?string
+    {
+        if (! $request->has('barcode')) {
+            return $item?->barcode;
+        }
+
+        $value = trim((string) $request->input('barcode'));
+
+        if ($value === '') {
+            return null;
+        }
+
+        $canonical = ItemBarcode::normalize($value);
+
+        if ($canonical === null) {
+            throw ValidationException::withMessages([
+                'barcode' => 'That is not a shop barcode. Use the 8, 12, 13 or 14 digits printed under it — the last one is a check digit, so a mistyped code is refused rather than quietly stored.',
+            ]);
+        }
+
+        $taken = MarketPriceItem::query()
+            ->where('barcode', $canonical)
+            ->when($item !== null, fn (Builder $query) => $query->whereKeyNot($item->id))
+            ->first();
+
+        if ($taken !== null) {
+            throw ValidationException::withMessages([
+                'barcode' => 'Another item already has that code: “'.$taken->name.'” ('.$taken->slug.'). Two items on one code would give a scanned pack two prices.',
+            ]);
+        }
+
+        return $canonical;
     }
 
     private function uniqueItemSlug(?string $slug, string $name, ?int $ignoreId): string

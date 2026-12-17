@@ -5,6 +5,14 @@
 
     RewriteEngine On
 
+    # Apache applies only the nearest .htaccess that carries rewrite rules, so
+    # the identical rule in the repo root never reaches /Atutu/public/* — which
+    # is the URL a phone actually opens. Without this jump the page stays on
+    # http://<LAN ip>, the browser hides getUserMedia, and no call can start.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP_HOST} ^(?:10\.[\d.]+|172\.(?:1[6-9]|2\d|3[01])\.[\d.]+|192\.168\.[\d.]+)$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=307,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -47,7 +55,7 @@
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "DENY"
     Header set Referrer-Policy "no-referrer"
-    Header set Permissions-Policy "camera=(), microphone=(self), geolocation=()"
+    Header set Permissions-Policy "camera=(self), microphone=(self), geolocation=(self)"
     Header set Cross-Origin-Opener-Policy "same-origin"
     Header set Cross-Origin-Resource-Policy "same-site"
 

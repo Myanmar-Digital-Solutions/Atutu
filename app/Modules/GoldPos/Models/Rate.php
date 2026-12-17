@@ -4,6 +4,7 @@ namespace App\Modules\GoldPos\Models;
 
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
+use App\Modules\Suite\Support\BusinessSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +25,8 @@ class Rate extends Model
     public const KIND_SELL = 'sell';
 
     public const KINDS = [self::KIND_BUY, self::KIND_SELL];
+
+    protected $connection = BusinessSchema::CONNECTION;
 
     protected $table = 'gold_pos_rates';
 

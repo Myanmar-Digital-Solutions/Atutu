@@ -16,7 +16,9 @@ use App\Modules\Shared\Http\Middleware\LegacyApiDeprecation;
 use App\Modules\Shared\Http\Middleware\LogApiRequests;
 use App\Modules\Shared\Http\Middleware\ResolveMarket;
 use App\Modules\Suite\Http\Middleware\EnsureSuitePortal;
+use App\Modules\Suite\Http\Middleware\EnsureSuiteWebWorkspace;
 use App\Modules\Suite\Http\Middleware\EnsureSuiteWorkspace;
+use App\Modules\Territory\Http\Middleware\EnsureTerritoryAgent;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -82,6 +84,17 @@ return Application::configure(basePath: dirname(__DIR__))
                 'prefix' => 'api/v1',
                 'middleware' => ['api', 'throttle:api', 'auth:sanctum', 'token.ability:mobile'],
             ]);
+
+            /*
+             * The desk surfaces hold a session cookie, not a mobile token, and the api
+             * group never starts a session, so a console page asking the route above to
+             * authorise its channel would arrive anonymous. This is the same door on the
+             * web group: it only ever signs off the caller's own `user.{id}` channel.
+             */
+            Broadcast::routes([
+                'prefix' => 'back-office',
+                'middleware' => ['web', 'auth'],
+            ]);
         },
     )
     ->withBroadcasting(
@@ -92,6 +105,7 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Modules/Accounting/Console/Commands',
         __DIR__.'/../app/Modules/Workflow/Console/Commands',
         __DIR__.'/../app/Modules/Ads/Console/Commands',
+        __DIR__.'/../app/Modules/Bookings/Console/Commands',
         __DIR__.'/../app/Modules/BusinessAccounts/Console/Commands',
         __DIR__.'/../app/Modules/Calls/Console/Commands',
         __DIR__.'/../app/Modules/Chat/Console/Commands',
@@ -100,6 +114,8 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Modules/Dictionary/Console/Commands',
         __DIR__.'/../app/Modules/Desk/Console/Commands',
         __DIR__.'/../app/Modules/Donations/Console/Commands',
+        __DIR__.'/../app/Modules/GrabIT/Console/Commands',
+        __DIR__.'/../app/Modules/Harvest/Console/Commands',
         __DIR__.'/../app/Modules/HireMe/Console/Commands',
         __DIR__.'/../app/Modules/Integrations/Console/Commands',
         __DIR__.'/../app/Modules/Jobs/Console/Commands',
@@ -119,6 +135,7 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Modules/Shop/Console/Commands',
         __DIR__.'/../app/Modules/Shorts/Console/Commands',
         __DIR__.'/../app/Modules/Taxi/Console/Commands',
+        __DIR__.'/../app/Modules/Territory/Console/Commands',
         __DIR__.'/../app/Modules/Trade/Console/Commands',
         __DIR__.'/../app/Modules/TripAlerts/Console/Commands',
         __DIR__.'/../app/Modules/Wallet/Console/Commands',
@@ -135,7 +152,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'token.ability' => EnsureTokenAbility::class,
             'cache.public' => CachePublicResponse::class,
             'suite.workspace' => EnsureSuiteWorkspace::class,
+            'suite.web' => EnsureSuiteWebWorkspace::class,
             'suite.portal' => EnsureSuitePortal::class,
+            'territory.agent' => EnsureTerritoryAgent::class,
         ]);
 
         // The API authenticates with bearer tokens and has no web login route,
@@ -144,6 +163,9 @@ return Application::configure(basePath: dirname(__DIR__))
             $request->is('api/*') => null,
             $request->is('merchant', 'merchant/*') => route('merchant.login'),
             $request->is('partner', 'partner/*') => route('partner.login'),
+            // A suite seat is a seller's own account, which signs in at the
+            // merchant door; the admin console would refuse them on sight.
+            $request->is('suite', 'suite/*') => route('merchant.login'),
             default => route('admin.login'),
         });
 
