@@ -8,7 +8,7 @@
  * well as from a domain root, so every prefix below is built from the script's
  * own URL rather than written as an absolute /api path.
  */
-const SHELL_CACHE = 'atutu-shell-v202';
+const SHELL_CACHE = 'atutu-shell-v203';
 const API_CACHE = 'atutu-api-v1';
 
 // This script sits at <app>/web/sw.js, so peeling it back names the app root.
@@ -27,11 +27,11 @@ const SHELL_ASSETS = [
     './boot-guard.js?v=20261120-bootguard',
     './vendor/leaflet/leaflet.css?v=1.9.4',
     './vendor/leaflet/leaflet.js?v=1.9.4',
-    './styles.css?v=20261124-grabit',
+    './styles.css?v=20261218-callpath',
     './hire.css?v=20261107-earnings',
     './qrcode.js?v=20261107-moments',
     './vendor/jsqr/jsQR.min.js?v=1.4.0-atutu1',
-    './app.js?v=20261125-osm',
+    './app.js?v=20261218-callpath',
     './map-basemap.js?v=20261125-osm',
     './icons/icon-192.png',
     './icons/icon-512.png',

@@ -198,7 +198,9 @@ class AdminCallController extends Controller
         $topCallees->load('callee');
 
         $calleeItems = $topCallees->map(fn (Call $call) => [
-            'label' => $call->callee?->displayName() ?? 'Deleted member #'.$call->callee_id,
+            // A group call has no callee row, so its count is not a deleted member.
+            'label' => $call->callee?->displayName()
+                ?? ($call->callee_id === null ? 'Group calls' : 'Deleted member #'.$call->callee_id),
             'value' => (int) $call->total,
             'tone' => 'is-blue',
         ]);

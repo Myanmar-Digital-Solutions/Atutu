@@ -364,6 +364,15 @@ class CallController extends Controller
         $me = $request->user();
         $type = $request->string('type')->toString();
         $payload = $request->array('payload');
+
+        if ($type === 'path') {
+            // Which candidate pair getStats() settled on matters to the label and to nobody else,
+            // so this report is read here instead of being relayed to the other phone.
+            $this->observePath($request, $call, $me->id, $payload);
+
+            return response()->noContent();
+        }
+
         $requestedTarget = $request->filled('to_user_id')
             ? $request->integer('to_user_id')
             : null;

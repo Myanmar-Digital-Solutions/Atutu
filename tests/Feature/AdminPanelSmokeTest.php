@@ -9,6 +9,8 @@ use App\Modules\Bookings\Models\BookingStay;
 use App\Modules\Bookings\Models\BookingTicket;
 use App\Modules\Bookings\Models\BookingTicketOrder;
 use App\Modules\BusinessAccounts\Models\BusinessPlan;
+use App\Modules\Calls\Models\Call;
+use App\Modules\Chat\Models\Conversation;
 use App\Modules\Delivery\Models\CourierPartner;
 use App\Modules\Delivery\Models\Delivery;
 use App\Modules\Devices\Models\Device;
@@ -169,6 +171,52 @@ class AdminPanelSmokeTest extends TestCase
             'ip_address' => '127.0.0.1',
             'captured_at' => $now,
             'created_at' => $now,
+        ]);
+
+        $smokeCaller = User::factory()->create(['name' => 'Smoke Caller']);
+        $smokeCallee = User::factory()->create(['name' => 'Smoke Callee']);
+
+        $directChat = Conversation::query()->create([
+            'type' => 'direct',
+            'direct_key' => Conversation::directKeyFor($smokeCaller->id, $smokeCallee->id),
+            'created_by' => $smokeCaller->id,
+        ]);
+        $directChat->participants()->attach([$smokeCaller->id, $smokeCallee->id]);
+
+        Call::query()->create([
+            'conversation_id' => $directChat->id,
+            'type' => Call::TYPE_DIRECT,
+            'caller_id' => $smokeCaller->id,
+            'callee_id' => $smokeCallee->id,
+            'status' => Call::STATUS_ENDED,
+            'media' => Call::MEDIA_VIDEO,
+            'ended_reason' => 'completed',
+            'answered_at' => $now->copy()->subMinutes(6),
+            'ended_at' => $now,
+        ]);
+
+        // A group call row has no callee at all, and the roster is what says who was there.
+        $groupChat = Conversation::query()->create([
+            'type' => 'group',
+            'title' => 'Smoke Group Chat',
+            'created_by' => $smokeCaller->id,
+        ]);
+        $groupChat->participants()->attach([$smokeCaller->id, $smokeCallee->id]);
+
+        $groupCall = Call::query()->create([
+            'conversation_id' => $groupChat->id,
+            'type' => Call::TYPE_GROUP,
+            'caller_id' => $smokeCaller->id,
+            'callee_id' => null,
+            'status' => Call::STATUS_ENDED,
+            'media' => Call::MEDIA_AUDIO,
+            'ended_reason' => 'completed',
+            'answered_at' => $now->copy()->subMinutes(3),
+            'ended_at' => $now,
+        ]);
+        $groupCall->participants()->attach([
+            $smokeCaller->id => ['status' => Call::PARTICIPANT_JOINED, 'joined_at' => $now->copy()->subMinutes(3)],
+            $smokeCallee->id => ['status' => Call::PARTICIPANT_JOINED, 'joined_at' => $now->copy()->subMinutes(3)],
         ]);
 
         $courierOwner = User::factory()->create(['name' => 'Smoke Courier Owner']);

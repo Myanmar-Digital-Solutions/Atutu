@@ -1,6 +1,31 @@
 # Atutu — Vision & Product Strategy
 
-Last updated: 2026-11-22
+Last updated: 2026-12-18
+
+## 0. The one line
+
+> **လူသားတွေအားလုံးဟာ သူဟာသူအလုပ်လုပ် ပြီး ပိုက်ဆံရှာ...
+> Atutu မှာတော့ ဘာ ချွင်းချက်မှမရှိဘဲ အတူတကွလုပ်ဆောင်မည်...
+> ပိုက်ဆံရှာ၊ ပညာရှာ၊ အလုပ်ရှာ၊ etc...**
+>
+> *All people work on their own and earn on their own. In Atutu, with no
+> exception, everyone does it together — earn, learn, find work, and more.*
+
+This is the founding idea, stated by the founder on 2026-12-18. Everything below
+expands it; nothing below may contradict it.
+
+Two parts carry the meaning:
+
+1. **The contrast is the product.** The default human arrangement — alone at
+   work, alone in earning — is what Atutu replaces. A feature that leaves a
+   member doing it alone is working against the vision, even if it ships.
+2. **"No exception" + an open list.** Not only jobs: money, learning, and
+   whatever else people must do with others. The trailing *etc.* is deliberate,
+   so a new module is in scope by default rather than by exception.
+
+**Design tie-breaker:** when two designs are otherwise equal, prefer the one
+where members act together and the outcome is shared — teams, shared payouts,
+shared learning, shared discovery.
 
 ## 1. The promise
 

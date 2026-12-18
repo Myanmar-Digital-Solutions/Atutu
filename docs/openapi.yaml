@@ -1483,8 +1483,19 @@ paths:
               type: object
               properties:
                 media: { type: string, enum: [audio, video] }
+                network_type:
+                  type: string
+                  enum: [wifi, ethernet, cellular, unknown]
+                  description: >
+                    Which radio this phone used, volunteered so the call can be labelled honestly.
+                    `unknown` and a field left out both mean no claim; the server also decides the
+                    media path from the addresses in the signalling itself.
       responses:
-        '201': { $ref: '#/components/responses/Created' }
+        '201':
+          description: The ringing call, with its participants and the media path so far.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Call' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403':
           description: >
@@ -1502,7 +1513,17 @@ paths:
       tags: [Calls]
       summary: List the caller's calls
       responses:
-        '200': { $ref: '#/components/responses/Ok' }
+        '200':
+          description: The member's last 100 calls, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Call' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /calls/history:
@@ -1511,7 +1532,17 @@ paths:
       tags: [Calls]
       summary: Call history (alias of /calls)
       responses:
-        '200': { $ref: '#/components/responses/Ok' }
+        '200':
+          description: Same body as `GET /calls`.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Call' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /calls/{call}:
@@ -1522,7 +1553,11 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CallId'
       responses:
-        '200': { $ref: '#/components/responses/Ok' }
+        '200':
+          description: The call with its participants loaded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Call' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -1532,10 +1567,27 @@ paths:
       operationId: postCallsCallAccept
       tags: [Calls]
       summary: Accept a ringing call
+      description: >
+        Accepting is the answered phone's first request on the call, so it replaces the
+        address the platform inferred for that user at ring time with one it actually saw.
       parameters:
         - $ref: '#/components/parameters/CallId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                network_type:
+                  type: string
+                  enum: [wifi, ethernet, cellular, unknown]
+                  description: Which radio this phone used; `unknown` or absent means no claim.
       responses:
-        '200': { $ref: '#/components/responses/Ok' }
+        '200':
+          description: The active call, now labelled with the path its own request revealed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Call' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -1547,7 +1599,11 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CallId'
       responses:
-        '200': { $ref: '#/components/responses/Ok' }
+        '200':
+          description: The call after this action, as the caller and the callee each see it.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Call' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -1559,7 +1615,11 @@ paths:
       parameters:
         - $ref: '#/components/parameters/CallId'
       responses:
-        '200': { $ref: '#/components/responses/Ok' }
+        '200':
+          description: The call after this action, as the caller and the callee each see it.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Call' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
@@ -1567,7 +1627,12 @@ paths:
     post:
       operationId: postCallsCallSignal
       tags: [Calls]
-      summary: Relay a WebRTC offer, answer, or ICE candidate
+      summary: Relay a WebRTC offer, answer, or ICE candidate, or report the media path
+      description: >
+        `offer`, `answer` and `ice` are relayed to the other phone byte-for-byte.
+        `path` is not relayed: it is this client reporting which candidate pair
+        `getStats()` selected (and optionally which radio it used) so the server can
+        label the call's `media_path` honestly.
       parameters:
         - $ref: '#/components/parameters/CallId'
       requestBody:
@@ -1578,8 +1643,15 @@ paths:
               type: object
               required: [type, payload]
               properties:
-                type: { type: string, enum: [offer, answer, ice] }
-                payload: { type: object, additionalProperties: true }
+                type: { type: string, enum: [offer, answer, ice, path] }
+                payload:
+                  type: object
+                  additionalProperties: true
+                  description: >
+                    Carries `sdp` for offer/answer and `candidate` for ice. Any signal may also
+                    carry `network_type` (`wifi`, `ethernet`, `cellular`) and `pair_type`
+                    (`host`, `srflx`, `prflx`, `relay`) from `getStats()`; both are read for the
+                    media-path label only, and no address a client reports is ever stored raw.
                 to_user_id:
                   type: integer
                   description: Group calls only; defaults to every other joined participant.
@@ -33148,6 +33220,54 @@ components:
               location_lng: { type: number, format: float, nullable: true }
 
   schemas:
+    Call:
+      type: object
+      description: >
+        One call as every participant sees it. `caller`, `callee`, `participants` and
+        `conversation_title` are only present when the endpoint loaded them, which is why the
+        call list and the broadcast payloads carry them but a bare status change may not.
+      required: [id, status, media_path, is_wifi_call]
+      properties:
+        id: { type: integer }
+        conversation_id: { type: integer }
+        type: { type: string, enum: [direct, group] }
+        caller_id: { type: integer }
+        callee_id: { type: integer, nullable: true, description: Null on a group call. }
+        status: { type: string, enum: [ringing, active, ended] }
+        media: { type: string, enum: [audio, video] }
+        outcome:
+          type: string
+          enum: [live, answered, missed, declined]
+          description: How the call reads for this member; `live` while it is still running.
+        ended_reason: { type: string, nullable: true }
+        media_path:
+          type: string
+          enum: [lan, same_nat, remote, unknown]
+          description: >
+            `lan` — the signalling saw both phones on one local segment. `same_nat` — one public
+            address, so the media probably stayed inside the same building. `remote` — the call
+            crossed the internet, including any call a TURN relay held. `unknown` — nothing that
+            proves either way was seen, which is what a call that never reported looks like.
+        path_source:
+          type: string
+          nullable: true
+          enum: [candidates, egress, device, stats]
+          description: Which evidence decided `media_path`; null when nothing was observed.
+        over_wifi:
+          type: boolean
+          nullable: true
+          description: >
+            Did the phones say they were on Wi-Fi? Null when neither reported its interface —
+            Chrome does not expose it. Any peer on cellular makes this false.
+        is_wifi_call:
+          type: boolean
+          description: >
+            The badge: a local-network call (`lan` or `same_nat`) that no peer disclaimed by
+            reporting cellular.
+        duration_seconds: { type: integer, nullable: true }
+        answered_at: { type: string, format: date-time, nullable: true }
+        ended_at: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time }
     TaxiDriverApplication:
       type: object
       required: [vehicle_type_id, vehicle_make, vehicle_model, vehicle_color, plate_number, license_number]

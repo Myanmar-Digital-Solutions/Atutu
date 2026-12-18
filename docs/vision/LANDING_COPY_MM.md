@@ -1,12 +1,25 @@
 # Atutu — မြန်မာဘာသာ Landing & Onboarding Copy
 
-Last updated: 2026-11-08
+Last updated: 2026-12-18
 
 > Tone of voice: တိုတိုရှင်းရှင်း၊ လုပ်ငန်းခွင်ဘာသာစကား၊ ကတိမပိုပေးဘူး။
 > "သင်" ကို အသုံးပြုမယ်။ နည်းပညာစကားလုံး (Wallet, Chat, OTP, Review) ကို
 > အင်္ဂလိပ်လို ထားမယ် — အသုံးပြုသူတွေ နေ့စဉ်သုံးနေကျ ဖြစ်လို့။
 
 ## 1. Brand line
+
+**Vision line (ပင်မ ရည်ရွယ်ချက် — တည်ထောင်သူ၏ စကား):**
+လူသားတွေအားလုံးဟာ သူဟာသူအလုပ်လုပ် ပြီး ပိုက်ဆံရှာ...
+Atutu မှာတော့ ဘာ ချွင်းချက်မှမရှိဘဲ အတူတကွလုပ်ဆောင်မည်...
+ပိုက်ဆံရှာ၊ ပညာရှာ၊ အလုပ်ရှာ၊ etc...
+
+**Vision line (အင်္ဂလိပ် — splash/auth အတွက်):**
+Everyone works alone and earns alone. In Atutu, with no exception, everyone
+works together — earn, learn, find work, and more.
+
+> ဤစာကြောင်းကို app ၏ ပထမဆုံး မြင်ရသော နေရာ (splash / auth screen) များတွင်
+> အသုံးပြုပါ။ အောက်ပါ tagline များနှင့် အစားထိုးရန် မဟုတ်ပါ — tagline က
+> ထုတ်ကုန်ကို ပြောပြီး၊ vision line က ဘာကြောင့် ရှိနေသလဲ ပြောပါသည်။
 
 **Tagline (ပင်မ):**
 သင့်အလုပ်၊ သင့်အဖွဲ့၊ သင့်ဝင်ငွေ — အားလုံး တစ်နေရာတည်း။

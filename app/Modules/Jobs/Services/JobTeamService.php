@@ -615,7 +615,7 @@ class JobTeamService
                 $query->where('slug', $slug);
 
                 if (ctype_digit($slug)) {
-                    $query->orWhereKey((int) $slug);
+                    $query->orWhere('id', (int) $slug);
                 }
             })
             ->with(['owner'])

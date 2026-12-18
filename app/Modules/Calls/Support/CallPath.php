@@ -3,6 +3,7 @@
 namespace App\Modules\Calls\Support;
 
 use App\Modules\Calls\Models\Call;
+use App\Modules\Users\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -196,8 +197,10 @@ class CallPath
     public function inferredEgress(int $userId): ?string
     {
         $ip = DB::table('personal_access_tokens')
-            ->where('user_id', $userId)
+            ->where('tokenable_type', (new User)->getMorphClass())
+            ->where('tokenable_id', $userId)
             ->whereNotNull('ip_address')
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->orderByDesc('last_used_at')
             ->value('ip_address');
 
@@ -368,7 +371,7 @@ class CallPath
                 return true;
             }
 
-            $mask = 0xff << (8 - $remainder) & 0xff;
+            $mask = 0xFF << (8 - $remainder) & 0xFF;
 
             if ((ord($address[$bytes]) & $mask) === (ord($base[$bytes]) & $mask)) {
                 return true;

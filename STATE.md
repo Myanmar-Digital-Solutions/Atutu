@@ -3491,6 +3491,117 @@ on a 148 px on-screen QR are proven structurally and by their data contract only
   a vendored local encoder or externally generated codes pointing at `/Atutu/expo/{slug}?b=CODE`.
   None of this work is committed; the Expo files are still untracked.
 
+## Calls know when the media never left the building (2026-12-18)
+
+- **What was asked and what was built.** "Same network means a Wi-Fi call" was
+  scoped to *detect and label*, not to fix: `calls` gained `media_path`,
+  `path_source` and `path_probe` (`2027_05_17_000001_add_call_media_path`,
+  **Ran** on the local MariaDB), `app/Modules/Calls/Support/CallPath.php`
+  derives the label, `CallResource` and every `call.*` broadcast now carry
+  `media_path` / `path_source` / `over_wifi` / `is_wifi_call`, the PWA shows a
+  pill in the call overlay, and `docs/calls-media-path.md` is the contract a
+  Flutter client follows. Nothing changed about how a call connects and nothing
+  is billed — calls were and remain unbilled, so a local path saves the platform
+  no money; the label only describes a call that already happened.
+- **Four sources of evidence, ranked, because each one lies differently.** Host
+  candidates parsed out of the SDP and each ICE candidate (`candidates`) prove a
+  real interface address; the egress address of a participant's own requests
+  (`egress`) proves one router; the callee's last known address from
+  `personal_access_tokens.ip_address`, else `devices.ip_address` within 15
+  minutes (`device`), places a callee *before they touch the call*; and only the
+  client itself, via `network_type` and the `getStats()` selected pair (`stats`),
+  can see the radio or a TURN relay. Precedence in `CallPath::derive()`: a relay
+  pair beats every earlier local read (TURN is only used when the direct route
+  failed), then one shared /24 or /64, then one shared egress, then two *distinct
+  live* egresses.
+- **A stale address may match but never separates.** Step 4 requires both
+  addresses to have arrived on this call, because "where that phone was last
+  seen" is too weak an authority to declare a finished call remote. This is why
+  the token-derived case can yield `same_nat`/`device` and only a real live
+  request can flip it — `test_the_callee_is_placed_from_the_last_address_the_platform_saw`
+  pins exactly that transition.
+- **The privacy shape is a digest of a segment, not an address.**
+  `path_probe` stores `hash_hmac('sha256', $value, config('app.key'))` of a /24
+  (`v4:192.168.4`) or the first 8 bytes of a /64, plus a digest of a public
+  egress — enough to test equality between two peers, nothing else. No host
+  part, no port, no client-sent IP is persisted, and a peer never receives
+  another phone's report: the new `type: "path"` signal is read by the server and
+  deliberately not relayed (asserted with `Event::assertNotDispatched`). That
+  dedicated signal type also avoided the alternative, which was to loosen
+  `SignalCallRequest`'s "candidate is required when type is ice" rule.
+- **What a browser is allowed to hide, and what the label says then.** Chrome
+  answers with mDNS `*.local` stubs, so a candidate line simply fails to parse
+  and contributes nothing rather than a guess; `169.254/16`, loopback and
+  `fe80::/10` are ignored outright, so two link-local candidates still yield
+  `same_nat` from the shared egress and never a fabricated `lan`. `100.64.0.0/10`
+  counts as local because a CGNAT or VPN overlay behaves like a LAN for media.
+  `over_wifi` is separate from the path and tri-state: `null` when nobody
+  claimed anything — the normal Chrome case, where `navigator.connection.type`
+  is `unknown` — `false` if *any* peer said cellular, and `unknown` and an
+  absent field both mean "no claim" and are never stored. `is_wifi_call` is
+  `(lan | same_nat) && over_wifi !== false`.
+- **Web-shell wiring, and the cache it had to clear.** `public/web/app.js` sends
+  `network_type` on start and accept, calls `reportCallPath()` once per peer when
+  `onconnectionstatechange` reaches `connected` (with `CALL_PAIRS` normalising
+  Firefox's `server-reflexive`/`peer-reflexive` spellings), and re-reads the
+  badge from `session.call` on each merge so a `path` signal updates the overlay
+  without another round trip. Because the shell is precached, `sw.js` moved to
+  `atutu-shell-v203` and `styles.css`/`app.js` to `?v=20261218-callpath` — the
+  `app.js` entry had been pinned to `20261125-osm`/`discover-ref`, so it disagreed
+  with `index.html` and a fix would not have shipped.
+- **No write amplification.** `CallPath::observe()` returns before saving when
+  neither the derived path nor the probe changed, so the ICE flood a call
+  generates costs one write per actual change rather than one per signal.
+- **Group calls have no callee, and the admin table assumed one.** Live
+  `GET /admin/calls` threw `UrlGenerationException: Missing required parameter for
+  [Route: admin.users.show]` from `admin/calls/partials/table.blade.php:47` — call 40
+  on this box is a 2026-11-21 group call, and `2026_11_04_000009_add_group_calls` made
+  `callee_id` nullable, so `route('admin.users.show', null)` rendered the cell. The
+  detail page already guarded this; the table did not, because `AdminPanelSmokeTest`
+  hit `admin.calls.index` against an empty `calls` table and an empty `@forelse` never
+  reaches the cell. Now a null callee renders a `group` badge, `show.blade.php` says
+  "Group call" instead of "Deleted member" for a group row (a missing callee is the
+  normal case here, not a deleted account — the FK is `cascadeOnDelete`, so a callee
+  row cannot outlive its user), and the reports label reads `Group calls` rather than
+  `Deleted member #` for the null group of `topCallees`. `AdminPanelSmokeTest` seeds a
+  direct call **and** a group call with a `call_participants` roster, so every admin
+  calls page now renders a null-callee row: reverting the view makes that test fail at
+  the per-page 200 assertion, and with the fix it is 3 passed / 400 assertions.
+  Verified against the live row too — the partial renders 2,967 bytes for call 40.
+- **Evidence.** `tests/Feature/CallPathTest.php` (new) → **11 passed / 111
+  assertions**; `CallPathTest + CallTest` → **30 passed / 287 assertions**;
+  `ApiDocsTest` → 8 passed / 24 assertions; the three files as one lane → **38
+  passed / 311 assertions** in 194s, so the pre-existing call tests and the
+  contract gate still pass with the label wired in. `vendor/bin/pint --test
+  app/Modules/Calls tests/Feature/CallPathTest.php` → PASS, 16 files, although
+  those paths are still outside the list `.github/workflows/ci.yml` enforces, so
+  only this local run holds them there. Live MariaDB proof through `tinker`:
+  `lan`/`candidates` with `is_wifi_call: true` and two probe peers, then a relay
+  report flipping it to `remote`/`stats`, then the row restored to
+  `NULL, NULL, NULL`. Live Apache probe over the real socket:
+  `GET /Atutu/api/v1/calls` → 200 across 18 calls, each rendering
+  `media_path: "unknown"`, `path_source: null`, `over_wifi: null`,
+  `is_wifi_call: false` — the honest answer for calls that ended before this
+  existed. `docs/openapi.yaml` gained the `network_type` fields, `path` in the
+  signal type enum, and a named `Call` schema (now the response type for
+  `/calls`, `/calls/history`, `/calls/{call}`, accept, reject and end).
+- **Not verified.** The badge in a real browser: this workspace cannot grant
+  `getUserMedia`, so the overlay was checked by `node --check`, by the served
+  HTML carrying `#call-path`, and by the API contract — never by sight. Any
+  Flutter-side reporting, which lives outside this repository (`lib/` is not
+  here) and is specified rather than implemented. And `ATUTU_CALL_TURN_URL` is
+  still empty, so a mobile-data ↔ office-Wi-Fi call still never reaches media at
+  all; it ends as `unknown`, not `remote`, because nothing was ever observed —
+  the label must not be read as the fix for that. The MySQL lane remains
+  unusable for `RefreshDatabase` here for the reason recorded above.
+- **Commit state, because it is split.** `28c7b0d` and `23d2356` — snapshots taken
+  by another session while this work was still in progress — already carry the
+  migration, `CallPath.php`, the `Call` model helpers and `CallResource`. The
+  `path` signal type (`SignalCallRequest`, the non-relayed branch in
+  `CallController::signal`), the OpenAPI `Call` schema, the whole web-shell badge
+  and both documents are still uncommitted, and `docs/calls-media-path.md` and
+  `tests/Feature/CallPathTest.php` are still untracked. Committed ≠ complete here.
+
 ## Notes / Constraints
 
 - XAMPP serves several Laravel apps (Atutu, gOS, …) from the same Apache workers.

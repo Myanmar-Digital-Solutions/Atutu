@@ -73,6 +73,8 @@
                 <div class="detail-value">
                     @if ($call->callee)
                         <a href="{{ route('admin.users.show', $call->callee_id) }}">{{ $call->callee->displayName() }}</a>
+                    @elseif ($call->isGroup())
+                        Group call
                     @else
                         Deleted member
                     @endif

@@ -44,7 +44,11 @@
                             <x-admin-avatar :user="$call->callee" size="sm" />
                             <div>
                                 <div class="cell-main">
-                                    <a href="{{ route('admin.users.show', $call->callee_id) }}">{{ $call->callee?->displayName() ?? 'Deleted member' }}</a>
+                                    @if ($call->callee_id)
+                                        <a href="{{ route('admin.users.show', $call->callee_id) }}">{{ $call->callee?->displayName() ?? 'Deleted member' }}</a>
+                                    @else
+                                        <span class="badge is-blue tiny">group</span>
+                                    @endif
                                 </div>
                                 <div class="cell-sub mono" style="margin-top: 1px;">{{ $call->callee?->phone }}</div>
                             </div>

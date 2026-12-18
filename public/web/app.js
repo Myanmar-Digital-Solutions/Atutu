@@ -1706,8 +1706,83 @@
             : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
+    // Network Information API's `type`, mapped onto what the server accepts. Chrome reports
+    // `unknown` for the interface on every platform, so this is often nothing — and saying
+    // nothing is better than guessing, because the server keeps its own evidence.
+    const CALL_IFACES = { wifi: 'wifi', cellular: 'cellular', ethernet: 'ethernet' };
+
+    function callNetworkType() {
+        const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+
+        return CALL_IFACES[connection?.type] || null;
+    }
+
+    // The server sees our egress address and the host candidates inside the SDP, but only this
+    // phone knows which radio it used, so that one fact is sent on the calls this device makes.
+    function callPathFacts() {
+        const iface = callNetworkType();
+
+        return iface ? { network_type: iface } : {};
+    }
+
+    function callPathLabel(call) {
+        if (call?.is_wifi_call) return 'Wi-Fi call';
+        if (call?.media_path === 'lan') return 'Local network call';
+        if (call?.media_path === 'same_nat') return 'Same network';
+        return null;
+    }
+
+    function renderCallPath(session) {
+        if (!session || callCenter.session !== session || !els.callPath) return;
+        const label = callPathLabel(session.call);
+        if (label === session.pathLabel) return;
+        session.pathLabel = label;
+        els.callPath.textContent = label || '';
+        els.callPath.hidden = !label;
+    }
+
+    // ICE candidate types differ between engines for the same route; only the local side matters,
+    // because it is how this phone reached the peer.
+    const CALL_PAIRS = {
+        host: 'host',
+        srflx: 'srflx',
+        prflx: 'prflx',
+        relay: 'relay',
+        local: 'host',
+        'server-reflexive': 'srflx',
+        'peer-reflexive': 'prflx',
+    };
+
+    function selectedPairType(stats) {
+        let pair = null;
+        let transportPairId = null;
+
+        stats.forEach((entry) => {
+            if (entry.type === 'transport' && entry.selectedCandidatePairId) transportPairId = entry.selectedCandidatePairId;
+            if (entry.type === 'candidate-pair' && (entry.nominated === true || entry.selected === true)) pair = entry;
+        });
+
+        if (!pair && transportPairId) pair = stats.get(transportPairId);
+
+        const local = pair?.localCandidateId ? stats.get(pair.localCandidateId) : null;
+
+        return CALL_PAIRS[local?.candidateType] || null;
+    }
+
+    function reportCallPath(session, peer) {
+        if (peer.pathReported || session.closed) return;
+
+        peer.getStats().then((stats) => {
+            const pair = selectedPairType(stats);
+            if (!pair) return;
+            peer.pathReported = true;
+            sendCallSignal(session, null, 'path', { ...callPathFacts(), pair_type: pair });
+        }).catch(() => {});
+    }
+
     function updateCallStatus(session) {
         if (!session || session.closed || callCenter.session !== session) return;
+        renderCallPath(session);
         if (session.status === 'active') {
             if (!session.connected) {
                 els.callStatus.textContent = 'Connecting…';
@@ -2070,6 +2145,9 @@
             if (pc.connectionState === 'connected') {
                 session.connected = true;
                 updateCallStatus(session);
+                // What the browser actually picked is the strongest evidence there is, and only
+                // this phone can see it, so it is reported once per peer right after media flows.
+                reportCallPath(session, peer);
             }
         };
 
@@ -2275,7 +2353,7 @@
         try {
             callData = await api(`/conversations/${conversationId}/calls`, {
                 method: 'POST',
-                body: { media },
+                body: { media, ...callPathFacts() },
             });
         } catch (error) {
             stopStream(stream);
@@ -2337,7 +2415,10 @@
         try {
             session.localStream = await acquireLocalMedia(session.media);
             attachLocalPreview(session);
-            updated = await api(`/calls/${session.call.id}/accept`, { method: 'POST' });
+            updated = await api(`/calls/${session.call.id}/accept`, {
+                method: 'POST',
+                body: callPathFacts(),
+            });
         } catch (error) {
             stopStream(session.localStream);
             session.localStream = null;
@@ -5768,8 +5849,7 @@
             )),
             h('div', { class: 'hire-actions-row' },
                 isAdmin
-                    ? h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openGroupMembers(conv) },
-                        svgIcon('plus'), 'Add members')
+                    ? h('button', { class: 'btn btn-primary is-icon-only', type: 'button', onclick: () => openGroupMembers(conv), title: 'Add members', 'aria-label': 'Add members' }, svgIcon('plus'))
                     : null,
                 h('button', { class: 'btn btn-danger', type: 'button', onclick: () => leaveGroup(conv) },
                     svgIcon('logout_dir'), 'Leave group'),
@@ -13479,7 +13559,7 @@
 
         const filtersToggle = (rows) => {
             const panel = h('div', { class: 'desk-filter-rows' }, ...rows.filter(Boolean));
-            const button = h('button', { class: 'desk-btn', type: 'button', 'aria-expanded': 'false' }, svgIcon('sort'), 'Filters');
+            const button = h('button', { class: 'desk-btn is-icon-only', type: 'button', 'aria-expanded': 'false', title: 'Filters', 'aria-label': 'Filters' }, svgIcon('sort'));
             const kept = rows.filter(Boolean);
 
             if (!kept.length) return null;
@@ -13784,10 +13864,12 @@
             h('header', {},
                 h('h3', {}, title),
                 canWrite ? h('button', {
-                    class: 'desk-debt-new',
+                    class: 'desk-debt-new is-icon-only',
                     type: 'button',
                     onclick: () => miniGo(suiteDocumentFormView(kind)),
-                }, h('span', {}, '+ New')) : null),
+                    title: 'New',
+                    'aria-label': 'New'
+                }, svgIcon('plus')) : null),
             h('p', { class: 'desk-debt-sub' }, sub),
             h('button', {
                 class: 'desk-debt-total',
@@ -15077,10 +15159,12 @@
             )));
 
             linesNode.append(h('button', {
-                class: 'link-btn',
+                class: 'link-btn is-icon-only',
                 type: 'button',
                 onclick: () => { lines.push(blankLine()); redraw(); },
-            }, '+ Add a line'));
+                title: 'Add a line',
+                'aria-label': 'Add a line'
+            }, svgIcon('plus')));
         };
 
         const recompute = () => {
@@ -16109,10 +16193,12 @@
             )));
 
             linesNode.append(h('button', {
-                class: 'link-btn',
+                class: 'link-btn is-icon-only',
                 type: 'button',
                 onclick: () => { lines.push({ description: '', quantity: '1', unit_price: '', tax_rate_id: '' }); redraw(); },
-            }, '+ Add a line'));
+                title: 'Add a line',
+                'aria-label': 'Add a line'
+            }, svgIcon('plus')));
         };
 
         const recompute = () => {
@@ -16357,10 +16443,12 @@
 
             if (conditions.length < 8) {
                 conditionsNode.append(h('button', {
-                    class: 'link-btn',
+                    class: 'link-btn is-icon-only',
                     type: 'button',
                     onclick: () => { conditions.push({ field: 'description', operator: 'contains', value: '', value2: '' }); redraw(); },
-                }, '+ Another test'));
+                    title: 'Another test',
+                    'aria-label': 'Another test'
+                }, svgIcon('plus')));
             }
         };
 
@@ -16649,10 +16737,12 @@
             )));
 
             linesNode.append(h('button', {
-                class: 'link-btn',
+                class: 'link-btn is-icon-only',
                 type: 'button',
                 onclick: () => { lines.push(blankLine()); redraw(); },
-            }, '+ Add a month'));
+                title: 'Add a month',
+                'aria-label': 'Add a month'
+            }, svgIcon('plus')));
         };
 
         redraw();
@@ -17202,7 +17292,7 @@
         const filtersToggle = (rows) => {
             const kept = rows.filter(Boolean);
             const panel = h('div', { class: 'desk-filter-rows' }, ...kept);
-            const button = h('button', { class: 'desk-btn', type: 'button', 'aria-expanded': 'false' }, svgIcon('sort'), 'Filters');
+            const button = h('button', { class: 'desk-btn is-icon-only', type: 'button', 'aria-expanded': 'false', title: 'Filters', 'aria-label': 'Filters' }, svgIcon('sort'));
 
             if (!kept.length) return null;
 
@@ -19704,7 +19794,7 @@
         const filtersToggle = (rows) => {
             const kept = rows.filter(Boolean);
             const panel = h('div', { class: 'desk-filter-rows' }, ...kept);
-            const button = h('button', { class: 'desk-btn', type: 'button', 'aria-expanded': 'false' }, svgIcon('sort'), 'Filters');
+            const button = h('button', { class: 'desk-btn is-icon-only', type: 'button', 'aria-expanded': 'false', title: 'Filters', 'aria-label': 'Filters' }, svgIcon('sort'));
 
             if (!kept.length) return null;
 
@@ -20697,10 +20787,12 @@
             }));
 
             linesNode.append(h('button', {
-                class: 'link-btn',
+                class: 'link-btn is-icon-only',
                 type: 'button',
                 onclick: () => { lines.push(newLine()); redraw(); },
-            }, '+ Add another piece'));
+                title: 'Add another piece',
+                'aria-label': 'Add another piece'
+            }, svgIcon('plus')));
         };
 
         lines.push(newLine());
@@ -24858,8 +24950,7 @@
             h('div', { class: 'ad-hero-side' },
                 h('span', { class: 'ad-hero-balance-label' }, 'Wallet balance'),
                 h('span', { class: 'ad-hero-balance' }, money(data?.wallet?.balance ?? 0, currency)),
-                h('button', { class: 'btn btn-primary', type: 'button', onclick: createAdCampaign },
-                    svgIcon('plus'), 'Create campaign'),
+                h('button', { class: 'btn btn-primary is-icon-only', type: 'button', onclick: createAdCampaign, title: 'Create campaign', 'aria-label': 'Create campaign' }, svgIcon('plus')),
             ),
         );
 
@@ -32619,10 +32710,12 @@
                 }),
             h('div', { class: 'wallet-form-actions' },
                 h('button', {
-                    class: 'btn btn-primary btn-inline',
+                    class: 'btn btn-primary btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => miniGo(walletSubView('wallet-deposit', 'Deposit', 'Transfer and upload your receipt')),
-                }, svgIcon('plus'), 'New deposit'),
+                    title: 'New deposit',
+                    'aria-label': 'New deposit'
+                }, svgIcon('plus')),
             ),
             h('p', { class: 'wallet-hint', style: { textAlign: 'center' } }, `Currency: ${currency}`),
         );
@@ -33074,7 +33167,7 @@
         const holder = h('input', { type: 'text', maxlength: '120', placeholder: 'Account holder name' });
         const proof = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', required: true });
         const error = h('p', { class: 'form-error', role: 'alert' });
-        const submit = h('button', { class: 'btn btn-secondary', type: 'submit' }, svgIcon('plus'), 'Add payment method');
+        const submit = h('button', { class: 'btn btn-secondary is-icon-only', type: 'submit', title: 'Add payment method', 'aria-label': 'Add payment method' }, svgIcon('plus'));
         const dynamic = h('div', { class: 'wallet-method-fields' });
 
         const syncFields = () => {
@@ -34430,10 +34523,12 @@
             body: `Wallet balance ${money(balance, currency)} — pay phones, data, electricity and water from one place.`,
             actions: [
                 h('button', {
-                    class: 'btn btn-inline',
+                    class: 'btn btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => miniGo(walletSubView('wallet-deposit', 'Deposit', 'Transfer and upload your receipt')),
-                }, svgIcon('plus'), 'Top up wallet'),
+                    title: 'Top up wallet',
+                    'aria-label': 'Top up wallet'
+                }, svgIcon('plus')),
                 h('button', {
                     class: 'btn btn-inline btn-hero-ghost',
                     type: 'button',
@@ -35270,10 +35365,12 @@
         const node = h('div', {},
             list,
             h('button', {
-                class: 'btn btn-ghost btn-inline',
+                class: 'btn btn-ghost btn-inline is-icon-only',
                 type: 'button',
                 onclick: () => addRow(),
-            }, svgIcon('plus'), `Add question (${max} max)`),
+                title: `Add question (${max} max)`,
+                'aria-label': `Add question (${max} max)`
+            }, svgIcon('plus')),
         );
 
         return {
@@ -35545,10 +35642,12 @@
             body: 'Browse verified openings or post a role and collect applications in one place.',
             actions: [
                 h('button', {
-                    class: 'btn btn-inline',
+                    class: 'btn btn-inline is-icon-only',
                     type: 'button',
                     onclick: postJob,
-                }, svgIcon('plus'), 'Post a job'),
+                    title: 'Post a job',
+                    'aria-label': 'Post a job'
+                }, svgIcon('plus')),
                 h('button', {
                     class: 'btn btn-inline btn-hero-ghost',
                     type: 'button',
@@ -37934,7 +38033,7 @@
             h('div', { class: 'field-row' }, miniField('Salary expectation min', salaryMin), miniField('Salary expectation max', salaryMax)),
             miniField('Links', h('div', {},
                 linkList,
-                h('button', { class: 'btn btn-ghost btn-inline', type: 'button', onclick: () => addLink() }, svgIcon('plus'), 'Add link'),
+                h('button', { class: 'btn btn-ghost btn-inline is-icon-only', type: 'button', onclick: () => addLink(), title: 'Add link', 'aria-label': 'Add link' }, svgIcon('plus')),
             )),
             h('label', { class: 'switch-row' }, h('span', {}, 'Show recruiters I am open to work'), openToWork),
             h('label', { class: 'switch-row' }, h('span', {}, 'Let employers find me in talent search'), discoverable),
@@ -38821,7 +38920,7 @@
             title: 'Crews that deliver together',
             body: 'Browse crews, apply as a team and split every payout automatically.',
             actions: [
-                h('button', { class: 'btn btn-inline', type: 'button', onclick: createJobTeam }, svgIcon('plus'), 'Create crew'),
+                h('button', { class: 'btn btn-inline is-icon-only', type: 'button', onclick: createJobTeam, title: 'Create crew', 'aria-label': 'Create crew' }, svgIcon('plus')),
                 h('button', { class: 'btn btn-hero-ghost btn-inline', type: 'button', onclick: openCrewEarnings }, svgIcon('wallet'), 'Earnings'),
             ],
         }));
@@ -39616,7 +39715,7 @@
             title: 'Trade with confidence',
             body: 'Wholesale, retail and marketplace listings from businesses across Myanmar.',
             actions: [
-                h('button', { class: 'btn btn-inline', type: 'button', onclick: createTradeListing }, svgIcon('plus'), 'Post listing'),
+                h('button', { class: 'btn btn-inline is-icon-only', type: 'button', onclick: createTradeListing, title: 'Post listing', 'aria-label': 'Post listing' }, svgIcon('plus')),
                 h('button', {
                     class: 'btn btn-inline btn-hero-ghost',
                     type: 'button',
@@ -39985,7 +40084,7 @@
                     h('h2', { class: 'module-title' }, 'My trade listings'),
                     h('p', { class: 'muted small' }, 'Manage what you are selling or looking for.'),
                 ),
-                h('button', { class: 'btn btn-primary btn-inline', type: 'button', onclick: createTradeListing }, svgIcon('plus'), 'Post listing'),
+                h('button', { class: 'btn btn-primary btn-inline is-icon-only', type: 'button', onclick: createTradeListing, title: 'Post listing', 'aria-label': 'Post listing' }, svgIcon('plus')),
             ),
             list,
         );
@@ -40286,7 +40385,7 @@
             title: 'Buy and sell near you',
             body: 'Great finds from people around you — save listings, make offers, close the deal.',
             actions: [
-                h('button', { class: 'btn btn-inline', type: 'button', onclick: createMarketListing }, svgIcon('plus'), 'Sell something'),
+                h('button', { class: 'btn btn-inline is-icon-only', type: 'button', onclick: createMarketListing, title: 'Sell something', 'aria-label': 'Sell something' }, svgIcon('plus')),
                 h('button', {
                     class: 'btn btn-inline btn-hero-ghost',
                     type: 'button',
@@ -46842,7 +46941,7 @@
                 miniField('Landmark', presetSelect),
                 h('div', { class: 'field-row' }, miniField('Label', labelInput), miniField('Type', typeSelect)),
                 h('div', { class: 'field-row' },
-                    h('button', { class: 'btn btn-primary', type: 'submit' }, svgIcon('plus'), 'Save place'),
+                    h('button', { class: 'btn btn-primary is-icon-only', type: 'submit', title: 'Save place', 'aria-label': 'Save place' }, svgIcon('plus')),
                     h('button', {
                         class: 'btn btn-secondary',
                         type: 'button',
@@ -46859,10 +46958,12 @@
                 h('p', { class: 'muted small' }, `${st.places.length} of 20 saved`),
             ),
             h('button', {
-                class: 'btn btn-secondary btn-inline',
+                class: 'btn btn-secondary btn-inline is-icon-only',
                 type: 'button',
                 onclick: () => { st.showForm = !st.showForm; drawForm(); },
-            }, svgIcon('plus'), 'Add place'),
+                title: 'Add place',
+                'aria-label': 'Add place'
+            }, svgIcon('plus')),
         ));
         root.append(list, formNode);
         drawList();
@@ -48151,7 +48252,7 @@
             miniField('Landmark', presetSelect),
             h('div', { class: 'field-row' }, miniField('Label', savedLabel), miniField('Type', savedType)),
             h('div', { class: 'field-row' },
-                h('button', { class: 'btn btn-primary', type: 'submit' }, svgIcon('plus'), 'Save place'),
+                h('button', { class: 'btn btn-primary is-icon-only', type: 'submit', title: 'Save place', 'aria-label': 'Save place' }, svgIcon('plus')),
                 h('button', {
                     class: 'btn btn-secondary',
                     type: 'button',
@@ -56666,13 +56767,15 @@
                     soundBtn,
                         state.token
                         ? h('button', {
-                            class: 'chip-btn',
+                            class: 'chip-btn is-icon-only',
                             type: 'button',
                             onclick: () => openShortComposer((clip) => {
                                 attach(clip, { first: true }).scrollIntoView({ behavior: 'smooth', block: 'start' });
                             }),
-                        }, svgIcon('plus'), 'New clip')
-                        : h('button', { class: 'chip-btn', type: 'button', onclick: () => showAuth('phone') }, svgIcon('plus'), 'Post a clip'),
+                            title: 'New clip',
+                            'aria-label': 'New clip'
+                        }, svgIcon('plus'))
+                        : h('button', { class: 'chip-btn is-icon-only', type: 'button', onclick: () => showAuth('phone'), title: 'Post a clip', 'aria-label': 'Post a clip' }, svgIcon('plus')),
                 ),
             ),
             deck,
@@ -56840,13 +56943,15 @@
         if (isSelf) {
             root.append(h('div', { class: 'chip-row' },
                 h('button', {
-                    class: 'btn btn-primary btn-inline',
+                    class: 'btn btn-primary btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => openShortComposer((clip) => {
                         clips.unshift(clip);
                         drawGrid();
                     }),
-                }, svgIcon('plus'), 'Post a clip'),
+                    title: 'Post a clip',
+                    'aria-label': 'Post a clip'
+                }, svgIcon('plus')),
             ));
         }
 
@@ -60524,10 +60629,12 @@
             body: 'Book with a courier partner and follow each parcel from pickup to door.',
             actions: [
                 h('button', {
-                    class: 'btn btn-light btn-inline',
+                    class: 'btn btn-light btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => miniGo({ name: 'delivery-book', title: 'Book a delivery', subtitle: 'Pick a courier and see the fee' }),
-                }, svgIcon('plus'), 'Book delivery'),
+                    title: 'Book delivery',
+                    'aria-label': 'Book delivery'
+                }, svgIcon('plus')),
                 h('button', {
                     class: 'btn btn-hero-ghost btn-inline',
                     type: 'button',
@@ -60674,7 +60781,7 @@
         const maxStops = Math.max(0, Number(meta.policy?.max_stops) || 0);
         const stopsBox = h('div', { class: 'delivery-stops' });
         const stopRows = [];
-        const addStopButton = h('button', { class: 'btn btn-muted btn-inline', type: 'button' }, svgIcon('add'), 'Add stop');
+        const addStopButton = h('button', { class: 'btn btn-muted btn-inline is-icon-only', type: 'button', title: 'Add stop', 'aria-label': 'Add stop' }, svgIcon('add'));
         const slotSelect = h('select', { class: 'mini-select' }, h('option', { value: '' }, 'No preferred slot'));
         const slotHint = h('p', { class: 'muted small delivery-slot-hint' });
         let slotSeq = 0;
@@ -61555,10 +61662,12 @@
                     h('p', { class: 'muted small' }, 'Every parcel you booked with Atutu Delivery.'),
                 ),
                 h('button', {
-                    class: 'btn btn-primary btn-inline',
+                    class: 'btn btn-primary btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => miniGo({ name: 'delivery-book', title: 'Book a delivery', subtitle: 'Pick a courier and see the fee' }),
-                }, svgIcon('plus'), 'Book'),
+                    title: 'Book',
+                    'aria-label': 'Book'
+                }, svgIcon('plus')),
             ),
             list,
             more,
@@ -65307,10 +65416,12 @@
                             onclick: () => miniGo(priceDetailView(top, data.region?.key)),
                         }, svgIcon('trending_up'), 'History & nearby'),
                         h('button', {
-                            class: 'btn btn-secondary btn-inline',
+                            class: 'btn btn-secondary btn-inline is-icon-only',
                             type: 'button',
                             onclick: () => miniGo(priceReportView(top, data.region?.key)),
-                        }, svgIcon('plus'), 'Report a price'),
+                            title: 'Report a price',
+                            'aria-label': 'Report a price'
+                        }, svgIcon('plus')),
                     ),
                 ));
 
@@ -65545,10 +65656,12 @@
                     : h('span', { class: 'price-detail-meta' }, 'Be the first to report this price.'),
                 h('div', { class: 'price-detail-actions' },
                     h('button', {
-                        class: 'btn btn-primary btn-inline',
+                        class: 'btn btn-primary btn-inline is-icon-only',
                         type: 'button',
                         onclick: () => miniGo(priceReportView(item, region.key)),
-                    }, svgIcon('plus'), 'Report a price'),
+                        title: 'Report a price',
+                        'aria-label': 'Report a price'
+                    }, svgIcon('plus')),
                     h('button', {
                         class: 'btn btn-secondary btn-inline',
                         type: 'button',
@@ -65708,10 +65821,12 @@
                 h('p', { class: 'muted small' },
                     `Report the price you paid and help other members. Reports ${policy.require_approval ? 'are reviewed before publishing' : 'publish instantly'}.`),
                 h('button', {
-                    class: 'btn btn-primary btn-inline',
+                    class: 'btn btn-primary btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => miniGo(priceReportView(item, st.region)),
-                }, svgIcon('plus'), 'Report a price'),
+                    title: 'Report a price',
+                    'aria-label': 'Report a price'
+                }, svgIcon('plus')),
             ));
         };
 
@@ -68369,10 +68484,12 @@
             body: 'Create a red packet, share the code and let friends open a lucky amount.',
             actions: [
                 h('button', {
-                    class: 'btn btn-light btn-inline',
+                    class: 'btn btn-light btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => miniGo({ name: 'red-packet-create', title: 'New red packet', subtitle: 'Send lucky money' }),
-                }, svgIcon('plus'), 'Create'),
+                    title: 'Create',
+                    'aria-label': 'Create'
+                }, svgIcon('plus')),
                 h('button', {
                     class: 'btn btn-hero-ghost btn-inline',
                     type: 'button',
@@ -71689,7 +71806,7 @@
             const preview = h('input', { type: 'file', accept: 'audio/mpeg,.mp3' });
             const cover = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
             const error = h('p', { class: 'muted small music-form-error' });
-            const submit = h('button', { class: 'btn btn-primary', type: 'submit' }, svgIcon('plus'), 'Publish track');
+            const submit = h('button', { class: 'btn btn-primary is-icon-only', type: 'submit', title: 'Publish track', 'aria-label': 'Publish track' }, svgIcon('plus'));
 
             const form = h('form', { class: 'music-form' },
                 h('div', { class: 'field-row' }, miniField('Track title', name), miniField(`Price (${currency})`, price)),
@@ -71986,10 +72103,12 @@
         }
 
         const add = h('button', {
-            class: 'btn btn-secondary btn-inline',
+            class: 'btn btn-secondary btn-inline is-icon-only',
             type: 'button',
             onclick: () => addRow({ role: 'co_author' }),
-        }, svgIcon('plus'), 'Add creator');
+            title: 'Add creator',
+            'aria-label': 'Add creator'
+        }, svgIcon('plus'));
 
         const save = h('button', { class: 'btn btn-primary btn-inline', type: 'button' }, svgIcon('check'), 'Save royalties');
         save.addEventListener('click', async () => {
@@ -72211,7 +72330,7 @@
         const file = h('input', { type: 'file', accept: 'application/pdf,application/epub+zip,.pdf,.epub', required: true });
         const cover = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
         const error = h('p', { class: 'muted small music-form-error' });
-        const submit = h('button', { class: 'btn btn-primary', type: 'submit' }, svgIcon('plus'), 'Submit for review');
+        const submit = h('button', { class: 'btn btn-primary is-icon-only', type: 'submit', title: 'Submit for review', 'aria-label': 'Submit for review' }, svgIcon('plus'));
         let createdId = null;
 
         const form = h('form', { class: 'music-form' },
@@ -75853,10 +75972,12 @@
             body: 'Report a lost item, return something you found and send the reward safely. Rewards are held in escrow and only released when the handover code is confirmed.',
             actions: [
                 h('button', {
-                    class: 'btn btn-secondary btn-inline',
+                    class: 'btn btn-secondary btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => miniGo({ name: 'lost-found-form', title: 'Report a lost item', subtitle: 'Lost & Found', params: { type: 'lost' } }),
-                }, svgIcon('plus'), 'I lost something'),
+                    title: 'I lost something',
+                    'aria-label': 'I lost something'
+                }, svgIcon('plus')),
                 h('button', {
                     class: 'btn btn-secondary btn-inline',
                     type: 'button',
@@ -76556,10 +76677,12 @@
             body: wallet ? `Wallet balance ${money(wallet.balance, wallet.currency)}. Rewards are held from this balance until a handover is confirmed.` : 'Track every post and claim from one place.',
             actions: [
                 h('button', {
-                    class: 'btn btn-secondary btn-inline',
+                    class: 'btn btn-secondary btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => miniGo({ name: 'lost-found-form', title: 'Report a lost item', subtitle: 'Lost & Found', params: { type: 'lost' } }),
-                }, svgIcon('plus'), 'New post'),
+                    title: 'New post',
+                    'aria-label': 'New post'
+                }, svgIcon('plus')),
             ],
         }));
 
@@ -77029,10 +77152,12 @@
             body: 'Open a case file with an approved lawyer, keep every hearing and filing in one diary, and hold the retainer in your wallet until the matter closes.',
             actions: [
                 h('button', {
-                    class: 'btn btn-secondary btn-inline',
+                    class: 'btn btn-secondary btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => miniGo({ name: 'legal-form', title: 'Open a matter', subtitle: 'Legal' }),
-                }, svgIcon('plus'), 'Open a matter'),
+                    title: 'Open a matter',
+                    'aria-label': 'Open a matter'
+                }, svgIcon('plus')),
                 h('button', {
                     class: 'btn btn-secondary btn-inline',
                     type: 'button',
@@ -77255,10 +77380,12 @@
 
         if (matter.can?.log) {
             actions.append(h('button', {
-                class: 'chip-btn',
+                class: 'chip-btn is-icon-only',
                 type: 'button',
                 onclick: () => miniGo({ name: 'legal-update-form', title: 'Log an update', subtitle: 'Legal', params: { id: matter.id } }),
-            }, svgIcon('plus'), 'Log a note or filing'));
+                title: 'Log a note or filing',
+                'aria-label': 'Log a note or filing'
+            }, svgIcon('plus')));
         }
 
         if (matter.can?.schedule) {
@@ -79043,6 +79170,7 @@
         els.callVideos = $('#call-videos');
         els.callName = $('#call-name');
         els.callStatus = $('#call-status');
+        els.callPath = $('#call-path');
         els.callLocal = $('#call-local');
         els.callLocalVideo = $('#call-local-video');
         els.callControls = $('#call-controls');
@@ -79307,10 +79435,12 @@
             body: `Posting fee ${hireMoney(meta?.posting_fee)} · Wallet ${hireMoney(wallet.balance)}`,
             actions: [
                 h('button', {
-                    class: 'btn btn-light btn-inline',
+                    class: 'btn btn-light btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => miniGo({ name: 'hireme-create', title: 'Post a request', subtitle: 'HireMe!' }),
-                }, svgIcon('plus'), 'Post a request'),
+                    title: 'Post a request',
+                    'aria-label': 'Post a request'
+                }, svgIcon('plus')),
                 h('button', {
                     class: 'btn btn-light btn-inline',
                     type: 'button',
@@ -80672,7 +80802,7 @@
 
         wrap.append(h('div', { class: 'hire-actions-row' },
             h('button', {
-                class: 'btn btn-primary btn-inline',
+                class: 'btn btn-primary btn-inline is-icon-only',
                 type: 'button',
                 onclick: () => miniGo({
                     name: 'hireme-create',
@@ -80680,7 +80810,9 @@
                     subtitle: 'HireMe!',
                     params: { profession: profile.profession },
                 }),
-            }, svgIcon('plus'), 'Post a request'),
+                title: 'Post a request',
+                'aria-label': 'Post a request'
+            }, svgIcon('plus')),
         ));
 
         wrap.append(statStrip([
@@ -82065,10 +82197,12 @@
                     onclick: () => startConversation({ id: user.id, name: user.name, username: user.username, avatar_url: user.avatar_url }),
                 }, svgIcon('chat'), 'Message') : null,
                 h('button', {
-                    class: 'btn btn-light btn-inline',
+                    class: 'btn btn-light btn-inline is-icon-only',
                     type: 'button',
                     onclick: () => miniGo({ name: 'hireme-create', title: 'Post a request', subtitle: 'HireMe!' }),
-                }, svgIcon('plus'), 'Post a request'),
+                    title: 'Post a request',
+                    'aria-label': 'Post a request'
+                }, svgIcon('plus')),
             ].filter(Boolean),
         }));
 

@@ -222,6 +222,22 @@ class JobTeamTest extends TestCase
             ->assertJsonMissingPath('data.invite_code');
     }
 
+    public function test_public_lookup_resolves_both_the_slug_and_a_numeric_id(): void
+    {
+        $owner = User::factory()->create();
+        $team = $this->team($owner);
+
+        $this->getJson('/api/v1/job-teams/slug/'.$team->slug)
+            ->assertOk()
+            ->assertJsonPath('data.id', $team->id);
+
+        $this->getJson('/api/v1/job-teams/slug/'.$team->id)
+            ->assertOk()
+            ->assertJsonPath('data.id', $team->id);
+
+        $this->getJson('/api/v1/job-teams/slug/no-such-crew')->assertNotFound();
+    }
+
     public function test_inactive_teams_reject_new_members_and_hide_from_discovery(): void
     {
         $owner = User::factory()->create();

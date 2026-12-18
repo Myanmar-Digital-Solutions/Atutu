@@ -91,6 +91,33 @@ img { display: block; max-width: 100%; }
 .icon-btn.accent:hover { background: var(--accent-strong); color: #fff; }
 .icon-btn svg { width: 20px; height: 20px; }
 
+/*
+ * Icon-only controls. The caption leaves the layout, not the element: the words
+ * still ride along as a tooltip and an accessible name, so a screen reader, a
+ * keyboard user and a hover all say what the button does.
+ *
+ * `font-size: 0` is what removes the text, and glyphs sized in `em` would vanish
+ * with it — every icon inside such a control is therefore restated in pixels.
+ */
+.is-icon-only {
+    gap: 0;
+    letter-spacing: 0;
+    font-size: 0;
+    justify-content: center;
+}
+.is-icon-only .svg-icon svg { width: 18px; height: 18px; }
+.is-icon-only .icon-inline { width: 18px; height: 18px; }
+.is-icon-only .miniapps-entry-icon { width: 24px; height: 24px; }
+.is-icon-only.btn { min-width: 46px; padding: 0 14px; }
+.is-icon-only.btn-inline { min-width: 42px; padding: 0 12px; }
+.is-icon-only.chip-btn { min-height: 36px; padding: 0 12px; }
+.is-icon-only.desk-btn { width: 38px; padding: 0; }
+.is-icon-only.desk-debt-new { padding: 7px 10px; }
+.is-icon-only.link-btn { padding: 7px; border-radius: 8px; }
+.is-icon-only.link-btn:hover { background: var(--hover); text-decoration: none; }
+.is-icon-only.desk-nav-item { width: 46px; padding: 0; justify-content: center; }
+.is-icon-only.recent-app { width: 46px; padding: 4px; justify-content: center; }
+
 .btn {
     display: inline-flex;
     align-items: center;
@@ -7682,6 +7709,19 @@ button.m-main { cursor: pointer; }
     font-size: 13.5px;
     color: rgba(244, 247, 250, 0.72);
     font-variant-numeric: tabular-nums;
+}
+
+/* Which network the two phones reached each other across, as the signalling saw it. */
+.call-path {
+    width: fit-content;
+    margin-top: 6px;
+    padding: 3px 10px;
+    border: 1px solid rgba(244, 247, 250, 0.22);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.28);
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(244, 247, 250, 0.86);
 }
 
 .call-local {

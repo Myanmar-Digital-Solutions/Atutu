@@ -6,6 +6,20 @@ signalling over Laravel Reverb, install/device tracking, payments and wallet,
 shop with cart and orders, moments, in-app notifications, reports and an
 admin analytics console.
 
+## Vision
+
+> လူသားတွေအားလုံးဟာ သူဟာသူအလုပ်လုပ် ပြီး ပိုက်ဆံရှာ...
+> Atutu မှာတော့ ဘာ ချွင်းချက်မှမရှိဘဲ အတူတကွလုပ်ဆောင်မည်...
+> ပိုက်ဆံရှာ၊ ပညာရှာ၊ အလုပ်ရှာ၊ etc...
+
+Everyone else works alone and earns alone. In Atutu, with no exception,
+everyone works together — to earn, to learn, to find work, and more.
+
+Every module here exists to close one of those loops *between people*, not to
+hand a single person a better tool. Full strategy, personas and roadmap:
+[docs/vision/ATUTU_VISION.md](docs/vision/ATUTU_VISION.md). Burmese landing and
+onboarding copy: [docs/vision/LANDING_COPY_MM.md](docs/vision/LANDING_COPY_MM.md).
+
 ## Stack
 
 - PHP 8.2+, Laravel 12
@@ -556,11 +570,11 @@ matches entries to existing Atutu accounts.
 
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| `POST` | `/api/conversations/{id}/calls` | `media` (`audio`/`video`)? | Call (`201`) |
+| `POST` | `/api/conversations/{id}/calls` | `media` (`audio`/`video`)?, `network_type`? | Call (`201`) |
 | `GET` | `/api/calls/{id}` | – | Call |
-| `POST` | `/api/calls/{id}/accept` | – | Call |
+| `POST` | `/api/calls/{id}/accept` | `network_type`? | Call |
 | `POST` | `/api/calls/{id}/reject` | – | Call |
-| `POST` | `/api/calls/{id}/signal` | `type` (`offer`/`answer`/`ice`), `payload`, `to_user_id`? | `204` |
+| `POST` | `/api/calls/{id}/signal` | `type` (`offer`/`answer`/`ice`/`path`), `payload`, `to_user_id`? | `204` |
 | `POST` | `/api/calls/{id}/end` | – | Call |
 
 Calls work in direct and group chats. A group call is one call row plus a
@@ -581,6 +595,19 @@ are therefore part of the feature — see
 [`docs/calls-https-fix.md`](docs/calls-https-fix.md), and run
 `scripts/ops/local-dev-tls.sh` plus `scripts/ops/reverb-service.ps1` after any
 XAMPP upgrade or host/IP change.
+
+Every call also carries a description of where its media travelled:
+`media_path` (`lan` / `same_nat` / `remote` / `unknown`), `path_source`
+(`candidates` / `egress` / `device` / `stats`), `over_wifi` and the derived
+`is_wifi_call`. `app/Modules/Calls/Support/CallPath.php` builds it from four
+sources of evidence — the host candidates inside the SDP, the egress address of
+each participant's requests, the last address the platform saw for a callee who
+has not acted yet, and what a client reports about its interface and the
+candidate pair `getStats()` selected — and no raw address is ever stored, only a
+keyed digest of a /24 or /64. A `path` signal updates the label and is not
+relayed to the peer. Calls remain unbilled and this never changes how a call
+connects; the full rule, precedence and the client contract are in
+[`docs/calls-media-path.md`](docs/calls-media-path.md).
 
 ## Devices and install tracking
 
