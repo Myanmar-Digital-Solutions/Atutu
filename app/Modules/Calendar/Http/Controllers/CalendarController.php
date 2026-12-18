@@ -9,6 +9,10 @@ use App\Modules\Calendar\Support\BurmeseCalendar;
 use App\Modules\Calendar\Support\CalendarService;
 use App\Modules\Calendar\Support\HolidayService;
 use App\Modules\Shared\Http\Controllers\Controller;
+use App\Modules\Suite\Models\SuiteMember;
+use App\Modules\Suite\Support\SuiteAccess;
+use App\Modules\Suite\Support\SuiteApps;
+use App\Modules\Suite\Support\SuiteAvailability;
 use App\Modules\Suite\Support\SuiteContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -47,7 +51,7 @@ class CalendarController extends Controller
         ?int $year = null,
         ?int $month = null,
     ): JsonResponse {
-        $today = Carbon::now(config('app.timezone', 'Asia/Yangon'));
+        $today = Carbon::now(BurmeseCalendar::LOCAL_TIMEZONE);
         $year = $year ?: (int) $request->integer('year', $today->format('Y'));
         $month = $month ?: (int) $request->integer('month', $today->format('n'));
 
@@ -83,7 +87,7 @@ class CalendarController extends Controller
     /** A dated list between two days, which is what an agenda and a week view both want. */
     public function agenda(Request $request, CalendarService $calendar, SuiteContext $context): JsonResponse
     {
-        $today = Carbon::now(config('app.timezone', 'Asia/Yangon'))->format('Y-m-d');
+        $today = Carbon::now(BurmeseCalendar::LOCAL_TIMEZONE)->format('Y-m-d');
         $from = $this->date($request, $request->query('from') ?: $today);
         $to = $this->date($request, $request->query('to') ?: Carbon::parse($from)->addDays(13)->format('Y-m-d'));
 
@@ -132,34 +136,69 @@ class CalendarController extends Controller
                 'year_names' => BurmeseCalendar::YEAR_NAMES,
                 'seasons' => BurmeseCalendar::SEASONS,
             ],
-            'note' => 'Computed from the moon and the sun; a proclaimed correction from the '
-                .'Myanmar Calendar Advisory Board overrides a day where one is recorded.',
+            'note' => 'Computed from the moon and the sun; the printed almanac may differ '
+                .'by a day in places, and a proclaimed correction from the Myanmar '
+                .'Calendar Advisory Board overrides a day where one is recorded.',
         ]);
     }
 
-    /** The apps the feed can read from, so a filter row is built from data, not a list. */
-    public function sources(): JsonResponse
+    /**
+     * The apps the feed can read from for this viewer, so a filter row is built from data,
+     * not a list — and never offers a chip whose rows the caller could not see.
+     */
+    public function sources(Request $request, SuiteContext $context): JsonResponse
     {
-        return response()->json(['apps' => ActivityFeed::apps()]);
+        return response()->json([
+            'apps' => ActivityFeed::apps($this->viewer($request, $context)),
+        ]);
     }
 
-    /** @return array{user_id: ?int, workspace_id: ?int, member_id: ?string} */
+    /**
+     * Who is asking, in the three ways a dated thing can belong to somebody: the account, the
+     * workspace they are acting inside, and the apps that workspace lets this seat read.
+     *
+     * @return array{user_id: ?int, workspace_id: ?int, member_id: ?string, suite_apps: list<string>}
+     */
     private function viewer(Request $request, SuiteContext $context): array
     {
+        $seat = $context->has() ? $context->member() : null;
+
         return [
             'user_id' => $request->user()?->id,
             'workspace_id' => $context->has() ? $context->id() : null,
-            'member_id' => $context->has() ? (string) $context->member()->id : null,
+            'member_id' => $seat !== null ? (string) $seat->id : null,
+            'suite_apps' => $seat === null ? [] : $this->readableApps($seat),
         ];
+    }
+
+    /**
+     * The suite apps whose read floor this seat clears and whose entitlement is switched on.
+     * The calendar folds every app's dated rows onto one grid, so the gate is asked per app
+     * rather than once for the workspace — a desk-only seat sees tickets, not the ledger.
+     *
+     * @return list<string>
+     */
+    private function readableApps(SuiteMember $member): array
+    {
+        $availability = app(SuiteAvailability::class);
+
+        return array_values(array_filter(
+            SuiteApps::slugs(),
+            static fn (string $app): bool => $availability->isOpen($member->workspace, $app)
+                && SuiteAccess::allows($member, $app, SuiteAccess::ACTION_READ),
+        ));
     }
 
     /** A date from the path or the query, normalised and rejected loudly if it is nonsense. */
     private function date(Request $request, ?string $date): string
     {
-        $value = $date ?: $request->query('date') ?: Carbon::now(config('app.timezone', 'Asia/Yangon'))->format('Y-m-d');
+        $value = $date ?: $request->query('date') ?: Carbon::now(BurmeseCalendar::LOCAL_TIMEZONE)->format('Y-m-d');
 
+        // The shape first, then the calendar itself: `2026-02-30` matches the pattern and is
+        // not a date, and a day that does not exist must be refused rather than rounded.
         abort_unless(
-            preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) && Carbon::hasFormatWithStrictValidity($value, 'Y-m-d'),
+            preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1
+                && checkdate((int) substr($value, 5, 2), (int) substr($value, 8, 2), (int) substr($value, 0, 4)),
             Response::HTTP_UNPROCESSABLE_ENTITY,
             'Expected a date as YYYY-MM-DD.',
         );
@@ -172,15 +211,22 @@ class CalendarController extends Controller
     public function events(Request $request, SuiteContext $context): JsonResponse
     {
         $viewer = $this->viewer($request, $context);
-        $from = $this->date($request, $request->query('from') ?: Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $from = $this->date($request, $request->query('from') ?: Carbon::now(BurmeseCalendar::LOCAL_TIMEZONE)->startOfMonth()->format('Y-m-d'));
         $to = $this->date($request, $request->query('to') ?: Carbon::parse($from)->addDays(30)->format('Y-m-d'));
 
+        // The storage window is widened a day on each side — a Yangon morning is still the
+        // previous evening on a UTC clock — and each row's own zone decides its day; rows
+        // the widening pulled in but the window does not want are dropped here.
         $events = CalendarEvent::query()
             ->visibleTo($viewer['workspace_id'], $viewer['user_id'])
-            ->between($from, $to)
+            ->between(
+                Carbon::parse($from)->subDay()->startOfDay()->format('Y-m-d H:i:s'),
+                Carbon::parse($to)->addDay()->endOfDay()->format('Y-m-d H:i:s'),
+            )
             ->orderBy('starts_at')
             ->limit(400)
-            ->get();
+            ->get()
+            ->filter(fn (CalendarEvent $e): bool => $e->day() >= $from && $e->day() <= $to);
 
         return response()->json([
             'from' => $from,
@@ -210,10 +256,13 @@ class CalendarController extends Controller
             'uid' => ['nullable', 'uuid'],
         ]);
 
-        $event = CalendarEvent::create($payload + [
+        $event = CalendarEvent::create($this->moments($payload, BurmeseCalendar::LOCAL_TIMEZONE) + [
             'workspace_id' => $context->has() ? $context->id() : null,
             'user_id' => $request->user()?->id,
-            'timezone' => config('app.timezone', 'Asia/Yangon'),
+            'timezone' => BurmeseCalendar::LOCAL_TIMEZONE,
+            'status' => CalendarEvent::STATUS_PENDING,
+            'priority' => $payload['priority'] ?? 0,
+            'all_day' => (bool) ($payload['all_day'] ?? false),
         ]);
 
         return response()->json(['event' => $event->toAlmanac()], Response::HTTP_CREATED);
@@ -226,24 +275,54 @@ class CalendarController extends Controller
     ): JsonResponse {
         $this->authorizeEvent($request, $context, $event);
 
-        $event->update($request->validate([
-            'title' => ['sometimes', 'string', 'max:200'],
-            'title_myanmar' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:5000'],
-            'starts_at' => ['sometimes', 'date'],
-            'ends_at' => ['nullable', 'date'],
-            'all_day' => ['boolean'],
-            'kind' => ['in:'.implode(',', CalendarEvent::KINDS)],
-            'status' => ['in:'.implode(',', CalendarEvent::STATUSES)],
-            'priority' => ['integer', 'min:0', 'max:4'],
-            'color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'location' => ['nullable', 'string', 'max:255'],
-            'recurrence' => ['nullable', 'in:'.implode(',', CalendarEvent::RECURRENCES)],
-            'recurrence_until' => ['nullable', 'date'],
-            'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
-        ]));
+        $event->update($this->moments(
+            $request->validate([
+                'title' => ['sometimes', 'string', 'max:200'],
+                'title_myanmar' => ['nullable', 'string', 'max:255'],
+                'description' => ['nullable', 'string', 'max:5000'],
+                'starts_at' => ['sometimes', 'date'],
+                'ends_at' => ['nullable', 'date'],
+                'all_day' => ['boolean'],
+                'kind' => ['in:'.implode(',', CalendarEvent::KINDS)],
+                'status' => ['in:'.implode(',', CalendarEvent::STATUSES)],
+                'priority' => ['integer', 'min:0', 'max:4'],
+                'color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+                'location' => ['nullable', 'string', 'max:255'],
+                'recurrence' => ['nullable', 'in:'.implode(',', CalendarEvent::RECURRENCES)],
+                'recurrence_until' => ['nullable', 'date'],
+                'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
+            ]),
+            $event->timezone ?: BurmeseCalendar::LOCAL_TIMEZONE,
+        ));
 
         return response()->json(['event' => $event->fresh()->toAlmanac()]);
+    }
+
+    /**
+     * A wall-clock a person meant arrives in two shapes: with an offset, which is already an
+     * instant and speaks for itself, or bare, which has to be read in the zone the row keeps.
+     * Either way the stored moment is one unambiguous point in time — the storage zone is a
+     * server's choice, never the caller's.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    private function moments(array $payload, string $zone): array
+    {
+        foreach (['starts_at', 'ends_at'] as $field) {
+            if (! isset($payload[$field])) {
+                continue;
+            }
+
+            $value = (string) $payload[$field];
+            $stated = preg_match('/(?:Z|[+-]\d{2}:?\d{2})$/i', $value) === 1;
+
+            $payload[$field] = Carbon::parse($value, $stated ? null : $zone)
+                ->setTimezone('UTC')
+                ->format('Y-m-d H:i:s');
+        }
+
+        return $payload;
     }
 
     /**

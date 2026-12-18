@@ -242,7 +242,7 @@ final class CalendarService
      */
     public function agenda(string $from, string $to, array $viewer, bool $includePast = false): array
     {
-        $today = Carbon::now(config('app.timezone', 'Asia/Yangon'))->format('Y-m-d');
+        $today = Carbon::now(BurmeseCalendar::LOCAL_TIMEZONE)->format('Y-m-d');
         $events = $this->events($from, $to, $viewer);
         $activities = $this->activities($from, $to, $viewer);
         $holidays = $this->holidays->forRange($from, $to);
@@ -267,7 +267,7 @@ final class CalendarService
             'days' => array_map(fn (array $items): array => array_values($items), $days),
             'day_keys' => array_keys($days),
             'total' => array_sum(array_map('count', $days)),
-            'apps' => ActivityFeed::apps(),
+            'apps' => ActivityFeed::apps($viewer),
         ];
     }
 
@@ -280,7 +280,7 @@ final class CalendarService
      */
     public function summary(array $viewer): array
     {
-        $today = Carbon::now(config('app.timezone', 'Asia/Yangon'))->format('Y-m-d');
+        $today = Carbon::now(BurmeseCalendar::LOCAL_TIMEZONE)->format('Y-m-d');
         $ahead = Carbon::parse($today)->addDays(13)->format('Y-m-d');
         $day = $this->day($today, $viewer);
         $agenda = $this->agenda($today, $ahead, $viewer);
@@ -304,7 +304,15 @@ final class CalendarService
      */
     private function events(string $from, string $to, array $viewer): array
     {
-        $query = CalendarEvent::query()->between($from, $to);
+        // A Yangon morning begins while the storage clock still prints yesterday, so the
+        // SQL window is widened a day on each side and each row's own zone decides which
+        // day an occurrence belongs to; what falls outside the asked window is dropped.
+        $fromDate = substr($from, 0, 10);
+        $toDate = substr($to, 0, 10);
+        $query = CalendarEvent::query()->between(
+            Carbon::parse($fromDate)->subDay()->startOfDay()->format('Y-m-d H:i:s'),
+            Carbon::parse($toDate)->addDay()->endOfDay()->format('Y-m-d H:i:s'),
+        );
 
         if ($viewer['workspace_id'] === null && $viewer['user_id'] === null) {
             return [];
@@ -316,9 +324,15 @@ final class CalendarService
         foreach ($query->orderBy('starts_at')->get() as $event) {
             foreach ($event->occurrences($from, $to) as $timestamp) {
                 $item = $event->toAlmanac();
-                $occurred = Carbon::createFromTimestamp($timestamp, $event->timezone ?: 'Asia/Yangon');
-                $item['date'] = $event->all_day ? $occurred->format('Y-m-d') : $occurred->timezone(config('app.timezone'))->format('Y-m-d');
+                // The day a phone means is the day in the zone the row carries.
+                $occurred = Carbon::createFromTimestamp($timestamp, $event->zone());
+                $item['date'] = $occurred->format('Y-m-d');
                 $item['moment'] = $occurred->toIso8601String();
+
+                if ($item['date'] < $fromDate || $item['date'] > $toDate) {
+                    continue;
+                }
+
                 $grouped[$item['date']][] = $item;
             }
         }
@@ -334,7 +348,7 @@ final class CalendarService
      */
     private function activities(string $from, string $to, array $viewer): array
     {
-        $feed = $this->feed->between($from, $to, $viewer['user_id'], $viewer['workspace_id'], $viewer['member_id']);
+        $feed = $this->feed->between($from, $to, $viewer);
         $grouped = [];
 
         foreach ($feed['items'] as $item) {

@@ -129,6 +129,53 @@ class TaxiMapTest extends TestCase
         $this->assertStringContainsString('openstreetmap.org/?mlat=', $blade);
     }
 
+    public function test_map_surfaces_load_leaflet_from_the_vendored_copy(): void
+    {
+        // A device on a LAN-only network, or any request while a CDN is down, must
+        // still get a map: every surface loads the copy under public/web/vendor,
+        // which is also the one public/web/sw.js precaches.
+        $views = [
+            'resources/views/admin/taxi/live.blade.php',
+            'resources/views/admin/locations/map.blade.php',
+            'resources/views/admin/territory/boundaries.blade.php',
+            'resources/views/territory/fence.blade.php',
+            'resources/views/admin/miniapps/business.blade.php',
+        ];
+
+        foreach ($views as $view) {
+            $blade = (string) file_get_contents(base_path($view));
+
+            $this->assertStringContainsString("asset('web/vendor/leaflet/leaflet.js')", $blade, "{$view} does not load the vendored Leaflet script.");
+            $this->assertStringContainsString("asset('web/vendor/leaflet/leaflet.css')", $blade, "{$view} does not load the vendored Leaflet stylesheet.");
+            $this->assertStringNotContainsString('unpkg.com', $blade, "{$view} still pulls Leaflet from a CDN.");
+        }
+    }
+
+    public function test_vendored_leaflet_marker_images_are_present(): void
+    {
+        // L.marker() without an explicit icon resolves its PNGs relative to the
+        // loaded leaflet.css, so a vendored stylesheet needs the images folder
+        // beside it or the pin is invisible on a perfectly good map.
+        $dir = public_path('web/vendor/leaflet/images');
+
+        foreach (['marker-icon.png', 'marker-icon-2x.png', 'marker-shadow.png', 'layers.png', 'layers-2x.png'] as $file) {
+            $path = $dir.'/'.$file;
+
+            $this->assertFileExists($path);
+            $this->assertGreaterThan(0, (int) filesize($path), "{$file} is empty.");
+        }
+    }
+
+    public function test_neighbour_rings_are_not_flipped_twice(): void
+    {
+        // TerritoryBoundary::latLngRing() already returns [lat, lng]; the editor
+        // stores the drawn ring as [lng, lat], so only the edited ring may flip.
+        $blade = (string) file_get_contents(base_path('resources/views/admin/territory/boundaries.blade.php'));
+
+        $this->assertStringNotContainsString('toLatLng(ring.ring)', $blade);
+        $this->assertStringContainsString('asLatLng(ring.ring)', $blade);
+    }
+
     public function test_place_search_returns_saved_and_landmark_matches(): void
     {
         $this->rider();

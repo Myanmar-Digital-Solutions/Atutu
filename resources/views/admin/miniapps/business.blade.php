@@ -877,8 +877,10 @@
     </section>
 
     @if ($business->latitude !== null && $business->longitude !== null)
-        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        {{-- Vendored so the default marker PNGs below leaflet.css resolve from the
+             same origin; a CDN leaflet.js would fetch them from unpkg instead. --}}
+        <link rel="stylesheet" href="{{ asset('web/vendor/leaflet/leaflet.css') }}?v=1.9.4">
+        <script src="{{ asset('web/vendor/leaflet/leaflet.js') }}?v=1.9.4"></script>
         <script src="{{ asset('web/map-basemap.js') }}?v={{ filemtime(public_path('web/map-basemap.js')) }}"></script>
         <script>
             (function () {

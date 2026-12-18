@@ -217,6 +217,34 @@ class TerritoryFenceTest extends TestCase
         $this->assertSame(0, TerritoryBoundary::query()->count());
     }
 
+    public function test_the_editor_receives_neighbour_rings_in_display_order(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $region = $this->region();
+        $drawn = $this->township($region, 'Hmawbi Township');
+        $sibling = $this->township($region, 'Taikkyi Township');
+        $this->fence($drawn);
+        $this->fence($sibling);
+
+        // The stored ring is [lng, lat]; the editor draws Leaflet, which wants the
+        // opposite. latLngRing() applies that flip once, so the payload the Blade
+        // receives must already read latitude-first — a second flip in the view
+        // would place a Yangon township at 96N, and fitBounds would then zoom the
+        // whole map out until the fence being edited is a speck.
+        $this->actingAs($admin)
+            ->get(route('admin.territory.boundaries', ['edit' => $drawn->id]))
+            ->assertOk()
+            ->assertViewHas('neighbours', function (array $neighbours): bool {
+                $this->assertNotEmpty($neighbours, 'A sibling township with a fence must be offered as a neighbour.');
+
+                $pair = $neighbours[0]['ring'][0];
+                $this->assertEqualsWithDelta(16.6, (float) $pair[0], 0.001, 'Neighbour rings must reach Leaflet as [lat, lng].');
+                $this->assertEqualsWithDelta(96.0, (float) $pair[1], 0.001);
+
+                return true;
+            });
+    }
+
     public function test_a_ring_with_too_few_corners_is_refused_rather_than_saved(): void
     {
         $admin = User::factory()->admin()->create();

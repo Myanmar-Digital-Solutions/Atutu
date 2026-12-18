@@ -55,8 +55,10 @@
     </section>
 
     @if ($mapPoints->isNotEmpty())
-        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        {{-- Vendored, not unpkg: an admin on a LAN-only device gets no map at all
+             from a CDN, and public/web/sw.js precaches only this copy. --}}
+        <link rel="stylesheet" href="{{ asset('web/vendor/leaflet/leaflet.css') }}?v=1.9.4">
+        <script src="{{ asset('web/vendor/leaflet/leaflet.js') }}?v=1.9.4"></script>
         <script src="{{ asset('web/map-basemap.js') }}?v={{ filemtime(public_path('web/map-basemap.js')) }}"></script>
         <script>
             (function () {

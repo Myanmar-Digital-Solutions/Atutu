@@ -2,7 +2,7 @@
 
 namespace App\Modules\Calendar\Models;
 
-use App\Models\User;
+use App\Modules\Users\Models\User;
 use App\Modules\Suite\Models\SuiteWorkspace;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -164,17 +164,27 @@ class CalendarEvent extends Model
         });
     }
 
+    /**
+     * The zone this row keeps its wall clock in. A stored moment is an instant on a UTC
+     * clock; what a person meant is the wall time in here, which is why every rendering —
+     * the day an event sits on, the moment an agenda prints — passes through this.
+     */
+    public function zone(): string
+    {
+        return $this->timezone ?: BurmeseCalendar::LOCAL_TIMEZONE;
+    }
+
     /** The day this event sits on, in the zone the row carries rather than the app's UTC. */
     public function day(): string
     {
-        return $this->all_day
-            ? $this->starts_at->format('Y-m-d')
-            : $this->starts_at->setTimezone($this->timezone ?: 'Asia/Yangon')->format('Y-m-d');
+        return $this->starts_at->setTimezone($this->zone())->format('Y-m-d');
     }
 
     /** Occurrences of a repeating event inside a window, expanded without a cron. */
     public function occurrences(string $from, string $to): array
     {
+        $zone = $this->zone();
+
         if (! $this->recurrence) {
             return $this->overlaps($from, $to) ? [$this->starts_at->timestamp] : [];
         }
@@ -194,7 +204,10 @@ class CalendarEvent extends Model
 
         $until = $this->recurrence_until ? $this->recurrence_until->format('Y-m-d') : null;
         $cursor = $this->starts_at->copy();
-        $floor = \Illuminate\Support\Carbon::parse($from)->startOfDay();
+        // The window's edges are dates somebody reads in this row's zone, so they are cut
+        // here, not on the storage clock: a Yangon morning starts while a UTC calendar is
+        // still printing yesterday.
+        $floor = \Illuminate\Support\Carbon::parse($from, $zone)->startOfDay();
 
         // A daily rule over three months is ninety steps; walking from the event's own
         // start is simpler than solving the phase arithmetic and stays bounded because a
@@ -204,16 +217,18 @@ class CalendarEvent extends Model
         while ($cursor->lt($floor) && $guard++ < 400) {
             $cursor->modify($step);
 
-            if ($until && $cursor->gt($until)) {
+            // `until` carries a date, and a date means its whole day: the run that lands on
+            // it still happens, so the comparison is by day, not by moment.
+            if ($until !== null && $cursor->format('Y-m-d') > $until) {
                 return [];
             }
         }
 
         $hits = [];
-        $ceiling = \Illuminate\Support\Carbon::parse($to)->endOfDay();
+        $ceiling = \Illuminate\Support\Carbon::parse($to, $zone)->endOfDay();
 
         while ($cursor->lte($ceiling) && $guard++ < 800) {
-            if ($until && $cursor->gt($until)) {
+            if ($until !== null && $cursor->format('Y-m-d') > $until) {
                 break;
             }
 
@@ -226,17 +241,17 @@ class CalendarEvent extends Model
 
     private function overlaps(string $from, string $to): bool
     {
-        $end = $this->ends_at ?? $this->starts_at->copy()->endOfDay();
+        $zone = $this->zone();
+        $end = $this->ends_at ?? $this->starts_at->copy()->setTimezone($zone)->endOfDay();
 
-        return $this->starts_at->lte(\Illuminate\Support\Carbon::parse($to)->endOfDay())
-            && $end->gte(\Illuminate\Support\Carbon::parse($from)->startOfDay());
+        return $this->starts_at->lte(\Illuminate\Support\Carbon::parse($to, $zone)->endOfDay())
+            && $end->gte(\Illuminate\Support\Carbon::parse($from, $zone)->startOfDay());
     }
 
     /** The shape every calendar surface reads — the API, the desk and the mobile client. */
     public function toAlmanac(): array
     {
-        $start = $this->starts_at;
-        $end = $this->ends_at;
+        $zone = $this->timezone ?: BurmeseCalendar::LOCAL_TIMEZONE;
 
         return [
             'key' => 'event:'.$this->id,
@@ -250,10 +265,12 @@ class CalendarEvent extends Model
             'priority' => $this->priority,
             'color' => $this->color,
             'all_day' => $this->all_day,
-            'starts_at' => $start->toIso8601String(),
-            'ends_at' => $end?->toIso8601String(),
+            'starts_at' => $this->starts_at?->setTimezone($zone)->toIso8601String(),
+            'ends_at' => $this->ends_at?->setTimezone($zone)->toIso8601String(),
             'location' => $this->location,
             'workspace_id' => $this->workspace_id,
+            'app' => 'calendar',
+            'label' => ['my' => 'ပြက္ခဒိန်စာရင်း', 'en' => 'Calendar entry'],
             'source' => 'calendar',
             'link' => null,
         ];

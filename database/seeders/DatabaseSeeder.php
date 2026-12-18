@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
         $this->call(TaxiSeeder::class);
         $this->call(DictionarySeeder::class);
         $this->call(PublicServicesSeeder::class);
+        $this->call(CalendarHolidaySeeder::class);
         $this->call(MarketPricesSeeder::class);
         $this->call(MindfulnessSeeder::class);
         $this->call(ExpoSeeder::class);

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Calendar\Support;
 
+use App\Modules\Suite\Support\SuiteApps;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -33,7 +34,8 @@ final class ActivityFeed
      *
      * `scope` is `user` for a platform row that names its person, `workspace` for a tenant
      * row, and `either` for a row that has both. `open` lists the statuses that mean the
-     * thing is still ahead of you rather than already finished.
+     * thing is still ahead of you rather than already finished. `suite_app` names the app
+     * whose read floor the seat must clear before its rows are folded in at all.
      */
     private const SOURCES = [
         [
@@ -94,6 +96,7 @@ final class ActivityFeed
         ],
         [
             'app' => 'crm', 'table' => 'crm_activities', 'connection' => 'business',
+            'suite_app' => SuiteApps::CRM,
             'date' => 'due_at', 'scope' => 'workspace', 'owner' => 'assigned_member_id', 'owner_kind' => 'member',
             'title' => ['title'], 'label' => ['my' => 'CRM လုပ်ရန်', 'en' => 'CRM activity'],
             'kind' => 'task', 'status' => 'done_at', 'open' => [],
@@ -101,6 +104,7 @@ final class ActivityFeed
         ],
         [
             'app' => 'desk', 'table' => 'desk_tickets', 'connection' => 'business',
+            'suite_app' => SuiteApps::DESK,
             'date' => 'due_at', 'scope' => 'workspace', 'owner' => 'assignee_member_id', 'owner_kind' => 'member',
             'title' => ['subject'], 'label' => ['my' => 'တောင်းဆိုချက်', 'en' => 'Ticket due'],
             'kind' => 'task', 'status' => 'status', 'priority' => 'priority', 'open' => ['new', 'open', 'pending', 'in_progress'],
@@ -108,6 +112,7 @@ final class ActivityFeed
         ],
         [
             'app' => 'invoices', 'table' => 'accounting_documents', 'connection' => 'business',
+            'suite_app' => SuiteApps::BOOKS,
             'date' => 'due_date', 'scope' => 'workspace', 'all_day' => true,
             'title' => ['notes'], 'label' => ['my' => 'ငွေတောင်းခံလွှာ သက်တမ်း', 'en' => 'Document falls due'],
             'kind' => 'milestone', 'status' => 'status', 'open' => ['draft', 'issued', 'sent', 'partially_paid', 'overdue'],
@@ -115,6 +120,7 @@ final class ActivityFeed
         ],
         [
             'app' => 'invoices', 'table' => 'accounting_recurring_rules', 'connection' => 'business',
+            'suite_app' => SuiteApps::BOOKS,
             'date' => 'next_run_on', 'scope' => 'workspace', 'all_day' => true,
             'title' => ['name'], 'label' => ['my' => 'ထပ်ခါထပ်ခါထုတ်မည့်စာရွက်', 'en' => 'Recurring document'],
             'kind' => 'milestone', 'status' => 'status', 'open' => ['active'],
@@ -122,6 +128,7 @@ final class ActivityFeed
         ],
         [
             'app' => 'people', 'table' => 'hr_leave_requests', 'connection' => 'business',
+            'suite_app' => SuiteApps::PEOPLE,
             'date' => 'from_date', 'end' => 'to_date', 'scope' => 'workspace', 'all_day' => true,
             'title' => [], 'label' => ['my' => 'ခွင့်တောင်းထားသည်', 'en' => 'Leave request'],
             'kind' => 'shift', 'status' => 'status', 'open' => ['pending', 'approved'],
@@ -156,21 +163,36 @@ final class ActivityFeed
     /**
      * Dated rows across the platform between two moments, oldest first.
      *
+     * The viewer arrives as one array because three of its parts decide different things:
+     * the account owns the platform rows, the seat owns the tenant rows, and the apps that
+     * seat may read decide which tenant rows are asked for at all.
+     *
+     * @param  array{user_id: ?int, workspace_id: ?int, member_id: ?string, suite_apps?: list<string>}  $viewer
      * @return array{items: list<array<string, mixed>>, skipped: list<string>}
      */
     public function between(
         string $from,
         string $to,
-        ?int $userId = null,
-        ?int $workspaceId = null,
-        ?string $memberId = null,
+        array $viewer,
         int $limitPerSource = 60,
     ): array {
         $this->skipped = [];
         $items = [];
 
         foreach (self::SOURCES as $source) {
-            $rows = $this->rows($source, $from, $to, $userId, $workspaceId, $memberId, $limitPerSource);
+            if (! $this->readable($source, $viewer)) {
+                continue;
+            }
+
+            $rows = $this->rows(
+                $source,
+                $from,
+                $to,
+                $viewer['user_id'] ?? null,
+                $viewer['workspace_id'] ?? null,
+                $viewer['member_id'] ?? null,
+                $limitPerSource,
+            );
 
             foreach ($rows as $row) {
                 $items[] = $this->item($source, $row);
@@ -182,12 +204,47 @@ final class ActivityFeed
         return ['items' => $items, 'skipped' => $this->skipped];
     }
 
-    /** Every app the feed can read from, which is what the day page filters against. */
-    public static function apps(): array
+    /**
+     * A suite row is only asked for when this seat clears its app's read floor. The calendar
+     * folds a workspace's whole dated world onto one grid, and a seat that cannot open CRM
+     * must not read a CRM activity's note because it happens to fall on a Tuesday.
+     *
+     * @param  array<string, mixed>  $source
+     * @param  array<string, mixed>  $viewer
+     */
+    private function readable(array $source, array $viewer): bool
     {
+        $app = $source['suite_app'] ?? null;
+
+        return $app === null || in_array($app, $viewer['suite_apps'] ?? [], true);
+    }
+
+    /**
+     * Every app this viewer can be shown a chip for. A platform app is always offered — its
+     * rows follow the account — while a workspace app is offered only to a seat that holds
+     * it: gated ones to a seat clearing their read floor, the ungated ones to any seat at
+     * all. A filter row that offers a chip whose items the caller can never see is a row
+     * built from a list, not from data.
+     *
+     * @param  array{user_id: ?int, workspace_id: ?int, member_id: ?string, suite_apps?: list<string>}|null  $viewer
+     */
+    public static function apps(?array $viewer = null): array
+    {
+        $gated = $viewer['suite_apps'] ?? [];
+        $seated = $viewer !== null && $viewer['workspace_id'] !== null;
         $apps = [];
 
         foreach (self::SOURCES as $source) {
+            $gate = $source['suite_app'] ?? null;
+
+            if ($gate !== null) {
+                if (! $seated || ! in_array($gate, $gated, true)) {
+                    continue;
+                }
+            } elseif (($source['scope'] ?? 'user') === 'workspace' && ! $seated) {
+                continue;
+            }
+
             $apps[$source['app']] = $source['label'];
         }
 

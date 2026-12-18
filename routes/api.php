@@ -44,6 +44,8 @@ use App\Modules\BusinessAccounts\Http\Controllers\BusinessAccountAdminController
 use App\Modules\BusinessAccounts\Http\Controllers\BusinessAccountController;
 use App\Modules\BusinessAccounts\Http\Controllers\BusinessAnalyticsController;
 use App\Modules\BusinessAccounts\Http\Controllers\BusinessBroadcastController;
+use App\Modules\Calendar\Http\Controllers\CalendarController;
+use App\Modules\Calendar\Http\Middleware\ResolveCalendarSeat;
 use App\Modules\Calls\Http\Controllers\CallController;
 use App\Modules\Chat\Http\Controllers\ConversationController;
 use App\Modules\Chat\Http\Controllers\ConversationSettingsController;
@@ -3818,4 +3820,81 @@ Route::prefix('expo')->middleware(EnsureExpoEnabled::class)->group(function () {
     Route::post('{slug}/visit', [ExpoPublicController::class, 'beacon'])
         ->where('slug', '[a-z0-9][a-z0-9-]{1,80}')
         ->middleware('throttle:expo-beacon');
+});
+
+/*
+ * The calendar: the Burmese almanac, the days the country stops, and every dated thing the
+ * other verticals already hold, in the one shape the desk and the phone render alike.
+ *
+ * The almanac half is arithmetic that belongs to nobody, so it reads with no account and a
+ * bearer token only personalises it — the same shape the marketplace browsing uses. Which
+ * seat a personalised read answers for comes from the caller's own seats, never from a
+ * tenant id that arrived with the query.
+ */
+Route::prefix('calendar')->middleware([
+    'throttle:catalog-read',
+    ResolveOptionalViewer::class,
+    ResolveCalendarSeat::class,
+])->group(function () {
+    Route::get('summary', [CalendarController::class, 'summary']);
+    Route::get('agenda', [CalendarController::class, 'agenda']);
+    Route::get('month', [CalendarController::class, 'month']);
+    Route::get('month/{year}/{month}', [CalendarController::class, 'month'])
+        ->whereNumber('year')
+        ->whereNumber('month');
+    Route::get('day', [CalendarController::class, 'day']);
+    Route::get('day/{date}', [CalendarController::class, 'day'])
+        ->where('date', '\d{4}-\d{2}-\d{2}');
+    Route::get('sources', [CalendarController::class, 'sources']);
+    Route::get('holidays', [CalendarController::class, 'holidays']);
+
+    /*
+     * A year or a strip of days at a time is the hundred-year browser — one call per year
+     * rather than twelve per month — and the moon arithmetic is the costly part. Nothing
+     * here reads a row that belongs to the caller, so it is revalidate-able: a proclaimed
+     * correction lands within a day of being written, and nobody plans a date on the hour.
+     */
+    Route::get('year/{year}', [CalendarController::class, 'year'])
+        ->whereNumber('year')
+        ->middleware('cache.public:86400');
+    Route::get('almanac', [CalendarController::class, 'almanac'])
+        ->middleware('cache.public:86400');
+});
+
+/*
+ * Entries somebody typed themselves. Created on a phone, edited from a desk, and folded back
+ * into every read above; a row written offline keeps its own uid so two devices settle on one
+ * event instead of duplicating it.
+ */
+Route::prefix('calendar')->middleware([
+    'auth:sanctum',
+    'token.ability:mobile',
+    RejectBannedUsers::class,
+    'throttle:user-api',
+    ResolveCalendarSeat::class,
+])->group(function () {
+    Route::get('events', [CalendarController::class, 'events']);
+    Route::post('events', [CalendarController::class, 'storeEvent'])
+        ->middleware('idempotent');
+    Route::put('events/{event}', [CalendarController::class, 'updateEvent'])
+        ->whereNumber('event');
+    Route::patch('events/{event}', [CalendarController::class, 'updateEvent'])
+        ->whereNumber('event');
+    Route::post('events/{event}/complete', [CalendarController::class, 'completeEvent'])
+        ->whereNumber('event')
+        ->middleware('idempotent');
+    Route::delete('events/{event}', [CalendarController::class, 'destroyEvent'])
+        ->whereNumber('event');
+
+    /*
+     * The national holiday register is platform data, not tenant data: one proclamation
+     * colours every calendar in the country, so only an operator writes it. Reading it stays
+     * open above — a closure the gazette announced is public information.
+     */
+    Route::prefix('holidays')->middleware('admin.api')->group(function () {
+        Route::post('/', [CalendarController::class, 'storeHoliday'])
+            ->middleware('idempotent');
+        Route::delete('{holiday}', [CalendarController::class, 'destroyHoliday'])
+            ->whereNumber('holiday');
+    });
 });

@@ -24,6 +24,14 @@ namespace App\Modules\Calendar\Support;
  * Advisory Board sets them annually and publishes no formula; and a computed lunar day
  * is labelled `computed` so a caller can tell it apart from a proclaimed one, and a
  * `calendar_overrides` row can replace it.
+ *
+ * One limit is stated rather than hidden. The printed almanac is produced by the
+ * traditional Thandeikta arithmetic, and against it this computation can set a phase a
+ * day apart in places — Tabaung 1387's full moon is 2 March 2026 in print and 3 March
+ * here, with the month name running one lunation behind through the same seam — while
+ * matching it exactly elsewhere in the same year. Where the printed line matters, a
+ * `calendar_overrides` row states it; the gazetted holiday dates in `calendar_holidays`
+ * carry the days the country actually observes.
  */
 final class BurmeseCalendar
 {
@@ -132,6 +140,9 @@ final class BurmeseCalendar
 
     /** The Burmese year begins with the sun entering sidereal Aries, in mid-April. */
     public const ME_OFFSET = 638;
+
+    /** The clock the country keeps. Storage zones come and go; this one is the almanac's. */
+    public const LOCAL_TIMEZONE = 'Asia/Yangon';
 
     /** @var array<int, array{start: float, end: float, signs: list<array{sign: int, jd: float}>}> */
     private static array $lunations = [];

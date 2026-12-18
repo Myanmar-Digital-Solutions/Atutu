@@ -81,7 +81,14 @@ final class HolidayService
      */
     public function forRange(string $from, string $to): array
     {
-        $rows = Holiday::query()->whereBetween('date', [$from, $to])->orderBy('date')->get();
+        // whereDate, not whereBetween: the column is a date on MySQL but a text cast on
+        // SQLite, where a `Y-m-d H:i:s` stored value compares lexically past a bare
+        // `Y-m-d` bound and the day's own row would fall out of a one-day window.
+        $rows = Holiday::query()
+            ->whereDate('date', '>=', $from)
+            ->whereDate('date', '<=', $to)
+            ->orderBy('date')
+            ->get();
         $byDate = [];
 
         foreach ($rows as $row) {

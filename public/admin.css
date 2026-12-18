@@ -6879,3 +6879,19 @@ html[data-theme="dark"] .palette-pin:hover {
         display: none;
     }
 }
+
+/*
+ * map-basemap.js marks a map host with .tiles-off once every basemap source has
+ * failed. Admin pages never styled that class, so a dead tile host looked like a
+ * working map with a blank background; the hatch reads as "no tiles" at a glance.
+ */
+#location-map.tiles-off,
+#business-pin.tiles-off,
+#taxi-live-map.tiles-off,
+#fence-map.tiles-off {
+    background-image:
+        linear-gradient(rgb(127 127 127 / 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(127 127 127 / 0.14) 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+

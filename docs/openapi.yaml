@@ -37,6 +37,7 @@ tags:
   - name: Health
   - name: Auth
   - name: Client
+  - name: Calendar
   - name: Account
   - name: Users
   - name: Contacts
@@ -750,6 +751,335 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Ok' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /calendar/summary:
+    get:
+      operationId: getCalendarSummary
+      tags: [Calendar]
+      summary: Today's almanac line and the coming fortnight
+      security: []
+      description: >-
+        What a calendar opens with: today's Burmese almanac reading, whether the day is a
+        proclaimed closure, the current month grid, and the dated work ahead. The almanac
+        belongs to nobody, so the call is public; a bearer token only adds the caller's own
+        entries and the dated rows the other verticals already hold.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /calendar/agenda:
+    get:
+      operationId: getCalendarAgenda
+      tags: [Calendar]
+      summary: A dated list between two days
+      security: []
+      description: >-
+        Everything on hand between two dates — typed entries, delivered work, due documents,
+        proclaimed closures — grouped by day, with what is already past folded out unless
+        `include_past` is set. The window is capped at six months because the answer is a
+        screen, not an export.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date }, description: 'Defaults to today (Asia/Yangon).' }
+        - { name: to, in: query, schema: { type: string, format: date }, description: 'Defaults to thirteen days after `from`.' }
+        - { name: include_past, in: query, schema: { type: boolean }, description: 'Keep days already gone.' }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /calendar/month:
+    get:
+      operationId: listCalendarMonth
+      tags: [Calendar]
+      summary: The current month as a padded grid
+      security: []
+      description: >-
+        Same payload as the year-and-month form below, resolved for the month it is now.
+      parameters:
+        - { name: year, in: query, schema: { type: integer, minimum: 1900, maximum: 2100 } }
+        - { name: month, in: query, schema: { type: integer, minimum: 1, maximum: 12 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /calendar/month/{year}/{month}:
+    parameters:
+      - { name: year, in: path, required: true, schema: { type: integer, minimum: 1900, maximum: 2100 } }
+      - { name: month, in: path, required: true, schema: { type: integer, minimum: 1, maximum: 12 } }
+
+    get:
+      operationId: getCalendarMonth
+      tags: [Calendar]
+      summary: One month grid with the almanac in every cell
+      security: []
+      description: >-
+        Whole weeks, Monday first, padded so a client draws rows without arithmetic. Each cell
+        carries its own lunar day, Burmese month, festivals, closure flag and per-app counts,
+        because a grid that asked per cell would be forty-two round trips for one swipe.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { description: 'Year outside the hundred-year almanac, or no such month.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /calendar/day:
+    get:
+      operationId: getCalendarDay
+      tags: [Calendar]
+      summary: Today as one page
+      security: []
+      description: >-
+        The written Burmese line for today, its festivals, the viewer's entries and the
+        dated work of the verticals, in one read.
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /calendar/day/{date}:
+    parameters:
+      - { name: date, in: path, required: true, schema: { type: string, format: date } }
+
+    get:
+      operationId: getCalendarDayDate
+      tags: [Calendar]
+      summary: One day as one page
+      security: []
+      description: >-
+        Same payload as the query form, with the date in the path. A date the Gregorian
+        calendar does not have is refused rather than rounded.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /calendar/sources:
+    get:
+      operationId: getCalendarSources
+      tags: [Calendar]
+      summary: The apps a day page can filter by
+      security: []
+      description: >-
+        Built from data, not a list: a suite app is named only for a seat whose role clears
+        its read floor and whose workspace has paid for it, so a filter row never offers a
+        chip whose items the caller could not see.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /calendar/holidays:
+    get:
+      operationId: listCalendarHolidays
+      tags: [Calendar]
+      summary: The holiday register of one civil year
+      security: []
+      description: >-
+        The stored rows — proclaimed closures, religious days, workday exceptions — alongside
+        the lunar festivals the almanac can prove on its own. A stored row always outranks a
+        computed suggestion.
+      parameters:
+        - { name: year, in: query, schema: { type: integer, minimum: 1900, maximum: 2100 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+    post:
+      operationId: createCalendarHoliday
+      tags: [Calendar]
+      summary: Proclaim or correct a holiday (operator)
+      description: >-
+        One row colours every calendar in the country, so only an Atutu operator writes here.
+        Re-proclaiming the same date and name replaces the row rather than duplicating it.
+      parameters:
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date, name]
+              properties:
+                date: { type: string, format: date }
+                name: { type: string, maxLength: 160 }
+                name_myanmar: { type: string, maxLength: 191 }
+                description: { type: string, maxLength: 2000 }
+                kind: { type: string, enum: [public, religious, national, observance, workday] }
+                closed: { type: boolean }
+                rule: { type: string, maxLength: 80 }
+                regions: { type: array, items: { type: string } }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /calendar/holidays/{holiday}:
+    parameters:
+      - { name: holiday, in: path, required: true, schema: { type: integer } }
+
+    delete:
+      operationId: deleteCalendarHoliday
+      tags: [Calendar]
+      summary: Retract a proclaimed holiday (operator)
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /calendar/year/{year}:
+    parameters:
+      - { name: year, in: path, required: true, schema: { type: integer, minimum: 1900, maximum: 2100 } }
+
+    get:
+      operationId: getCalendarYear
+      tags: [Calendar]
+      summary: A whole Burmese year as one page
+      security: []
+      description: >-
+        The hundred-year browser: the lunar months with their Gregorian spans, day counts,
+        full moons and holy days, one call per year rather than twelve per month. Months are
+        keyed on the lunation so a name that appears twice in one Gregorian year is two
+        months, not one that ran all year.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { description: 'Year outside the hundred-year almanac.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /calendar/almanac:
+    get:
+      operationId: getCalendarAlmanac
+      tags: [Calendar]
+      summary: The moon-and-sun reading of a strip of days
+      security: []
+      description: >-
+        No account, no tenant rows: what each date reads in Burmese, bounded at a year of
+        days, with the vocabulary a client needs to draw its own almanac. Every computed
+        value says `computed`; the printed almanac may differ by a day in places, and a
+        proclaimed correction from the Myanmar Calendar Advisory Board overrides a day
+        where one is recorded.
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date }, description: 'Defaults to `from`. At most a year of days.' }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /calendar/events:
+    get:
+      operationId: listCalendarEvents
+      tags: [Calendar]
+      summary: The viewer's own stored entries
+      description: >-
+        Entries somebody typed — their own, their assigned ones, and their workspace's when a
+        seat is in scope — between two days, oldest first.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date }, description: 'Defaults to the first of this month (Asia/Yangon).' }
+        - { name: to, in: query, schema: { type: string, format: date }, description: 'Defaults to thirty days after `from`.' }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+    post:
+      operationId: createCalendarEvent
+      tags: [Calendar]
+      summary: Type a new entry
+      description: >-
+        A wall-clock without an offset is read in the zone the row keeps (Asia/Yangon); one
+        with an offset speaks for itself. An offline create may carry its own `uid`, and two
+        devices that both created the same event reconcile on it.
+      parameters:
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, starts_at]
+              properties:
+                title: { type: string, maxLength: 200 }
+                title_myanmar: { type: string, maxLength: 255 }
+                description: { type: string, maxLength: 5000 }
+                starts_at: { type: string, format: date-time }
+                ends_at: { type: string, format: date-time }
+                all_day: { type: boolean }
+                kind: { type: string, enum: [task, meeting, shift, errand, milestone, closure] }
+                priority: { type: integer, minimum: 0, maximum: 4 }
+                color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+                location: { type: string, maxLength: 255 }
+                latitude: { type: number, minimum: -90, maximum: 90 }
+                longitude: { type: number, minimum: -180, maximum: 180 }
+                recurrence: { type: string, enum: [daily, weekly, biweekly, monthly, yearly] }
+                recurrence_until: { type: string, format: date }
+                assigned_to: { type: integer }
+                uid: { type: string, format: uuid }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /calendar/events/{event}:
+    parameters:
+      - { name: event, in: path, required: true, schema: { type: integer } }
+
+    put:
+      operationId: replaceCalendarEvent
+      tags: [Calendar]
+      summary: Edit an entry
+      description: >-
+        A workspace entry is editable by any seat in that workspace, from inside it; a
+        personal one by its author or assignee only.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+    patch:
+      operationId: patchCalendarEvent
+      tags: [Calendar]
+      summary: Patch an entry
+      description: Same rules as the PUT form; only the named fields move.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+    delete:
+      operationId: deleteCalendarEvent
+      tags: [Calendar]
+      summary: Withdraw an entry
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /calendar/events/{event}/complete:
+    parameters:
+      - { name: event, in: path, required: true, schema: { type: integer } }
+
+    post:
+      operationId: completeCalendarEvent
+      tags: [Calendar]
+      summary: Close an entry
+      description: >-
+        The one write a phone sends most, kept as its own route: it stamps the moment, so an
+        agenda can show what was finished this week rather than only what is left.
+      parameters:
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /contacts:
     get:

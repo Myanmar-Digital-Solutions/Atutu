@@ -124,6 +124,12 @@
                 const toLatLng = (ring) => (Array.isArray(ring) ? ring : [])
                     .filter((pair) => Array.isArray(pair) && pair.length >= 2)
                     .map((pair) => [Number(pair[1]), Number(pair[0])]);
+                // Neighbour rings come from TerritoryBoundary::latLngRing(), which
+                // already flipped them. Flipping twice would put a Yangon fence at
+                // 96N 16E and stretch fitBounds across the whole globe.
+                const asLatLng = (ring) => (Array.isArray(ring) ? ring : [])
+                    .filter((pair) => Array.isArray(pair) && pair.length >= 2)
+                    .map((pair) => [Number(pair[0]), Number(pair[1])]);
                 const toRing = (points) => points.map((point) => [
                     Number(point[1].toFixed(6)),
                     Number(point[0].toFixed(6)),
@@ -163,7 +169,7 @@
                 const bounds = () => {
                     const all = vertices.slice();
                     merchants.forEach((point) => all.push([point.lat, point.lng]));
-                    neighbours.forEach((ring) => all.push(...toLatLng(ring.ring)));
+                    neighbours.forEach((ring) => all.push(...asLatLng(ring.ring)));
                     if (all.length < 2) return [[config.lat - 0.05, config.lng - 0.05], [config.lat + 0.05, config.lng + 0.05]];
                     return all;
                 };
@@ -202,7 +208,7 @@
                     });
 
                     neighbours.forEach((ring) => {
-                        L.polygon(toLatLng(ring.ring), { color: '#94a3b8', weight: 1, dashArray: '4 4', fill: false })
+                        L.polygon(asLatLng(ring.ring), { color: '#94a3b8', weight: 1, dashArray: '4 4', fill: false })
                             .addTo(map)
                             .bindTooltip(ring.name + ' · ' + ring.source, { sticky: true });
                     });
