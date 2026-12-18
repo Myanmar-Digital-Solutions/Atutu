@@ -145,6 +145,7 @@
                         'admin.miniapps.releases.*',
                         'admin.miniapps.bus-routes',
                         'admin.miniapps.bus-routes.*',
+                        'admin.grabit.*',
                         'admin.miniapps.settings',
                     ], 'icon' => 'grid'],
                     ['route' => 'admin.shop.orders.index', 'label' => 'Orders', 'pattern' => 'admin.shop.orders.*', 'icon' => 'clipboard'],

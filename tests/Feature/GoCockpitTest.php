@@ -73,7 +73,7 @@ class GoCockpitTest extends TestCase
         $response = $this->getJson('/api/v1/go/overview')->assertOk();
 
         $this->assertSame(
-            ['seller', 'professional', 'employer', 'trader', 'courier'],
+            ['seller', 'professional', 'employer', 'trader', 'gig_poster', 'courier'],
             array_keys($response->json('data.roles')),
         );
         $this->assertFalse($response->json('data.roles.seller'));

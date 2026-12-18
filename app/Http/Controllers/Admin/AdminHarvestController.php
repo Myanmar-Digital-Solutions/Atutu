@@ -403,7 +403,9 @@ class AdminHarvestController extends Controller
             ]);
         }
 
-        if ($validated['kind'] !== 'file' && ! str_starts_with((string) ($validated['url'] ?? ''), 'https://')) {
+        if ($validated['kind'] !== 'file'
+            && $this->hasValue($validated, 'url')
+            && ! str_starts_with((string) $validated['url'], 'https://')) {
             throw ValidationException::withMessages([
                 'url' => 'A harvest source must be addressed over https, so nothing is fetched in the clear.',
             ]);

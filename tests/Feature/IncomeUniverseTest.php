@@ -187,15 +187,17 @@ class IncomeUniverseTest extends TestCase
 
         $response = $this->getJson('/api/v1/income/opportunities')->assertOk();
 
-        $response->assertJsonCount(7, 'data')
+        $response->assertJsonCount(8, 'data')
             ->assertJsonPath('data.0.key', 'work')
             ->assertJsonPath('data.0.action', 'jobs')
-            ->assertJsonPath('data.1.key', 'professional')
-            ->assertJsonPath('data.1.status', 'setup')
-            ->assertJsonPath('data.2.key', 'crew')
+            ->assertJsonPath('data.1.key', 'gig')
+            ->assertJsonPath('data.1.action', 'gigs')
+            ->assertJsonPath('data.2.key', 'professional')
             ->assertJsonPath('data.2.status', 'setup')
-            ->assertJsonPath('data.4.key', 'resell')
-            ->assertJsonPath('data.4.action', 'resell');
+            ->assertJsonPath('data.3.key', 'crew')
+            ->assertJsonPath('data.3.status', 'setup')
+            ->assertJsonPath('data.5.key', 'resell')
+            ->assertJsonPath('data.5.action', 'resell');
 
         $this->assertCount(7, $response->json('meta.catalog'));
     }

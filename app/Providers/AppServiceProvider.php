@@ -374,6 +374,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('booking-search', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.booking_search', 60)))
             ->by('booking-search:'.$request->ip()));
 
+        // One visitor walking past forty booths counts forty beacons, so the floor
+        // traffic counter is budgeted per device rather than per member.
+        RateLimiter::for('expo-beacon', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.expo_beacon', 240)))
+            ->by('expo-beacon:'.$request->ip().'|'.$request->input('visitor_token', '')));
+
         RateLimiter::for('ticket-writes', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.ticket_writes', 10)))
             ->by('ticket-writes:'.($request->user()?->id ?? $request->ip())));
 

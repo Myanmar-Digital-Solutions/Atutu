@@ -7483,7 +7483,7 @@
             my: 'စီးပွားရေး လုပ်ငန်း ကြော်ငြာ ကုန်သွယ် အလုပ်ခန့်',
             icon: 'business',
             color: '#4A69BD',
-            slugs: ['advertise', 'trade', 'jobs', 'hireme', 'go', 'resell', 'businesses', 'membership', 'shop', 'restaurants', 'marketplace', 'taxi', 'delivery', 'suite'],
+            slugs: ['advertise', 'trade', 'jobs', 'hireme', 'go', 'resell', 'businesses', 'membership', 'shop', 'restaurants', 'marketplace', 'taxi', 'delivery', 'suite', 'expo'],
         },
     ];
 
@@ -7545,6 +7545,7 @@
         'help-center': 'အကူအညီ မေးမြန်းချက် ဖြေကြား ရာမည ပြဿနာ တိုင်ကြား',
         live: 'တိုက်ရိုက် ထုတ်လွှင့် ပွဲစဉ် အားကစား ဘောလုံး လက်ဝှေ့ ကြည့်ရှု ရလဒ်',
         shorts: 'ဗီဒီယိုတို မိနစ်ပိုင်း ဗီဒီယို ဖန်တီးသူ တင် မျှဝေ ကြည့်ရှု',
+        expo: 'ပြပွဲ ကုန်စည်ပြပွဲ စတန်း ခန်းမ ပြပွဲဧည့်သည် အသိပေးချက် လမ်းညွှန် တံခါး QR နေရာ',
     };
 
     function miniSearchText(value) {
@@ -33771,6 +33772,7 @@
         live: '#E11D48',            // live red — live sports
         shorts: '#DB2777',          // hot pink — shorts
         goldPos: '#8B6914',         // antique gold — the gold counter (suite app, distinct from public services)
+        expo: '#C8102E',            // expo red — the fair floor
     };
 
     const MODULE_SLUG_KEYS = {

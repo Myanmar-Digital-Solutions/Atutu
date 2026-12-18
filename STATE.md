@@ -3414,6 +3414,83 @@ on a 148 px on-screen QR are proven structurally and by their data contract only
   undelivered paths were `web-push/subscriptions` POST and DELETE plus the five mini-app delivery
   routes.
 
+## Trade expo: visitor floor page and organiser desk (2026-12-18)
+
+- **Why it exists.** The China-Myanmar Trade Expo 2026 runs at Naypyidaw People's Square with
+  real crowds, and the question was whether to build it as an Event mini app or another way. The
+  answer is both surfaces over one data set, because the two audiences are not the same device:
+  a walk-in has two bars of signal, no intent to install anything, and a printed QR — so they get
+  the hosted page `GET /expo/{slug}` (`resources/views/expo/public.blade.php`, `?b=CODE` sends a
+  stand's signage straight to that booth). The dozen people who have a reason to be on the floor
+  after closing get the downloadable `expo` bundle (web tier, screens `home`, `pulse`, `floor`,
+  `notice`, `gate`).
+- **The clock is the venue's, and that is the whole design.** The application runs on UTC while
+  `expo_events` stores naive wall-clock datetimes plus a `timezone` column, re-read through
+  `ExpoEvent::wall()` / `localNow()`. A notice published at 09:30 Yangon is stamped 09:30 because
+  the visibility check compares venue time — storing server UTC would hide a morning notice for
+  hours — and `expo_visits.visit_date` / `visit_hour` bucket traffic by the hall's own hour, so a
+  14:00 peak on the board means half past two at the gate. `ExpoVisit::record()` takes the zone
+  per event rather than reading `config('app.timezone')`.
+- **A date cast is not a date comparison.** `visit_date` carries a `date` cast, so the stored text
+  can hold a zero time; `where('visit_date', 'Y-m-d')` matches on MySQL's DATE affinity and
+  returns a silent zero on SQLite. Every read now goes through `ExpoVisit::scopeOnDate()`
+  (`whereDate`), except `ExpoDesk::grouped()`, which is a raw `DB::table('expo_visits')` builder
+  where the scope does not exist. This was found by a green-looking zero on the live board, not by
+  a failing assertion.
+- **Two write doors are checked apart.** `ExpoDesk::manageable()` is the organiser, a platform
+  admin, or an active `expo_staff` row in `owner`/`manager`; `mayScan()` accepts any active staff
+  row. So a scanner can count a stand at the gate and cannot move its status or publish a notice,
+  and an inactive staff row closes the desk entirely. `authorised()` returns 404 for an unknown
+  fair and 403 for someone who does not run it; a booth outside the fair's own URL space is 404,
+  not 403, so the route cannot probe other fairs.
+- **Internal fields never ride the public payload.** `staff_note` and `rent_amount` are served
+  only by the uncached, staff-only `GET /expo/desk/{slug}/floor`. The visitor plan is
+  `cache.public:120` and omits them, and the test asserts the leak guard on the note *text*, not
+  just the key.
+- **The board has to look alive before the doors.** `ExpoDesk::hourly()` fills every hour between
+  `daily_open_time` and now with a zero bar (a chart that skips quiet hours reads busier than the
+  day was), shows the whole window when nobody has arrived yet, and merges any hour that actually
+  has rows — so a 06:10 load-in scan is visible instead of vanishing.
+- **Registration, not just code.** A new mini app is a manifest, a palette accent, a launcher tile
+  and four web-shell tables. `MiniAppPalette::COLORS['expo'] = '#C8102E'`, and `public/web/app.js`
+  gained `expo` in `MODULE_PALETTE`, `MINI_SERVICE_MYANMAR` and the `business` group of
+  `MINI_HOME_INTENTS`; `MiniAppManifestTest` carries the tile row (position 50) and the registry
+  counts moved 56 → 57 in it and in `MiniAppPlatformTest`. `mini-apps:discover --sync` reports
+  "The launcher registry matches the manifests."
+- **Evidence.** New `tests/Feature/Expo/ExpoDeskTest.php` → 16 passed / 63 assertions, all of it
+  about who may write and about the venue clock: outsider blocked, scanner may gate but not patch
+  or publish, organiser reads as owner, admin sees an unassigned fair, inactive staff locked out,
+  staff note absent from the public payload, 422 on a status that does not exist, 404 on a foreign
+  booth, a notice landing at `2026-12-18 09:30:00` from a 03:00 UTC request, a draft staying off
+  the visitor page, a gate scan counted in venue hour 10, pre-doors board spanning 09–18, a
+  load-in hour 6 still reaching the board, `filled_pct` at 50 with one closed booth excluded, and
+  an exhibitor name surfacing as the booth label. `2027_05_16_000001_create_expo_module_tables` is
+  **Ran** on the local MariaDB `atutu` database, and `ExpoSeeder` has been run against it. Live
+  probes over Apache: `/Atutu/api/v1/expo/myanmar-china-trade-expo-2026` → 200, `/expo/desk` and
+  `/expo/desk/{slug}/pulse` → 401 unauthenticated. Bundle `expo 1.0.1` (web, internal, published,
+  audit ok, sha256 `3a474b4e6e…5957a97`, key `44138dd34c30`) was re-compared file-by-file against
+  `resources/mini-apps/expo/` and matches; 1.0.0 is retired. Regression lane: ExpoDesk + MiniApp
+  Manifest/Wiring/Accent/Apps/Platform/Releases/Status/Recent/UsefulStatus + ApiSurfaceContract +
+  ApiDocs → 119 passed / 3279 assertions.
+- **Not verified.** The bundle's visual result was checked structurally only — DOM shape and the
+  applied stylesheet — because the in-app browser refused a screenshot surface
+  (`NATIVE_BROWSER_VIEWPORT_UNAVAILABLE`, `visible=false`); nobody has seen these screens rendered.
+  The desk was exercised against the live local API through a throwaway `window.Atutu` stub, which
+  proves the HTTP contract and the page logic but not the real Flutter bridge: STATE.md's prose
+  says a non-GET needs the `network.write` capability client-side, and no such capability exists
+  anywhere in this repository to provide it, so every desk write still has to be confirmed on a
+  device. The MySQL lane remains unusable for `RefreshDatabase` here for the shared reason recorded
+  above, so the suite is SQLite-lane verified against a MySQL-applied schema.
+- **Open, and it needs the organiser's own inputs.** The seeder encodes only what the fair itself
+  published, so what is missing is real data, not code: the exhibitor list with stand allocation,
+  floor-plan images and the hall layout, confirmed doors hours and entry policy (09:00–18:00 is an
+  assumption), organiser contacts, and whether entries should hang off a `ticket_event_id`. There
+  is no CSV import for that list yet (precedent to follow:
+  `app/Modules/Crm/Services/LeadImportExportService.php`), no organiser admin/analytics surface,
+  and no per-booth QR/print sheet — `composer.json` carries no QR encoder, so signage needs either
+  a vendored local encoder or externally generated codes pointing at `/Atutu/expo/{slug}?b=CODE`.
+  None of this work is committed; the Expo files are still untracked.
+
 ## Notes / Constraints
 
 - XAMPP serves several Laravel apps (Atutu, gOS, …) from the same Apache workers.

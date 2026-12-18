@@ -74,6 +74,7 @@ final class MiniAppPalette
         'help-center' => '#065F46',
         'legal' => '#475569',
         'grabit' => '#4F46E5',
+        'expo' => '#C8102E',
     ];
 
     public static function color(string $slug): ?string

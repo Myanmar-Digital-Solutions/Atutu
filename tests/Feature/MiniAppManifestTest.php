@@ -33,7 +33,7 @@ class MiniAppManifestTest extends TestCase
 
         $this->assertSame([], $registry->problems());
         $this->assertSame([], array_keys($registry->duplicates()));
-        $this->assertCount(56, $registry->all());
+        $this->assertCount(57, $registry->all());
     }
 
     public function test_tiles_are_the_launcher_in_the_seeder_order(): void
@@ -379,6 +379,7 @@ class MiniAppManifestTest extends TestCase
             ['games', 'Games', 'Play Myanmar-made browser games and keep the scores you brag about.', 'games'],
             ['legal', 'Legal', 'Run a client matter through to judgement, with the retainer held until it closes.', 'gavel'],
             ['grabit', 'GrabIT', 'Paste a link, choose a size, and keep the video or the sound on your device.', 'download'],
+            ['expo', 'Trade Expo Desk', 'ကုန်စည်ပြပွဲ စီစဉ်သူနှင့် ခန်းမဝန်ထမ်းများအတွက် — လူသွားလုပ်, Booth အခြေအနေ, အသိပေးချက်နှင့် တံခါးစစ်ခြင်း။', 'handshake'],
         ];
 
         return array_map(

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Atutu API
-  version: 1.5.0
+  version: 1.6.0
   description: |
     JSON API for the Atutu chat app.
 
@@ -28,12 +28,15 @@ info:
 servers:
   - url: /api/v1
     description: Relative to the Laravel public directory
+  - url: http://localhost/Atutu/public/api/v1
+    description: Local XAMPP development
   - url: https://atutu.myanmanetwork.com/public/api/v1
 security:
   - bearerAuth: []
 tags:
   - name: Health
   - name: Auth
+  - name: Client
   - name: Account
   - name: Users
   - name: Contacts
@@ -45,16 +48,20 @@ tags:
   - name: Notifications
   - name: Devices
   - name: Shop
+  - name: Vendor
   - name: MiniApps
   - name: Trade
   - name: Jobs
+  - name: Hire
   - name: Marketplace
   - name: PointBid
   - name: Payments
   - name: Wallet
+  - name: Savings
   - name: Bills
   - name: Ads
   - name: Business
+  - name: Admin
   - name: Suite
   - name: Books
   - name: People
@@ -64,6 +71,7 @@ tags:
   - name: Gold POS
   - name: Reports
   - name: Rewards
+  - name: Membership
   - name: Donations
   - name: Lost and found
   - name: Legal
@@ -71,10 +79,12 @@ tags:
   - name: Learning
   - name: Mindfulness
   - name: Taxi
+  - name: Trip Alerts
   - name: Weather
   - name: Flight radar
   - name: Public services
   - name: Markets
+  - name: Prices
   - name: Delivery
   - name: Dictionary
   - name: Invoices
@@ -86,12 +96,14 @@ tags:
   - name: Shorts
   - name: GrabIT
   - name: Dining
+  - name: Restaurants
   - name: Cinema
   - name: Tours
   - name: Wellness
   - name: Economy
   - name: Discovery
   - name: Realtime
+  - name: Expo
 paths:
   /:
     get:
@@ -27173,43 +27185,6 @@ paths:
         '429': { $ref: '#/components/responses/Throttled' }
         '404': { $ref: '#/components/responses/NotFound' }
 
-  /suite/accounting/documents/{document}/credit-note:
-    post:
-      operationId: postSuiteAccountingDocumentsDocumentCreditNote
-      tags: [Books]
-      summary: Credit part or all of an invoice or bill
-      parameters:
-        - { name: X-Atutu-Workspace, in: header, schema: { type: integer, minimum: 1 } }
-        - { name: document, in: path, required: true, schema: { type: integer } }
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                amount: { type: integer, minimum: 1, description: Omit to credit the whole outstanding balance. }
-                issue_date: { type: string, format: date, nullable: true }
-                notes: { type: string, maxLength: 1000 }
-                items:
-                  type: array
-                  minItems: 1
-                  items:
-                    type: object
-                    required: [description, unit_price]
-                    properties:
-                      description: { type: string, maxLength: 255 }
-                      quantity: { type: number, exclusiveMinimum: 0 }
-                      unit_price: { type: integer, minimum: 0 }
-                      tax_rate_id: { type: integer, nullable: true }
-      responses:
-        '201': { $ref: '#/components/responses/Created' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { $ref: '#/components/responses/Forbidden' }
-        '404': { $ref: '#/components/responses/NotFound' }
-        '422': { $ref: '#/components/responses/Unprocessable' }
-        '429': { $ref: '#/components/responses/Throttled' }
-
   /suite/accounting/documents/{document}/accept:
     post:
       operationId: postSuiteAccountingDocumentsDocumentAccept
@@ -32758,6 +32733,271 @@ paths:
         '200': { $ref: '#/components/responses/Ok' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /expo:
+    get:
+      operationId: listExpoFairs
+      tags: [Expo]
+      summary: Published trade fairs
+      security: []
+      description: >-
+        The fairs an organiser has published, soonest-opening first and the one happening right
+        now pinned above them. `open=1` is how a walk-in screen asks for only what is inside its
+        doors today. Public and cached, because a hall of phones hits this once per TTL window.
+      parameters:
+        - { name: open, in: query, schema: { type: boolean }, description: 'Only fairs whose venue clock is between the daily doors.' }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { description: 'Trade expo support is switched off for this installation.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /expo/{slug}:
+    parameters:
+      - { name: slug, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9][a-z0-9-]{1,80}$' } }
+
+    get:
+      operationId: getExpoFair
+      tags: [Expo]
+      summary: One fair as a single offline-capable payload
+      security: []
+      description: >-
+        Halls, booth rectangles for the floor plan, the exhibitor directory, the session programme
+        and the live notices, in one read: a visitor who loses signal in a steel hall has already
+        got the map. Everything here is treated as printed matter — no exhibitor's private contact
+        details and no booth rent appear, because this same JSON ends up on stand signage. Times are
+        venue wall-clock, so `starts_at` is what the gate clock says, not server time.
+        Sends `ETag` and `Cache-Control` (120 s) with `304 Not Modified` on a repeat.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '304': { description: 'Unchanged since the supplied If-None-Match.' }
+        '404': { description: 'Unknown or unpublished fair, or expo support is off.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /expo/{slug}/search:
+    parameters:
+      - { name: slug, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9][a-z0-9-]{1,80}$' } }
+
+    get:
+      operationId: searchExpoFair
+      tags: [Expo]
+      summary: Find an exhibitor, hall, stand or session inside one fair
+      security: []
+      description: >-
+        Typed in a hall, so it searches in both Myanmar spellings (Unicode and the legacy
+        Zawgyi-encoded text a printed card may carry) and matches a booth code the same way the
+        floor plan's own search box does. Only what is already public is offered as a result.
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, maxLength: 80 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 40, default: 20 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { description: 'Unknown or unpublished fair, or expo support is off.' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /expo/{slug}/visit:
+    parameters:
+      - { name: slug, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9][a-z0-9-]{1,80}$' } }
+
+    post:
+      operationId: beaconExpoVisit
+      tags: [Expo]
+      summary: Count one touch of the floor plan or a stand
+      security: []
+      description: >-
+        The traffic counter behind the organiser's live board. A visitor is whoever the browser
+        says it is, keyed by a random token that browser made up, so the platform stores a number
+        rather than a person — and a phone that refuses the beacon loses nothing on screen. The
+        day and hour buckets are the venue's own, so a 14:00 peak means half past two at the gate.
+        The page beacon is fire-and-forget: the answer only says it was counted.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                target_kind: { type: string, enum: [page, hall, booth, exhibitor, session, search], default: page }
+                hall_id: { type: integer, minimum: 1 }
+                booth_id: { type: integer, minimum: 1 }
+                exhibitor_id: { type: integer, minimum: 1 }
+                entry: { type: string, enum: [web, app, qr], default: web }
+                source: { type: string, maxLength: 60 }
+                visitor_token: { type: string, pattern: '^[a-z0-9]{8,40}$', description: 'The anonymous id this device already carries; a new one is minted when absent.' }
+      responses:
+        '202': { description: '`data.counted` is true. Idempotency is not offered: a repeat tap is a repeat touch.' }
+        '404': { description: 'Unknown or unpublished fair, or expo support is off.' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /expo/desk:
+    get:
+      operationId: listExpoDeskFairs
+      tags: [Expo]
+      summary: The fairs this account is allowed to run
+      description: >-
+        One row per fair the caller organises or is active staff on, newest-starting first, each
+        with the role that opened it. A platform admin is treated as an owner everywhere, so the
+        list shows them every fair rather than an empty screen they could legitimately work on.
+      security:
+        - bearerAuth: []
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Trade expo support is switched off for this installation.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /expo/desk/{slug}/pulse:
+    parameters:
+      - { name: slug, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9][a-z0-9-]{1,80}$' } }
+
+    get:
+      operationId: getExpoPulse
+      tags: [Expo]
+      summary: The live board — who is in, which halls and stands are carrying it
+      description: >-
+        Distinct visitors and raw touches for one venue day, the hour-by-hour series cut at the
+        venue clock with a zero bar for every quiet hour between the doors and now, per-hall
+        traffic, the top stands and exhibitors, which entry point the crowd came through, and how
+        much of the floor is actually filled. `date` reads another day of the same fair, which is
+        how an organiser compares yesterday's afternoon to today's.
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date }, description: 'Venue day to report; ignored unless it is a plain Y-m-d, when today is used.' }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'The caller is not organiser or active staff on this fair.' }
+        '404': { description: 'Unknown fair, or expo support is off.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /expo/desk/{slug}/floor:
+    parameters:
+      - { name: slug, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9][a-z0-9-]{1,80}$' } }
+    get:
+      operationId: getExpoFloor
+      tags: [Expo]
+      summary: The booth wall exactly as staff see it
+      description: >-
+        The same halls and stands as the visitor plan, plus the two fields that never leave the
+        desk: the note a hall manager wrote for the crew and the booth's rent. Deliberately
+        uncached and staff-only, because the public payload is cached for two minutes and carries
+        neither.
+      security:
+        - bearerAuth: []
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'The caller is not organiser or active staff on this fair.' }
+        '404': { description: 'Unknown fair, or expo support is off.' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /expo/desk/{slug}/booths/{booth}:
+    parameters:
+      - { name: slug, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9][a-z0-9-]{1,80}$' } }
+      - { name: booth, in: path, required: true, schema: { type: integer, minimum: 1 } }
+
+    patch:
+      operationId: patchExpoBooth
+      tags: [Expo]
+      summary: Move a stand's status and leave the crew a note
+      description: >-
+        The write a floor manager makes a hundred times a day — free, held, occupied, closed. Only
+        these two fields are editable here; the stand's geometry, rent and tenant belong to the
+        organiser's own desk. A booth from another fair is 404 rather than 403, so the URL cannot
+        be used to probe which stands exist elsewhere.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [available, reserved, occupied, closed] }
+                staff_note: { type: string, maxLength: 200, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'A scanner role may count a stand but may not move one.' }
+        '404': { description: 'The booth is not in this fair, or the fair is unknown.' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /expo/desk/{slug}/announcements:
+    parameters:
+      - { name: slug, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9][a-z0-9-]{1,80}$' } }
+
+    post:
+      operationId: postExpoAnnouncement
+      tags: [Expo]
+      summary: Put a notice on every visitor screen
+      description: >-
+        Reaches the hosted visitor page within the cache window, so a gate change or a lost child
+        appeal is announced once instead of shouted. `published_at` is stamped on the venue's own
+        clock because the visibility check reads venue wall time — storing the server's UTC hour
+        would hide a morning notice for hours. `publish: false` keeps it as a draft for the
+        committee to sign off.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, body]
+              properties:
+                title: { type: string, maxLength: 191 }
+                title_myanmar: { type: string, maxLength: 191, nullable: true }
+                body: { type: string, maxLength: 2000 }
+                body_myanmar: { type: string, maxLength: 2000, nullable: true }
+                kind: { type: string, enum: [info, schedule, security, transport, lost_found, promo], default: info }
+                is_pinned: { type: boolean, default: false }
+                is_urgent: { type: boolean, default: false }
+                publish: { type: boolean, default: true, description: 'False holds the notice back as a draft.' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'Only the organiser, a manager or an owner may publish.' }
+        '404': { description: 'Unknown fair, or expo support is off.' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /expo/desk/{slug}/gate:
+    parameters:
+      - { name: slug, in: path, required: true, schema: { type: string, pattern: '^[a-z0-9][a-z0-9-]{1,80}$' } }
+
+    post:
+      operationId: postExpoGateScan
+      tags: [Expo]
+      summary: Scan a visitor's stand code at a door or a booth
+      description: >-
+        The staff-side counter, recorded with the scanning account attached and entered as `qr`, so
+        a stand's real footfall can be told apart from someone browsing the plan from home. Any
+        active staff role may scan, not only the ones that can publish. An unknown booth code is
+        refused without counting anything, so a mistyped code never becomes a visitor.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                booth_code: { type: string, maxLength: 30, description: 'Required unless exhibitor_id is given.' }
+                exhibitor_id: { type: integer, description: 'Required unless booth_code is given.' }
+      responses:
+        '202': { description: '`data` names the booth and exhibitor the scan resolved to.' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'The caller is not staff on this fair.' }
+        '404': { description: 'No booth by that code, or the fair is unknown.' }
         '422': { $ref: '#/components/responses/Unprocessable' }
         '429': { $ref: '#/components/responses/Throttled' }
 

@@ -90,6 +90,7 @@ use App\Modules\Accounting\Http\Controllers\PortalPageController;
 use App\Modules\Assistant\Http\Controllers\AssistantWebController;
 use App\Modules\Auth\Http\Controllers\PortalPasswordResetController;
 use App\Modules\Delivery\Http\Controllers\DeliveryProofController;
+use App\Modules\Expo\Http\Controllers\ExpoWebController;
 use App\Modules\Notifications\Http\Controllers\BackOfficeNotificationController;
 use App\Modules\Suite\Http\Controllers\SuiteWebController;
 use App\Modules\Suite\Http\Controllers\SuiteWebEntryController;
@@ -103,6 +104,16 @@ Route::get('/', fn () => redirect(rtrim((string) config('app.url'), '/').'/web/'
 Route::get('r/{slug}', [PublicRestaurantController::class, 'show'])
     ->where('slug', '[a-z0-9-]+')
     ->name('restaurants.public');
+
+/*
+ * The trade-expo floor page. A visitor reaches it by scanning a QR printed on a stand,
+ * which means no login, no app install, and one URL per booth (`?b=A12`) so the signage
+ * can send someone straight to their own booth's detail.
+ */
+Route::get('expo/{slug}', [ExpoWebController::class, 'show'])
+    ->where('slug', '[a-z0-9][a-z0-9-]{1,80}')
+    ->middleware(['throttle:catalog-read'])
+    ->name('expo.public');
 
 // Printed/shareable taxi receipt. The unguessable token is the credential and
 // may be revoked by the rider or driver at any time.

@@ -91,6 +91,9 @@ use App\Modules\Donations\Http\Controllers\DonationRecurringController;
 use App\Modules\Economy\Http\Controllers\DiscoveryController;
 use App\Modules\Economy\Http\Controllers\GoController;
 use App\Modules\Economy\Http\Controllers\IncomeController;
+use App\Modules\Expo\Http\Controllers\ExpoDeskController;
+use App\Modules\Expo\Http\Controllers\ExpoPublicController;
+use App\Modules\Expo\Http\Middleware\EnsureExpoEnabled;
 use App\Modules\FlightRadar\Http\Controllers\FlightRadarController;
 use App\Modules\FlightRadar\Http\Middleware\EnsureFlightRadarEnabled;
 use App\Modules\Games\Http\Controllers\GamesHubController;
@@ -3769,4 +3772,50 @@ Route::prefix('suite/portal/{workspace}')->where(['workspace' => '[a-z0-9][a-z0-
     Route::prefix('crm')->middleware(['suite.portal:crm', 'throttle:suite-portal-write'])->group(function () {
         Route::post('leads', [WebToLeadController::class, 'store']);
     });
+});
+
+/*
+ * Trade-expo support: the organiser and hall-staff desk. Registered before the public
+ * fair reads so `expo/desk` cannot be swallowed by the `{slug}` wildcard.
+ */
+Route::prefix('expo/desk')->middleware([
+    EnsureExpoEnabled::class,
+    'auth:sanctum',
+    'token.ability:mobile',
+    RejectBannedUsers::class,
+    'throttle:user-api',
+])->group(function () {
+    Route::get('/', [ExpoDeskController::class, 'index']);
+    Route::get('{slug}/pulse', [ExpoDeskController::class, 'pulse'])
+        ->where('slug', '[a-z0-9][a-z0-9-]{1,80}');
+    // Uncached and staff-only: this is the wall a floor manager edits, and it is the only
+    // place a booth's internal note is handed out.
+    Route::get('{slug}/floor', [ExpoDeskController::class, 'floor'])
+        ->where('slug', '[a-z0-9][a-z0-9-]{1,80}');
+    Route::patch('{slug}/booths/{booth}', [ExpoDeskController::class, 'booth'])
+        ->where(['slug' => '[a-z0-9][a-z0-9-]{1,80}', 'booth' => '[0-9]+'])
+        ->middleware('throttle:booking-writes');
+    Route::post('{slug}/announcements', [ExpoDeskController::class, 'announce'])
+        ->where('slug', '[a-z0-9][a-z0-9-]{1,80}')
+        ->middleware('throttle:booking-writes');
+    Route::post('{slug}/gate', [ExpoDeskController::class, 'gate'])
+        ->where('slug', '[a-z0-9][a-z0-9-]{1,80}')
+        ->middleware('throttle:ticket-writes');
+});
+
+// What a visitor's browser reads with no account: the floor plan, the directory, the
+// programme and the notices — one payload, publicly cacheable, so a hall full of phones
+// costs the origin one read per TTL window rather than one per tap.
+Route::prefix('expo')->middleware(EnsureExpoEnabled::class)->group(function () {
+    Route::get('/', [ExpoPublicController::class, 'index'])
+        ->middleware(['throttle:catalog-read', 'cache.public:300']);
+    Route::get('{slug}', [ExpoPublicController::class, 'show'])
+        ->where('slug', '[a-z0-9][a-z0-9-]{1,80}')
+        ->middleware(['throttle:catalog-read', 'cache.public:120']);
+    Route::get('{slug}/search', [ExpoPublicController::class, 'search'])
+        ->where('slug', '[a-z0-9][a-z0-9-]{1,80}')
+        ->middleware(['throttle:catalog-read', 'cache.public:60']);
+    Route::post('{slug}/visit', [ExpoPublicController::class, 'beacon'])
+        ->where('slug', '[a-z0-9][a-z0-9-]{1,80}')
+        ->middleware('throttle:expo-beacon');
 });

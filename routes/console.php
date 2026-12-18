@@ -78,6 +78,11 @@ Schedule::command('ledger:reconcile --json')->dailyAt('03:00')->withoutOverlappi
 // changes nothing itself.
 Schedule::command('ledger:verify --json')->dailyAt('03:10')->withoutOverlapping();
 
+// The books beside the money ledger — loyalty points, game rewards, pawn loans,
+// COD cash — keep their own columns by design; this is the standing proof that
+// they still agree with their own histories. Non-zero exit is the alarm.
+Schedule::command('books:verify --json')->dailyAt('03:20')->withoutOverlapping();
+
 // Books follows the money: the wallet feed is mirrored hourly so a merchant's
 // ledger is never a day behind, and due dates are swept once a day.
 Schedule::command('books:sync')->hourlyAt(35)->withoutOverlapping();

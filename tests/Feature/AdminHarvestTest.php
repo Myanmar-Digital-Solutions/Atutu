@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Modules\Harvest\Models\HarvestItem;
 use App\Modules\Harvest\Models\HarvestSource;
+use App\Modules\Harvest\Support\HarvestTargets;
 use App\Modules\MiniApps\Models\Business;
 use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -258,6 +259,11 @@ class AdminHarvestTest extends TestCase
         $this->assertNotNull(HarvestSource::query()->find($source->id));
 
         $this->post(route('admin.harvest.reject', $item), ['reason' => 'Source retired.']);
+
+        // Two identical clicks inside ten seconds count as one click to the submit
+        // guard, so the second delete waits the way a person clearing the queue
+        // and coming back to the panel would.
+        $this->travel(11)->seconds();
 
         $this->delete(route('admin.harvest.sources.destroy', $source))
             ->assertSessionHas('status');

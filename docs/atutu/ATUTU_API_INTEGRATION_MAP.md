@@ -112,10 +112,10 @@ Error:
 
 | Metric | Value |
 | --- | --- |
-| File | `docs/openapi.yaml` (28,025 lines, 1,220 paths, contract `1.5.0`) |
+| File | `docs/openapi.yaml` (34,377 lines, 1,429 paths, 1,715 operations, contract `1.6.0`) |
 | Coverage gate | `tests/Feature/ApiDocsTest.php` |
-| Gate result (2026-11-19) | 3 of 5 passing — every Live, Shorts and Awards route is documented |
-| Missing routes | 26 paths / 38 methods, all under `/api/v1/suite/*` |
+| Gate result (2026-12-18) | 8 of 8 passing — every `/api/v1` route, verb, tag and path parameter is declared |
+| Missing routes | none |
 
 The 52 undocumented routes found in Phase 0 were all *newly shipped, working*
 endpoints. They have since been documented, along with the follow-up wave payment
@@ -125,11 +125,12 @@ trade review routes), and the Live hub (`/live`, `/live/{match}`,
 `/shorts/media/{short}`, views, likes, comments, shares, follows, tips and the
 creator desk).
 
-The remaining gap is one concurrent workstream's: the Suite apps (attachments,
-custom fields, tags, saved views and the rest of `/api/v1/suite/*`) shipped without
-their OpenAPI entries. It is listed here rather than closed here because those
-routes are still moving under another author's editor — documenting a moving
-endpoint invents a contract.
+The Suite gap recorded here on 2026-11-19 (`/api/v1/suite/*` shipped without its entries) is
+closed: the gate now compares both directions, so a documented path with no live route fails
+the suite alongside an undocumented route. The one survivor of that sweep was
+`/suite/accounting/documents/{document}/credit-note`, which never had a route — credit notes are
+`kind: credit_note` documents created through `POST /suite/accounting/documents` — and it was
+removed from the contract rather than implemented.
 
 Caveat: this repository is being developed concurrently. The gate only stays green if every
 route addition ships with its OpenAPI entry; CI now enforces that on every PR.

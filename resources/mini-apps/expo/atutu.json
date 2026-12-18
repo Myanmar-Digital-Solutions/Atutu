@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "slug": "expo",
+  "version": "1.0.1",
+  "tier": "web",
+  "entry": "index.html",
+  "name": { "en": "Trade Expo Desk", "my": "ကုန်စည်ပြပွဲ စီစဉ်ရေး" },
+  "description": {
+    "en": "Live crowd board, booth status wall, notices and gate checks for the fair you run.",
+    "my": "ပြပွဲ၏ လူသွားလုပ်အခြေအနေ၊ Booth အခြေအနေ၊ အသိပေးချက်နှင့် တံခါးစစ်ခြင်း။"
+  },
+  "icon": "handshake",
+  "color": "#C8102E",
+  "min_host_version": "1.0.0",
+  "capabilities": ["notifications.send"],
+  "links": [
+    { "key": "home", "screen": "home", "label": "My fairs" },
+    { "key": "pulse", "screen": "pulse", "params": ["slug"], "label": "Live board" },
+    { "key": "floor", "screen": "floor", "params": ["slug"], "label": "Booth wall" },
+    { "key": "notice", "screen": "notice", "params": ["slug"], "label": "Write a notice" },
+    { "key": "gate", "screen": "gate", "params": ["slug"], "label": "Gate scan" }
+  ]
+}

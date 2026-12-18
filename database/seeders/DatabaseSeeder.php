@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
         $this->call(PublicServicesSeeder::class);
         $this->call(MarketPricesSeeder::class);
         $this->call(MindfulnessSeeder::class);
+        $this->call(ExpoSeeder::class);
 
         if (! app()->environment('local')) {
             return;
@@ -38,9 +39,11 @@ class DatabaseSeeder extends Seeder
 
         $this->call(ShopCatalogSeeder::class);
         $this->call(CommerceSeeder::class);
+        $this->call(CommerceFlowSeeder::class);
         $this->call(DonationsSeeder::class);
         $this->call(JobsSeeder::class);
         $this->call(TradeSeeder::class);
+        $this->call(TradeFlowSeeder::class);
         $this->call(MarketplaceSeeder::class);
         $this->call(LearningSeeder::class);
 

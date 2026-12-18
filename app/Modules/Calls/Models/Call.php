@@ -2,6 +2,7 @@
 
 namespace App\Modules\Calls\Models;
 
+use App\Modules\Calls\Support\CallPath;
 use App\Modules\Chat\Models\Conversation;
 use App\Modules\Users\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -63,6 +64,7 @@ class Call extends Model
         return [
             'answered_at' => 'datetime',
             'ended_at' => 'datetime',
+            'path_probe' => 'array',
         ];
     }
 
@@ -160,6 +162,41 @@ class Call extends Model
     public function isVideo(): bool
     {
         return $this->media === self::MEDIA_VIDEO;
+    }
+
+    /**
+     * Whether the signalling saw the two phones reach each other without crossing the internet.
+     * The label comes from `CallPath`, which weighs the host candidates, the egress addresses and
+     * whatever the clients reported through `getStats()`.
+     */
+    public function staysOnLocalNetwork(): bool
+    {
+        return in_array((string) $this->media_path, CallPath::LAN_PATHS, true);
+    }
+
+    /**
+     * The badge the client shows: a local call whose peers did not say they were on cellular.
+     * A phone that never reported its interface leaves the radio unknown, which is honest, so a
+     * call is only called Wi-Fi when some peer actually said Wi-Fi and none said cellular.
+     */
+    public function isWifiCall(): bool
+    {
+        return $this->staysOnLocalNetwork() && $this->overWifi() !== false;
+    }
+
+    public function overWifi(): ?bool
+    {
+        return CallPath::overWifi($this->probePeers());
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function probePeers(): array
+    {
+        $raw = $this->path_probe;
+
+        return array_values(array_filter(is_array($raw['peers'] ?? null) ? $raw['peers'] : [], 'is_array'));
     }
 
     public function hasParticipant(int $userId): bool

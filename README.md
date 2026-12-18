@@ -2437,6 +2437,53 @@ Coverage lives in `tests/Feature/BookingsTest.php`,
 `tests/Feature/EventTicketingTest.php` and
 `tests/Feature/AdminBookingsPanelTest.php`.
 
+## Trade expo floor and organiser desk
+
+A trade fair is a room full of people with two bars of signal, standing in front of a
+printed QR code. Expo support therefore ships as two surfaces over one data set: a
+hosted visitor page that needs no account and no install, and a downloadable mini app
+for the organiser and hall staff who run the floor.
+
+| Surface | Who | Entry |
+| --- | --- | --- |
+| `GET /expo/{slug}` (hosted page, route name `expo.public`) | walk-in visitors | stand or gate QR, `?b=CODE` deep-links one booth |
+| `expo` mini app (web tier) — screens `home`, `pulse`, `floor`, `notice`, `gate` | organiser, managers, scanners | launcher tile |
+
+Public JSON is `GET /expo`, `GET /expo/{slug}`, `GET /expo/{slug}/search` and
+`POST /expo/{slug}/visit`; the three reads are anonymous, ETag-cached
+(`cache.public:300/120/60`) and shaped for one payload per hall rather than one per tap.
+The desk is `GET /expo/desk`, `GET /expo/desk/{slug}/pulse`,
+`GET /expo/desk/{slug}/floor`, `PATCH /expo/desk/{slug}/booths/{booth}`,
+`POST /expo/desk/{slug}/announcements` and `POST /expo/desk/{slug}/gate`, all behind
+`auth:sanctum` + `token.ability:mobile` + `RejectBannedUsers`. `ATUTU_EXPO_ENABLED=false`
+answers 404 for every one of them, so the beacon and the desk can be closed after the
+fair without touching the event catalogue.
+
+- **Venue clock, not server clock.** `config/app.php` stays UTC; `expo_events` carries a
+  `timezone` and the module stores naive wall-clock datetimes, re-read through
+  `ExpoEvent::wall()` / `localNow()`. A notice published at 09:30 in Yangon is visible at
+  09:30 on the board, and `expo_visits.visit_date` / `visit_hour` bucket traffic by the
+  hall's own hour, so a 14:00 peak means half past two at the gate.
+- **Who may write.** `ExpoDesk::manageable()` is the organiser, a platform admin, or an
+  active `expo_staff` row in role `owner`/`manager`; `mayScan()` accepts any active staff
+  row. A scanner can count a stand at the gate but cannot move its status or publish a
+  notice, and an inactive staff row closes the desk.
+- **Internal fields stay internal.** `staff_note` and `rent_amount` are served only by
+  the uncached, staff-only `desk/{slug}/floor`; the cached public plan omits them, which
+  `ExpoDeskTest` asserts by checking the public payload for the note text itself.
+- **Traffic is a number, not a person.** `POST /expo/{slug}/visit` keys a visitor by a
+  random token the page minted (`^[a-z0-9]{8,40}$`), and the gate scan attaches the
+  staff account plus `entry: qr`, so real footfall reads apart from browsing. The beacon
+  is rate-limited per device (`expo-beacon`, `ATUTU_EXPO_BEACON_PER_MINUTE`, default 240)
+  rather than per member.
+
+Tables come from `2027_05_16_000001_create_expo_module_tables`: `expo_events`,
+`expo_halls`, `expo_exhibitors`, `expo_booths`, `expo_sessions`, `expo_announcements`,
+`expo_visits`, `expo_staff`. `ExpoSeeder` records only facts that were published by the
+fair itself and leaves a field alone when no source exists; nothing is invented to fill a
+screen. Coverage lives in `tests/Feature/Expo/ExpoDeskTest.php` (16 tests) and the
+platform guards in `MiniAppManifestTest` / `MiniAppWiringTest`.
+
 ## Dining, cinema, tours and wellness bookings
 
 Four booking verticals share the wallet and ledger conventions of Stays and

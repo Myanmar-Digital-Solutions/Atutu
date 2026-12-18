@@ -11,6 +11,7 @@ use App\Modules\Calls\Http\Requests\SignalCallRequest;
 use App\Modules\Calls\Http\Resources\CallResource;
 use App\Modules\Calls\Models\Call;
 use App\Modules\Calls\Services\CallExpiry;
+use App\Modules\Calls\Support\CallPath;
 use App\Modules\Chat\Models\Conversation;
 use App\Modules\Shared\Http\Concerns\BroadcastsSafely;
 use App\Modules\Shared\Http\Controllers\Controller;
@@ -22,6 +23,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class CallController extends Controller
@@ -67,6 +69,7 @@ class CallController extends Controller
 
         $validated = $request->validate([
             'media' => ['nullable', 'string', 'in:audio,video'],
+            'network_type' => ['nullable', 'string', Rule::in([...CallPath::IFACES, 'unknown'])],
         ]);
 
         $media = $validated['media'] ?? Call::MEDIA_AUDIO;
@@ -135,6 +138,11 @@ class CallController extends Controller
                     'joined_at' => null,
                 ],
             ]);
+
+            // The caller's own request already tells us one side, and the callee's last live
+            // session the other, so the badge can be honest before the phone even answers.
+            $this->observePath($request, $call, $me->id);
+            $this->observeInference($call, $peerId);
 
             $call = $this->loadCall($call);
 

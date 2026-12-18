@@ -296,6 +296,8 @@ final class SuitePages
             return self::forApp($app) !== [];
         }
 
+        $page = self::resolve($app, $page);
+
         foreach (self::forApp($app) as $row) {
             if ($row['key'] === $page) {
                 return true;

@@ -1683,6 +1683,21 @@ return [
     ],
 
     /*
+     * Trade-expo support. A fair runs for days, not seasons, so the switch exists to
+     * close the floor-plan traffic beacon and the organiser desk once it is over
+     * without taking the whole event catalogue down with it.
+     */
+    'expo' => [
+        'enabled' => (bool) env('ATUTU_EXPO_ENABLED', true),
+        'search_limit' => (int) env('ATUTU_EXPO_SEARCH_LIMIT', 20),
+
+        // A fair's doors hours are wall-clock times, and this application runs on UTC, so
+        // the clock a visitor's day is measured against has to be named. Each event row
+        // carries its own zone; this is the fallback for a row written without one.
+        'timezone' => env('ATUTU_EXPO_TIMEZONE', 'Asia/Yangon'),
+    ],
+
+    /*
      * Second-screen live viewing. Atutu never re-hosts the video: the broadcaster
      * keeps their own feed and this only governs the countdown, the wall and who the
      * door opens for. Turn it off in an environment with no stream wired up.
@@ -1990,6 +2005,7 @@ return [
         'invoices_email' => 5,
         'booking_writes' => (int) env('ATUTU_BOOKING_WRITES_PER_MINUTE', 15),
         'booking_search' => (int) env('ATUTU_BOOKING_SEARCH_PER_MINUTE', 60),
+        'expo_beacon' => (int) env('ATUTU_EXPO_BEACON_PER_MINUTE', 240),
         'catalog_read' => (int) env('ATUTU_CATALOG_READ_PER_MINUTE', 240),
         'ticket_writes' => (int) env('ATUTU_TICKET_WRITES_PER_MINUTE', 10),
         'dining_writes' => (int) env('ATUTU_DINING_WRITES_PER_MINUTE', 12),
