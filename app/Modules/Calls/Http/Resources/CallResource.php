@@ -3,6 +3,7 @@
 namespace App\Modules\Calls\Http\Resources;
 
 use App\Modules\Calls\Models\Call;
+use App\Modules\Calls\Support\CallPath;
 use App\Modules\Users\Http\Resources\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -24,6 +25,10 @@ class CallResource extends JsonResource
             'media' => $this->media ?? Call::MEDIA_AUDIO,
             'outcome' => $this->outcome(),
             'ended_reason' => $this->ended_reason,
+            'media_path' => $this->media_path ?? CallPath::PATH_UNKNOWN,
+            'path_source' => $this->path_source,
+            'over_wifi' => $this->overWifi(),
+            'is_wifi_call' => $this->isWifiCall(),
             'duration_seconds' => $this->durationSeconds(),
             'answered_at' => optional($this->answered_at)->toIso8601String(),
             'ended_at' => optional($this->ended_at)->toIso8601String(),

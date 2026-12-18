@@ -209,6 +209,12 @@ class CallController extends Controller
 
             $call->participants()->attach($participants);
 
+            $this->observePath($request, $call, $me->id);
+
+            foreach ($invitees as $invitee) {
+                $this->observeInference($call, $invitee->id);
+            }
+
             $call = $this->loadCall($call);
 
             $this->broadcastSafely(new CallStarted($call));
@@ -227,6 +233,10 @@ class CallController extends Controller
     public function accept(Request $request, Call $call): JsonResponse
     {
         Gate::authorize('respond', $call);
+
+        $request->validate([
+            'network_type' => ['nullable', 'string', Rule::in([...CallPath::IFACES, 'unknown'])],
+        ]);
 
         $me = $request->user();
 
@@ -288,6 +298,10 @@ class CallController extends Controller
                     'left_at' => null,
                 ]);
             }
+
+            // Answering is the callee's first request on this call, which replaces the address we
+            // inferred for them at ring time with one we actually saw.
+            $this->observePath($request, $call, $me->id);
 
             $call = $this->loadCall($call);
 
@@ -389,6 +403,11 @@ class CallController extends Controller
                 $payload,
             ));
         }
+
+        // Signalling is the only place the platform sees the SDP and the ICE candidates, so the
+        // media path is read here rather than guessed from the fact that a call connected. Only
+        // a signal that actually had somewhere to go is worth a write.
+        $this->observePath($request, $call, $me->id, $payload);
 
         return response()->noContent();
     }
@@ -548,6 +567,46 @@ class CallController extends Controller
     private function expireStaleCalls(): void
     {
         app(CallExpiry::class)->expireStale();
+    }
+
+    /**
+     * Fold what one request revealed about a participant into the call's media path label.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function observePath(Request $request, Call $call, int $userId, array $payload = []): void
+    {
+        $candidate = $payload['candidate'] ?? null;
+
+        $facts = array_filter([
+            'ip' => $request->ip(),
+            'iface' => is_string($payload['network_type'] ?? null) ? $payload['network_type'] : $this->reportedIface($request),
+            'pair' => is_string($payload['pair_type'] ?? null) ? $payload['pair_type'] : null,
+            'sdp' => is_string($payload['sdp'] ?? null) ? $payload['sdp'] : null,
+            'candidate' => is_array($candidate) || is_string($candidate) ? $candidate : null,
+        ], fn ($value) => $value !== null);
+
+        app(CallPath::class)->observe($call, $userId, $facts);
+    }
+
+    /**
+     * Where we last saw this user, which is the only answer available before they touch the call.
+     */
+    private function observeInference(Call $call, int $userId): void
+    {
+        $path = app(CallPath::class);
+        $ip = $path->inferredEgress($userId);
+
+        if ($ip !== null) {
+            $path->observe($call, $userId, ['ip' => $ip, 'ip_source' => 'device']);
+        }
+    }
+
+    private function reportedIface(Request $request): ?string
+    {
+        $value = $request->input('network_type');
+
+        return in_array($value, CallPath::IFACES, true) ? $value : null;
     }
 
     private function ringingTimeout(): int
