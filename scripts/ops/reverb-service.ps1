@@ -71,9 +71,13 @@ if ($Install) {
         $PhpPath = (Get-Command php.exe -ErrorAction SilentlyContinue).Source
         if (-not $PhpPath) { $PhpPath = 'C:\xampp\php\php.exe' }
     }
-    $action = New-ScheduledTaskAction -Execute $PhpPath `
-        -Argument "artisan reverb:start --host=$host_ --port=$port" `
-        -WorkingDirectory $ProjectRoot
+    # wscript + VBS, never php.exe: a console action dies with 0xC000013A when
+    # whatever launched the task closes its console. The wrapper also refuses to
+    # stack a second server onto an already-listening port.
+    $wrapper = Join-Path $PSScriptRoot 'reverb-run.vbs'
+    if (-not (Test-Path $wrapper)) { throw "missing $wrapper" }
+    $action = New-ScheduledTaskAction -Execute 'C:\Windows\System32\wscript.exe' `
+        -Argument "`"$wrapper`" $host_ $port" -WorkingDirectory $ProjectRoot
     # Only restart when the task is actually not running: RepeatInterval would
     # otherwise stack a second server onto the same port.
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries `
@@ -81,12 +85,16 @@ if ($Install) {
         -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) `
         -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
     $trigger = New-ScheduledTaskTrigger -AtLogOn
+    # Register under the live account name. A bare $env:USERNAME can be frozen
+    # into a SID that later stops resolving, and the task then fails with
+    # 0x80070534 (ERROR_NO_SUCH_USER) while looking merely "not running".
+    $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
     Register-ScheduledTask -TaskName $TaskName -Action $action -Settings $settings `
         -Trigger $trigger -Description 'Atutu WebRTC signalling server (Laravel Reverb)' `
-        -User $env:USERNAME -RunLevel Limited -Force | Out-Null
+        -User $identity -RunLevel Limited -Force | Out-Null
     Start-ScheduledTask -TaskName $TaskName
-    Write-Output "Registered and started '$TaskName' on ${host_}:$port as $env:USERNAME."
-    Write-Output "Apache must proxy /app/ to this port; see scripts/ops/local-dev-tls.sh and docs/calls-https-fix.md."
+    Write-Output "Registered and started '$TaskName' on ${host_}:$port as $identity."
+    Write-Output 'Clients dial REVERB_PUBLIC_URL directly: Reverb serves its own TLS from REVERB_TLS_CERT / REVERB_TLS_KEY, so no Apache /app proxy is involved.'
     return
 }
 

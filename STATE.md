@@ -3602,6 +3602,74 @@ on a 148 px on-screen QR are proven structurally and by their data contract only
   and both documents are still uncommitted, and `docs/calls-media-path.md` and
   `tests/Feature/CallPathTest.php` are still untracked. Committed ≠ complete here.
 
+## Icon-only controls still say what they do (2026-12-18)
+
+- **What was asked**: every `+`-style control to show an icon and no words, across
+  the web shell, the Flutter app and the admin console, for four classes —
+  add/create buttons, toolbar and desk-header actions, bottom nav / sidebar items,
+  suggestion and search rows.
+- **The web-shell convention** is `.is-icon-only` in `public/web/styles.css`. The
+  caption leaves the layout but not the element: the button keeps `title` and
+  `aria-label`, and every glyph sized in `em` is restated in pixels, because
+  `.svg-icon svg { width: 1em }` would otherwise shrink to nothing under a zero
+  font size. The per-variant rules repeat `font-size: 0` on purpose — `.btn`,
+  `.chip-btn`, `.link-btn`, `.desk-nav-item` and `.recent-app` each name a font
+  size further down the file, and a one-class-versus-one-class tie is broken by
+  source order, not by intent.
+- **What converted**: 41 add/create controls (`New deposit`, `Add a line`,
+  `Post a job`, `Create crew`, `Save place`, `New`, …), the three `Filters`
+  desk buttons, the recent-apps rail chip and the search-history `Clear`
+  control. The 41 were rewritten by a bracket-balanced walk over the hyperscript
+  calls rather than a regex, so the attribute block, the trailing comma and the
+  nested `miniGo({...})` objects all survive intact.
+- **What refused to convert, and why**: the same walk reported 729 other
+  icon+text pairs and left every one of them alone — `Confirm booking`,
+  `Copy link`, `Submit rating` are buttons whose words are their meaning. It also
+  skipped the fee-bearing labels (`Post request — ${hireMoney(fee)}`,
+  `Top up wallet`), because an icon cannot state a price.
+- **Flutter**: 26 `FloatingActionButton.extended` became plain icon FABs carrying
+  `tooltip: <the old label>`, and all 10 `NavigationBar`s gained
+  `labelBehavior: NavigationDestinationLabelBehavior.alwaysHide`. The hiding is
+  checked against the SDK rather than assumed:
+  `_NavigationBarDestinationSemantics` builds its `message` from
+  `widget.tooltip ?? widget.label` independently of `labelBehavior`, so a
+  screen reader still names a destination whose caption is gone.
+- **Admin console deliberately untouched.** Its 221 `New`/`Create`/`Add` buttons
+  carry no icon at all (`grep` over `resources/views/admin` finds no icon+text
+  button), so "icon instead of icon and text" there would mean inventing glyphs
+  and deleting the only label an operations console has. The one real icon+text
+  pair is the sidebar `.nav-link`; turning that into a rail also drags the brand
+  block, the ⌘K search affordance and the footer identity with it, which is a
+  layout change rather than a caption change. Offered, not applied.
+- **Suggestion and search rows** kept their terms. A recent-search chip rendered
+  as a clock with no word is not a suggestion, so only the controls *around*
+  those rows went icon-only.
+- **Evidence.** `node --check` clean on `app.js` and `sw.js`. In the in-app
+  browser, logged in as the demo admin with a minted token, the wallet's deposit
+  desk renders `New deposit` as a 42×42 button with computed `font-size: 0`, an
+  18×18 glyph and both `title` and `aria-label` present, and the served script is
+  `app.js?v=20261218-icononly`. Synthetic measurement of each variant:
+  `.btn` 46×46, `.chip-btn` 44×36, `.link-btn` 32×32, `.desk-btn` 38×38,
+  `.desk-debt-new` 38×32, `.recent-app` 46×34 — against 87×60 for the same button
+  with its words. `flutter analyze` reports zero findings in any file this pass
+  touched; `flutter test test/kernel` → **95 passed**.
+- **Cache**: `SHELL_CACHE` → `atutu-shell-v204` and the asset query is
+  `?v=20261218-icononly` in both `index.html` and `sw.js`, so a device picks this
+  up on the next load instead of serving the labelled shell from cache.
+- **Not verified.** No screenshot of a converted desk (a background tab cannot be
+  captured), so the check is measured geometry plus a live DOM read. One
+  `FloatingActionButton.extended` in `restaurant_manage_page.dart` was skipped
+  because its label is a multi-line `l10n.t(` call. Nothing was rendered on a
+  phone, so the hidden nav labels are unproven on a device — same caveat as the
+  LAN build.
+- **A mistake worth recording.** To undo one bad `sed` I ran
+  `git checkout public/web/app.js`, which discarded 82 lines of uncommitted work
+  in that file — the call-path badge and another session's edits. Recovery came
+  from a scratch copy taken minutes earlier. A scripted edit is undone from its
+  own backup, never from the index. Separately, `public/web/app.js.candidate`, a
+  scratch output of mine, reached HEAD through another session's snapshot commit;
+  it is deleted in the working tree.
+
 ## Notes / Constraints
 
 - XAMPP serves several Laravel apps (Atutu, gOS, …) from the same Apache workers.

@@ -97,7 +97,10 @@ img { display: block; max-width: 100%; }
  * keyboard user and a hover all say what the button does.
  *
  * `font-size: 0` is what removes the text, and glyphs sized in `em` would vanish
- * with it — every icon inside such a control is therefore restated in pixels.
+ * with it — every icon inside such a control is therefore restated in pixels. The
+ * per-variant rules below repeat `font-size` because the button classes name it
+ * themselves further down this file, and one selector each side of that tie
+ * breaks on order, not on intent.
  */
 .is-icon-only {
     gap: 0;
@@ -107,16 +110,16 @@ img { display: block; max-width: 100%; }
 }
 .is-icon-only .svg-icon svg { width: 18px; height: 18px; }
 .is-icon-only .icon-inline { width: 18px; height: 18px; }
-.is-icon-only .miniapps-entry-icon { width: 24px; height: 24px; }
-.is-icon-only.btn { min-width: 46px; padding: 0 14px; }
-.is-icon-only.btn-inline { min-width: 42px; padding: 0 12px; }
-.is-icon-only.chip-btn { min-height: 36px; padding: 0 12px; }
-.is-icon-only.desk-btn { width: 38px; padding: 0; }
-.is-icon-only.desk-debt-new { padding: 7px 10px; }
-.is-icon-only.link-btn { padding: 7px; border-radius: 8px; }
+.is-icon-only.btn { font-size: 0; min-width: 46px; padding: 0 14px; }
+.is-icon-only.btn-inline { font-size: 0; min-width: 42px; padding: 0 12px; }
+.is-icon-only.chip-btn { font-size: 0; min-height: 36px; padding: 0 12px; }
+.is-icon-only.desk-btn { font-size: 0; width: 38px; padding: 0; }
+.is-icon-only.desk-debt-new { font-size: 0; padding: 7px 10px; }
+.is-icon-only.link-btn { font-size: 0; padding: 7px; border-radius: 8px; }
 .is-icon-only.link-btn:hover { background: var(--hover); text-decoration: none; }
-.is-icon-only.desk-nav-item { width: 46px; padding: 0; justify-content: center; }
-.is-icon-only.recent-app { width: 46px; padding: 4px; justify-content: center; }
+.is-icon-only.desk-nav-item { font-size: 0; width: 46px; padding: 0; }
+.is-icon-only.recent-app { font-size: 0; width: 46px; max-width: none; padding: 4px; }
+
 
 .btn {
     display: inline-flex;

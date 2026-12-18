@@ -3853,7 +3853,13 @@
         els.searchSuggest.replaceChildren(
             h('div', { class: 'search-suggest-head' },
                 h('span', {}, 'Recent searches'),
-                h('button', { class: 'link-btn', type: 'button', onclick: clearSearchHistory }, 'Clear'),
+                h('button', {
+                    class: 'link-btn is-icon-only',
+                    type: 'button',
+                    title: 'Clear recent searches',
+                    'aria-label': 'Clear recent searches',
+                    onclick: clearSearchHistory,
+                }, svgIcon('trash')),
             ),
             ...searchHistory().map((term) => h('button', {
                 type: 'button',
@@ -7713,7 +7719,7 @@
         const rows = recentRows();
         els.recentRail.hidden = !rows.length;
         els.recentRailList.replaceChildren(...rows.map((app) => h('button', {
-            class: 'recent-app',
+            class: 'recent-app is-icon-only',
             type: 'button',
             title: `${app.name} — ${app.description || 'Open mini app'}`,
             'aria-label': app.name,

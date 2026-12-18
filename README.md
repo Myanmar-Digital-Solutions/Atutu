@@ -3150,3 +3150,269 @@ never mix.
   verify `X-Atutu-Signature` and deduplicate by the payload `id`.
 - Back up the database and monitor `storage/logs/laravel.log` for broadcast
   warnings and failed SMS deliveries.
+
+---
+
+## Module index
+
+Every number in this table was derived from the tree and the live route list on
+2026-12-18 (HEAD `fd903f4`), not copied from prose. `Models`, `Ctl` and `Console` count
+files under `app/Modules/<Module>/{Models,Http/Controllers,Console/Commands}`, `Routes`
+counts `php artisan route:list` entries whose controller lives in that module (with the
+`/api/v1` subset), `Tests` counts references to the `App\Modules\<Module>` namespace
+inside `tests/`, `Mini-app` means a `Support/Manifests/*.php` exists, and `config` means a
+top-level `config/atutu.php` key exists.
+
+Repo totals: **73 modules · 469 models · 319 module controllers · 76 console commands ·
+4,397 routes (1,713 `/api/v1`, 870 `admin/*`, 3,485 module-owned) · 283 migrations ·
+389 tables in `atutu` · 46 seeders · 323 test files · 433 Blade views · 45 mini-apps**.
+
+| Module | Models | Ctl | Console | Routes | Tests | Mini-app | config |
+|---|---:|---:|---:|---:|---:|---|---|
+| Accounting | 25 | 22 | 4 | 231 (115 api) | 36 | - | - |
+| Ads | 3 | 2 | 1 | 22 (11 api) | 5 | yes | yes |
+| Analytics | 0 | 0 | 0 | 0 (0 api) | 1 | - | yes |
+| Applications | 4 | 0 | 0 | 0 (0 api) | 9 | - | yes |
+| Assistant | 2 | 2 | 0 | 7 (2 api) | 13 | - | - |
+| Auth | 2 | 2 | 0 | 22 (7 api) | 25 | - | yes |
+| Authorization | 6 | 0 | 0 | 0 (0 api) | 15 | - | - |
+| Awards | 13 | 4 | 0 | 58 (29 api) | 63 | yes | yes |
+| Bills | 4 | 1 | 0 | 18 (9 api) | 7 | yes | yes |
+| Bookings | 9 | 6 | 1 | 64 (32 api) | 34 | yes | yes |
+| BusinessAccounts | 5 | 4 | 4 | 56 (28 api) | 17 | yes | - |
+| Calls | 1 | 1 | 1 | 16 (8 api) | 16 | yes | yes |
+| Chat | 5 | 6 | 1 | 74 (37 api) | 67 | yes | - |
+| Cinema | 8 | 5 | 1 | 58 (29 api) | 21 | yes | yes |
+| Contacts | 1 | 1 | 0 | 8 (4 api) | 6 | - | - |
+| Crm | 12 | 12 | 0 | 130 (65 api) | 22 | - | - |
+| Delivery | 7 | 5 | 0 | 65 (32 api) | 14 | yes | yes |
+| Desk | 4 | 7 | 1 | 52 (26 api) | 7 | - | - |
+| Devices | 3 | 1 | 1 | 16 (8 api) | 13 | - | yes |
+| Dictionary | 3 | 1 | 1 | 18 (9 api) | 12 | yes | yes |
+| Dining | 3 | 2 | 0 | 24 (12 api) | 6 | yes | yes |
+| Donations | 4 | 4 | 1 | 48 (24 api) | 22 | yes | yes |
+| Economy | 1 | 3 | 0 | 14 (7 api) | 10 | yes | yes |
+| Expo | 8 | 3 | 0 | 21 (10 api) | 7 | yes | yes |
+| FlightRadar | 0 | 1 | 0 | 4 (2 api) | 1 | yes | - |
+| Games | 3 | 1 | 0 | 12 (6 api) | 9 | yes | yes |
+| GoldPos | 8 | 9 | 0 | 66 (33 api) | 10 | - | - |
+| GrabIT | 3 | 7 | 2 | 36 (18 api) | 11 | yes | yes |
+| Harvest | 2 | 0 | 2 | 0 (0 api) | 7 | - | - |
+| HelpCenter | 2 | 5 | 0 | 40 (20 api) | 3 | - | - |
+| HireMe | 10 | 9 | 6 | 124 (62 api) | 56 | yes | - |
+| Integrations | 7 | 1 | 5 | 10 (5 api) | 56 | - | - |
+| Invoices | 0 | 1 | 0 | 10 (5 api) | 5 | - | yes |
+| Jobs | 23 | 10 | 1 | 188 (94 api) | 54 | yes | yes |
+| Learning | 8 | 5 | 0 | 58 (29 api) | 18 | yes | yes |
+| Legal | 3 | 1 | 0 | 14 (7 api) | 3 | yes | yes |
+| Live | 2 | 1 | 1 | 6 (3 api) | 6 | yes | yes |
+| LostFound | 2 | 2 | 1 | 44 (22 api) | 5 | yes | - |
+| MarketPrices | 4 | 4 | 0 | 22 (11 api) | 24 | yes | - |
+| Marketplace | 4 | 2 | 1 | 34 (17 api) | 13 | yes | yes |
+| Markets | 0 | 1 | 0 | 4 (2 api) | 0 | - | - |
+| Memberships | 4 | 1 | 3 | 10 (5 api) | 55 | yes | yes |
+| Mindfulness | 8 | 8 | 0 | 58 (29 api) | 12 | yes | yes |
+| Mingalarpar | 20 | 11 | 2 | 148 (74 api) | 49 | yes | - |
+| MiniApps | 12 | 10 | 6 | 74 (37 api) | 86 | yes | - |
+| Moments | 4 | 2 | 1 | 38 (19 api) | 11 | yes | yes |
+| Notifications | 4 | 2 | 0 | 26 (7 api) | 44 | yes | yes |
+| Organization | 6 | 0 | 0 | 0 (0 api) | 7 | - | - |
+| Payments | 3 | 5 | 1 | 30 (15 api) | 25 | - | yes |
+| People | 3 | 1 | 0 | 36 (18 api) | 5 | - | - |
+| PointBid | 15 | 10 | 1 | 120 (60 api) | 17 | yes | yes |
+| PublicServices | 2 | 1 | 0 | 8 (4 api) | 2 | yes | - |
+| Reports | 1 | 1 | 0 | 6 (3 api) | 2 | yes | yes |
+| Rewards | 0 | 1 | 0 | 6 (3 api) | 0 | yes | - |
+| Savings | 3 | 1 | 1 | 12 (6 api) | 9 | - | - |
+| Security | 1 | 0 | 3 | 0 (0 api) | 10 | - | yes |
+| Settings | 1 | 1 | 1 | 4 (2 api) | 20 | - | - |
+| Shared | 3 | 1 | 2 | 0 (0 api) | 18 | - | - |
+| Shop | 38 | 34 | 2 | 328 (164 api) | 131 | yes | yes |
+| Shorts | 7 | 3 | 1 | 38 (19 api) | 10 | yes | yes |
+| Simulation | 5 | 0 | 0 | 0 (0 api) | 35 | - | yes |
+| Subscriptions | 7 | 1 | 0 | 10 (5 api) | 19 | - | - |
+| Suite | 12 | 13 | 0 | 132 (54 api) | 112 | yes | yes |
+| Taxi | 16 | 10 | 1 | 185 (92 api) | 49 | yes | yes |
+| Territory | 5 | 1 | 2 | 12 (0 api) | 12 | - | - |
+| Tours | 3 | 2 | 0 | 22 (11 api) | 8 | yes | yes |
+| Trade | 45 | 28 | 6 | 330 (165 api) | 96 | yes | - |
+| TripAlerts | 1 | 1 | 1 | 8 (4 api) | 6 | yes | - |
+| Users | 3 | 8 | 0 | 38 (19 api) | 287 | - | - |
+| Wallet | 10 | 5 | 4 | 86 (43 api) | 190 | yes | yes |
+| Weather | 1 | 1 | 1 | 2 (1 api) | 8 | yes | - |
+| Wellness | 3 | 2 | 0 | 24 (12 api) | 6 | yes | yes |
+| Workflow | 9 | 0 | 1 | 0 (0 api) | 9 | - | - |
+
+How to read the zeros — none of them is an orphan:
+
+- **0 routes** (`Analytics`, `Applications`, `Authorization`, `Harvest`, `Markets` partly,
+  `Organization`, `Security`, `Shared`, `Simulation`, `Workflow`) means the module has no
+  controllers of its own. It reaches requests through global middleware, console commands,
+  Blade views, or by being imported by other modules. `Harvest` is CLI + admin-driven;
+  `Simulation` is `sim:day` / `sim:seed`; `Security` and `Shared` are middleware and traits.
+- **0 tests** (`Markets`, `Rewards`) is the one genuinely thin spot: those namespaces are
+  never referenced from `tests/`, so their behaviour is unguarded by the suite.
+- **No manifest** does not mean no admin screen: `Accounting`, `Crm`, `Desk`, `GoldPos`,
+  `HelpCenter` and `Invoices` are admin/Suite surfaces rather than member mini apps.
+- A handful of `app/Modules/*/Http/Controllers/` bases are `abstract` parents with concrete
+  routed subclasses behind them, so the controller count is files, not endpoints.
+
+## Mini apps
+
+45 of the 73 modules ship a `Support/Manifests/*Manifest.php`; the registry holds 51
+`mini_apps` rows. A manifest is what makes a module launchable from the member home: it
+declares the tile (name, icon, accent), the screens, and the tier — `web` for a page the
+shell renders, `bundle` for a downloadable offline package signed by `BundleSigner`.
+
+| Piece | Where | What it guarantees |
+|---|---|---|
+| Contract | `app/Modules/MiniApps/Contracts/MiniAppModule.php` | what a module must expose to be launchable |
+| Status | `Contracts/MiniAppStatusProvider.php`, `Support/BuildsTileStatus.php` | the badge a tile carries (live, closed, coming soon) |
+| Icons | `Support/MiniAppIconSet.php` | the closed set of legal icon names |
+| Colour | `Support/MiniAppPalette.php` | accent keys are a global namespace — a tile cannot take a colour another module owns |
+| Recents | server-side, `feat(mini-apps)` | the member's recent apps survive an install, kept per account |
+
+Before adding or renaming a tile, `MiniAppManifestTest`, `MiniAppWiringTest`,
+`MiniAppPaletteTest` and `MiniAppAccentTest` are the guards that fail first.
+
+## Flows that are wrong today
+
+Six flows that a reader would assume work, drawn as the code actually behaves. Endpoint
+path parameters are spelled out in words to keep the diagrams renderable.
+
+### 1. A floor manager flipping a booth status is unprotected
+
+`PATCH expo desk booth status` reaches `$booth->update($validated)` with no transaction and
+no row lock — `app/Modules/Expo/Http/Controllers/ExpoDeskController.php:140`. Two staff
+members, or one stale phone, write the same stand and the later request wins silently.
+
+```mermaid
+flowchart LR
+  A["staff member 1: mark A-12 occupied"] --> C["load ExpoBooth by route binding"]
+  B["staff member 2: mark A-12 closed"] --> C
+  C --> D["validate status is in STATUSES"]
+  D --> E["booth->update  (no transaction, no lockForUpdate)"]
+  E --> F["last write wins, no record of the loser"]
+```
+
+The sibling verticals all lock: see `DB::transaction` plus `lockForUpdate()` on the parent
+then the child rows in `app/Modules/Bookings/Services/TicketSalesService.php:158-190`.
+
+```mermaid
+flowchart LR
+  A["PATCH booth"] --> T["DB::transaction"]
+  T --> L1["lock the ExpoEvent row"]
+  L1 --> L2["lockForUpdate the booth, assert is_active"]
+  L2 --> Q{"current status equals the status the client saw?"}
+  Q -->|no| R["409 stale — reload the floor"]
+  Q -->|yes| U["update + staff audit row"]
+```
+
+### 2. No endpoint ever assigns an exhibitor to a booth
+
+`expo_booths.expo_exhibitor_id` is read in twelve places and written in none. Allocation —
+the thing a trade fair exists to do — only happens by SQL or `ExpoSeeder`. `ExpoBooth` has
+no `sold` status either (`Models/ExpoBooth.php:32-37`), although the desk controller still
+describes moving "a booth from available to sold" at `ExpoDeskController.php:22`.
+
+```mermaid
+flowchart LR
+  A["exhibitor applies"] --> B{"any endpoint that sets expo_exhibitor_id?"}
+  B -->|none today| C["status can say occupied while the booth belongs to nobody"]
+  B -->|intended| D["reserve with reserved_until + deposit, then assign on payment"]
+  C --> E["floor plan, pulse and directory all read a null owner"]
+```
+
+### 3. The visitor beacon trusts the very value the rate limiter is keyed on
+
+`expo-beacon` buckets by `ip|visitor_token` (`app/Providers/AppServiceProvider.php:379-380`)
+while the page mints that token itself with `Math.random()`
+(`resources/views/expo/public.blade.php` visitor token helper). A new token means a new
+bucket, so the README's "rate-limited per device" is only true for a cooperative device,
+and `visitorsOn()` counts `distinct visitor_token` — footfall can be inflated at will.
+
+```mermaid
+sequenceDiagram
+  participant V as caller
+  participant B as POST expo visit
+  participant L as expo-beacon limiter
+  participant D as ExpoVisit rows
+  V->>L: request with fresh random visitor_token
+  L->>L: key = ip|token, a new bucket every time
+  V->>D: row inserted, counted as one more distinct visitor
+  Note over V,D: N tokens = N x 240 requests per minute, and N "visitors"
+```
+
+Fix shape: keep the limiter keyed on IP (plus user id when present), derive the visitor
+identity server-side from `hash(ip|user-agent|day)`, and cap distinct tokens per IP per day.
+
+### 4. The hosted floor page is the one expo read that is not cached
+
+The three JSON reads carry `cache.public:300/120/60`, but `GET expo/{slug}` — the page a
+QR actually opens — runs `throttle:catalog-read` only
+(`routes/web.php:113-115`). That limiter is 240/min **per IP**, and a hall full of phones
+shares one carrier NAT exit. The controller's own docstring describes "a hall full of metal
+and 3,000 phones".
+
+```mermaid
+flowchart LR
+  A["3,000 phones behind one NAT IP"] --> B["GET expo/{slug}, throttle catalog-read 240/min per IP"]
+  B --> C["240 pass, the rest get 429"]
+  C --> D["each pass rebuilds the whole payload and renders 837 lines of Blade"]
+  B -.-> E["intended: own expo-floor bucket + cache.public + ETag revalidate"]
+```
+
+### 5. Anything marked `ShouldQueue` runs inside the HTTP request
+
+`.env` sets `QUEUE_CONNECTION=sync` (line 44), so `/api/v1/health` reporting
+`"queue": true` proves only that a sync driver never fails — no worker consumes anything.
+Mail, push fan-out and webhook dispatch therefore sit on the request path.
+
+```mermaid
+flowchart LR
+  A["controller dispatches a queued job"] --> B["sync driver runs it now"]
+  B --> C["SMTP, push and webhook latency added to the response"]
+  C --> D["a slow third party is a slow request, and a failure fails the request"]
+  B -.-> E["intended: database or redis driver + queue:work under the scheduler"]
+```
+
+### 6. Most domain events have no listener
+
+43 event classes exist across 12 modules, and the whole platform registers **9**
+`Event::listen()` bindings covering just **5** events — `MessageSending`, `MessageSent`,
+`CallStarted`, `UserRegistered`, `NotificationCreated` — all in
+`app/Providers/AppServiceProvider.php:191-468`. The other 38 classes are dispatched into the
+void, which is why cross-module reactions (order updated, ticket scanned, booth sold)
+silently do nothing.
+
+```mermaid
+flowchart LR
+  A["module dispatches an event"] --> B{Event::listen registered?}
+  B -->|5 events bound| C["listener runs"]
+  B -->|38 of 43 classes| D["nothing is subscribed — no error, no reaction"]
+```
+
+Either give the broadcast-only events consumers, or delete them so a future reader does not
+assume a reaction exists.
+
+## Backlog reconciliation, 2026-12-18
+
+Verified against the live database and the test suite rather than from `STATE.md`:
+
+- **Now working.** The scheduler runs (`/api/v1/health` returns a
+  `scheduler_last_seen_at` seconds old), `atutu.suite_permissions` has 31 rows and
+  `suite_settings` 1 (both were 0), TD-33 is exercised — `orders` 2, `trade_orders` 2,
+  `wallet_transactions` 354 — and Expo ships `tests/Feature/Expo/ExpoDeskTest.php` with
+  16 passing tests plus its `docs/openapi.yaml` entries, so `ApiDocsTest` is green again.
+- **Void claim (TD-40).** `app_banners`, `app_slots`, `trade_units`, `trade_incoterms`,
+  `trade_currencies` and `market_settings` do not exist on any schema, have **0** creating
+  migrations and **0** code references. They were never "tables with no writer"; the honest
+  gap is that banners, ad slots, an Incoterm catalogue and per-market settings are
+  unimplemented features.
+- **Still open.** The six flows above, plus: no `REASON_EXPO*` or `ACCOUNT_EXPO*` entry in
+  `WalletService` (`grep` count 0), so a paid booth has no ledger reason and a USD rent
+  would be rejected by `assertSameCurrency` — borrow `Trade\Support\TradeMoney::exponent()`
+  and register the reason before wiring payment; `ExpoPublicController` still publishes
+  `contact_name` (`app/Modules/Expo/Support/ExpoCatalog.php:207`) while its own docstring
+  promises no private contact details; and no Expo console command prunes `expo_visits` or
+  closes a finished fair.

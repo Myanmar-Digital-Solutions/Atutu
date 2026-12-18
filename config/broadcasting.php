@@ -41,9 +41,10 @@ return [
                 'scheme' => env('REVERB_SCHEME', 'https'),
                 'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
             ],
-            'client_options' => [
+            'client_options' => array_filter([
                 // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
-            ],
+                'verify' => env('REVERB_TLS_CA'),
+            ]),
         ],
 
         'pusher' => [

@@ -49,6 +49,10 @@ return [
 
     'encrypt' => env('SESSION_ENCRYPT', false),
 
+    // Kept on 'php' (the Laravel 13 skeleton default is 'json') so upgrading
+    // does not invalidate every active user session.
+    'serialization' => 'php',
+
     /*
     |--------------------------------------------------------------------------
     | Session File Location
