@@ -39,6 +39,7 @@ final class MarketPriceNormalizer implements ContentNormalizer
     {
         $name = HarvestReader::text($row, ['name', 'item', 'product', 'commodity', 'goods', 'title'], 120);
         $price = HarvestReader::number($row, ['price', 'amount', 'cost', 'unit_price', 'value'], 1, 100000000);
+        $sell = HarvestReader::number($row, ['sell_price', 'selling_price', 'sell', 'offer_price', 'ask'], 1, 100000000);
         $region = $this->region($row);
 
         if ($name === null || $price === null || $region === null) {
@@ -56,6 +57,9 @@ final class MarketPriceNormalizer implements ContentNormalizer
             return null;
         }
 
+        // A feed that quotes a morning and an afternoon session describes two facts, not
+        // one edited twice, so the clock rides along and into the row's identity.
+        $clock = $this->clock($row, $day);
         $fields = array_filter([
             'item_id' => $item?->id,
             'item_name' => $item?->name ?? Str::limit($name, 120, ''),
@@ -67,7 +71,9 @@ final class MarketPriceNormalizer implements ContentNormalizer
             'create_item' => $item === null,
             'region' => $region,
             'price' => $price,
+            'sell_price' => $sell,
             'recorded_on' => $day,
+            'recorded_at' => $clock,
             'shop_name' => HarvestReader::text($row, ['shop_name', 'shop', 'market', 'vendor', 'seller'], 120),
             'latitude' => HarvestReader::decimal($row, ['latitude', 'lat'], -90, 90),
             'longitude' => HarvestReader::decimal($row, ['longitude', 'lng', 'lon'], -180, 180),
@@ -89,22 +95,57 @@ final class MarketPriceNormalizer implements ContentNormalizer
             $confidence = max(20, $confidence - 25);
         }
 
+        $sides = $sell === null ? (string) $price : $price.' / '.$sell;
+
         return HarvestDraft::make(
-            externalId: HarvestDraft::id('price', $item?->slug ?? $name, $region, $day),
-            title: ($item?->name ?? $name).' · '.$price.' Kyats'.($item?->unit ? '/'.$item->unit : ''),
+            externalId: HarvestDraft::id('price', $item?->slug ?? $name, $region, $day, $clock === null ? '' : $clock),
+            title: ($item?->name ?? $name).' · '.$sides.' Kyats'.($item?->unit ? '/'.$item->unit : ''),
             fields: $fields,
             raw: HarvestDraft::slice($row, [
-                'name', 'item', 'product', 'price', 'amount', 'unit', 'region', 'city',
-                'market', 'shop', 'date', 'recorded_on', 'category',
+                'name', 'item', 'product', 'price', 'amount', 'sell_price', 'sell', 'unit', 'region', 'city',
+                'market', 'shop', 'date', 'recorded_on', 'recorded_at', 'time', 'category',
             ]),
         )->with([
             'summary' => ($item === null ? 'New commodity · ' : '').
-                $price.' Kyats'.($fields['item_unit'] ?? '').' at '.$region.', '.$day,
+                $sides.' Kyats'.($fields['item_unit'] ?? '').' at '.$region.', '.$day.($clock === null ? '' : ' '.$clock),
             'source_url' => HarvestReader::url($row, ['url', 'source_url', 'link']) ?? $source->url,
             'license' => null,
             'attribution' => $fields['shop_name'] ?? null,
             'confidence' => $confidence,
         ]);
+    }
+
+    /**
+     * The reading's own clock, on the market day the draft is filed under.
+     *
+     * Feeds stamp with their server's zone, which is rarely Myanmar's; the board shows
+     * every price on the Yangon clock, so the instant is converted rather than copied. A
+     * clock that lands on a different day is dropped — the day column is what the history
+     * window is cut by, and having the two disagree makes a row that cannot be found.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private function clock(array $row, string $day): ?string
+    {
+        $stated = HarvestReader::any($row, ['recorded_at', 'time', 'updated_at', 'published_at', 'timestamp'], 40);
+
+        if ($stated === null) {
+            return null;
+        }
+
+        try {
+            $moment = HarvestDates::parse($stated);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if ($moment === null) {
+            return null;
+        }
+
+        $local = $moment->timezone((string) config('market_prices.timezone', 'Asia/Yangon'));
+
+        return $local->toDateString() === $day ? $local->format('Y-m-d H:i') : null;
     }
 
     /**

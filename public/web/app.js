@@ -64271,7 +64271,14 @@
         { value: 'updated', label: 'Recently updated' },
     ];
 
-    const PRICE_DAY_OPTIONS = [7, 30, 90];
+    // Only a fallback: the board reads its chips from `policy.ranges`, and these are the
+    // same four windows `config/market_prices.php` ships so an offline card still offers them.
+    const PRICE_DAY_OPTIONS = [
+        { days: 7, label: 'Week' },
+        { days: 30, label: 'Month' },
+        { days: 180, label: '6 months' },
+        { days: 365, label: 'Year' },
+    ];
 
     function priceHomeView(params = {}) {
         return {
@@ -64447,6 +64454,64 @@
         );
     }
 
+    /**
+     * The hour and minute the market wrote on the card, not the browser's.
+     *
+     * `updated_at` arrives as `2026-12-19T15:30:00+06:30`. A `new Date()` of that
+     * instant is correct but re-renders as noon for a member in Bangkok, so the label
+     * is taken from the printed wall time and the instant is only ever used for elapsed.
+     */
+    function priceClock(card) {
+        const match = /(?:T| )(\d{2}:\d{2})/.exec(String(card?.updated_at || ''));
+        return match ? match[1] : '';
+    }
+
+    /**
+     * Buy and sell as one reading, or the single figure a one-sided item has.
+     *
+     * Only an item the catalogue marks `two_sided` grows the second line, so gold and
+     * fuel read as a spread while a banana does not pretend to have a sell side.
+     */
+    function priceSideLines(card, currency, compact = false) {
+        const buy = Number(card?.price);
+        if (!Number.isFinite(buy)) {
+            return h('span', { class: compact ? 'price-mini-price muted' : 'muted small' }, 'No price');
+        }
+
+        const sell = Number(card?.sell_price);
+        if (!card?.two_sided || !Number.isFinite(sell)) {
+            return compact
+                ? h('span', { class: 'price-mini-price' }, money(buy, currency))
+                : h('strong', { class: 'price-row-price' }, money(buy, currency));
+        }
+
+        return h('span', { class: `price-sides${compact ? ' is-compact' : ''}` },
+            h('span', { class: 'price-side' }, h('i', {}, 'Buy'), money(buy, currency)),
+            h('span', { class: 'price-side is-sell' }, h('i', {}, 'Sell'), money(sell, currency)),
+        );
+    }
+
+    /**
+     * The detail page's headline figure: one number, or the pair a two-sided item has.
+     *
+     * Gold and fuel are quoted as buy and sell at one instant; produce is quoted as what
+     * it costs. Only the first grows the second face, so a bag of rice never claims a
+     * spread the market never printed.
+     */
+    function priceDetailFaces(item, latest, currency) {
+        if (!latest) return 'No price yet';
+
+        const sell = Number(latest.sell_price);
+        if (!item?.two_sided || !Number.isFinite(sell)) {
+            return money(latest.price, currency);
+        }
+
+        return h('span', { class: 'price-detail-sides' },
+            h('span', { class: 'price-detail-face' }, h('i', {}, 'Buy'), money(latest.price, currency)),
+            h('span', { class: 'price-detail-face is-sell' }, h('i', {}, 'Sell'), money(sell, currency)),
+        );
+    }
+
     function priceItemRow(card, onclick) {
         const category = card.category || {};
         const color = category.color || '#f59e0b';
@@ -64465,14 +64530,14 @@
                 card.price != null
                     ? h('span', { class: 'price-row-meta' },
                         `${shops} shop${shops === 1 ? '' : 's'}`,
-                        card.updated_on ? ` · ${shortDate(card.updated_on)}` : '',
+                        priceClock(card)
+                            ? ` · ${priceClock(card)} Myanmar`
+                            : card.updated_on ? ` · ${shortDate(card.updated_on)}` : '',
                     )
                     : h('span', { class: 'price-row-meta' }, 'Waiting for the first price'),
             ),
             h('span', { class: 'price-row-side' },
-                card.price != null
-                    ? h('strong', { class: 'price-row-price' }, money(card.price, card.currency))
-                    : h('span', { class: 'muted small' }, 'No price'),
+                priceSideLines(card, card.currency),
                 card.price != null ? priceChangeBadge(card.change_percent) : null,
             ),
         );
@@ -64487,11 +64552,10 @@
                 svgIcon(category.icon || 'tag')),
             h('strong', { class: 'price-mini-name' }, card.name),
             h('span', { class: 'price-mini-my' }, card.name_mm || ''),
-            card.price != null
-                ? h('span', { class: 'price-mini-price' }, money(card.price, card.currency))
-                : h('span', { class: 'price-mini-price muted' }, 'No price'),
+            priceSideLines(card, card.currency, true),
             card.price != null ? priceChangeBadge(card.change_percent) : null,
-            card.updated_on ? h('span', { class: 'price-mini-when' }, relativeTime(card.updated_on)) : null,
+            (card.updated_at || card.updated_on)
+                ? h('span', { class: 'price-mini-when' }, relativeTime(card.updated_at || card.updated_on)) : null,
         );
     }
 
@@ -64504,28 +64568,53 @@
             });
         }
 
-        const values = history.map((row) => Number(row.avg) || 0);
-        const max = Math.max(...values);
-        const min = Math.min(...values);
+        const point = (row, key) => {
+            const value = Number(row?.[key]);
+            return Number.isFinite(value) && value > 0 ? value : null;
+        };
+        /*
+         * One scale for both lines, and a day with only one side plots that side alone.
+         * Drawing a missing sell price as zero would read as the market stopping selling,
+         * when it usually means a community report that only carried what it paid.
+         */
+        const sells = history.map((row) => point(row, 'sell'));
+        const buys = history.map((row) => point(row, 'avg'));
+        const seen = buys.concat(sells).filter((value) => value !== null);
+        const max = Math.max(...seen);
+        const min = Math.min(...seen);
         const range = Math.max(1, max - min);
+        const paired = sells.some((value) => value !== null);
         const showEvery = history.length <= 12 ? 1 : Math.ceil(history.length / 8);
+
+        const bar = (value, kind) => (value === null ? null : h('span', {
+            class: `price-chart-bar${kind === 'sell' ? ' is-sell' : ''}`,
+            style: { height: `${24 + Math.round(((value - min) / range) * 76)}%` },
+        }));
 
         return h('div', { class: 'price-chart-wrap' },
             h('div', { class: 'price-chart' },
                 ...history.map((row, index) => {
-                    const height = 24 + Math.round(((Number(row.avg) - min) / range) * 76);
                     const label = index === 0 || index === history.length - 1 || index % showEvery === 0
                         ? (dayLabel(row.date) || '').replace(String(new Date().getFullYear()), '').trim()
                         : '';
+                    const title = sells[index] === null
+                        ? `${dayLabel(row.date)} · avg ${money(row.avg, currency)} · ${row.count} quote${row.count === 1 ? '' : 's'}`
+                        : `${dayLabel(row.date)} · buy ${money(row.avg, currency)} · sell ${money(sells[index], currency)} · ${row.count} quote${row.count === 1 ? '' : 's'}`;
                     return h('div', {
                         class: `price-chart-col${index === history.length - 1 ? ' is-last' : ''}`,
-                        title: `${dayLabel(row.date)} · avg ${money(row.avg, currency)} · ${row.count} quote${row.count === 1 ? '' : 's'}`,
+                        title,
                     },
-                        h('span', { class: 'price-chart-bar', style: { height: `${height}%` } }),
+                        h('span', { class: `price-chart-bars${paired ? ' is-paired' : ''}` },
+                            bar(buys[index], 'buy'), bar(sells[index], 'sell')),
                         label ? h('span', { class: 'price-chart-label' }, label) : null,
                     );
                 }),
             ),
+            paired
+                ? h('p', { class: 'price-chart-key muted small' },
+                    h('span', { class: 'price-key-dot' }), 'Buy',
+                    h('span', { class: 'price-key-dot is-sell' }), 'Sell')
+                : null,
             h('p', { class: 'price-chart-foot muted small' },
                 `${dayLabel(history[0].date)} – ${dayLabel(history[history.length - 1].date)} · daily average`),
         );
@@ -64728,6 +64817,10 @@
             offline: false,
             savedAt: null,
             seq: 0,
+            pane: '',
+            watch: null,
+            rates: null,
+            convert: null,
         });
 
         const metaResult = await cachedApi('/prices/meta', {
@@ -64742,6 +64835,9 @@
         const root = h('div', { class: 'mini-wrap' });
         const offlineSlot = h('div', { class: 'mini-offline-slot' });
         const regionRow = h('div', { class: 'chip-row price-regions' });
+        // Everything the two panes stand in for, so opening one does not leave a board
+        // scrolling underneath it and a member cannot tell the two apart.
+        const boardParts = [];
         const categoryRow = h('div', { class: 'chip-row' });
         const featuredSlot = h('div', { class: 'mini-hscroll price-featured' });
         const featuredSection = h('div', { class: 'price-featured-section' });
@@ -64776,9 +64872,14 @@
                     onclick: () => {
                         if (st.region === region.key) return;
                         st.region = region.key;
+                        // Pinned prices and the converter both read this region, so a
+                        // switch drops them rather than leaving Yangon figures on screen.
+                        st.watch = null;
+                        st.rates = null;
                         drawRegions();
                         loadMeta();
                         fetchItems({ reset: true });
+                        if (st.pane) renderPane();
                     },
                 }, region.name)),
             );
@@ -64811,12 +64912,12 @@
             const rows = st.meta.featured || [];
             featuredSlot.replaceChildren(...rows.map((card) => priceMiniCard(card,
                 () => miniGo(priceDetailView(card, st.region)))));
-            featuredSection.hidden = !rows.length || Boolean(st.query) || Boolean(st.category);
+            featuredSection.hidden = !rows.length || Boolean(st.query) || Boolean(st.category) || Boolean(st.pane);
         };
 
         const drawMovers = () => {
             const rows = st.meta.movers || [];
-            moversSection.hidden = !rows.length || Boolean(st.query) || Boolean(st.category);
+            moversSection.hidden = !rows.length || Boolean(st.query) || Boolean(st.category) || Boolean(st.pane);
             if (!rows.length) return;
             moversSection.replaceChildren(miniSection('Biggest movers today',
                 h('div', { class: 'price-movers' }, ...rows.map((card) => h('button', {
@@ -64829,7 +64930,7 @@
                         h('span', { class: 'muted small' }, `${card.category?.label || ''} · per ${card.unit}`),
                     ),
                     h('span', { class: 'price-mover-side' },
-                        h('strong', {}, money(card.price, card.currency)),
+                        priceSideLines(card, card.currency),
                         priceChangeBadge(card.change_percent),
                     ),
                 ))),
@@ -64936,6 +65037,321 @@
             }
         };
 
+        /* ------------------------------------------------------------------ *
+         * The member's own two panes: what they pinned, and what it converts to
+         * ------------------------------------------------------------------ */
+
+        const paneSlot = h('div', { class: 'price-pane' });
+        const paneBody = h('div', { class: 'price-pane-body' });
+        const convert = st.convert || (st.convert = { slug: '', side: 'buy', dir: 'to_kyat', amount: '100' });
+
+        const unpinWatch = async (card) => {
+            try {
+                await api(`/prices/watch/${encodeURIComponent(card.slug)}`, { method: 'DELETE' });
+                st.watch = (st.watch || []).filter((row) => row.slug !== card.slug);
+                toast(`${card.name} is off your watch list.`);
+                drawWatch();
+            } catch (error) {
+                toast(error.message, 'error');
+            }
+        };
+
+        const setWatchNotify = async (card, on) => {
+            try {
+                await api('/prices/watch/notify', { method: 'PUT', body: { item: card.slug, notify: on } });
+                st.watch = (st.watch || []).map((row) => (row.slug === card.slug ? { ...row, notify: on } : row));
+            } catch (error) {
+                toast(error.message, 'error');
+                drawWatch();
+            }
+        };
+
+        const watchRow = (card) => h('div', { class: 'price-watch-row' },
+            h('button', {
+                class: 'price-watch-main',
+                type: 'button',
+                onclick: () => miniGo(priceDetailView(card, st.region)),
+            },
+                h('span', { class: 'price-watch-name' },
+                    h('strong', {}, card.name),
+                    h('span', { class: 'muted small' },
+                        [card.name_mm, card.unit ? `per ${card.unit}` : null].filter(Boolean).join(' · ')),
+                    h('span', { class: 'muted small' }, priceClock(card)
+                        ? `${priceClock(card)} Myanmar time`
+                        : (card.updated_on ? shortDate(card.updated_on) : '')),
+                ),
+                priceSideLines(card, card.currency, true),
+                card.price != null ? priceChangeBadge(card.change_percent) : null,
+            ),
+            h('label', { class: 'price-watch-notify', title: 'Shout when this item moves' },
+                h('input', {
+                    type: 'checkbox',
+                    checked: card.notify !== false,
+                    onchange: (event) => setWatchNotify(card, event.target.checked),
+                }),
+                h('span', {}, 'Shout'),
+            ),
+            h('button', {
+                class: 'icon-btn',
+                type: 'button',
+                title: `Stop watching ${card.name}`,
+                'aria-label': `Stop watching ${card.name}`,
+                onclick: () => unpinWatch(card),
+            }, svgIcon('close')),
+        );
+
+        /*
+         * Read with `api`, never `cachedApi`: the offline cache keys on the path alone,
+         * so one member's pins would be replayed to the next person who opens the board.
+         */
+        const drawWatch = async () => {
+            if (!state.token) {
+                paneBody.replaceChildren(miniState({
+                    icon: 'pin',
+                    title: 'Sign in to keep a watch list',
+                    body: 'A pin lives on your Atutu account, so the same list reads here and on the phone.',
+                    actionLabel: 'Sign in',
+                    action: () => showAuth('phone'),
+                }));
+                return;
+            }
+
+            if (!st.watch) {
+                paneBody.replaceChildren(listStatus(h('span', { class: 'spinner' })));
+                try {
+                    const result = await api('/prices/watch', { query: { region: st.region || undefined } });
+                    st.watch = result?.data || [];
+                } catch (error) {
+                    paneBody.replaceChildren(miniError(error.message, drawWatch));
+                    return;
+                }
+            }
+
+            const rows = st.watch || [];
+            paneBody.replaceChildren(...[
+                rows.length
+                    ? h('div', { class: 'price-watch-list' }, ...rows.map(watchRow))
+                    : miniState({
+                        icon: 'pin',
+                        title: 'Nothing pinned yet',
+                        body: 'Open an item and tap Watch. Pinned items keep their live buy and sell here, in the order you left them on the phone.',
+                        actionLabel: 'Back to the board',
+                        action: () => setPane(''),
+                    }),
+                rows.length
+                    ? h('p', { class: 'muted small' },
+                        `${rows.length} pinned · prices for ${priceRegionName(st.meta.regions, st.region)}`)
+                    : null,
+            ].filter(Boolean));
+        };
+
+        /**
+         * A per-hundred or per-thousand rate divides the way the market quotes it: a
+         * whole yen is worth less than a kyat, so the unit label is where the divisor is
+         * written rather than a table guessed at in the browser.
+         */
+        const priceUnitDivisor = (card) => {
+            const match = /^(\d[\d,]*)/.exec(String(card?.unit || '').trim());
+            const stated = match ? Number(match[1].replace(/,/g, '')) : 1;
+            return Number.isFinite(stated) && stated >= 1 ? stated : 1;
+        };
+
+        const loadRates = async () => {
+            if (st.rates) return st.rates;
+            try {
+                const result = await cachedApi('/prices/items', {
+                    query: { category: 'currency', sort: 'featured', limit: 50 },
+                    auth: false,
+                });
+                st.rates = (result.data?.data || []).filter((row) => Number(row.price) > 0);
+            } catch (error) {
+                toast(error.message, 'error');
+                st.rates = [];
+            }
+            return st.rates;
+        };
+
+        const rateSide = (card, side) => {
+            const value = Number(side === 'sell' ? card.sell_price : card.price);
+            return Number.isFinite(value) && value > 0 ? value : Number(card.price);
+        };
+
+        const drawConvert = async () => {
+            paneBody.replaceChildren(listStatus(h('span', { class: 'spinner' })));
+            const rates = await loadRates();
+            if (!rates.length) {
+                paneBody.replaceChildren(miniState({
+                    icon: 'sell',
+                    title: 'No exchange rates published today',
+                    body: 'The converter reads the daily board. Try again shortly, or check another region.',
+                }));
+                return;
+            }
+
+            const rate = rates.find((row) => row.slug === convert.slug) || rates[0];
+            convert.slug = rate.slug;
+            // The board leads with the English name and prints the Myanmar one underneath,
+            // so the converter labels itself the same way instead of swapping to Burmese
+            // only in its own headings.
+            const foreign = rate.name || rate.name_mm;
+            const toKyat = convert.dir === 'to_kyat';
+
+            const select = h('select', { class: 'mini-select', 'aria-label': 'Currency' },
+                ...rates.map((row) => h('option', { value: row.slug }, row.name)));
+            select.value = rate.slug;
+            select.addEventListener('change', () => {
+                convert.slug = select.value;
+                drawConvert();
+            });
+
+            const amountInput = h('input', {
+                class: 'mini-input',
+                type: 'number',
+                min: '0',
+                step: 'any',
+                inputmode: 'decimal',
+                value: convert.amount,
+                'aria-label': toKyat ? `Amount in ${foreign}` : 'Amount in kyat',
+            });
+
+            const result = h('strong', { class: 'price-convert-result' });
+            const rateLine = h('span', { class: 'muted small' });
+
+            const paint = () => {
+                const per = rateSide(rate, convert.side) / priceUnitDivisor(rate);
+                const value = Number(amountInput.value);
+                const amount = Number.isFinite(value) && value > 0 ? value : 0;
+                /*
+                 * The printed rate is per single unit, so the unit has to shed the quantity
+                 * the market quoted it with: "10 INR" divided by 10 is a rupee, and writing
+                 * "55.2 per 10 INR" would state a relation the board never published.
+                 */
+                const one = String(rate.unit || '').trim().replace(/^\d[\d,]*\s*/, '') || 'unit';
+                const rateText = `${convert.side === 'sell' ? 'Sell' : 'Buy'} rate · ${money(per, 'MMK')} per ${one}`;
+                if (toKyat) {
+                    result.textContent = `${money(Math.round(amount * per), 'MMK')} for ${amount.toLocaleString()} ${foreign}`;
+                    rateLine.textContent = rateText;
+                } else {
+                    const got = per > 0 ? amount / per : 0;
+                    result.textContent = `${got.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${foreign} for ${money(Math.round(amount), 'MMK')}`;
+                    rateLine.textContent = rateText;
+                }
+            };
+
+            amountInput.addEventListener('input', () => {
+                convert.amount = amountInput.value;
+                paint();
+            });
+
+            const sideRow = h('div', { class: 'chip-row' },
+                ...[['buy', 'Buy rate'], ['sell', rate.sell_price != null ? 'Sell rate' : 'Sell rate (same)']]
+                    .map(([key, label]) => h('button', {
+                        class: `chip-btn${convert.side === key ? ' active' : ''}`,
+                        type: 'button',
+                        onclick: () => {
+                            if (convert.side === key) return;
+                            convert.side = key;
+                            drawConvert();
+                        },
+                    }, label)));
+
+            const dirRow = h('div', { class: 'chip-row' },
+                ...[['to_kyat', `${foreign} → kyat`], ['to_foreign', `kyat → ${foreign}`]]
+                    .map(([key, label]) => h('button', {
+                        class: `chip-btn${convert.dir === key ? ' active' : ''}`,
+                        type: 'button',
+                        onclick: () => {
+                            if (convert.dir === key) return;
+                            convert.dir = key;
+                            drawConvert();
+                        },
+                    }, label)));
+
+            paneBody.replaceChildren(
+                h('div', { class: 'price-convert-grid' },
+                    miniField('Currency', select),
+                    miniField(toKyat ? `Amount in ${foreign}` : 'Amount in kyat', amountInput),
+                ),
+                h('div', { class: 'price-convert-controls' }, sideRow, dirRow),
+                h('p', { class: 'price-convert-line' }, result, rateLine),
+                h('p', { class: 'muted small' },
+                    'Converted from today\u{2019}s published rate. The amount you type is never sent anywhere — this pane only reads the rates the board already shows.'),
+                h('div', { class: 'price-convert-rates' },
+                    ...rates.filter((row) => row.slug !== rate.slug).slice(0, 8).map((row) => h('button', {
+                        class: 'price-convert-rate',
+                        type: 'button',
+                        onclick: () => {
+                            convert.slug = row.slug;
+                            drawConvert();
+                        },
+                    },
+                        h('span', {}, row.name),
+                        h('span', { class: 'muted small' },
+                            rateSide(row, 'buy') === rateSide(row, 'sell') && row.sell_price == null
+                                ? money(row.price, 'MMK')
+                                : `${money(row.price, 'MMK')} · sell ${money(row.sell_price ?? row.price, 'MMK')}`),
+                    ))),
+            );
+            paint();
+        };
+
+        const renderPane = () => {
+            const open = Boolean(st.pane);
+            paneSlot.hidden = !open;
+            boardParts.forEach((node) => { node.hidden = open; });
+            // replaceChildren turns a null child into the text "null", which h() filters but a
+            // spread does not, and the reload tab only exists while the watch list is open.
+            paneHead.replaceChildren(...paneTabs().filter(Boolean));
+            if (!open) return;
+            paneBody.replaceChildren();
+            if (st.pane === 'watch') drawWatch();
+            else drawConvert();
+        };
+
+        const setPane = (pane) => {
+            st.pane = st.pane === pane ? '' : pane;
+            // A pin is a server write made from the item screen, so the list reads it again
+            // on every opening instead of replaying whatever it fetched last time.
+            if (st.pane === 'watch') st.watch = null;
+            renderPane();
+        };
+
+        function paneTabs() {
+            return [
+                ...[
+                    ['watch', 'Watch list', 'pin'],
+                    ['convert', 'Currency converter', 'sell'],
+                ].map(([key, label, icon]) => h('button', {
+                    class: `chip-btn${st.pane === key ? ' active' : ''}`,
+                    type: 'button',
+                    onclick: () => setPane(key),
+                }, svgIcon(icon), label)),
+                st.pane === 'watch'
+                    ? h('button', {
+                        class: 'icon-btn',
+                        type: 'button',
+                        title: 'Reload the pinned prices',
+                        'aria-label': 'Reload the pinned prices',
+                        onclick: () => {
+                            st.watch = null;
+                            drawWatch();
+                        },
+                    }, svgIcon('refresh'))
+                    : null,
+                h('button', {
+                    class: 'icon-btn',
+                    type: 'button',
+                    title: 'Back to the price board',
+                    'aria-label': 'Back to the price board',
+                    onclick: () => setPane(''),
+                }, svgIcon('close')),
+            ];
+        }
+
+        const paneHead = h('div', { class: 'price-pane-head' });
+        paneSlot.append(paneHead, paneBody);
+        paneSlot.hidden = true;
+
         searchInput.addEventListener('input', () => {
             window.clearTimeout(timer);
             timer = window.setTimeout(() => {
@@ -64957,7 +65373,10 @@
             colors: MODULE_COLORS.prices,
             eyebrow: 'Market prices',
             title: 'Know today’s price before you buy',
-            body: 'Fruit, rice, meat, snacks, cigarettes, fuel and gold — checked by the Atutu team and reported by members.',
+            // The market's clock, not the browser's: a member on a Bangkok laptop reads
+            // the same 15:30 stamp as the one in Yangon and is told whose hour it is.
+            body: `Fruit, rice, meat, snacks, cigarettes, fuel and gold — checked by the Atutu team and reported by members.${
+                priceClock({ updated_at: st.meta.myanmar_now }) ? ` Last read ${priceClock({ updated_at: st.meta.myanmar_now })} Myanmar time.` : ''}`,
             actions: [
                 h('button', {
                     class: 'btn btn-light btn-inline',
@@ -64972,12 +65391,23 @@
                     onclick: () => miniGo(priceAlertsView()),
                 }, svgIcon('bell'), 'My alerts'),
                 h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => setPane('watch'),
+                }, svgIcon('pin'), 'Watch list'),
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => setPane('convert'),
+                }, svgIcon('sell'), 'Converter'),
+                h('button', {
                     class: 'btn btn-hero-ghost btn-inline',
                     type: 'button',
                     onclick: () => miniGo(priceNearbyView({ region: st.region })),
                 }, svgIcon('near'), 'Nearby shops'),
             ],
         }));
+        root.append(paneSlot);
 
         const stats = st.meta.stats || {};
         const strip = statStrip([
@@ -64996,11 +65426,13 @@
 
         drawRegions();
         drawCategories();
-        root.append(miniSection('Region', regionRow));
-        root.append(miniSection('Categories', categoryRow));
-        root.append(miniSection('Shop with these apps', priceAppShortcutRow()));
-
-        root.append(h('div', { class: 'price-toolbar' }, sortSelect));
+        const regionSection = miniSection('Region', regionRow);
+        const categorySection = miniSection('Categories', categoryRow);
+        const shortcutSection = miniSection('Shop with these apps', priceAppShortcutRow());
+        const toolbarWrap = h('div', { class: 'price-toolbar' }, sortSelect);
+        boardParts.push(regionSection, categorySection, shortcutSection, toolbarWrap);
+        root.append(regionSection, categorySection, shortcutSection);
+        root.append(toolbarWrap);
 
         drawFeatured();
         root.append(featuredSection);
@@ -65011,9 +65443,12 @@
         drawMovers();
         root.append(moversSection);
 
-        root.append(miniSection('All items', h('div', { class: 'price-list-wrap' }, countLine, listBox)));
+        const boardSection = miniSection('All items', h('div', { class: 'price-list-wrap' }, countLine, listBox));
+        boardParts.push(boardSection);
+        root.append(boardSection);
         drawList();
         fetchItems({ reset: true });
+        if (st.pane) renderPane();
 
         return root;
     }
@@ -66045,7 +66480,51 @@
             threshold: 5,
             alertRegion: '',
             busy: false,
+            watched: null,
         });
+
+        /*
+         * The pin is a member's own arrangement, so it is read with `api` rather than
+         * `cachedApi`: the offline cache keys on the path alone, and one member's watch
+         * list must never be replayed to the next person who opens this item.
+         */
+        const loadWatch = async () => {
+            if (!state.token) {
+                st.watched = null;
+                return;
+            }
+            try {
+                const rows = (await api('/prices/watch'))?.data || [];
+                st.watched = new Set(rows.map((row) => row.slug));
+                draw();
+            } catch {
+                st.watched = st.watched || new Set();
+            }
+        };
+
+        const toggleWatch = async () => {
+            if (!state.token) {
+                toast('Sign in to keep a watch list.', 'error');
+                return;
+            }
+            const rows = st.watched instanceof Set ? st.watched : new Set();
+            const pinned = rows.has(slug);
+            try {
+                if (pinned) {
+                    await api(`/prices/watch/${encodeURIComponent(slug)}`, { method: 'DELETE' });
+                    rows.delete(slug);
+                    toast('Off your watch list.');
+                } else {
+                    await api('/prices/watch', { method: 'POST', body: { item: slug } });
+                    rows.add(slug);
+                    toast('On your watch list — it shouts when the price moves.');
+                }
+                st.watched = rows;
+                draw();
+            } catch (error) {
+                toast(error.message, 'error');
+            }
+        };
 
         const root = h('div', { class: 'mini-wrap price-detail' });
         let requestSeq = 0;
@@ -66163,13 +66642,19 @@
                     latest ? priceChangeBadge(latest.change_percent) : null,
                 ),
                 h('div', { class: 'price-detail-price' },
-                    latest ? money(latest.price, currency) : 'No price yet',
+                    priceDetailFaces(item, latest, currency),
                     latest ? h('span', { class: 'price-detail-prev' },
                         latest.previous_price != null ? `from ${money(latest.previous_price, currency)}` : '') : null,
                 ),
+                latest && item.two_sided && latest.sell_price != null
+                    ? h('span', { class: 'price-detail-spread muted small' },
+                        `Buy low, sell high, ${money(Number(latest.sell_price) - Number(latest.price), currency)} apart per ${item.unit || 'unit'}${
+                            latest.sell_change ? ` · sell side ${latest.sell_change > 0 ? '+' : ''}${Number(latest.sell_change).toLocaleString()} since the last reading` : ''}.`)
+                    : null,
                 latest
                     ? h('span', { class: 'price-detail-meta' },
-                        `${latest.shop_count} shop${latest.shop_count === 1 ? '' : 's'} · updated ${dayLabel(latest.updated_on)} · ${latest.source_label || ''}`)
+                        `${latest.shop_count} shop${latest.shop_count === 1 ? '' : 's'} · updated ${dayLabel(latest.updated_on)}${
+                            priceClock(latest) ? ` at ${priceClock(latest)} Myanmar time` : ''} · ${latest.source_label || ''}`)
                     : h('span', { class: 'price-detail-meta' }, 'Be the first to report this price.'),
                 h('div', { class: 'price-detail-actions' },
                     h('button', {
@@ -66179,6 +66664,15 @@
                         title: 'Report a price',
                         'aria-label': 'Report a price'
                     }, svgIcon('plus')),
+                    h('button', {
+                        class: `btn ${st.watched && st.watched.has(item.slug) ? 'btn-primary' : 'btn-secondary'} btn-inline`,
+                        type: 'button',
+                        onclick: toggleWatch,
+                        title: st.watched && st.watched.has(item.slug)
+                            ? 'Remove from your watch list'
+                            : 'Keep this item on your watch list',
+                    }, svgIcon('pin'),
+                        st.watched && st.watched.has(item.slug) ? 'Watching' : 'Watch'),
                     h('button', {
                         class: 'btn btn-secondary btn-inline',
                         type: 'button',
@@ -66264,15 +66758,22 @@
                 ));
             }
 
+            /*
+             * The widest chip and the `days` ceiling are the same fact on purpose: the
+             * server lists the windows it will answer for, so no browser can offer a
+             * range the API would silently clamp.
+             */
+            const ranges = (policy.ranges && policy.ranges.length) ? policy.ranges : PRICE_DAY_OPTIONS;
             const dayChips = h('div', { class: 'chip-row' },
-                ...PRICE_DAY_OPTIONS.map((days) => h('button', {
-                    class: `chip-btn${st.days === days ? ' active' : ''}`,
+                ...ranges.map((range) => h('button', {
+                    class: `chip-btn${st.days === range.days ? ' active' : ''}`,
                     type: 'button',
                     onclick: () => {
-                        st.days = days;
+                        if (st.days === range.days) return;
+                        st.days = range.days;
                         load();
                     },
-                }, `${days} days`)),
+                }, range.label || `${range.days} days`)),
             );
 
             root.append(h('section', { class: 'price-panel' },
@@ -66348,6 +66849,7 @@
         };
 
         await load();
+        loadWatch();
         return root;
     }
 

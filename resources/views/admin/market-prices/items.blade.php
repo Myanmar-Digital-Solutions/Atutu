@@ -94,6 +94,19 @@
                         <input class="input" name="unit_myanmar" value="{{ old('unit_myanmar', $editing?->unit_myanmar) }}" maxlength="60" placeholder="ပိဿာ, လီတာ, ထုပ်">
                     </div>
                     <div class="field">
+                        <label>Price currency</label>
+                        <input class="input" name="price_currency" value="{{ old('price_currency', $editing?->price_currency) }}" maxlength="3" placeholder="{{ $currency }}" title="Empty means the board currency">
+                        <span class="cell-sub">Only for rows quoted in another money, like the world spot in USD.</span>
+                    </div>
+                    <div class="field">
+                        <label class="cell-sub" style="display:flex;align-items:center;gap:8px;">
+                            <input type="hidden" name="has_sell_price" value="0">
+                            <input type="checkbox" name="has_sell_price" value="1" @checked(old('has_sell_price', $editing?->has_sell_price ?? false))>
+                            Quoted with a sell side
+                        </label>
+                        <span class="cell-sub">Gold, currency and fuel show buy and sell together.</span>
+                    </div>
+                    <div class="field">
                         <label>Position</label>
                         <input class="input" type="number" name="position" value="{{ old('position', $editing?->position ?? 0) }}" min="0" max="9999">
                     </div>
@@ -202,7 +215,10 @@
                             <td>{{ $item->unit }}</td>
                             <td>
                                 @if ($price)
-                                    <div class="cell-main">{{ \App\Modules\Wallet\Support\Money::format($price['price'], $currency) }}</div>
+                                    <div class="cell-main">{{ \App\Modules\Wallet\Support\Money::format($price['price'], $item->priceCurrency() ?? $currency) }}</div>
+                                    @if (($price['sell_price'] ?? null) !== null)
+                                        <div class="cell-sub">sell {{ \App\Modules\Wallet\Support\Money::format($price['sell_price'], $item->priceCurrency() ?? $currency) }}</div>
+                                    @endif
                                     <div class="cell-sub {{ $price['change'] > 0 ? 'is-up' : ($price['change'] < 0 ? 'is-down' : '') }}">
                                         {{ $price['change'] >= 0 ? '+' : '' }}{{ number_format($price['change_percent'], 1) }}% · {{ $price['updated_on'] }}
                                     </div>

@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Modules\Dictionary\Models\DictionaryEntry;
 use App\Modules\Harvest\Models\HarvestItem;
 use App\Modules\Harvest\Models\HarvestSource;
+use App\Modules\Harvest\Normalizers\MarketPriceNormalizer;
 use App\Modules\Harvest\Services\HarvestReviewer;
 use App\Modules\Harvest\Services\HarvestRunner;
+use App\Modules\MarketPrices\Models\MarketPriceCategory;
 use App\Modules\MarketPrices\Models\MarketPriceItem;
 use App\Modules\MarketPrices\Models\MarketPriceQuote;
 use App\Modules\MiniApps\Models\Business;
@@ -309,6 +311,102 @@ class HarvestPipelineTest extends TestCase
         // Refused, not silently skipped: the proposal stays so the operator can
         // make the commodity once and approve the same row again.
         $this->assertSame(HarvestItem::STATUS_PENDING, $item->refresh()->status);
+    }
+
+    public function test_a_feed_with_two_sessions_in_one_day_leaves_both_on_the_chart(): void
+    {
+        $category = MarketPriceCategory::query()->create([
+            'slug' => 'fuel', 'name' => 'Fuel', 'name_myanmar' => 'လောင်စာ', 'is_active' => true,
+        ]);
+        $item = MarketPriceItem::query()->create([
+            'category_id' => $category->id,
+            'slug' => 'diesel',
+            'name' => 'Diesel',
+            'name_myanmar' => 'ဒီဇယ်',
+            'unit' => 'pyit',
+            'has_sell_price' => true,
+            'is_active' => true,
+        ]);
+
+        $morning = $this->queueItem($this->priceProposal($item, '2026-11-20 09:30', 2100, 2200));
+        $afternoon = $this->queueItem($this->priceProposal($item, '2026-11-20 15:30', 2150, 2260));
+
+        $this->reviewer()->approve($morning, $this->admin);
+        $this->reviewer()->approve($afternoon, $this->admin);
+
+        $quotes = MarketPriceQuote::query()->where('item_id', $item->id)->orderBy('recorded_at')->get();
+        $this->assertCount(2, $quotes, 'a morning and an afternoon session are two facts');
+        $this->assertSame(2200, (int) $quotes[0]->sell_price);
+        $this->assertSame(2260, (int) $quotes[1]->sell_price);
+
+        // Re-reading the same session retires its own row rather than adding a third,
+        // which is what keeps a twice-polled feed from burying the board.
+        $again = $this->queueItem($this->priceProposal($item, '2026-11-20 15:30', 2180, 2290));
+        $this->reviewer()->approve($again, $this->admin);
+
+        $this->assertSame(2, MarketPriceQuote::query()->where('item_id', $item->id)->count());
+        $this->assertSame(
+            2180,
+            (int) MarketPriceQuote::query()->where('item_id', $item->id)->whereDate('recorded_at', '2026-11-20')->max('price'),
+        );
+    }
+
+    public function test_a_feed_that_offers_two_sessions_arrives_as_two_proposals(): void
+    {
+        $source = HarvestSource::query()->create([
+            'slug' => 'price-feed',
+            'name' => 'Price feed',
+            'target' => 'market_prices',
+            'kind' => HarvestSource::KIND_JSON,
+            'url' => 'https://example.org/prices.json',
+            'hosts' => ['example.org'],
+            'on_change' => HarvestSource::ON_CHANGE_APPROVE,
+            'review_required' => true,
+            'max_items' => 10,
+            'schedule' => HarvestSource::SCHEDULE_DAILY,
+            'enabled' => true,
+        ]);
+        $normalizer = new MarketPriceNormalizer;
+
+        $row = fn (string $clock, int $buy, int $sell) => [
+            'name' => 'Diesel',
+            'region' => 'yangon',
+            'price' => $buy,
+            'sell_price' => $sell,
+            'date' => '2026-11-20',
+            'time' => '2026-11-20 '.$clock,
+        ];
+
+        $morning = $normalizer->normalize($row('09:30', 2100, 2200), $source);
+        $afternoon = $normalizer->normalize($row('15:30', 2150, 2260), $source);
+
+        $this->assertNotNull($morning);
+        $this->assertNotNull($afternoon);
+        $this->assertNotSame($morning->externalId, $afternoon->externalId);
+        $this->assertSame('2026-11-20 15:30', $afternoon->fields['recorded_at']);
+        $this->assertSame(2260, $afternoon->fields['sell_price']);
+        $this->assertStringContainsString('2150 / 2260', $afternoon->title);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function priceProposal(MarketPriceItem $item, string $clock, int $buy, int $sell): array
+    {
+        return [
+            'target' => 'market_prices',
+            'external_id' => 'price/diesel-yangon-'.$clock,
+            'title' => $item->name.' · '.$buy.'/'.$sell.' Kyats/pyit',
+            'payload' => [
+                'item_id' => $item->id,
+                'region' => 'yangon',
+                'price' => $buy,
+                'sell_price' => $sell,
+                'recorded_on' => substr($clock, 0, 10),
+                'recorded_at' => $clock,
+                'shop_name' => 'Fuel Agency No. 12',
+            ],
+        ];
     }
 
     /**

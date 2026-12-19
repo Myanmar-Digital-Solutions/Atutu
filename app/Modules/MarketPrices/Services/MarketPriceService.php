@@ -5,10 +5,13 @@ namespace App\Modules\MarketPrices\Services;
 use App\Modules\MarketPrices\Models\MarketPriceAlert;
 use App\Modules\MarketPrices\Models\MarketPriceCategory;
 use App\Modules\MarketPrices\Models\MarketPriceItem;
+use App\Modules\MarketPrices\Models\MarketPriceNotifyPref;
 use App\Modules\MarketPrices\Models\MarketPriceQuote;
+use App\Modules\MarketPrices\Models\MarketPriceWatch;
 use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Users\Models\User;
 use Carbon\CarbonImmutable;
+use DateTimeZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -152,6 +155,8 @@ class MarketPriceService
                 'updated_at' => MarketPriceQuote::query()->approved()->max('recorded_on'),
             ],
             'policy' => $this->policy(),
+            'weights' => $this->weights(),
+            'myanmar_now' => $this->myanmarTime(CarbonImmutable::now('UTC')),
             'alerts_enabled' => (bool) config('market_prices.alerts_enabled', true),
             'signed_in' => $user !== null,
         ];
@@ -307,7 +312,7 @@ class MarketPriceService
             'days' => $days,
             'history' => $history,
             'stats' => $this->historyStats($history),
-            'currency' => $this->currency(),
+            'currency' => $item->priceCurrency(),
         ];
     }
 
@@ -348,12 +353,13 @@ class MarketPriceService
                     'shop_name' => $quote->shop_name,
                     'business' => $this->businessPayload($quote),
                     'price' => (int) $quote->price,
-                    'currency' => $this->currency(),
+                    'currency' => $item?->priceCurrency() ?? $this->currency(),
                     'region' => $quote->region,
                     'latitude' => (float) $quote->latitude,
                     'longitude' => (float) $quote->longitude,
                     'distance_km' => round($distance, 2),
                     'recorded_on' => $quote->recorded_on?->toDateString(),
+                    'recorded_at' => $this->myanmarTime($quote->readingAt()),
                     'source' => $quote->source,
                     'source_label' => $quote->sourceLabel(),
                 ];
@@ -379,6 +385,12 @@ class MarketPriceService
     }
 
     /**
+     * A member's own reading of a price.
+     *
+     * A report carries one number because that is what someone at a shop counter knows:
+     * what they paid. The buy/sell pair belongs to the dealer-side sources — the admin
+     * desk and the harvested feed — where both rates are published together.
+     *
      * @param  array{price: int, region?: string, shop_name?: string, latitude?: float|null, longitude?: float|null, note?: string|null}  $data
      */
     public function submitReport(User $user, MarketPriceItem $item, array $data): MarketPriceQuote
@@ -402,6 +414,7 @@ class MarketPriceService
             'reviewed_at' => $status === MarketPriceQuote::STATUS_APPROVED ? now() : null,
             'note' => isset($data['note']) ? mb_substr(trim((string) $data['note']), 0, 255) : null,
             'recorded_on' => CarbonImmutable::today()->toDateString(),
+            'recorded_at' => CarbonImmutable::now($this->timezone()),
         ]);
 
         if ($quote->status === MarketPriceQuote::STATUS_APPROVED) {
@@ -414,14 +427,26 @@ class MarketPriceService
     /**
      * Admin-entered or imported quote. Published immediately.
      *
-     * @param  array{item_id: int, region: string, price: int, shop_name?: string|null, latitude?: float|null, longitude?: float|null, note?: string|null, recorded_on?: string|null, source?: string}  $data
+     * A dealer entry is a pair: the rate the shop buys at and the rate it sells at,
+     * taken at one instant. `recorded_at` is that instant, and it is what "change since
+     * the previous update" compares against, so two feeds a morning give two readings
+     * instead of the second overwriting the first.
+     *
+     * @param  array{item_id: int, region: string, price: int, sell_price?: int|null, shop_name?: string|null, latitude?: float|null, longitude?: float|null, note?: string|null, recorded_on?: string|null, recorded_at?: string|null, source?: string}  $data
      */
     public function recordQuote(array $data, ?User $admin = null): MarketPriceQuote
     {
+        $moment = $this->readingMoment($data['recorded_at'] ?? null);
+
+        // History is windowed by day, so a reading that arrives with only a clock still
+        // has to land in the right column or it disappears from its own chart.
+        $day = $data['recorded_on'] ?? $moment?->toDateString() ?? CarbonImmutable::today()->toDateString();
+
         $quote = MarketPriceQuote::query()->create([
             'item_id' => (int) $data['item_id'],
             'region' => $this->resolveRegion($data['region'] ?? null),
             'price' => (int) $data['price'],
+            'sell_price' => $this->sidePrice($data['sell_price'] ?? null),
             'shop_name' => $this->cleanShopName($data['shop_name'] ?? null),
             'latitude' => $data['latitude'] ?? null,
             'longitude' => $data['longitude'] ?? null,
@@ -430,7 +455,8 @@ class MarketPriceService
             'reviewed_by' => $admin?->id,
             'reviewed_at' => now(),
             'note' => isset($data['note']) ? mb_substr(trim((string) $data['note']), 0, 255) : null,
-            'recorded_on' => $data['recorded_on'] ?? CarbonImmutable::today()->toDateString(),
+            'recorded_on' => $day,
+            'recorded_at' => $moment?->timezone($this->appTimezone()),
         ]);
 
         $quote->loadMissing('item');
@@ -538,10 +564,48 @@ class MarketPriceService
             'nearby_radius_km' => (int) config('market_prices.nearby_radius_km', 5),
             'max_nearby_radius_km' => (int) config('market_prices.max_nearby_radius_km', 50),
             'history_days' => (int) config('market_prices.history_days', 30),
-            'max_history_days' => (int) config('market_prices.max_history_days', 180),
+            'max_history_days' => (int) config('market_prices.max_history_days', 365),
             'require_approval' => (bool) config('market_prices.require_approval', true),
             'currency' => $this->currency(),
+            'timezone' => $this->timezone(),
+            'ranges' => $this->ranges(),
         ];
+    }
+
+    /**
+     * The history windows the board offers as chips, with both language labels.
+     *
+     * Shipping them from the server rather than hard-coding four chips in the clients
+     * keeps the widest chip and the `days` ceiling the same fact, so a member can never
+     * tap a range the API would reject.
+     *
+     * @return list<array{days: int, label: string, myanmar: string}>
+     */
+    public function ranges(): array
+    {
+        $ceiling = (int) config('market_prices.max_history_days', 365);
+
+        return collect((array) config('market_prices.ranges', []))
+            ->filter(fn (array $range) => (int) ($range['days'] ?? 0) <= $ceiling)
+            ->map(fn (array $range) => [
+                'days' => (int) $range['days'],
+                'label' => (string) $range['label'],
+                'myanmar' => (string) ($range['myanmar'] ?? $range['label']),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The gold weights, so a converter on any client does the same arithmetic.
+     *
+     * @return array<string, float>
+     */
+    public function weights(): array
+    {
+        return collect((array) config('market_prices.weights', []))
+            ->mapWithKeys(fn ($value, string $key) => [$key => (float) $value])
+            ->all();
     }
 
     /**
@@ -554,13 +618,16 @@ class MarketPriceService
             return [];
         }
 
-        // The aggregate only reads the newest date and the date before it, so rank
-        // dates per item and fetch those two instead of the whole quote history.
+        // The aggregate only reads the newest reading and the one before it, so rank
+        // readings per item and fetch those two instead of the whole quote history.
+        // A reading is the instant the source says it was taken, falling back to the
+        // day for anything recorded before readings carried a clock.
         $quotes = MarketPriceQuote::query()
             ->fromSub(
                 MarketPriceQuote::query()
-                    ->select(['id', 'item_id', 'price', 'recorded_on', 'source'])
-                    ->selectRaw('dense_rank() over (partition by item_id order by recorded_on desc) as recorded_date_rank')
+                    ->select(['id', 'item_id', 'price', 'sell_price', 'recorded_on', 'recorded_at', 'source'])
+                    ->selectRaw('coalesce(recorded_at, recorded_on) as reading_at')
+                    ->selectRaw('dense_rank() over (partition by item_id order by coalesce(recorded_at, recorded_on) desc) as recorded_date_rank')
                     ->approved()
                     ->whereIn('item_id', $itemIds)
                     ->where('region', $region),
@@ -568,7 +635,7 @@ class MarketPriceService
             )
             ->where('recorded_date_rank', '<=', 2)
             ->orderBy('item_id')
-            ->orderByDesc('recorded_on')
+            ->orderByDesc('recorded_date_rank')
             ->orderByDesc('id')
             ->get();
 
@@ -607,64 +674,137 @@ class MarketPriceService
     }
 
     /**
-     * @param  Collection<int, MarketPriceQuote>|iterable<MarketPriceQuote>  $rows  newest first
+     * The newest reading and the one before it, flattened into the numbers a card shows.
+     *
+     * "The previous update" is the previous *reading*, not yesterday: a feed that
+     * re-quotes gold at ten and again at two gives a change against ten, which is the
+     * only comparison a member checking twice in one morning can act on. Rows without
+     * an instant fall back to their day, so the seeded history of one price a day keeps
+     * meaning the same thing it did before readings carried a clock.
+     *
+     * Buy and sell average separately because they are two facts about one market. An
+     * item that only ever reports a single number leaves `sell` null rather than
+     * inventing a spread, and callers draw one price instead of two.
+     *
+     * @param  Collection<int, MarketPriceQuote>|iterable<MarketPriceQuote>  $rows
      * @return array<string, mixed>|null
      */
     private function aggregateFromRows(iterable $rows): ?array
     {
-        $rows = collect($rows)->values();
+        $rows = collect($rows)
+            ->filter(fn (MarketPriceQuote $quote) => $quote->readingAt() !== null)
+            ->sortByDesc(fn (MarketPriceQuote $quote) => $quote->readingAt()->format('Y-m-d H:i:s'))
+            ->values();
 
         if ($rows->isEmpty()) {
             return null;
         }
 
-        $latestDate = $rows[0]->recorded_on?->toDateString();
+        $readings = $rows
+            ->groupBy(fn (MarketPriceQuote $quote) => $quote->readingAt()->format('Y-m-d H:i:s'))
+            ->keys();
 
-        if ($latestDate === null) {
+        $latest = $rows->filter(
+            fn (MarketPriceQuote $quote) => $quote->readingAt()->format('Y-m-d H:i:s') === $readings[0],
+        );
+        $previous = $readings->count() > 1
+            ? $rows->filter(
+                fn (MarketPriceQuote $quote) => $quote->readingAt()->format('Y-m-d H:i:s') === $readings[1],
+            )
+            : collect();
+
+        $side = function (Collection $collection, string $column) {
+            $values = $collection
+                ->map(fn (MarketPriceQuote $quote) => $quote->{$column})
+                ->filter(static fn ($value) => $value !== null)
+                ->values();
+
+            return $values->isEmpty() ? null : (int) round($values->avg());
+        };
+
+        $buy = $side($latest, 'price');
+        $sell = $side($latest, 'sell_price');
+        $previousBuy = $side($previous, 'price');
+        $previousSell = $side($previous, 'sell_price');
+
+        if ($buy === null) {
             return null;
         }
 
-        $latest = $rows->filter(fn (MarketPriceQuote $quote) => $quote->recorded_on?->toDateString() === $latestDate);
-        $previousDate = $rows
-            ->first(fn (MarketPriceQuote $quote) => $quote->recorded_on !== null
-                && $quote->recorded_on->toDateString() < $latestDate)
-            ?->recorded_on?->toDateString();
-        $previous = $previousDate === null
-            ? collect()
-            : $rows->filter(fn (MarketPriceQuote $quote) => $quote->recorded_on?->toDateString() === $previousDate);
+        $movement = function (int|float|null $now, int|float|null $was) {
+            if ($now === null || $was === null || $was == 0) {
+                return [0, 0.0];
+            }
 
-        $average = fn (Collection $collection) => $collection->isEmpty()
-            ? null
-            : (int) round($collection->avg(fn (MarketPriceQuote $quote) => (int) $quote->price));
+            $change = (int) $now - (int) $was;
 
-        $price = $average($latest);
-        $previousPrice = $average($previous);
+            return [$change, round(($change / (int) $was) * 100, 1)];
+        };
 
-        if ($price === null) {
-            return null;
-        }
+        [$change, $changePercent] = $movement($buy, $previousBuy);
+        [$sellChange, $sellChangePercent] = $movement($sell, $previousSell);
 
-        $change = $previousPrice === null ? 0 : $price - $previousPrice;
-        $changePercent = $previousPrice === null || $previousPrice === 0
-            ? 0.0
-            : round(($change / $previousPrice) * 100, 1);
+        // The newest reading carries the stamp and the byline, not whichever row the
+        // ranking happened to return first.
+        $stamp = $latest->first()->readingAt();
 
         return [
-            'price' => $price,
-            'previous_price' => $previousPrice,
+            'price' => (int) $buy,
+            'sell_price' => $sell === null ? null : (int) $sell,
+            'previous_price' => $previousBuy,
+            'previous_sell_price' => $previousSell,
             'change' => $change,
             'change_percent' => $changePercent,
+            'sell_change' => $sellChange,
+            'sell_change_percent' => $sellChangePercent,
             'min' => (int) $latest->min(fn (MarketPriceQuote $quote) => (int) $quote->price),
-            'max' => (int) $latest->max(fn (MarketPriceQuote $quote) => (int) $quote->price),
+            'max' => (int) $latest->max(fn (MarketPriceQuote $quote) => max((int) $quote->price, (int) ($quote->sell_price ?? $quote->price))),
             'shop_count' => $latest->count(),
-            'updated_on' => $latestDate,
-            'source' => $latest[0]->source,
-            'source_label' => $latest[0]->sourceLabel(),
+            'updated_on' => $stamp->toDateString(),
+            'updated_at' => $this->myanmarTime($stamp),
+            'source' => $latest->first()->source,
+            'source_label' => $latest->first()->sourceLabel(),
             'latest_quote_id' => (int) $latest->max('id'),
         ];
     }
 
     /**
+     * A reading as Myanmar time with its offset written out.
+     *
+     * The rates are set in Yangon, so the app shows Yangon's clock to a member in
+     * Bangkok and says so with `+06:30` rather than letting the phone silently
+     * reinterpret the instant as local time.
+     */
+    public function myanmarTime(?\DateTimeInterface $moment): ?string
+    {
+        if ($moment === null) {
+            return null;
+        }
+
+        return CarbonImmutable::instance($moment)
+            ->timezone($this->timezone())
+            ->format('Y-m-d\TH:i:sP');
+    }
+
+    public function timezone(): string
+    {
+        $zone = (string) config('market_prices.timezone', 'Asia/Yangon');
+
+        return in_array($zone, DateTimeZone::listIdentifiers(), true) ? $zone : 'Asia/Yangon';
+    }
+
+    /**
+     * Eloquent writes a datetime cast in whatever zone the instance carries, so a clock
+     * still sitting on the market's zone would be stored as its wall time and land six
+     * and a half hours away from the reading the source reported.
+     */
+    private function appTimezone(): string
+    {
+        return (string) config('app.timezone', 'UTC');
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $latest  the aggregate from `latestMap`
      * @return array<string, mixed>
      */
     private function card(MarketPriceItem $item, ?array $latest): array
@@ -688,15 +828,21 @@ class MarketPriceService
                 'color' => $category->color,
             ],
             'price' => $latest['price'] ?? null,
+            'sell_price' => $latest['sell_price'] ?? null,
             'previous_price' => $latest['previous_price'] ?? null,
+            'previous_sell_price' => $latest['previous_sell_price'] ?? null,
             'change' => $latest['change'] ?? 0,
             'change_percent' => $latest['change_percent'] ?? 0,
+            'sell_change' => $latest['sell_change'] ?? 0,
+            'sell_change_percent' => $latest['sell_change_percent'] ?? 0,
+            'two_sided' => (bool) $item->has_sell_price,
             'min' => $latest['min'] ?? null,
             'max' => $latest['max'] ?? null,
             'shop_count' => $latest['shop_count'] ?? 0,
             'updated_on' => $latest['updated_on'] ?? null,
+            'updated_at' => $latest['updated_at'] ?? null,
             'source_label' => $latest['source_label'] ?? null,
-            'currency' => $this->currency(),
+            'currency' => $item->priceCurrency(),
             'featured_rank' => $item->is_featured ? 0 : 1,
             'category_position' => $category?->position ?? 999,
             'position' => (int) $item->position,
@@ -731,6 +877,8 @@ class MarketPriceService
             'description' => $item->description,
             'is_featured' => (bool) $item->is_featured,
             'image_url' => $item->image_url,
+            'currency' => $item->priceCurrency(),
+            'two_sided' => (bool) $item->has_sell_price,
             'category' => $category === null ? null : [
                 'key' => $category->slug,
                 'label' => $category->name,
@@ -766,15 +914,24 @@ class MarketPriceService
                 'myanmar' => $region['myanmar'],
                 'selected' => $region['key'] === $selected,
                 'price' => $aggregate['price'] ?? null,
+                'sell_price' => $aggregate['sell_price'] ?? null,
                 'change' => $aggregate['change'] ?? 0,
                 'change_percent' => $aggregate['change_percent'] ?? 0,
                 'updated_on' => $aggregate['updated_on'] ?? null,
+                'updated_at' => $aggregate['updated_at'] ?? null,
                 'shop_count' => $aggregate['shop_count'] ?? 0,
             ];
         }, $regions);
     }
 
     /**
+     * One point per day, with the buy and the sell side kept apart.
+     *
+     * A dealer's spread is the story on this chart — gold rising while the buy rate
+     * holds tells a member something a single line cannot — so each point carries both
+     * sides instead of one blended number. `avg` stays as the buy value because the
+     * surfaces that only ever plotted one line read it.
+     *
      * @return list<array<string, mixed>>
      */
     private function historySeries(MarketPriceItem $item, string $region, int $days): array
@@ -797,11 +954,22 @@ class MarketPriceService
                 continue;
             }
 
+            $buy = $rows->pluck('price')->filter()->values();
+
+            if ($buy->isEmpty()) {
+                continue;
+            }
+
+            $sell = $rows->pluck('sell_price')->filter()->values();
+            $average = (int) round($buy->avg());
+
             $series[] = [
                 'date' => (string) $date,
-                'avg' => (int) round($rows->avg(fn (MarketPriceQuote $quote) => (int) $quote->price)),
-                'min' => (int) $rows->min(fn (MarketPriceQuote $quote) => (int) $quote->price),
-                'max' => (int) $rows->max(fn (MarketPriceQuote $quote) => (int) $quote->price),
+                'avg' => $average,
+                'buy' => $average,
+                'sell' => $sell->isEmpty() ? null : (int) round($sell->avg()),
+                'min' => (int) $buy->min(),
+                'max' => (int) max($buy->max(), $sell->isEmpty() ? $buy->max() : $sell->max()),
                 'count' => $rows->count(),
             ];
         }
@@ -868,12 +1036,13 @@ class MarketPriceService
                     'shop_name' => $quote->shop_name,
                     'business' => $this->businessPayload($quote),
                     'price' => (int) $quote->price,
-                    'currency' => $this->currency(),
+                    'currency' => $item->priceCurrency(),
                     'region' => $quote->region,
                     'latitude' => (float) $quote->latitude,
                     'longitude' => (float) $quote->longitude,
                     'distance_km' => round($this->distanceKm($latitude, $longitude, (float) $quote->latitude, (float) $quote->longitude), 2),
                     'recorded_on' => $quote->recorded_on?->toDateString(),
+                    'recorded_at' => $this->myanmarTime($quote->readingAt()),
                     'source' => $quote->source,
                     'source_label' => $quote->sourceLabel(),
                 ];
@@ -915,6 +1084,12 @@ class MarketPriceService
      * four writes per subscriber. The bulk path is the platform's fan-out
      * convention — inbox row, realtime banner under the fan-out limit, webhook —
      * which is why a large alert list no longer sends mail per recipient.
+     *
+     * Two groups read the same movement. An *alert* carries a direction and a
+     * threshold, so it is judged against the buy rate the member set it on. A *watch*
+     * is a pin that merely asks to be told, so any side moving is enough. Both groups
+     * then pass through the member's switches, which is the only place the difference
+     * between "follow this price" and "shout about it" is enforced.
      */
     private function notifyAlerts(MarketPriceItem $item, string $region): void
     {
@@ -924,71 +1099,406 @@ class MarketPriceService
 
         $aggregate = $this->latestMap([(int) $item->id], $region)[$item->id] ?? null;
 
-        if ($aggregate === null || $aggregate['previous_price'] === null || $aggregate['change_percent'] == 0.0) {
+        if ($aggregate === null || $aggregate['previous_price'] === null) {
             return;
         }
 
-        $direction = $aggregate['change'] > 0 ? MarketPriceAlert::DIRECTION_UP : MarketPriceAlert::DIRECTION_DOWN;
-        $magnitude = abs((float) $aggregate['change_percent']);
         $latestQuoteId = (int) $aggregate['latest_quote_id'];
+        $categorySlug = $item->category?->slug;
 
-        // The three guards the loop used to apply per row are expressible as
-        // columns, so only the alerts that can be notified are loaded.
-        $alerts = MarketPriceAlert::query()
-            ->active()
+        if ((float) $aggregate['change_percent'] != 0.0) {
+            $direction = $aggregate['change'] > 0 ? MarketPriceAlert::DIRECTION_UP : MarketPriceAlert::DIRECTION_DOWN;
+            $magnitude = abs((float) $aggregate['change_percent']);
+
+            // The three guards the loop used to apply per row are expressible as
+            // columns, so only the alerts that can be notified are loaded.
+            $alerts = MarketPriceAlert::query()
+                ->active()
+                ->where('item_id', $item->id)
+                ->whereIn('region', [$region, MarketPriceAlert::REGION_ALL])
+                ->where(fn (Builder $query) => $query
+                    ->whereNull('last_notified_quote_id')
+                    ->orWhere('last_notified_quote_id', '!=', $latestQuoteId))
+                ->where(fn (Builder $query) => $query
+                    ->where('direction', MarketPriceAlert::DIRECTION_ANY)
+                    ->orWhere('direction', $direction))
+                ->where('threshold_percent', '<=', $magnitude)
+                ->get();
+
+            if ($alerts->isNotEmpty()) {
+                $recipients = $this->notifiable(
+                    $alerts->pluck('user_id')->map(static fn ($id) => (int) $id)->all(),
+                    $categorySlug,
+                );
+
+                if ($recipients !== []) {
+                    $this->announce($item, $region, $aggregate, $direction, $magnitude, $recipients);
+
+                    // One stamp for the batch: every row here was notified by this
+                    // quote, and the dedupe key inside the inbox already collapsed
+                    // repeat members to one. Members whose switches muted the shout
+                    // are deliberately left unstamp, so switching the category back
+                    // on lets the next movement reach them.
+                    $stamped = $alerts
+                        ->filter(fn (MarketPriceAlert $alert) => in_array((int) $alert->user_id, $recipients, true))
+                        ->pluck('id');
+
+                    if ($stamped->isNotEmpty()) {
+                        MarketPriceAlert::query()
+                            ->whereIn('id', $stamped->all())
+                            ->update([
+                                'last_notified_at' => now(),
+                                'last_notified_quote_id' => $latestQuoteId,
+                            ]);
+                    }
+                }
+            }
+        }
+
+        $this->notifyWatchers($item, $region, $aggregate, $categorySlug, $latestQuoteId);
+    }
+
+    /**
+     * Tell the members who pinned this item and left its shout switched on.
+     *
+     * A pin has no threshold, so the movement is judged as "either side changed" and the
+     * message reports whichever side moved further; a member who pinned diesel wants to
+     * hear about the shop price whether the dealer's buy rate or the retail sell rate
+     * moved. `last_notified_quote_id` on the watch row keeps a repeat reading of the same
+     * quote from shouting twice.
+     */
+    private function notifyWatchers(
+        MarketPriceItem $item,
+        string $region,
+        array $aggregate,
+        ?string $categorySlug,
+        int $latestQuoteId,
+    ): void {
+        $buy = abs((float) $aggregate['change_percent']);
+        $sell = abs((float) $aggregate['sell_change_percent']);
+        $magnitude = max($buy, $sell);
+
+        if ($magnitude == 0.0) {
+            return;
+        }
+
+        $watches = MarketPriceWatch::query()
+            ->notifying()
             ->where('item_id', $item->id)
-            ->whereIn('region', [$region, MarketPriceAlert::REGION_ALL])
             ->where(fn (Builder $query) => $query
                 ->whereNull('last_notified_quote_id')
                 ->orWhere('last_notified_quote_id', '!=', $latestQuoteId))
-            ->where(fn (Builder $query) => $query
-                ->where('direction', MarketPriceAlert::DIRECTION_ANY)
-                ->orWhere('direction', $direction))
-            ->where('threshold_percent', '<=', $magnitude)
             ->get();
 
-        if ($alerts->isEmpty()) {
+        if ($watches->isEmpty()) {
             return;
         }
 
-        $word = $direction === MarketPriceAlert::DIRECTION_UP ? 'up' : 'down';
-        $title = sprintf('%s price %s %.1f%%', $item->name, $word, $magnitude);
-        $body = sprintf(
-            'Now %s %s per %s in %s.',
-            number_format((int) $aggregate['price']),
-            $this->currency(),
-            $item->unit,
-            $this->region($region)['name'],
+        $recipients = $this->notifiable(
+            $watches->pluck('user_id')->map(static fn ($id) => (int) $id)->all(),
+            $categorySlug,
         );
 
+        if ($recipients === []) {
+            return;
+        }
+
+        $sellMoved = $sell > $buy;
+        $moved = $sellMoved ? (int) $aggregate['sell_change'] : (int) $aggregate['change'];
+
+        $this->announce(
+            $item,
+            $region,
+            $aggregate,
+            $moved > 0 ? MarketPriceAlert::DIRECTION_UP : MarketPriceAlert::DIRECTION_DOWN,
+            $magnitude,
+            $recipients,
+        );
+
+        $stamped = $watches
+            ->filter(fn (MarketPriceWatch $watch) => in_array((int) $watch->user_id, $recipients, true))
+            ->pluck('id');
+
+        if ($stamped->isNotEmpty()) {
+            MarketPriceWatch::query()
+                ->whereIn('id', $stamped->all())
+                ->update([
+                    'last_notified_quote_id' => $latestQuoteId,
+                    'updated_at' => now(),
+                ]);
+        }
+    }
+
+    /**
+     * @param  list<int>  $userIds
+     * @param  array<string, mixed>  $aggregate
+     */
+    private function announce(
+        MarketPriceItem $item,
+        string $region,
+        array $aggregate,
+        string $direction,
+        float $magnitude,
+        array $userIds,
+    ): void {
+        $currency = $item->priceCurrency();
+        $buy = number_format((int) $aggregate['price']);
+
+        $price = $aggregate['sell_price'] === null
+            ? $buy.' '.$currency
+            : $buy.' / '.number_format((int) $aggregate['sell_price']).' '.$currency;
+
         $this->notifications->notifyMany(
-            $alerts->pluck('user_id')->map(static fn ($id) => (int) $id)->all(),
+            $userIds,
             'price_alert',
-            $title,
-            $body,
+            sprintf('%s price %s %.1f%%', $item->name, $direction === MarketPriceAlert::DIRECTION_UP ? 'up' : 'down', $magnitude),
+            sprintf(
+                'Now %s per %s in %s.',
+                $price,
+                $item->unit,
+                $this->region($region)['name'],
+            ),
             [
                 'item_id' => $item->id,
                 'slug' => $item->slug,
                 'region' => $region,
                 'price' => $aggregate['price'],
+                'sell_price' => $aggregate['sell_price'],
                 'change_percent' => $aggregate['change_percent'],
+                'sell_change_percent' => $aggregate['sell_change_percent'],
+                'updated_at' => $aggregate['updated_at'],
                 'direction' => $direction,
+                'currency' => $currency,
             ],
         );
+    }
 
-        // One stamp for the batch: every row here was notified by this quote, and
-        // the dedupe key inside the inbox already collapsed repeat members to one.
-        MarketPriceAlert::query()
-            ->whereIn('id', $alerts->pluck('id')->all())
-            ->update([
-                'last_notified_at' => now(),
-                'last_notified_quote_id' => $latestQuoteId,
-            ]);
+    /**
+     * The member's pinned prices, already carrying their latest numbers.
+     *
+     * Order comes from the stored `position`, not from the catalogue's, because the
+     * point of a watch list is that the member decided what to look at first. The cards
+     * reuse the board's own aggregate so a pinned item and the same item in the list
+     * cannot disagree about a price.
+     *
+     * @return array<string, mixed>
+     */
+    public function watchList(User $user, ?string $regionKey = null): array
+    {
+        $region = $this->resolveRegion($regionKey);
+        $rows = MarketPriceWatch::query()
+            ->where('user_id', $user->id)
+            ->with('item.category')
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get();
+
+        $items = $rows->map(fn (MarketPriceWatch $watch) => $watch->item)->filter()->values();
+        $latest = $this->latestMap($items->pluck('id')->map(static fn ($id) => (int) $id)->all(), $region);
+
+        $data = $rows
+            ->filter(fn (MarketPriceWatch $watch) => $watch->item !== null)
+            ->map(function (MarketPriceWatch $watch) use ($latest): array {
+                $card = $this->publicCard($this->card($watch->item, $latest[$watch->item_id] ?? null));
+                $card['notify'] = (bool) $watch->notify;
+                $card['position'] = (int) $watch->position;
+
+                return $card;
+            })
+            ->values()
+            ->all();
+
+        return [
+            'data' => $data,
+            'meta' => [
+                'total' => count($data),
+                'region' => $this->region($region),
+                'currency' => $this->currency(),
+            ],
+        ];
+    }
+
+    /**
+     * Pin an item, or change how it is pinned.
+     *
+     * Re-pinning an item someone already follows updates the notify switch instead of
+     * failing or duplicating the row, so the client can send the same call from a star
+     * that was tapped twice.
+     */
+    public function watch(User $user, MarketPriceItem $item, bool $notify = true): MarketPriceWatch
+    {
+        $watch = MarketPriceWatch::query()->firstOrNew([
+            'user_id' => $user->id,
+            'item_id' => $item->id,
+        ]);
+
+        if (! $watch->exists) {
+            $watch->position = ((int) MarketPriceWatch::query()
+                ->where('user_id', $user->id)
+                ->max('position')) + 1;
+        }
+
+        $watch->notify = $notify;
+        $watch->save();
+
+        return $watch->load('item.category');
+    }
+
+    public function unwatch(User $user, MarketPriceItem $item): int
+    {
+        return MarketPriceWatch::query()
+            ->where('user_id', $user->id)
+            ->where('item_id', $item->id)
+            ->delete();
+    }
+
+    public function setWatchNotify(User $user, MarketPriceItem $item, bool $notify): ?MarketPriceWatch
+    {
+        $watch = MarketPriceWatch::query()
+            ->where('user_id', $user->id)
+            ->where('item_id', $item->id)
+            ->first();
+
+        if ($watch === null) {
+            return null;
+        }
+
+        $watch->forceFill(['notify' => $notify])->save();
+
+        return $watch;
+    }
+
+    /**
+     * Put the pinned list into the order the member sent.
+     *
+     * Items left out of the payload keep their place at the end rather than being
+     * dropped: a reorder call carries the visible order, and an item that raced into the
+     * list from another device should not be silently unpinned.
+     *
+     * @param  list<int|string>  $itemIds
+     */
+    public function reorderWatch(User $user, array $itemIds): int
+    {
+        $pinned = MarketPriceWatch::query()
+            ->where('user_id', $user->id)
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get(['id', 'item_id', 'position'])
+            ->keyBy(fn (MarketPriceWatch $watch) => (int) $watch->item_id);
+
+        $wanted = collect($itemIds)
+            ->map(static fn ($id) => (int) $id)
+            ->filter(fn (int $id) => $pinned->has($id))
+            ->unique();
+
+        $order = $wanted->values();
+        $rest = $pinned->keys()->reject(fn (int $id) => $wanted->contains($id))->values();
+        $sequence = $order->concat($rest);
+        $updated = 0;
+
+        // Positions are handed out from one, so the dragged sequence is numbered the same
+        // way; comparing a one-based column against a zero-based index made rows that did
+        // move look unchanged.
+        foreach ($sequence as $index => $id) {
+            $watch = $pinned[$id];
+            $position = $index + 1;
+
+            if ((int) $watch->position === $position) {
+                continue;
+            }
+
+            MarketPriceWatch::query()->whereKey($watch->id)->update(['position' => $position]);
+            $updated++;
+        }
+
+        return $updated;
+    }
+
+    /**
+     * Which price movements may reach this member at all.
+     *
+     * The response lists every category plus the global switch and reports the stored
+     * choice, defaulting to on, so a client renders switches without knowing the
+     * catalogue and an absent row reads the same as an enabled one.
+     *
+     * @return array<string, mixed>
+     */
+    public function notifyPrefs(User $user): array
+    {
+        $rows = MarketPriceNotifyPref::query()->where('user_id', $user->id)->get();
+        $global = $rows->first(fn (MarketPriceNotifyPref $row) => $row->scope === MarketPriceNotifyPref::SCOPE_GLOBAL);
+
+        return [
+            'global' => $global === null ? true : (bool) $global->enabled,
+            'categories' => $this->categories()
+                ->map(fn (MarketPriceCategory $category) => [
+                    'key' => $category->slug,
+                    'label' => $category->name,
+                    'label_myanmar' => $category->name_myanmar,
+                    'enabled' => $rows
+                        ->first(fn (MarketPriceNotifyPref $row) => $row->scope === MarketPriceNotifyPref::SCOPE_CATEGORY
+                            && $row->key === $category->slug)
+                        ?->enabled ?? true,
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * Record a mute as a switch, not as a deleted row.
+     *
+     * @param  MarketPriceNotifyPref::SCOPE_*  $scope
+     */
+    public function setNotifyPref(User $user, string $scope, string $key, bool $enabled): MarketPriceNotifyPref
+    {
+        if ($scope === MarketPriceNotifyPref::SCOPE_GLOBAL) {
+            $key = MarketPriceNotifyPref::GLOBAL_KEY;
+        }
+
+        return MarketPriceNotifyPref::query()->updateOrCreate(
+            ['user_id' => $user->id, 'scope' => $scope, 'key' => $key],
+            ['enabled' => $enabled],
+        );
+    }
+
+    /**
+     * The members whose switches let a movement in this category through.
+     *
+     * @param  list<int>  $userIds
+     * @return list<int>
+     */
+    private function notifiable(array $userIds, ?string $categorySlug): array
+    {
+        if ($userIds === []) {
+            return [];
+        }
+
+        $rows = MarketPriceNotifyPref::query()
+            ->where('enabled', false)
+            ->whereIn('user_id', $userIds)
+            ->get(['user_id', 'scope', 'key']);
+
+        if ($rows->isEmpty()) {
+            return $userIds;
+        }
+
+        $blocked = [];
+
+        foreach ($rows as $row) {
+            if ($row->scope === MarketPriceNotifyPref::SCOPE_GLOBAL) {
+                $blocked[$row->user_id] = true;
+            } elseif ($row->scope === MarketPriceNotifyPref::SCOPE_CATEGORY && $row->key === $categorySlug) {
+                $blocked[$row->user_id] = true;
+            }
+        }
+
+        return array_values(array_diff($userIds, array_keys($blocked)));
     }
 
     private function clampDays(mixed $days): int
     {
-        $max = (int) config('market_prices.max_history_days', 180);
+        $max = (int) config('market_prices.max_history_days', 365);
 
         return max(7, min($max, (int) ($days ?? config('market_prices.history_days', 30))));
     }
@@ -998,6 +1508,56 @@ class MarketPriceService
         $value = trim((string) $value);
 
         return $value === '' ? null : mb_substr($value, 0, 120);
+    }
+
+    /**
+     * The sell side as a whole-kyat integer, or null when the source has no spread.
+     */
+    private function sidePrice(mixed $value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return (int) round((float) $value);
+    }
+
+    /**
+     * A source's own reading instant, read as Myanmar time unless it says otherwise.
+     *
+     * A feed that stamps `2026-12-19T09:30:00+05:30` means 09:30 there; a feed that says
+     * only `2026-12-19 09:30` is a Yangon desk, and reading that clock as the server's
+     * timezone would move gold by an hour and a half.
+     */
+    private function readingMoment(mixed $value): ?CarbonImmutable
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if ($value instanceof \DateTimeInterface) {
+            return CarbonImmutable::instance($value)->timezone($this->timezone());
+        }
+
+        $raw = trim((string) $value);
+
+        if (preg_match('/[zZ]$|[+-]\d{2}:?\d{2}$/', $raw) === 1) {
+            try {
+                return CarbonImmutable::parse($raw)->timezone($this->timezone());
+            } catch (\Throwable) {
+                return null;
+            }
+        }
+
+        foreach (['Y-m-d\TH:i:s', 'Y-m-d H:i:s', 'Y-m-d\TH:i', 'Y-m-d H:i', 'Y-m-d'] as $format) {
+            try {
+                return CarbonImmutable::createFromFormat($format, $raw, $this->timezone());
+            } catch (\Throwable) {
+                continue;
+            }
+        }
+
+        return null;
     }
 
     private function distanceKm(float $lat1, float $lng1, float $lat2, float $lng2): float

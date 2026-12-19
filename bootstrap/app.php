@@ -123,6 +123,7 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Modules/LostFound/Console/Commands',
         __DIR__.'/../app/Modules/Memberships/Console/Commands',
         __DIR__.'/../app/Modules/Marketplace/Console/Commands',
+        __DIR__.'/../app/Modules/MarketPrices/Console/Commands',
         __DIR__.'/../app/Modules/Mingalarpar/Console/Commands',
         __DIR__.'/../app/Modules/MiniApps/Console/Commands',
         __DIR__.'/../app/Modules/Moments/Console/Commands',

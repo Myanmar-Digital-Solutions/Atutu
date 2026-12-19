@@ -10217,6 +10217,87 @@ button.merchant-card { width: 100%; font: inherit; color: inherit; text-align: l
 .price-chart-label { font-size: 9px; color: var(--muted); white-space: nowrap; }
 .price-chart-foot { margin: 0; }
 
+/* Buy and sell as one reading. A one-sided item never grows the second line, so the
+   gap between the two figures is a fact about the market rather than a styling choice. */
+.price-sides { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.price-side { display: flex; align-items: baseline; gap: 5px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.2px; }
+.price-side i { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.price-side.is-sell { font-size: 12.5px; color: var(--muted); }
+.price-sides.is-compact .price-side { font-size: 12.5px; }
+.price-sides.is-compact .price-side.is-sell { font-size: 11.5px; }
+.price-chart-bars { display: flex; align-items: flex-end; justify-content: center; gap: 2px; width: 100%; flex: 1 1 auto; min-height: 0; }
+.price-chart-bars .price-chart-bar { width: auto; flex: 1 1 0; }
+.price-chart-bars.is-paired .price-chart-bar { max-width: 9px; }
+/* The board's two hues are its own accent pair: amber for the buy side, green for
+   the sell side, so a paired column reads as one item's spread rather than two modules. */
+.price-chart-bar.is-sell { background: linear-gradient(180deg, #84cc16, #65A30D); }
+.price-chart-col.is-last .price-chart-bar.is-sell { background: linear-gradient(180deg, #65A30D, #3f6212); opacity: 0.92; }
+.price-chart-key { display: flex; align-items: center; gap: 5px; margin: 0; }
+.price-key-dot { width: 9px; height: 9px; border-radius: 3px; background: linear-gradient(180deg, #fbbf24, #f59e0b); }
+.price-key-dot.is-sell { background: linear-gradient(180deg, #84cc16, #65A30D); }
+
+.price-detail-sides { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.price-detail-face { display: flex; flex-direction: column; gap: 1px; font-size: 24px; }
+.price-detail-face i { font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.price-detail-face.is-sell { font-size: 20px; color: var(--muted); }
+.price-detail-spread { margin: 0; }
+
+/* The member's own two panes: pins and conversion, both read from the same board. */
+.price-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: var(--shadow-sm);
+}
+.price-pane-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.price-pane-body { display: flex; flex-direction: column; gap: 10px; }
+.price-watch-list { display: flex; flex-direction: column; gap: 2px; }
+.price-watch-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.price-watch-row:last-child { border-bottom: 0; }
+.price-watch-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+}
+.price-watch-name { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.price-watch-name strong { font-size: 14px; }
+.price-watch-name .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.price-watch-notify { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); flex: 0 0 auto; }
+.price-watch-notify input { width: 18px; height: 18px; accent-color: var(--accent); }
+.price-convert-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.price-convert-controls { display: flex; flex-direction: column; gap: 6px; }
+.price-convert-line { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 0; }
+.price-convert-result { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+.price-convert-rates { display: flex; flex-wrap: wrap; gap: 6px; }
+.price-convert-rate {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--hover);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+@media (max-width: 520px) {
+    .price-convert-grid { grid-template-columns: 1fr; }
+    .price-detail-sides { gap: 10px; }
+}
+
 .price-region-list { display: flex; flex-direction: column; gap: 2px; }
 .price-region-row {
     display: flex;

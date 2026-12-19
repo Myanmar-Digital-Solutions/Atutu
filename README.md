@@ -422,10 +422,13 @@ JSON so tapping a system notification opens the right screen.
 - **Market prices** – daily commodity boards for bananas, cigarettes, snacks,
   fuel, gold and more at `/admin/market-prices`. The overview totals items,
   categories, quotes and pending reports; the item page supports create/edit/
-  delete, category, unit, keywords, featured flag, visibility toggles, CSV import
+  delete, category, unit, keywords, featured flag, visibility toggles, a per-item
+  quote currency and a "quoted with a sell side" flag, CSV import
   (5,000-row cap) and export. The quote ledger at `/admin/market-prices/quotes`
-  filters by status, source, region, item and date, exports CSV, and lets admins
-  publish a price or approve/reject/delete crowd reports (rejections keep a
+  filters by status, source, region, item and date, exports CSV (sell price and
+  reading clock included), and lets admins publish a price — buy and sell, with an
+  optional intraday `recorded_at` that has to fall on the same market day — or
+  approve/reject/delete crowd reports (rejections keep a
   reason). `/admin/market-prices/alerts` lists member alerts with pause state and
   removal. The **Market prices** settings group (`/admin/market-prices/settings`)
   overrides `market_prices.*` (enable, default region, review requirement, history
@@ -2191,13 +2194,25 @@ list, and renders the office directory with phone numbers and hours.
 
 ### Market Prices
 
-Tables `market_price_categories`, `market_price_items`, `market_price_quotes` and
+Tables `market_price_categories`, `market_price_items`, `market_price_quotes`,
 `market_price_alerts` (migration `2026_12_26_000001_create_market_price_tables`),
-seeded by `MarketPricesSeeder`: the catalogue seeds in every environment, while
+`market_price_watch` and `market_price_notify_prefs` (migration
+`2027_06_02_000002_create_market_price_watch_tables`), seeded by `MarketPricesSeeder`:
+the catalogue seeds in every environment, while
 30 days of sample quotes per region only seed in local/testing. Prices are whole
 ATT. `config/market_prices.php` defines the regions (Yangon, Mandalay,
 Naypyidaw, Mawlamyine, Taunggyi, Pathein), report bounds, history window and
 nearby radius, and the **Market prices** settings group overrides them at runtime.
+
+`2027_06_02_000001_add_sides_and_intraday_to_market_prices` adds the second half of a
+market quote. A dealer publishes a pair, so `market_price_quotes` carries `sell_price`
+beside `price`, and a `recorded_at` stamp beside `recorded_on` because gold and currency
+move twice a day — the day alone cannot tell a morning rate from an evening one.
+`market_price_items` carries `price_currency` (a currency is quoted in its own unit, not
+in kyat) and `has_sell_price`, which is what makes a board card print "Buy … Sell …"
+instead of one number. Every clock the API shows is Myanmar time
+(`ATUTU_MARKET_PRICES_TIMEZONE`); `meta.myanmar_now` and each card's `updated_at` are
+printed with that offset so a member in Bangkok reads the Yangon market's own hour.
 
 `market_price_items.image_url` (migration `2027_03_03_000001`) is an optional photo. Admins upload
 or remove it on `/admin/market-prices/items`; the file lands on `market_prices.image_disk` under
@@ -2206,23 +2221,58 @@ category icon.
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| `GET` | `/api/prices/meta` | Currency, regions, categories with counts, featured items, movers, board stats and policy |
+| `GET` | `/api/prices/meta` | Currency, regions, categories with counts, featured items, movers, board stats (items, categories, quotes, pending, reports today, alerts), policy (`ranges`, `timezone`, bounds), gold weights and `myanmar_now` |
 | `GET` | `/api/prices/items` | Price board with `q`, `category`, `region`, `sort` (`featured`/`name`/`price_low`/`price_high`/`change`/`updated`) and `page`/`limit` |
-| `GET` | `/api/prices/items/{item}` | Detail: latest price and change, region comparison, history, stats, nearby shops and the caller's alert |
-| `GET` | `/api/prices/items/{item}/history` | Daily series and low/high/average for `region` and `days` (7–180) |
+| `GET` | `/api/prices/items/{item}` | Detail: latest buy and sell price with both moves, region comparison, history, stats, nearby shops and the caller's alert |
+| `GET` | `/api/prices/items/{item}/history` | Daily series with `buy`, `sell`, `min`, `max` and `count` per day for `region` and `days` (7–365; `market_prices.max_history_days`, not env-overridable) |
 | `GET` | `/api/prices/nearby` | Shop quotes within `radius_km` of `latitude`/`longitude`, sorted by distance, optional `item` |
 | `GET` | `/api/prices/alerts` | The caller's saved alerts with current price |
 | `POST` | `/api/prices/alerts` | Create/update an alert (`item`, `region` or `all`, `direction`, `threshold_percent`) |
 | `DELETE` | `/api/prices/alerts/{alert}` | Remove one of the caller's alerts |
 | `GET` | `/api/prices/submissions` | The caller's price reports with review status and rejection reason |
 | `POST` | `/api/prices/items/{item}/reports` | Submit a crowd price (`price`, `region`, optional shop/coordinates/note`); pending until approved when `require_approval` is on |
+| `GET` | `/api/prices/watch` | The caller's pinned board, in their order, each row carrying its `notify` switch (authenticated, outside the public cache) |
+| `POST` | `/api/prices/watch` | Pin an item (`item`, optional `notify`); re-pinning updates the switch instead of duplicating |
+| `PUT` | `/api/prices/watch/order` | `items: [slug]` — the whole dragged sequence, so two devices cannot interleave a half order |
+| `PUT` | `/api/prices/watch/notify` | Flip one pin's shout without unpinning it |
+| `DELETE` | `/api/prices/watch/{item}` | Unpin |
+| `GET`/`PUT` | `/api/prices/notify-prefs` | Which movements may reach the member at all: the master switch plus one per category |
 
-The UI has a region chip row, category chips, search and sort, featured and
-mover cards, a paged board, an item screen with a 7/30/90-day bar chart, region
-comparison and nearby shops, a report form with an optional GPS pin, an alerts
-manager and a nearby-shops screen. Approved reports feed the board immediately;
-reports stay pending while `market_prices.require_approval` is true. Alerts are
-checked after each approved quote and notify the member once per new quote.
+Both tiers read the same contract. The UI has a region chip row, category chips,
+search and sort, featured and mover cards that print the sell side beside the buy side
+whenever `two_sided` is true, a paged board, an item screen whose chart plots the buy and
+the sell line together over the ranges the server publishes in `policy.ranges`
+(7/30/180/365 days as the offline fallback), region comparison and nearby shops, and a
+report form with an optional GPS pin. Every clock is scraped from the printed Myanmar wall
+time rather than re-rendered, so a member in Bangkok still sees the Yangon hour.
+The Flutter app adds a watch list that reorders by drag with a shout switch per pin, an
+alerts manager and a nearby-shops screen. The web board carries the same two jobs as panes
+inside `/prices` — pinned items are re-read from `/api/prices/watch` every time the pane
+opens, so a pin made on the phone shows up without a reload, and a converter that computes
+on the device from the rate cards it already fetched, dividing per 10, per 100 and per 1000
+units the way the market quotes them. Neither tier sends a typed amount
+anywhere. Approved reports feed the board immediately; reports stay pending while
+`market_prices.require_approval` is true. Alerts are checked after each approved quote and
+notify the member once per new quote.
+
+`prices:derive` (scheduled hourly at :52) computes the world gold rows — per troy ounce,
+per gram, per kyattha — from the spot ounce and the dollar rate using the Myanmar weights
+in `config/market_prices.php` (1 viss = 1.63293 kg, so 1 kyattha = 16.3293 g; the Thai
+baht is 15.244 g at 0.965 purity). `prices:feed` is opt-in and off by default: it
+registers `ATUTU_MARKET_PRICES_FEED_URL` as an ordinary harvest source
+(`market-price-feed`, target `market_prices`), so the host must be listed in
+`ATUTU_HARVEST_HOSTS` and every row lands in the review queue rather than on the board.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `ATUTU_MARKET_PRICES_ENABLED` | `true` | Master switch for the module and its admin desk |
+| `ATUTU_MARKET_PRICES_CURRENCY` | `MMK` | Currency the board prints when an item sets none |
+| `ATUTU_MARKET_PRICES_DEFAULT_REGION` | `yangon` | Region for a member whose city the board does not cover |
+| `ATUTU_MARKET_PRICES_REQUIRE_APPROVAL` | `true` | Crowd reports stay pending until an admin approves them |
+| `ATUTU_MARKET_PRICES_ALERTS` | `true` | Alerts and watch shouts |
+| `ATUTU_MARKET_PRICES_TIMEZONE` | `Asia/Yangon` | The only clock the board shows, wherever the member is |
+| `ATUTU_MARKET_PRICES_DERIVE_GOLD` | `true` | Let `prices:derive` write the world gold rows |
+| `ATUTU_MARKET_PRICES_FEED` / `_FEED_URL` / `_FEED_KEY` | `false` / – / – | Optional external rate feed, read through the harvest guard rails; the key travels as a query parameter because the JSON connector opens no custom headers |
 
 Coverage lives in `tests/Feature/WeatherTest.php`, `DeliveryTest.php`,
 `CourierPartnerTest.php`, `DictionaryTest.php`, `PublicServicesTest.php` and

@@ -111,7 +111,7 @@ final class HarvestTargets
                 'normalizer' => MarketPriceNormalizer::class,
                 'publisher' => MarketPricePublisher::class,
                 'admin_route' => 'admin.prices.quotes',
-                'preview' => ['name', 'unit', 'region', 'price', 'recorded_on'],
+                'preview' => ['name', 'unit', 'region', 'price', 'sell_price', 'recorded_on'],
             ],
             self::LIVE => [
                 'label' => 'Live',

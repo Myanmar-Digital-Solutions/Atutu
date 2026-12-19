@@ -132,6 +132,11 @@ Schedule::command('lost-found:expire')->everyTenMinutes()->withoutOverlapping();
 // up. Nothing here is published — collecting only fills the approval queue.
 Schedule::command('harvest:run --due')->hourlyAt(47)->withoutOverlapping(55);
 
+// World gold is a multiplication, not a report, so it is recomputed right after the
+// harvest that may have changed the spot ounce or the dollar rate. Idempotent: a run
+// whose inputs have not moved writes nothing.
+Schedule::command('prices:derive')->hourlyAt(52)->withoutOverlapping(6);
+
 // Proposal history is kept for the audit trail, then retired; decided rows stay.
 Schedule::command('harvest:prune')->weeklyOn(1, '3:30')->withoutOverlapping();
 

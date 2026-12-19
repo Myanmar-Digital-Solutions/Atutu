@@ -25,7 +25,7 @@ final class MarketPricesManifest extends AbstractMiniAppModule
 
     protected string $name = 'Market Prices';
 
-    protected string $description = 'ငှက်ပျောသီး၊ ဆေးလိပ်၊ မုန့်၊ လောင်စာဆီ၊ ရွှေ အစရှိသည့် နေ့စဉ်ဈေးနှုန်းများ။';
+    protected string $description = 'မြန်မာရွှေ၊ ထိုင်းရွှေ၊ ကမ္ဘာ့ရွှေ၊ ငွေလဲနှုန်း၊ လောင်စာဆီနှင့် နေ့စဉ်ပစ္စည်းဈေးများ — ဈေးတစ်ခုစီတွင် အတက်အကျ၊ ဈေးမှတ်တမ်းနှင့် သတိပေးချက်။';
 
     protected string $icon = 'price_check';
 
@@ -65,6 +65,8 @@ final class MarketPricesManifest extends AbstractMiniAppModule
             'home' => MiniAppLink::make('home', 'prices', label: 'Market Prices'),
             'item' => MiniAppLink::make('item', 'prices', ['id', 'item_id'], label: 'Price history'),
             'alerts' => MiniAppLink::make('alerts', 'prices', ['alert_id'], 'My alerts'),
+            'watch' => MiniAppLink::make('watch', 'prices', ['region'], 'Watch list'),
+            'convert' => MiniAppLink::make('convert', 'prices', label: 'Currency converter'),
             'scan' => MiniAppLink::make('scan', 'price-scan', ['region'], 'Scan a price'),
         ];
     }
@@ -116,9 +118,15 @@ final class MarketPricesManifest extends AbstractMiniAppModule
             return null;
         }
 
-        [$item, $price, $daysOld] = $latest;
+        [$item, $price, $daysOld, $change] = $latest;
 
         $label = $item->name.' '.$this->shortPrice($price);
+
+        // The move is the reason a member opens the tile at all; the age only matters
+        // when the number is not from today.
+        if (abs($change) >= 0.1) {
+            $label .= ' '.($change > 0 ? '↑' : '↓').number_format(abs($change), 1).'%';
+        }
 
         if ($daysOld > 0) {
             $label .= ' · '.$daysOld.'d';
@@ -133,14 +141,15 @@ final class MarketPricesManifest extends AbstractMiniAppModule
 
     /**
      * Fuel and gold are the prices members check daily, so they stand in for the
-     * catalogue. A missing quote for today is not a missing price: the latest
-     * approved one is shown with its age instead of hiding the tile line.
+     * catalogue: diesel for the commute, Myanmar gold for the jeweller's counter. A
+     * missing quote for today is not a missing price — the latest approved one is shown
+     * with its age instead of hiding the tile line.
      *
-     * @return array{0: MarketPriceItem, 1: int, 2: int}|null
+     * @return array{0: MarketPriceItem, 1: int, 2: int, 3: float}|null
      */
     private function latestReferencePrice(User $user): ?array
     {
-        $order = ['diesel', 'octane-92', 'gold-24k'];
+        $order = ['diesel', 'octane-92', 'gold-16-pe', 'gold-24k'];
 
         $item = MarketPriceItem::query()
             ->active()
@@ -164,7 +173,7 @@ final class MarketPricesManifest extends AbstractMiniAppModule
             ? max(0, (int) abs(Carbon::parse($latest['updated_on'])->startOfDay()->diffInDays(today())))
             : 0;
 
-        return [$item, (int) $price, $daysOld];
+        return [$item, (int) $price, $daysOld, (float) ($latest['change_percent'] ?? 0)];
     }
 
     private function regionFor(User $user): string

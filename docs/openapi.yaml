@@ -3425,6 +3425,137 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '422': { $ref: '#/components/responses/Unprocessable' }
 
+  /prices/watch:
+    get:
+      operationId: getMarketPriceWatch
+      tags: [Prices]
+      summary: The caller's pinned items in their own order
+      description: |
+        Deliberately outside the `cache.public` board cache: that cache keys on the
+        path alone, so one member's pins would be handed to the next caller.
+        Each row carries the live buy and sell figures for the pinned item.
+      parameters:
+        - { name: region, in: query, required: false, schema: { type: string }, description: A region key from /prices/meta }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    post:
+      operationId: postMarketPriceWatch
+      tags: [Prices]
+      summary: Pin an item to the caller's watch list
+      description: 'Pinning is idempotent — pinning what is already pinned moves it to the end and returns the same row.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [item]
+              properties:
+                item: { type: string, maxLength: 96, description: An item slug }
+                notify: { type: boolean, default: true, description: Whether movements on this item may shout }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /prices/watch/{item}:
+    parameters:
+      - { name: item, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: deleteMarketPriceWatch
+      tags: [Prices]
+      summary: Remove an item from the caller's watch list
+      description: '`removed` is the row count, so unpinning something never pinned answers 200 with 0 rather than an error.'
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /prices/watch/order:
+    put:
+      operationId: putMarketPriceWatchOrder
+      tags: [Prices]
+      summary: Save the whole pinned order after a drag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  items: { type: string, maxLength: 96 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /prices/watch/notify:
+    put:
+      operationId: putMarketPriceWatchNotify
+      tags: [Prices]
+      summary: Silence or unmute one pinned item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [item, notify]
+              properties:
+                item: { type: string, maxLength: 96, description: An item slug }
+                notify: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /prices/notify-prefs:
+    get:
+      operationId: getMarketPriceNotifyPrefs
+      tags: [Prices]
+      summary: The caller's shout switches, global and per category
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      operationId: putMarketPriceNotifyPrefs
+      tags: [Prices]
+      summary: Save which price movements may notify
+      description: |
+        Partial by design: a body with only `global` leaves the per-category switches
+        alone, and vice versa. A category with no stored row is allowed, so muting the
+        global switch is the one way to stop everything at once.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                global: { type: boolean }
+                categories:
+                  type: array
+                  maxItems: 64
+                  items:
+                    type: object
+                    required: [key, enabled]
+                    properties:
+                      key: { type: string, maxLength: 40, description: A category slug from /prices/meta }
+                      enabled: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
   /books/home:
     get:
       operationId: getBooksHome

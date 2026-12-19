@@ -228,6 +228,8 @@ class AdminMarketPricesController extends Controller
             $item->name_myanmar,
             $item->unit,
             $item->unit_myanmar,
+            $item->price_currency,
+            $item->has_sell_price ? 'yes' : 'no',
             $item->keywords,
             $item->is_featured ? 'yes' : 'no',
             $item->is_active ? 'yes' : 'no',
@@ -241,6 +243,8 @@ class AdminMarketPricesController extends Controller
             'Name Myanmar',
             'Unit',
             'Unit Myanmar',
+            'Price Currency',
+            'Has Sell Price',
             'Keywords',
             'Featured',
             'Active',
@@ -331,6 +335,17 @@ class AdminMarketPricesController extends Controller
                 'position' => max(0, (int) $value('position')),
             ];
 
+            // A sheet exported before the two-sided columns existed should not reset rows
+            // that already carry them, so each column is only written when the header has it.
+            if (isset($index['price_currency'])) {
+                $currency = strtoupper($value('price_currency'));
+                $payload['price_currency'] = preg_match('/^[A-Z]{3}$/', $currency) === 1 ? $currency : null;
+            }
+
+            if (isset($index['has_sell_price'])) {
+                $payload['has_sell_price'] = in_array(strtolower($value('has_sell_price')), ['1', 'yes', 'true'], true);
+            }
+
             $item = MarketPriceItem::query()->updateOrCreate(['slug' => $slug], $payload);
 
             $item->wasRecentlyCreated ? $created++ : $updated++;
@@ -383,7 +398,7 @@ class AdminMarketPricesController extends Controller
     {
         $policy = $this->prices->policy();
 
-        $data = $request->validate([
+        $data = $this->withSellSide($request->validate([
             'item_id' => ['required', 'integer', 'exists:market_price_items,id'],
             'region' => ['required', 'string', Rule::in(array_map(fn (array $row) => $row['key'], $this->prices->regions()))],
             'price' => ['required', 'integer', 'min:'.$policy['report_min'], 'max:'.$policy['report_max']],
@@ -392,7 +407,7 @@ class AdminMarketPricesController extends Controller
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'recorded_on' => ['required', 'date', 'before_or_equal:today'],
             'note' => ['nullable', 'string', 'max:255'],
-        ]);
+        ]), $policy, $request);
 
         $quote = $this->prices->recordQuote([
             ...$data,
@@ -403,9 +418,46 @@ class AdminMarketPricesController extends Controller
             'item_id' => $quote->item_id,
             'region' => $quote->region,
             'price' => $quote->price,
+            'sell_price' => $quote->sell_price,
+            'recorded_at' => $quote->recorded_at?->toIso8601String(),
         ]);
 
         return back()->with('status', 'Price published for '.$quote->item?->name.'.');
+    }
+
+    /**
+     * The sell side and the reading clock, carried only when the desk fills them in.
+     *
+     * `recorded_at` is read on the market's own clock, so a quote stamped with a morning
+     * date and an afternoon clock would rank against the wrong reading; the two are
+     * checked against each other instead of one silently winning.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $policy
+     * @return array<string, mixed>
+     */
+    private function withSellSide(array $data, array $policy, Request $request): array
+    {
+        if (($sell = $request->input('sell_price')) !== null && $sell !== '') {
+            $data['sell_price'] = $request->validate([
+                'sell_price' => ['integer', 'min:'.$policy['report_min'], 'max:'.$policy['report_max']],
+            ])['sell_price'];
+        }
+
+        $clock = trim((string) $request->input('recorded_at', ''));
+
+        if ($clock !== '') {
+            $data['recorded_at'] = $request->validate(['recorded_at' => ['date']])['recorded_at'];
+
+            if (Carbon::parse($data['recorded_at'], $this->prices->timezone())->toDateString()
+                !== Carbon::parse($data['recorded_on'])->toDateString()) {
+                throw ValidationException::withMessages([
+                    'recorded_at' => 'The clock and the market day are not the same day.',
+                ]);
+            }
+        }
+
+        return $data;
     }
 
     public function approveQuote(Request $request, MarketPriceQuote $quote, AuditLogger $audit): RedirectResponse
@@ -463,6 +515,7 @@ class AdminMarketPricesController extends Controller
                 $quote->item?->unit,
                 $quote->region,
                 $quote->price,
+                $quote->sell_price,
                 $quote->shop_name,
                 $quote->source,
                 $quote->status,
@@ -470,6 +523,7 @@ class AdminMarketPricesController extends Controller
                 $quote->reviewed_at?->toDateTimeString(),
                 $quote->rejection_reason,
                 $quote->note,
+                $quote->recorded_at === null ? '' : $this->prices->myanmarTime($quote->readingAt()),
             ]);
 
         return $this->csvDownload('atutu-market-price-quotes-'.now()->format('Ymd-His').'.csv', [
@@ -479,6 +533,7 @@ class AdminMarketPricesController extends Controller
             'Unit',
             'Region',
             'Price',
+            'Sell price',
             'Shop',
             'Source',
             'Status',
@@ -486,6 +541,7 @@ class AdminMarketPricesController extends Controller
             'Reviewed at',
             'Rejection reason',
             'Note',
+            'Reading clock',
         ], $rows);
     }
 
@@ -576,6 +632,8 @@ class AdminMarketPricesController extends Controller
             ],
             'unit' => ['required', 'string', 'max:40'],
             'unit_myanmar' => ['nullable', 'string', 'max:60'],
+            'price_currency' => ['nullable', 'string', 'regex:/^[A-Za-z]{3}$/'],
+            'has_sell_price' => ['nullable', 'boolean'],
             'keywords' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:255'],
             'is_featured' => ['nullable', 'boolean'],
@@ -590,6 +648,10 @@ class AdminMarketPricesController extends Controller
             'slug' => $validated['slug'] ?? null,
             'unit' => $validated['unit'],
             'unit_myanmar' => $validated['unit_myanmar'] ?? '',
+            'price_currency' => isset($validated['price_currency'])
+                ? Str::upper(trim((string) $validated['price_currency']))
+                : null,
+            'has_sell_price' => $request->boolean('has_sell_price'),
             'keywords' => $validated['keywords'] ?? null,
             'description' => $validated['description'] ?? null,
             'is_featured' => $request->boolean('is_featured'),

@@ -159,6 +159,7 @@ use App\Modules\Marketplace\Http\Controllers\MarketplaceOfferController;
 use App\Modules\MarketPrices\Http\Controllers\MarketPriceAlertController;
 use App\Modules\MarketPrices\Http\Controllers\MarketPriceController;
 use App\Modules\MarketPrices\Http\Controllers\MarketPriceReportController;
+use App\Modules\MarketPrices\Http\Controllers\MarketPriceWatchController;
 use App\Modules\MarketPrices\Http\Controllers\PriceScanController;
 use App\Modules\MarketPrices\Http\Middleware\EnsureMarketPricesEnabled;
 use App\Modules\Markets\Http\Controllers\MarketController;
@@ -1013,6 +1014,22 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
         Route::post('items/{item}/reports', [MarketPriceReportController::class, 'store'])
             ->where('item', '[a-z0-9-]+')
             ->middleware(['idempotent', 'throttle:price-reports']);
+
+        /*
+         * A pin is a member's own arrangement of the board, so it is server-backed and
+         * reads on every device they sign in from, and it sits outside the public cache
+         * that `cache.public` puts on the unauthenticated board.
+         */
+        Route::get('watch', [MarketPriceWatchController::class, 'index']);
+        Route::put('watch/order', [MarketPriceWatchController::class, 'order']);
+        Route::put('watch/notify', [MarketPriceWatchController::class, 'notify']);
+        Route::post('watch', [MarketPriceWatchController::class, 'store'])
+            ->middleware('throttle:price-reports');
+        Route::delete('watch/{item}', [MarketPriceWatchController::class, 'destroy'])
+            ->where('item', '[a-z0-9-]+');
+
+        Route::get('notify-prefs', [MarketPriceWatchController::class, 'prefs']);
+        Route::put('notify-prefs', [MarketPriceWatchController::class, 'setPrefs']);
     });
 
     /*

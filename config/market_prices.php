@@ -18,7 +18,74 @@ return [
     'alerts_enabled' => (bool) env('ATUTU_MARKET_PRICES_ALERTS', true),
 
     'history_days' => 30,
-    'max_history_days' => 180,
+    'max_history_days' => 365,
+
+    /*
+     * The ranges the board offers as chips. Weekly is what someone checking the
+     * price of diesel cares about; a year is what shows a gold trend. All four are
+     * open to everyone — Atutu does not put reference data behind a paywall, which
+     * is the one place this app deliberately differs from the market price apps it
+     * resembles.
+     */
+    'ranges' => [
+        ['days' => 7, 'label' => 'Week', 'myanmar' => 'ရက်သား'],
+        ['days' => 30, 'label' => 'Month', 'myanmar' => 'လ'],
+        ['days' => 180, 'label' => '6 months', 'myanmar' => 'ခြောက်လ'],
+        ['days' => 365, 'label' => 'Year', 'myanmar' => 'နှစ်'],
+    ],
+
+    /*
+     * Every clock the price board shows is Myanmar time, whoever is looking at it
+     * from where. The rates are set in Yangon, so a member in Bangkok reading a
+     * 15:30 update needs to know that means 15:30 there too and not their own.
+     */
+    'timezone' => (string) env('ATUTU_MARKET_PRICES_TIMEZONE', 'Asia/Yangon'),
+
+    /*
+     * Weights are the arithmetic behind the gold page. Myanmar's kyattha (တစ်ကယ်/ကျပ်သား)
+     * is one hundredth of a viss, and a viss is 1.63293 kg, which is what makes the
+     * world spot price convertible into the number a Yangon jeweller quotes. The Thai
+     * baht is a different weight *and* a different purity, so it converts on its own.
+     */
+    'weights' => [
+        'gram_per_kyattha' => 16.3293,
+        'gram_per_troy_ounce' => 31.1034768,
+        'gram_per_thai_baht' => 15.244,
+        'thai_gold_purity' => 0.965,
+    ],
+
+    /*
+     * World gold is not a price anyone reports; it is the spot price in dollars times
+     * the kyat rate, cut to a local weight. These are the slugs that supply it: the
+     * raw ounce in USD, the kyat-per-dollar pair, and the three derived rows written
+     * from them by `prices:derive`. Keeping the derivation in config rather than in
+     * the seeder means an admin can retire a derived row without editing code.
+     */
+    'derivation' => [
+        'enabled' => (bool) env('ATUTU_MARKET_PRICES_DERIVE_GOLD', true),
+        'spot_item' => 'gold-spot-usd',
+        'usd_item' => 'usd',
+        'targets' => [
+            'gold-world-ounce' => ['unit' => 'troy ounce', 'grams' => 'gram_per_troy_ounce'],
+            'gold-world-gram' => ['unit' => 'gram', 'grams' => 1.0],
+            'gold-world-kyattha' => ['unit' => 'kyattha', 'grams' => 'gram_per_kyattha'],
+        ],
+    ],
+
+    /*
+     * An optional external reading for the spot price and the kyat rate. Off by
+     * default: the platform works with admin-entered and community prices.
+     *
+     * `prices:feed` registers this URL as an ordinary harvest source rather than fetching
+     * it here, so the host has to be in `harvest.hosts` (ATUTU_HARVEST_HOSTS) and the
+     * rows land in the review queue like any other feed's. The key is sent as a query
+     * parameter, because the JSON connector opens no custom headers.
+     */
+    'feed' => [
+        'enabled' => (bool) env('ATUTU_MARKET_PRICES_FEED', false),
+        'url' => (string) env('ATUTU_MARKET_PRICES_FEED_URL', ''),
+        'key' => (string) env('ATUTU_MARKET_PRICES_FEED_KEY', ''),
+    ],
     'nearby_radius_km' => 5,
     'max_nearby_radius_km' => 50,
     'report_min' => 50,
@@ -64,5 +131,6 @@ return [
         'import' => 'CSV import',
         'user' => 'Community report',
         'harvest' => 'Harvested feed',
+        'derive' => 'Derived from world spot',
     ],
 ];

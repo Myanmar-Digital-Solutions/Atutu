@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Harvest\Models\HarvestItem;
+use App\Modules\Harvest\Models\HarvestSource;
+use App\Modules\Harvest\Support\HarvestTargets;
 use App\Modules\MarketPrices\Models\MarketPriceAlert;
 use App\Modules\MarketPrices\Models\MarketPriceCategory;
 use App\Modules\MarketPrices\Models\MarketPriceItem;
@@ -11,10 +14,12 @@ use App\Modules\MiniApps\Models\Business;
 use App\Modules\MiniApps\Models\BusRoute;
 use App\Modules\Notifications\Models\UserNotification;
 use App\Modules\Users\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Seeders\MarketPricesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -75,8 +80,27 @@ class MarketPricesTest extends TestCase
         $gold = $this->getJson('/api/prices/items?category=gold&limit=50');
 
         $gold->assertOk();
-        $this->assertCount(3, $gold->json('data'));
-        $this->assertSame(3, $gold->json('meta.total'));
+        $this->assertSame(count($gold->json('data')), $gold->json('meta.total'));
+
+        // The grades a Yangon jeweller quotes, as a pair, and the world spot in the
+        // currency it is actually published in.
+        $slugs = array_column($gold->json('data'), 'slug');
+        $this->assertContains('gold-16-pe', $slugs);
+        $this->assertContains('gold-15-pe', $slugs);
+        $this->assertContains('gold-thai', $slugs);
+
+        $pair = collect($gold->json('data'))->firstWhere('slug', 'gold-16-pe');
+        $this->assertGreaterThan(0, $pair['price']);
+        $this->assertGreaterThanOrEqual($pair['price'], $pair['sell_price']);
+        $this->assertTrue($pair['two_sided']);
+        $this->assertSame('MMK', $pair['currency']);
+        $this->assertArrayHasKey('sell_change_percent', $pair);
+        $this->assertArrayHasKey('updated_at', $pair);
+
+        $spot = collect($gold->json('data'))->firstWhere('slug', 'gold-spot-usd');
+        $this->assertSame('USD', $spot['currency']);
+        $this->assertNull($spot['sell_price']);
+
         $this->assertSame('MMK', $gold->json('meta.currency'));
 
         $sorted = $this->getJson('/api/prices/items?sort=price_low&limit=50')->assertOk()->json('data');
@@ -708,5 +732,328 @@ class MarketPricesTest extends TestCase
             'https://cdn.atutu.test/prices/banana.png',
             collect($cards)->firstWhere('slug', 'banana')['image_url'] ?? null,
         );
+    }
+
+    public function test_a_second_reading_the_same_day_moves_the_price_against_the_first(): void
+    {
+        $item = MarketPriceItem::query()->where('slug', 'gold-16-pe')->firstOrFail();
+        $service = app(MarketPriceService::class);
+        $today = CarbonImmutable::today()->toDateString();
+        $this->clearReadings($item);
+
+        $service->recordQuote([
+            'item_id' => $item->id,
+            'region' => 'yangon',
+            'price' => 8000000,
+            'sell_price' => 8200000,
+            'recorded_at' => $today.' 09:30',
+        ]);
+
+        $service->recordQuote([
+            'item_id' => $item->id,
+            'region' => 'yangon',
+            'price' => 8400000,
+            'sell_price' => 8500000,
+            'recorded_at' => $today.' 15:30',
+        ]);
+
+        $card = collect($this->getJson('/api/prices/items?q=Myanmar%20gold%2016')
+            ->assertOk()
+            ->json('data'))
+            ->firstWhere('slug', 'gold-16-pe');
+
+        // Both readings are the same calendar day, so a change against yesterday would
+        // be flat; the board compares readings instead, and says when it was taken.
+        $this->assertSame(8400000, $card['price']);
+        $this->assertSame(8000000, $card['previous_price']);
+        $this->assertSame(400000, $card['change']);
+        $this->assertSame(5.0, (float) $card['change_percent']);
+        $this->assertSame(8500000, $card['sell_price']);
+        $this->assertSame(300000, $card['sell_change']);
+        $this->assertSame($today, $card['updated_on']);
+        $this->assertSame($today.'T15:30:00+06:30', $card['updated_at']);
+    }
+
+    public function test_history_plots_buy_and_sell_together(): void
+    {
+        $item = MarketPriceItem::query()->where('slug', 'usd')->firstOrFail();
+        $service = app(MarketPriceService::class);
+        $today = CarbonImmutable::today();
+        $this->clearReadings($item);
+
+        foreach ([[-2, 4300, 4450], [-1, 4350, 4500], [0, 4400, 4560]] as [$offset, $buy, $sell]) {
+            $service->recordQuote([
+                'item_id' => $item->id,
+                'region' => 'yangon',
+                'price' => $buy,
+                'sell_price' => $sell,
+                'recorded_on' => $today->copy()->subDays(abs($offset))->toDateString(),
+            ]);
+        }
+
+        $history = $this->getJson('/api/prices/items/usd/history?days=7')
+            ->assertOk()
+            ->json('history');
+
+        $last = collect($history)->firstWhere('date', $today->toDateString());
+
+        $this->assertSame(4400, $last['buy']);
+        $this->assertSame(4560, $last['sell']);
+        $this->assertSame(4400, $last['avg'], 'the single-line readers still get the buy side');
+        $this->assertSame(4400, $last['min']);
+        $this->assertSame(4560, $last['max']);
+    }
+
+    public function test_every_history_range_and_the_gold_weights_come_from_the_server(): void
+    {
+        $meta = $this->getJson('/api/prices/meta')->assertOk()->json();
+
+        $this->assertSame([7, 30, 180, 365], array_column($meta['policy']['ranges'], 'days'));
+        $this->assertSame('Asia/Yangon', $meta['policy']['timezone']);
+        $this->assertSame(16.3293, $meta['weights']['gram_per_kyattha']);
+        $this->assertStringEndsWith('+06:30', $meta['myanmar_now']);
+        $this->assertSame(365, $meta['policy']['max_history_days']);
+
+        // A range the ceiling allows must be allowed by the route that serves it too.
+        $this->getJson('/api/prices/items/banana/history?days=365')->assertOk();
+        $this->getJson('/api/prices/items/banana/history?days=366')->assertStatus(422);
+    }
+
+    public function test_a_member_pins_prices_and_the_pin_survives_their_own_order(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+
+        $this->postJson('/api/prices/watch', ['item' => 'diesel', 'notify' => true])
+            ->assertCreated()
+            ->assertJsonPath('watch.slug', 'diesel');
+        $this->postJson('/api/prices/watch', ['item' => 'gold-16-pe'])->assertCreated();
+        $this->postJson('/api/prices/watch', ['item' => 'usd'])->assertCreated();
+
+        $pinned = $this->getJson('/api/prices/watch')->assertOk();
+        $this->assertSame(['diesel', 'gold-16-pe', 'usd'], array_column($pinned->json('data'), 'slug'));
+        $this->assertGreaterThan(0, $pinned->json('data.0.price'), 'a pin is shown with its live price');
+
+        // Re-pinning an item updates the shout switch rather than duplicating the row.
+        $this->postJson('/api/prices/watch', ['item' => 'diesel', 'notify' => false])->assertCreated();
+        $this->assertSame(3, $this->getJson('/api/prices/watch')->assertOk()->json('meta.total'));
+        $this->assertFalse(collect($this->getJson('/api/prices/watch')->json('data'))
+            ->firstWhere('slug', 'diesel')['notify']);
+
+        $this->putJson('/api/prices/watch/order', ['items' => ['usd', 'diesel', 'gold-16-pe']])
+            ->assertOk()
+            ->assertJsonPath('ordered', 3);
+
+        $this->assertSame(
+            ['usd', 'diesel', 'gold-16-pe'],
+            array_column($this->getJson('/api/prices/watch')->assertOk()->json('data'), 'slug'),
+        );
+
+        $this->putJson('/api/prices/watch/notify', ['item' => 'diesel', 'notify' => true])
+            ->assertOk()
+            ->assertJsonPath('watch.notify', true);
+
+        $this->deleteJson('/api/prices/watch/gold-16-pe')->assertOk()->assertJsonPath('removed', 1);
+        $this->assertSame(2, $this->getJson('/api/prices/watch')->assertOk()->json('meta.total'));
+        $this->assertDatabaseMissing('market_price_watch', ['user_id' => $user->id, 'item_id' => MarketPriceItem::query()->where('slug', 'gold-16-pe')->value('id')]);
+    }
+
+    public function test_the_watch_list_is_each_members_own(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $this->postJson('/api/prices/watch', ['item' => 'diesel'])->assertCreated();
+
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson('/api/prices/watch')->assertOk()->assertJsonCount(0, 'data');
+        $this->deleteJson('/api/prices/watch/diesel')->assertOk()->assertJsonPath('removed', 0);
+    }
+
+    public function test_a_category_mute_quiets_that_category_without_unpinning_it(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+        $service = app(MarketPriceService::class);
+        $fuel = MarketPriceItem::query()->where('slug', 'diesel')->firstOrFail();
+        $food = MarketPriceItem::query()->where('slug', 'banana')->firstOrFail();
+
+        $service->watch($user, $fuel);
+        $service->watch($user, $food);
+
+        $prefs = $this->putJson('/api/prices/notify-prefs', ['categories' => [['key' => 'fuel', 'enabled' => false]]])
+            ->assertOk()
+            ->json('notify');
+
+        $this->assertTrue($prefs['global']);
+        $this->assertFalse(collect($prefs['categories'])->firstWhere('key', 'fuel')['enabled']);
+        $this->assertTrue(collect($prefs['categories'])->firstWhere('key', 'fruits')['enabled']);
+
+        $this->movePrice($service, $fuel, 2800, 3000);
+        $this->assertSame(0, UserNotification::query()->where('type', 'price_alert')->count());
+
+        $this->movePrice($service, $food, 3500, 4000);
+        $this->assertSame(1, UserNotification::query()->where('type', 'price_alert')->count());
+
+        // The pin is still there — a mute is a switch, not an unpin.
+        $this->assertSame(2, $this->getJson('/api/prices/watch')->assertOk()->json('meta.total'));
+
+        $this->putJson('/api/prices/notify-prefs', ['global' => false])->assertOk();
+        $this->movePrice($service, $food, 4000, 4600);
+        $this->assertSame(1, UserNotification::query()->where('type', 'price_alert')->count());
+    }
+
+    public function test_a_pin_without_the_shout_switch_stays_quiet(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+        $service = app(MarketPriceService::class);
+        $item = MarketPriceItem::query()->where('slug', 'diesel')->firstOrFail();
+
+        $service->watch($user, $item, false);
+        $this->movePrice($service, $item, 2800, 3100);
+
+        $this->assertSame(0, UserNotification::query()->where('type', 'price_alert')->count());
+
+        $service->watch($user, $item, true);
+        $this->movePrice($service, $item, 3100, 3400);
+
+        $this->assertSame(1, UserNotification::query()->where('type', 'price_alert')->count());
+    }
+
+    public function test_world_gold_is_derived_from_the_spot_ounce_and_the_dollar(): void
+    {
+        $service = app(MarketPriceService::class);
+        $today = CarbonImmutable::today();
+        $late = $today->toDateString().' 23:30';
+
+        // The derived rows compete with the seeded placeholders they replace.
+        $this->clearReadings(...MarketPriceItem::query()
+            ->whereIn('slug', array_keys((array) config('market_prices.derivation.targets')))
+            ->get()
+            ->all());
+
+        $service->recordQuote([
+            'item_id' => MarketPriceItem::query()->where('slug', 'usd')->value('id'),
+            'region' => 'yangon',
+            'price' => 4000,
+            'sell_price' => 4200,
+            'recorded_at' => $late,
+        ]);
+        $service->recordQuote([
+            'item_id' => MarketPriceItem::query()->where('slug', 'gold-spot-usd')->value('id'),
+            'region' => 'yangon',
+            'price' => 2000,
+            'recorded_at' => $late,
+        ]);
+
+        $ounce = 31.1034768;
+        $expected = [
+            'gold-world-ounce' => (int) round(2000 * 4200),
+            'gold-world-gram' => (int) round(2000 * 4200 / $ounce),
+            'gold-world-kyattha' => (int) round(2000 * 4200 * 16.3293 / $ounce),
+        ];
+
+        $this->artisan('prices:derive')->assertSuccessful();
+
+        foreach ($expected as $slug => $value) {
+            $this->assertSame(
+                $value,
+                (int) collect($this->getJson('/api/prices/items?q='.urlencode($slug))->assertOk()->json('data'))
+                    ->firstWhere('slug', $slug)['price'] ?? 0,
+                $slug.' should be the spot ounce times the dollar sell rate at its own weight',
+            );
+        }
+
+        $before = MarketPriceQuote::query()->where('source', MarketPriceQuote::SOURCE_DERIVED)->count();
+        $this->artisan('prices:derive')->assertSuccessful();
+        $this->assertSame($before, MarketPriceQuote::query()->where('source', MarketPriceQuote::SOURCE_DERIVED)->count(), 'unchanged inputs write nothing new');
+    }
+
+    public function test_derivation_reports_the_readings_it_used_and_refuses_an_empty_spot(): void
+    {
+        MarketPriceItem::query()->where('slug', 'gold-spot-usd')->delete();
+
+        $this->artisan('prices:derive')->assertFailed();
+        $this->assertSame(0, MarketPriceQuote::query()->where('source', MarketPriceQuote::SOURCE_DERIVED)->count());
+    }
+
+    public function test_a_price_feed_on_an_unlisted_host_is_refused_before_it_is_read(): void
+    {
+        config(['market_prices.feed' => ['enabled' => true, 'url' => 'https://prices.example.test/gold.json', 'key' => '']]);
+        Http::fake();
+
+        $this->artisan('prices:feed')->assertFailed();
+        Http::assertNothingSent();
+        $this->assertDatabaseMissing('harvest_sources', ['slug' => 'market-price-feed']);
+    }
+
+    public function test_a_configured_price_feed_becomes_a_reviewable_harvest_source(): void
+    {
+        config([
+            'market_prices.feed' => ['enabled' => true, 'url' => 'https://prices.example.test/gold.json?apikey=', 'key' => 'secret'],
+            'harvest.hosts' => ['prices.example.test'],
+        ]);
+        Http::fake(['prices.example.test/*' => Http::response(['data' => [[
+            'name' => 'Diesel',
+            'region' => 'yangon',
+            'price' => 2100,
+            'sell_price' => 2200,
+            'date' => CarbonImmutable::today()->toDateString(),
+            'time' => CarbonImmutable::today()->toDateString().' 15:30',
+        ]]], 200)]);
+
+        $this->artisan('prices:feed')->assertSuccessful();
+
+        $source = HarvestSource::query()->where('slug', 'market-price-feed')->firstOrFail();
+        $this->assertSame(HarvestTargets::MARKET_PRICE, $source->target);
+        $this->assertSame(['prices.example.test'], (array) $source->hosts);
+        $this->assertTrue((bool) $source->review_required, 'an outside number is a proposal, not a price');
+        $this->assertSame(['apikey' => 'secret'], $source->params['query'] ?? null);
+
+        $proposal = HarvestItem::query()->where('harvest_source_id', $source->id)->firstOrFail();
+        $this->assertSame(HarvestItem::STATUS_PENDING, $proposal->status);
+        $this->assertSame(2200, (int) $proposal->payload['sell_price']);
+        $this->assertSame(
+            CarbonImmutable::today()->toDateString().' 15:30',
+            (string) $proposal->payload['recorded_at'],
+        );
+        $this->assertSame(0, MarketPriceQuote::query()->where('source', MarketPriceQuote::SOURCE_HARVEST)->count());
+    }
+
+    public function test_a_price_feed_that_is_switched_off_says_so_and_writes_nothing(): void
+    {
+        config(['market_prices.feed' => ['enabled' => false, 'url' => 'https://prices.example.test/gold.json', 'key' => '']]);
+
+        $this->artisan('prices:feed')->assertSuccessful();
+        $this->assertDatabaseMissing('harvest_sources', ['slug' => 'market-price-feed']);
+    }
+
+    /**
+     * Two readings on consecutive days, which is what a movement is measured against.
+     *
+     * The seeded demo history covers today as well, so a test that asserts what the
+     * board compares would be asserting against a seeded reading it cannot see.
+     */
+    private function movePrice(MarketPriceService $service, MarketPriceItem $item, int $from, int $to): void
+    {
+        $this->clearReadings($item);
+
+        $service->recordQuote([
+            'item_id' => $item->id,
+            'region' => 'yangon',
+            'price' => $from,
+            'recorded_on' => CarbonImmutable::yesterday()->toDateString(),
+        ]);
+        $service->recordQuote([
+            'item_id' => $item->id,
+            'region' => 'yangon',
+            'price' => $to,
+            'recorded_on' => CarbonImmutable::today()->toDateString(),
+        ]);
+    }
+
+    private function clearReadings(MarketPriceItem ...$items): void
+    {
+        MarketPriceQuote::query()
+            ->whereIn('item_id', array_map(static fn (MarketPriceItem $item) => $item->id, $items))
+            ->where('region', 'yangon')
+            ->delete();
     }
 }

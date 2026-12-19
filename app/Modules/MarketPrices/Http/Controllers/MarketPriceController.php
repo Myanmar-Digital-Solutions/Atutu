@@ -41,7 +41,7 @@ class MarketPriceController extends Controller
     {
         $validated = $request->validate([
             'region' => ['nullable', 'string', Rule::in($this->regionKeys())],
-            'days' => ['nullable', 'integer', 'min:7', 'max:'.(int) config('market_prices.max_history_days', 180)],
+            'days' => ['nullable', 'integer', 'min:7', 'max:'.(int) config('market_prices.max_history_days', 365)],
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'radius_km' => ['nullable', 'integer', 'min:1', 'max:'.(int) config('market_prices.max_nearby_radius_km', 50)],
@@ -63,7 +63,7 @@ class MarketPriceController extends Controller
     {
         $validated = $request->validate([
             'region' => ['nullable', 'string', Rule::in($this->regionKeys())],
-            'days' => ['nullable', 'integer', 'min:7', 'max:'.(int) config('market_prices.max_history_days', 180)],
+            'days' => ['nullable', 'integer', 'min:7', 'max:'.(int) config('market_prices.max_history_days', 365)],
         ]);
 
         $model = MarketPriceItem::query()

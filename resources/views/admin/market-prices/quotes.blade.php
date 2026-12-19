@@ -61,10 +61,21 @@
                     <div class="field">
                         <label>Price ({{ \App\Modules\Wallet\Support\Money::label($currency) }})</label>
                         <input class="input" type="number" name="price" value="{{ old('price') }}" min="1" step="1" required>
+                        <span class="cell-sub">What a buyer pays out — the buy side.</span>
+                    </div>
+                    <div class="field">
+                        <label>Sell price (optional)</label>
+                        <input class="input" type="number" name="sell_price" value="{{ old('sell_price') }}" min="1" step="1" placeholder="Leave empty for single-priced items">
+                        <span class="cell-sub">What the dealer sells at, when the item has two sides.</span>
                     </div>
                     <div class="field">
                         <label>Recorded on</label>
                         <input class="input" type="date" name="recorded_on" value="{{ old('recorded_on', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required>
+                    </div>
+                    <div class="field">
+                        <label>Reading clock (Myanmar time, optional)</label>
+                        <input class="input" type="datetime-local" name="recorded_at" value="{{ old('recorded_at') }}" max="{{ now(config('market_prices.timezone', 'Asia/Yangon'))->format('Y-m-d\TH:i') }}">
+                        <span class="cell-sub">Two readings on one day move the price twice — leave empty for a daily figure.</span>
                     </div>
                     <div class="field">
                         <label>Shop (optional)</label>
@@ -138,6 +149,7 @@
                         <th>Item</th>
                         <th>Region</th>
                         <th>Price</th>
+                        <th>Sell</th>
                         <th>Shop</th>
                         <th>Source</th>
                         <th>Status</th>
@@ -149,14 +161,16 @@
                         <tr>
                             <td>
                                 <div class="cell-main">{{ $quote->recorded_on?->format('j M Y') }}</div>
-                                <div class="cell-sub">{{ $quote->created_at?->format('H:i') }}</div>
+                                <div class="cell-sub">@if ($quote->recorded_at){{ $quote->readingAt()?->format('H:i') }} MT @else {{ $quote->created_at?->format('H:i') }} @endif</div>
                             </td>
                             <td>
                                 <div class="cell-main">{{ $quote->item?->name }}</div>
                                 <div class="cell-sub">{{ $quote->item?->category?->name }} · per {{ $quote->item?->unit }}</div>
                             </td>
                             <td>{{ collect($regions)->firstWhere('key', $quote->region)['name'] ?? $quote->region }}</td>
-                            <td>{{ \App\Modules\Wallet\Support\Money::format($quote->price, $currency) }}</td>
+                            @php($rowCurrency = $quote->item?->priceCurrency() ?? $currency)
+                            <td>{{ \App\Modules\Wallet\Support\Money::format($quote->price, $rowCurrency) }}</td>
+                            <td>{{ $quote->sell_price === null ? '—' : \App\Modules\Wallet\Support\Money::format($quote->sell_price, $rowCurrency) }}</td>
                             <td>
                                 <div class="cell-main">{{ $quote->shop_name ?: '—' }}</div>
                                 @if ($quote->submitter)
@@ -197,7 +211,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="cell-sub">No price reports match the filters.</td>
+                            <td colspan="9" class="cell-sub">No price reports match the filters.</td>
                         </tr>
                     @endforelse
                 </tbody>

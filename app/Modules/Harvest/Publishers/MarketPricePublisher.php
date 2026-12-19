@@ -14,6 +14,7 @@ use App\Modules\MarketPrices\Models\MarketPriceCategory;
 use App\Modules\MarketPrices\Models\MarketPriceItem;
 use App\Modules\MarketPrices\Models\MarketPriceQuote;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /*
@@ -52,13 +53,22 @@ final class MarketPricePublisher implements ContentPublisher
             return null;
         }
 
-        return MarketPriceQuote::query()
+        $query = MarketPriceQuote::query()
             ->where('item_id', $itemId)
             ->where('region', $region)
             ->whereDate('recorded_on', $day)
             ->where('source', MarketPriceQuote::SOURCE_HARVEST)
-            ->orderBy('id')
-            ->first();
+            ->orderBy('id');
+
+        $clock = $this->clock($payload);
+
+        if ($clock !== null) {
+            return $query->where('recorded_at', $clock)->first();
+        }
+
+        // A clockless feed owns the day's single row, including the ones an earlier
+        // version of this publisher wrote before clocks were kept.
+        return $query->whereNull('recorded_at')->first();
     }
 
     public function publish(HarvestItem $item): PublishResult
@@ -66,6 +76,7 @@ final class MarketPricePublisher implements ContentPublisher
         $payload = (array) $item->payload;
         $region = $this->string($payload, 'region', 40);
         $price = isset($payload['price']) ? (int) $payload['price'] : 0;
+        $sell = isset($payload['sell_price']) ? (int) $payload['sell_price'] : 0;
         $day = $this->string($payload, 'recorded_on', 10);
 
         if ($region === null || $price <= 0 || $day === null) {
@@ -77,8 +88,11 @@ final class MarketPricePublisher implements ContentPublisher
         }
 
         $commodity = $this->commodity($payload, $item);
+        $clock = $this->clock($payload);
         $fields = array_filter([
             'price' => $price,
+            'sell_price' => $sell > 0 ? $sell : null,
+            'recorded_at' => $clock,
             'shop_name' => $this->clip($payload['shop_name'] ?? null, 120),
             'latitude' => $payload['latitude'] ?? null,
             'longitude' => $payload['longitude'] ?? null,
@@ -90,16 +104,18 @@ final class MarketPricePublisher implements ContentPublisher
             array_merge($payload, ['item_id' => $commodity->id]),
         );
 
+        $when = $clock === null ? $day : $clock;
+
         if ($existing instanceof MarketPriceQuote) {
             $before = (int) $existing->price;
-            $moved = $before !== $price;
+            $moved = $before !== $price || (int) ($existing->sell_price ?? 0) !== $sell;
             $existing->fill($fields)->save();
 
             return PublishResult::updated(
                 $existing,
                 $moved
-                    ? $commodity->name.' in '.$region.': '.number_format($before).' → '.number_format($price).' Kyats on '.$day.'.'
-                    : $commodity->name.' in '.$region.' still '.number_format($price).' Kyats on '.$day.'.',
+                    ? $commodity->name.' in '.$region.': '.number_format($before).' → '.number_format($price).' Kyats on '.$when.'.'
+                    : $commodity->name.' in '.$region.' still '.number_format($price).' Kyats on '.$when.'.',
             );
         }
 
@@ -115,8 +131,33 @@ final class MarketPricePublisher implements ContentPublisher
 
         return PublishResult::created(
             $quote,
-            $commodity->name.' in '.$region.' recorded at '.number_format($price).' Kyats on '.$day.'.',
+            $commodity->name.' in '.$region.' recorded at '
+                .($sell > 0 ? number_format($price).' / '.number_format($sell) : number_format($price))
+                .' Kyats on '.$when.'.',
         );
+    }
+
+    /**
+     * The feed's own reading clock, shaped the way the column keeps it.
+     *
+     * A morning and an afternoon session are two facts about one day, and matching by day
+     * alone would have the second overwrite the first.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function clock(array $payload): ?string
+    {
+        $stated = $this->string($payload, 'recorded_at', 25);
+
+        if ($stated === null) {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($stated)->format('Y-m-d H:i:s');
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**
