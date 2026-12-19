@@ -7841,6 +7841,7 @@ button.m-main { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
     .call-tile-video, .call-tile-avatar { transition: none; }
+    .call-btn.is-recording svg { animation: none; }
 }
 
 /* ---------- Natural Disasters & Alerts ---------- */
