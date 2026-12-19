@@ -130,5 +130,37 @@
         window.setTimeout(tick, POLL_MS);
     }
 
+    // The login screen offers the Android package next to the OTP form. Until a
+    // build is published alongside the shell the checked-in artifact is an empty
+    // file, which the Android installer rejects with "app not installed" and
+    // nothing on this page explains — so the control is dropped when there is no
+    // package behind it. HEAD carries no length here (Apache sends one only on
+    // GET), so a one-byte range probe is what actually reports the size.
+    function guardApkDownload() {
+        var link = document.getElementById('auth-download-apk');
+        if (!link) return;
+
+        fetch('atutu.apk', {
+            method: 'GET',
+            headers: { Range: 'bytes=0-0' },
+            cache: 'no-store',
+        }).then(function (response) {
+            if (!apkPublished(response)) link.hidden = true;
+        }).catch(function () {
+            // A probe that never answered says nothing about the artifact.
+        });
+    }
+
+    function apkPublished(response) {
+        if (!response.ok) return false;
+
+        var range = response.headers.get('content-range');
+        if (range) return Number(range.slice(range.lastIndexOf('/') + 1)) > 0;
+
+        // An unknown length keeps the control; only a proven zero hides it.
+        return response.headers.get('content-length') !== '0';
+    }
+
+    guardApkDownload();
     window.setTimeout(tick, POLL_MS);
 }());

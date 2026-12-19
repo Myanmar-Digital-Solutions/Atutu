@@ -6895,3 +6895,22 @@ html[data-theme="dark"] .palette-pin:hover {
     background-size: 28px 28px;
 }
 
+/* The all-sources-failed note map-basemap.js drops inside the map host. */
+.atutu-map-notice {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    z-index: 700;
+    margin: 0;
+    max-width: min(86%, 420px);
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgb(31 35 40 / 0.82);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.45;
+    text-align: center;
+    pointer-events: none;
+}
+

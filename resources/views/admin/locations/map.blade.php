@@ -90,6 +90,8 @@
                     url: @json(config('atutu.taxi.map.tile_url')),
                     maxZoom: {{ (int) config('atutu.taxi.map.max_zoom', 19) }},
                     attribution: @json(config('atutu.taxi.map.tile_attribution')),
+                    fallback: @json(config('atutu.taxi.map.tile_fallback_url', '')),
+                    fallbackAttribution: @json(config('atutu.taxi.map.tile_fallback_attribution', '')),
                 });
 
                 const bounds = [];

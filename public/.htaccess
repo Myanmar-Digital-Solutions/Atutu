@@ -63,3 +63,18 @@
         Header set Content-Security-Policy "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https: wss: ws:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     </Files>
 </IfModule>
+
+# The symlinked public disk is the only artwork an admin screen can reach, and
+# those pages sit outside the web shell's service-worker scope: a row list asks
+# for one image per record and every reload pulled them again. One hour is short
+# on purpose — an upload overwrites the same slug rather than minting a new path,
+# so a stale cover has to expire while the editor is still watching. Avatars and
+# moment media stream through the API and keep their own no-store behaviour.
+# Apache's expression lexer refuses a literal slash inside a regex, so the path
+# test lives in SetEnvIf (APR regex) and mod_headers only reads the flag.
+<IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "(^|/)storage/.*[.](png|jpe?g|gif|webp|avif|svg|mp4|webm|woff2?)(\?|$)" atutu-art
+</IfModule>
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=3600" env=atutu-art
+</IfModule>

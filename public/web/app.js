@@ -72,6 +72,8 @@
         video_off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="2.5"/><path d="m15 10.5 5.2-3.1a.8.8 0 0 1 1.3.7v7.8a.8.8 0 0 1-1.3.7L15 13.5Z"/><path d="m3 3 18 18"/></svg>',
         mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/></svg>',
         mic_off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21M8.5 21h7"/><path d="m3 3 18 18"/></svg>',
+        record: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>',
+        record_stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
         chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.9 8.9 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>',
         user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
         plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -152,6 +154,7 @@
         pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
         music_note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>',
         headphones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="15" width="4.5" height="6" rx="2"/><rect x="17" y="15" width="4.5" height="6" rx="2"/></svg>',
+        tune: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1"/><path d="M4 12h3M13 12h7"/><path d="M4 17h11M21 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>',
         menu_book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H4Z"/><path d="M20 4h-4a3 3 0 0 0-3 3v14a2.5 2.5 0 0 1 2.5-2.5H20Z"/></svg>',
         self_improvement: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.6 1.4 2.4 3 2.4 4.7S13.6 10.8 12 12c-1.6-1.2-2.4-2.6-2.4-4.3S10.4 4.4 12 3Z"/><path d="M12 12c-3.6-1.7-7.2-.9-9 1.7 2.3 3.6 6.1 5.1 9 4.3 2.9.8 6.7-.7 9-4.3-1.8-2.6-5.4-3.4-9-1.7Z"/><path d="M12 12v6"/></svg>',
         bus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16"/><path d="M7 18v2M17 18v2"/><path d="M8 7h.01M16 7h.01"/><path d="M8 15h.01M16 15h.01"/></svg>',
@@ -162,6 +165,8 @@
         mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>',
         sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg>',
         logout_dir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>',
+        folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
+        upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V9"/><path d="m8 12 4-4 4 4"/><path d="M5 4h14"/></svg>',
         file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>',
         image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
         check_circle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg>',
@@ -467,7 +472,13 @@
         shorts: 'shorts',
         games: 'games',
         download: 'download',
+        tune: 'tune',
+        mic: 'mic',
         scanner: 'scan',
+        cloud: 'cloud',
+        users: 'users',
+        heart: 'heart',
+        shield: 'shield',
     };
 
     const BUSINESS_CATEGORIES = {
@@ -7494,6 +7505,138 @@
                 return gigMineView(params);
             case 'gig-detail':
                 return gigDetailView({ id: params.gig_id || params.id });
+            case 'meetup.event':
+                return params.event_id
+                    ? meetupEventView({ id: params.event_id })
+                    : meetupEventsView(params.category ? { category: params.category } : {});
+            case 'meetup.group':
+                return params.group_id
+                    ? meetupGroupView({ id: params.group_id })
+                    : meetupGroupsView({});
+            case 'meetup.discussion':
+                return params.event_id
+                    ? meetupDiscussionView({ event_id: params.event_id })
+                    : params.group_id
+                        ? meetupDiscussionView({ group_id: params.group_id })
+                        : meetupGroupsView({});
+            case 'mate.matched':
+                // A match is a conversation first; the deck rail is only the fallback.
+                return params.conversation_id
+                    ? { name: 'mate-soul', title: 'Matches', subtitle: 'You found each other', params: { rail: 'matches' } }
+                    : mateSoulView({ rail: 'matches' });
+            case 'mate.gift':
+                return mateGiftsView();
+            case 'mate.post_liked':
+            case 'mate.post_comment':
+                return params.post_id
+                    ? matePostView({ id: Number(params.post_id) })
+                    : mateFeedView();
+            case 'mate.media':
+                return mateView();
+            case 'ebook-reader':
+            case 'ebook-audio':
+                return params.id
+                    ? { name: 'book-reader', title: 'Reading', subtitle: 'Atutu Books', params: { id: params.id, ...(params.page ? { page: String(params.page) } : {}) } }
+                    : { name: 'books-home', title: 'Books', subtitle: 'Read anywhere' };
+            case 'ebook-shelf':
+                return { name: 'ebook-shelf', title: 'My shelf', subtitle: 'Bought, borrowed, saved' };
+            case 'ebook-rentals':
+                return { name: 'ebook-rentals', title: 'Borrowed', subtitle: 'Your loans and cycles' };
+            case 'ebook-rental-plans':
+                return { name: 'ebook-rental-plans', title: 'Borrowing rates', subtitle: 'Per day, per title' };
+            case 'ebook-rental-quote':
+                return params.id
+                    ? { name: 'ebook-rental-quote', title: 'Borrow this', subtitle: 'Pick the days', params: { id: params.id } }
+                    : { name: 'ebook-rental-plans', title: 'Borrowing rates', subtitle: 'Per day, per title' };
+            case 'ebook-series':
+                return { name: 'ebook-series', title: 'Serials and magazines', subtitle: 'Daily novels, cartoons, issues', params: params.kind ? { kind: params.kind } : {} };
+            case 'ebook-series-detail':
+                return params.id
+                    ? { name: 'ebook-series-detail', title: 'Serial', subtitle: 'Atutu Books', params: { id: params.id } }
+                    : { name: 'ebook-series', title: 'Chapter serials', subtitle: 'Daily novels' };
+            case 'ebook-episode':
+                return params.id
+                    ? { name: 'ebook-episode', title: 'Chapter', subtitle: 'Atutu Books', params: { id: params.id } }
+                    : { name: 'ebook-updates', title: 'New chapters', subtitle: 'Runs you follow' };
+            case 'ebook-updates':
+                return { name: 'ebook-updates', title: 'New chapters', subtitle: 'Runs you follow' };
+            case 'ebook-offline':
+                return { name: 'ebook-offline', title: 'Saved offline', subtitle: 'Space and quota' };
+            case 'ebook-reader-settings':
+                return { name: 'ebook-reader-settings', title: 'Reading setup', subtitle: 'Type, colour, page turns', params: params.id ? { id: params.id, per_title: '1' } : {} };
+            case 'ebook-print':
+                return params.id
+                    ? { name: 'ebook-print', title: 'Paper copy', subtitle: 'Wun Zinn to Home', params: { id: params.id } }
+                    : { name: 'books-home', title: 'Books', subtitle: 'Read anywhere' };
+            case 'grabit':
+                return { name: 'grabit', title: 'GrabIT', subtitle: 'Save music, video and files from the web' };
+            case 'grabit-queue':
+                return { name: 'grabit-queue', title: 'Downloads', subtitle: 'Everything GrabIT is saving' };
+            case 'grabit-link':
+                return params.link_id || params.id
+                    ? { name: 'grabit-link', title: 'Saved link', subtitle: 'GrabIT', params: { id: Number(params.link_id || params.id) } }
+                    : { name: 'grabit', title: 'GrabIT', subtitle: 'Save music, video and files from the web' };
+            case 'grabit-grab': {
+                const grabId = params.grabit_id || params.grab_id || params.id;
+                return grabId
+                    ? { name: 'grabit-grab', title: 'Download', subtitle: 'GrabIT', params: { id: Number(grabId) } }
+                    : { name: 'grabit-queue', title: 'Downloads', subtitle: 'Everything GrabIT is saving' };
+            }
+            case 'grabit-search':
+                return { name: 'grabit-search', title: 'Search', subtitle: 'Find a clip or file to save' };
+            case 'grabit-settings':
+                return { name: 'grabit-settings', title: 'GrabIT settings', subtitle: 'Where saves go and how they run' };
+            case 'expo':
+                return params.slug
+                    ? { name: 'expo', title: 'Expo', subtitle: 'Floor plans, exhibitors and the programme', params: { slug: String(params.slug) } }
+                    : { name: 'expo', title: 'Expos & Fairs', subtitle: 'Floor plans, exhibitors and the programme' };
+            case 'music-player':
+            case 'music-now-playing':
+                return { name: 'music-player', title: 'Music Player', subtitle: 'Playlists and listening that follow you' };
+            case 'music-playlists':
+                return { name: 'music-playlists', title: 'Playlists', subtitle: 'Kept on your Atutu account' };
+            case 'music-playlist': {
+                const playlistId = params.playlist_id || params.id;
+                return playlistId
+                    ? { name: 'music-playlist', title: 'Playlist', subtitle: 'Music Player', params: { id: Number(playlistId) } }
+                    : { name: 'music-playlists', title: 'Playlists', subtitle: 'Kept on your Atutu account' };
+            }
+            case 'music-equalizer':
+                return { name: 'music-equalizer', title: 'Equalizer', subtitle: 'Sound that follows your account' };
+            case 'music-history':
+                return { name: 'music-history', title: 'Listening history', subtitle: 'What played, and when' };
+            case 'music-search':
+                return { name: 'music-search', title: 'Find music', subtitle: 'Playlists and your shelf' };
+            case 'doc-scanner':
+                return params.document_id || params.id
+                    ? {
+                        name: 'doc-scanner',
+                        title: 'Scan',
+                        subtitle: 'DocScan',
+                        params: {
+                            id: Number(params.document_id || params.id),
+                            ...(params.tab ? { tab: String(params.tab) } : {}),
+                            ...(params.page_id ? { page_id: Number(params.page_id) } : {}),
+                        },
+                    }
+                    : {
+                        name: 'doc-scanner',
+                        title: 'DocScan',
+                        subtitle: 'Scan, sign and share documents',
+                        params: {
+                            tab: params.tab ? String(params.tab) : 'library',
+                            ...(params.folder_id ? { folder: Number(params.folder_id) } : {}),
+                        },
+                    };
+            case 'promotion':
+                return { name: 'promotions', title: 'Promotions', subtitle: 'Deals and offers near you' };
+            case 'cloud-storage':
+                return {
+                    name: 'cloud-storage',
+                    title: 'Cloud Storage',
+                    subtitle: 'Your files, kept in your locker',
+                    params: params.tab ? { tab: String(params.tab) } : {},
+                };
             default:
                 return null;
         }
@@ -8027,7 +8170,7 @@
             my: 'ရှာဖွေ အနီးအနား နေရာ အစားအသောက် ကား',
             icon: 'near',
             color: '#1ABC9C',
-            slugs: ['nearby', 'restaurants', 'businesses', 'locations', 'shop', 'marketplace', 'taxi', 'delivery', 'stays', 'events', 'promotions', 'coupons', 'trip-alerts', 'lost-found'],
+            slugs: ['nearby', 'restaurants', 'businesses', 'locations', 'shop', 'marketplace', 'taxi', 'delivery', 'stays', 'events', 'promotions', 'coupons', 'trip-alerts', 'lost-found', 'meetup'],
         },
         {
             key: 'guide',
@@ -8036,7 +8179,7 @@
             my: 'လမ်းညွှန် အချက်အလက် နေ့စဉ် အခြေအနေ',
             icon: 'route',
             color: '#2D9CDB',
-            slugs: ['bus-guide', 'dictionary', 'weather', 'flight-radar', 'market-prices', 'bills', 'public-services'],
+            slugs: ['bus-guide', 'dictionary', 'weather', 'flight-radar', 'market-prices', 'bills', 'public-services', 'vpn'],
         },
         {
             key: 'enjoy',
@@ -8045,16 +8188,16 @@
             my: 'အပန်းဖြေ ရုပ်ရှင် ခရီးစဉ် စားသောက် ကျန်းမာရေး',
             icon: 'movie',
             color: '#9333EA',
-            slugs: ['dining', 'cinema', 'tours', 'wellness', 'moments', 'events', 'stays', 'music', 'games', 'awards', 'live', 'shorts', 'grabit'],
+            slugs: ['dining', 'cinema', 'tours', 'wellness', 'moments', 'events', 'stays', 'music', 'music-player', 'games', 'awards', 'live', 'shorts', 'grabit', 'meetup', 'mate'],
         },
         {
             key: 'money',
             label: 'Money',
-            hint: 'Wallet, rewards, gifts and giving',
-            my: 'ငွေ ပိုက်ဆံအိတ် ဆုလာဘ် လက်ဆောင် အလှူ',
+            hint: 'Wallet, storage, rewards, gifts and giving',
+            my: 'ငွေ ပိုက်ဆံအိတ် ဆုလာဘ် လက်ဆောင် အလှူ ဖိုင် နေရာဝယ်',
             icon: 'wallet',
             color: '#0F766E',
-            slugs: ['wallet', 'income', 'red-packet', 'rewards', 'mingalarpar', 'coupons', 'donation', 'membership', 'bills', 'promotions'],
+            slugs: ['wallet', 'income', 'red-packet', 'rewards', 'mingalarpar', 'coupons', 'donation', 'membership', 'bills', 'promotions', 'cloud-storage'],
         },
         {
             key: 'earn',
@@ -8072,7 +8215,7 @@
             my: 'သင်ယူ ပညာရေး သင်တန်း စာအုပ် ဘာသာစကား',
             icon: 'school',
             color: '#A435F0',
-            slugs: ['learning', 'books', 'dictionary', 'mindfulness'],
+            slugs: ['learning', 'books', 'dictionary', 'mindfulness', 'voice'],
         },
         {
             key: 'business',
@@ -8144,7 +8287,13 @@
         live: 'တိုက်ရိုက် ထုတ်လွှင့် ပွဲစဉ် အားကစား ဘောလုံး လက်ဝှေ့ ကြည့်ရှု ရလဒ်',
         shorts: 'ဗီဒီယိုတို မိနစ်ပိုင်း ဗီဒီယို ဖန်တီးသူ တင် မျှဝေ ကြည့်ရှု',
         expo: 'ပြပွဲ ကုန်စည်ပြပွဲ စတန်း ခန်းမ ပြပွဲဧည့်သည် အသိပေးချက် လမ်းညွှန် တံခါး QR နေရာ',
+        'music-player': 'သီချင်း နားဆင် အသံ တေးဂီတ mp3 သီချင်းစာရင်း အသံချဲ့ ဘတ်စ် တီးခတ် ဖိုင် ကြား',
+        voice: 'အသံဖမ်း အသံမှတ်စု အသံဖိုင် ဟောပြောပွဲ အစည်းအဝေး မှတ်စု အသံချဲ့ တီးခတ် ပြန်နားဆင်',
+        mate: 'မိတ်ဆုံ တွေ့ဆုံ ချစ်သူ ပြောဖော် အသံပြော အသံဖိုင်း ပါတီအခန်း avatar ပုံဖော် စိန် လက်ဆောင်',
+        meetup: 'မိတ်ဆုံပွဲ အဖွဲ့ အသင်း အစည်းအဝေး ချိန်းဆို တွေ့ဆုံ ပွဲ လှုပ်ရှားမှု ရင်းနှီးမှု ပွဲစဉ် ရပ်ရွာ',
         'doc-scanner': 'စကင်န် စာရွက်စာတမ်း ဓာတ်ပုံရိုက် မိတ္တူ PDF လက်မှတ် စာသားထုတ် သိမ်းဆည်း ဖိုင် ချိတ်ဆက် မျှဝေ',
+        vpn: 'VPN ဗီပီအင် အင်တာနက် လုံခြုံရေး ပုဂ္ဂလိက ကာကွယ် ပရောက်ဆီ ဆာဗာ ကွန်ရက် shadowsocks',
+        'cloud-storage': 'cloud ဖိုင် သိမ်းဆည်း ဖိုင်တင် ဖိုင်ရှာ နေရာဝယ် အရန်သိမ်း သိုလှောင်ရုံ folder backup pdf mp4',
     };
 
     function miniSearchText(value) {
@@ -8333,9 +8482,16 @@
         'mindfulness-profile',
         'mindfulness-contribute',
         'events', 'event-detail', 'tickets-mine', 'ticket-checkin',
+        'meetup', 'meetup-events', 'meetup-groups', 'meetup-group', 'meetup-event',
+        'meetup-discussion', 'meetup-saved', 'meetup-create',
+        'mate', 'mate-profile', 'mate-soul', 'mate-voice', 'mate-party', 'mate-room',
+        'mate-feed', 'mate-post', 'mate-member', 'mate-avatar', 'mate-wallet', 'mate-gifts',
         'dining', 'dining-detail', 'dining-mine',
         'cinema', 'cinema-detail', 'cinema-mine', 'cinema-venues', 'cinema-venue', 'cinema-watchlist',
         'books-home', 'books-shelf', 'books-authors', 'books-author', 'book',
+        'ebook-shelf', 'ebook-rental-plans', 'ebook-rentals', 'ebook-rental-quote',
+        'ebook-series', 'ebook-series-detail', 'ebook-episode', 'ebook-updates',
+        'ebook-offline', 'ebook-reader-settings', 'ebook-print',
         'tours', 'tour-detail', 'tours-mine',
         'wellness', 'wellness-detail', 'wellness-mine',
         'prices', 'price-scan', 'price-detail', 'price-report', 'price-alerts', 'price-nearby',
@@ -8520,12 +8676,20 @@
         if (chat && /^\d+$/.test(String(chat))) return { pane: 'chat', chat: Number(chat), stack: [] };
         const mini = params.get('mini');
         if (mini === 'home') return { pane: 'mini', stage: 'apps', stack: [miniHome()] };
-        if (mini && MINI_NAV_PARAMLESS.has(mini)) {
+        const linked = MINI_NAV_LINKED.has(mini) && /^\d+$/.test(String(params.get('id') || ''));
+        if (mini && (MINI_NAV_PARAMLESS.has(mini) || linked)) {
             // The camera is the one paramless screen with a job to open on, so a shared
             // "scan your pass" link keeps its mode instead of whatever was last used.
             const view = mini === 'atutu-camera'
                 ? atutuCameraView({ mode: params.get('mode'), region: params.get('region') })
-                : { name: mini, params: {} };
+                : {
+                    name: mini,
+                    params: linked
+                        // The reader contract is ['id', 'page'], so a "back to page 88" link has to
+                        // carry the page as well or it opens the book at the beginning.
+                        ? { id: params.get('id'), ...(params.get('page') && /^\d+$/.test(String(params.get('page'))) ? { page: params.get('page') } : {}) }
+                        : {},
+                };
             return { pane: 'mini', stage: view.stage || 'apps', stack: [miniHome(), view] };
         }
         return null;
@@ -8538,6 +8702,25 @@
         'businesses', 'locations', 'jobs', 'trade', 'marketplace', 'learning',
         'mindfulness', 'taxi', 'stays', 'events', 'dining', 'cinema', 'tours',
         'wellness', 'weather', 'bus-guide', 'miniapps', 'atutu-camera',
+        'vpn', 'vpn-add',
+        'meetup', 'meetup-groups', 'meetup-events', 'meetup-saved',
+        'mate', 'mate-soul', 'mate-voice', 'mate-party', 'mate-feed', 'mate-avatar', 'mate-wallet', 'mate-gifts',
+        'books-home', 'ebook-shelf', 'ebook-rental-plans', 'ebook-rentals', 'ebook-series',
+        'ebook-updates', 'ebook-offline', 'ebook-reader-settings',
+        'rewards', 'rewards-merchants', 'rewards-outlets', 'rewards-card', 'rewards-vouchers',
+        'rewards-city-gift', 'rewards-telco', 'rewards-expiry',
+        'cloud-storage', 'cloud-buy',
+        'grabit', 'grabit-queue', 'grabit-search', 'grabit-settings',
+        'expo',
+        'music-player', 'music-playlists', 'music-now-playing', 'music-equalizer', 'music-history', 'music-search',
+        'doc-scanner',
+    ]);
+
+    // The e-book screens that mean nothing without a row, so a shared link has to carry the id
+    // as well as the name. Listing them keeps ?mini=<name> from opening an empty detail page.
+    const MINI_NAV_LINKED = new Set([
+        'book', 'book-reader', 'ebook-print', 'ebook-series-detail', 'ebook-episode', 'ebook-rental-quote', 'vpn-server',
+        'grabit-link', 'grabit-grab', 'music-playlist', 'doc-scanner', 'doc-scan-share', 'doc-scan-text',
     ]);
 
     function watchShellHistory() {
@@ -8998,6 +9181,30 @@
                 case 'promotions':
                     node = await buildPromotions(view);
                     break;
+                case 'vpn':
+                case 'vpn-server':
+                    node = await buildVpn(view);
+                    break;
+                case 'vpn-add':
+                    // The manifest's "Add server" link names the paste box, not the list,
+                    // and buildVpn already opens its own form on that param.
+                    node = await buildVpn({
+                        ...view,
+                        params: { ...(view.params || {}), view: 'add' },
+                    });
+                    break;
+                case 'voice':
+                    node = await buildVoice(view);
+                    break;
+                case 'cloud-storage':
+                    node = await buildCloudLocker(view);
+                    break;
+                case 'cloud-buy':
+                    node = await buildCloudBuy(view);
+                    break;
+                case 'voice-detail':
+                    node = await buildVoiceDetail(view);
+                    break;
                 case 'nearby':
                     node = await buildNearby(view);
                     break;
@@ -9036,6 +9243,39 @@
                     break;
                 case 'book-reader':
                     node = await buildBookReader(view);
+                    break;
+                case 'ebook-shelf':
+                    node = await buildEBooksShelf(view);
+                    break;
+                case 'ebook-rental-plans':
+                    node = await buildEBooksBorrow(view);
+                    break;
+                case 'ebook-rentals':
+                    node = await buildEBooksRentals(view);
+                    break;
+                case 'ebook-rental-quote':
+                    node = await buildEBookQuote(view);
+                    break;
+                case 'ebook-series':
+                    node = await buildEBooksSerials(view);
+                    break;
+                case 'ebook-series-detail':
+                    node = await buildEBookRun(view);
+                    break;
+                case 'ebook-episode':
+                    node = await buildEBookEpisode(view);
+                    break;
+                case 'ebook-updates':
+                    node = await buildEBooksUpdates(view);
+                    break;
+                case 'ebook-offline':
+                    node = await buildEBooksOffline(view);
+                    break;
+                case 'ebook-reader-settings':
+                    node = await buildEBooksSetup(view);
+                    break;
+                case 'ebook-print':
+                    node = await buildEBooksPrint(view);
                     break;
                 case 'library':
                     node = await buildLibrary();
@@ -9702,6 +9942,27 @@
                 case 'rewards':
                     node = await buildRewards(view);
                     break;
+                case 'rewards-merchants':
+                    node = await buildRewardsMerchants(view);
+                    break;
+                case 'rewards-outlets':
+                    node = await buildRewardsOutlets(view);
+                    break;
+                case 'rewards-card':
+                    node = await buildRewardsCard(view);
+                    break;
+                case 'rewards-vouchers':
+                    node = await buildRewardsVouchers(view);
+                    break;
+                case 'rewards-city-gift':
+                    node = await buildRewardsCityGift(view);
+                    break;
+                case 'rewards-telco':
+                    node = await buildRewardsTelco(view);
+                    break;
+                case 'rewards-expiry':
+                    node = await buildRewardsExpiry(view);
+                    break;
                 case 'red-packets':
                     node = await buildRedPackets(view);
                     break;
@@ -9965,6 +10226,123 @@
                     break;
                 case 'suite-report':
                     node = await buildSuiteReport(view);
+                    break;
+                case 'meetup':
+                    node = await buildMeetup(view);
+                    break;
+                case 'mate':
+                    node = await buildMateHome(view);
+                    break;
+                case 'mate-profile':
+                    node = await buildMateProfile(view);
+                    break;
+                case 'mate-soul':
+                    node = await buildMateSoul(view);
+                    break;
+                case 'mate-voice':
+                    node = await buildMateVoice(view);
+                    break;
+                case 'mate-party':
+                    node = await buildMateParty(view);
+                    break;
+                case 'mate-room':
+                    node = await buildMateRoom(view);
+                    break;
+                case 'mate-feed':
+                    node = await buildMateFeed(view);
+                    break;
+                case 'mate-post':
+                    node = await buildMatePost(view);
+                    break;
+                case 'mate-member':
+                    node = await buildMateMember(view);
+                    break;
+                case 'mate-avatar':
+                    node = await buildMateAvatar(view);
+                    break;
+                case 'mate-wallet':
+                    node = await buildMateWallet(view);
+                    break;
+                case 'mate-gifts':
+                    node = await buildMateGifts(view);
+                    break;
+                case 'meetup-events':
+                    node = await buildMeetupEvents(view);
+                    break;
+                case 'meetup-groups':
+                    node = await buildMeetupGroups(view);
+                    break;
+                case 'meetup-group':
+                    node = await buildMeetupGroup(view);
+                    break;
+                case 'meetup-event':
+                    node = await buildMeetupEvent(view);
+                    break;
+                case 'meetup-discussion':
+                    node = await buildMeetupDiscussion(view);
+                    break;
+                case 'meetup-saved':
+                    node = await buildMeetupSaved(view);
+                    break;
+                case 'meetup-create':
+                    node = await buildMeetupCreate(view);
+                    break;
+                case 'grabit':
+                    node = await buildGrabit(view);
+                    break;
+                case 'grabit-queue':
+                    node = await buildGrabitQueue(view);
+                    break;
+                case 'grabit-link':
+                    node = await buildGrabitLink(view);
+                    break;
+                case 'grabit-grab':
+                    node = await buildGrabitGrab(view);
+                    break;
+                case 'grabit-search':
+                    node = await buildGrabitSearch(view);
+                    break;
+                case 'grabit-settings':
+                    node = await buildGrabitSettings(view);
+                    break;
+                case 'expo':
+                    node = await buildExpo(view);
+                    break;
+                case 'music-player':
+                    node = await buildMusicPlayer(view);
+                    break;
+                case 'music-playlists':
+                    node = await buildMusicPlaylists(view);
+                    break;
+                case 'music-playlist':
+                    node = await buildMusicPlaylist(view);
+                    break;
+                case 'music-now-playing':
+                    node = await buildMusicNowPlaying(view);
+                    break;
+                case 'music-equalizer':
+                    node = await buildMusicEqualizer(view);
+                    break;
+                case 'music-history':
+                    node = await buildMusicHistory(view);
+                    break;
+                case 'music-search':
+                    node = await buildMusicSearch(view);
+                    break;
+                case 'doc-scanner':
+                    node = await buildDocScanner(view);
+                    break;
+                case 'doc-scan-new':
+                    node = await buildDocScanNew(view);
+                    break;
+                case 'doc-scan-share':
+                    node = await buildDocScanShare(view);
+                    break;
+                case 'doc-scan-text':
+                    node = await buildDocScanText(view);
+                    break;
+                case 'doc-scan-signatures':
+                    node = await buildDocScanSignatures(view);
                     break;
                 case 'placeholder':
                     node = buildMiniPlaceholder(view);
@@ -23416,6 +23794,21 @@
             case 'delivery':
                 miniGo({ name: 'delivery', title: 'Delivery', subtitle: 'Send parcels and track every order' });
                 break;
+            case 'vpn':
+                // One screen for the whole library: a server is a card, not a page, because
+                // the reason to open a second one is to compare it with the first.
+                miniGo({ name: 'vpn', title: 'VPN', subtitle: 'Your Shadowsocks servers', params: app.params || {} });
+                break;
+            case 'voice':
+                // The tile opens the library; the "Record now" and "Starred" intents carry
+                // a view param, which buildVoice acts on once the list is drawn.
+                miniGo(voiceHomeView(app.params || {}));
+                break;
+            case 'cloud-storage':
+                // One screen with a trash tab: a manifest link to `trash` opens the same
+                // view with the tab asked for, instead of a second screen for the same list.
+                miniGo(cloudLockerView(app.params || {}));
+                break;
             case 'dictionary':
                 miniGo({ name: 'dictionary', title: 'Dictionary', subtitle: 'Myanmar–English words and phrases' });
                 break;
@@ -23451,6 +23844,24 @@
                 break;
             case 'suite':
                 miniGo(suiteHomeView());
+                break;
+            case 'meetup':
+                miniGo(meetupHomeView());
+                break;
+            case 'mate':
+                miniGo(mateView());
+                break;
+            case 'grabit':
+                miniGo({ name: 'grabit', title: 'GrabIT', subtitle: 'Save music, video and files from the web' });
+                break;
+            case 'expo':
+                miniGo({ name: 'expo', title: 'Expos & Fairs', subtitle: 'Floor plans, exhibitors and the programme' });
+                break;
+            case 'music-player':
+                miniGo({ name: 'music-player', title: 'Music Player', subtitle: 'Playlists and listening that follow you' });
+                break;
+            case 'doc-scanner':
+                miniGo({ name: 'doc-scanner', title: 'DocScan', subtitle: 'Scan, sign and share documents', params: { tab: 'library' } });
                 break;
             default:
                 miniGo({
@@ -25641,6 +26052,3698 @@
         return h('div', { class: 'mini-wrap' }, form);
     }
 
+    /* ------------------------------------------------------------------ *
+     * GrabIT: paste a link, keep the file. The queue is the truth of the
+     * app — what is moving, what is kept, and what each save cost — so
+     * every screen here speaks in those words.
+     * ------------------------------------------------------------------ */
+
+    const GRABIT_LIVE_STATES = new Set(['queued', 'working', 'waiting']);
+    const GRABIT_KIND_ICONS = {
+        video: 'video',
+        audio: 'music_note',
+        image: 'image',
+        archive: 'folder',
+        doc: 'file',
+        pdf: 'file',
+        file: 'file',
+    };
+
+    function grabitApi(path, options = {}) {
+        return api(`/grabit${path}`, options);
+    }
+
+    function grabitKindIcon(kind) {
+        return GRABIT_KIND_ICONS[String(kind || '')] || 'file';
+    }
+
+    function grabitTone(status) {
+        const key = String(status || '');
+        if (key === 'done' || key === 'ready') return 'green';
+        if (key === 'failed' || key === 'error') return 'red';
+        return GRABIT_LIVE_STATES.has(key) ? 'blue' : 'gray';
+    }
+
+    function grabitHomeView() {
+        return { name: 'grabit', title: 'GrabIT', subtitle: 'Save music, video and files from the web' };
+    }
+
+    function grabitQueueView(tab = 'downloads') {
+        return {
+            name: 'grabit-queue',
+            title: 'Downloads',
+            subtitle: 'Everything GrabIT is saving',
+            params: tab === 'downloads' ? {} : { tab },
+        };
+    }
+
+    function grabitLinkView(link = null) {
+        return {
+            name: 'grabit-link',
+            title: link?.title || 'Saved link',
+            subtitle: link?.host || 'GrabIT',
+            params: { id: link?.id ?? null, link: link || null },
+        };
+    }
+
+    function grabitGrabView(grab = null) {
+        return {
+            name: 'grabit-grab',
+            title: grab?.title || grab?.filename || 'Download',
+            subtitle: grab?.site || 'GrabIT',
+            params: { id: grab?.id ?? null, grab: grab || null },
+        };
+    }
+
+    // A kept file sits behind the member's own bearer token, so a plain link
+    // would arrive anonymous and be turned away. Presigned cloud links are
+    // the exception: they carry their own credential and go out as they are.
+    async function downloadApiFile(path, filename) {
+        const response = await fetch(`${API_BASE}${String(path).replace(/^\//, '')}`, {
+            headers: state.token ? { Authorization: `Bearer ${state.token}` } : {},
+        });
+        if (!response.ok) throw new Error('Could not download this file.');
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const anchor = h('a', { href: url, download: filename || 'download' });
+        document.body.append(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+
+    function grabitDownload(grab) {
+        const url = grab?.download_url || null;
+        if (!url) {
+            toast('This file is no longer kept on the server.', 'error');
+            return;
+        }
+        if (/^https?:/i.test(url)) {
+            const anchor = h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' });
+            document.body.append(anchor);
+            anchor.click();
+            anchor.remove();
+            return;
+        }
+        downloadApiFile(url.replace(/^\/api\/(?:v1)?/, ''), grab.filename || 'download')
+            .catch((error) => toast(error.message || 'Could not download this file.', 'error'));
+    }
+
+    function grabitGrabCard(grab) {
+        const live = GRABIT_LIVE_STATES.has(String(grab.status || ''));
+        return svcCard({
+            thumb: svcThumb(grab.thumbnail, grabitKindIcon(grab.kind), MODULE_COLORS.grabit),
+            title: grab.title || grab.filename || 'Download',
+            subtitle: [grab.site, grab.mode === 'audio' ? 'Audio' : null, grab.quality && grab.quality !== 'best' ? grab.quality : null]
+                .filter(Boolean).join(' · ') || humanLabel(grab.kind || ''),
+            meta: [
+                grab.bytes_total
+                    ? `${formatBytes(grab.bytes_done)} / ${formatBytes(grab.bytes_total)}`
+                    : formatBytes(grab.bytes_done),
+                live && grab.speed_bps ? `${formatBytes(grab.speed_bps)}/s` : null,
+                live && grab.eta_seconds ? `${formatDuration(grab.eta_seconds)} left` : null,
+                grab.file_exists ? 'Saved on the server' : null,
+                relativeTime(grab.created_at),
+            ].filter(Boolean),
+            badges: [pill(grab.state || humanLabel(grab.status), grabitTone(grab.status))],
+            onclick: () => miniGo(grabitGrabView(grab)),
+        });
+    }
+
+    function grabitLinkCard(link) {
+        return svcCard({
+            thumb: svcThumb(link.thumbnail, grabitKindIcon(link.kind), MODULE_COLORS.grabit),
+            title: link.title || link.url,
+            subtitle: link.host,
+            meta: [
+                link.uploader,
+                link.duration ? formatDuration(link.duration) : null,
+                link.entry_count > 1 ? `${link.entry_count} items` : null,
+                relativeTime(link.created_at),
+            ].filter(Boolean),
+            badges: [
+                link.status === 'error' ? pill('Could not read', 'red') : null,
+                link.status === 'resolving' ? pill('Reading…', 'blue') : null,
+                link.status === 'queued' ? pill('Queued', 'blue') : null,
+                link.is_live ? pill('Live now', 'red') : null,
+            ].filter(Boolean),
+            onclick: () => miniGo(grabitLinkView(link)),
+        });
+    }
+
+    function grabitPasteForm() {
+        const input = h('input', {
+            class: 'mini-input',
+            type: 'url',
+            placeholder: 'Paste a link — a clip, a song, a page with a file',
+            autocomplete: 'off',
+        });
+        const button = h('button', { class: 'btn btn-primary', type: 'button' }, 'Read the link');
+        const error = formErrorNode();
+        error.hidden = true;
+
+        const submit = async () => {
+            const url = input.value.trim();
+            if (!url) {
+                error.textContent = 'Paste a link first.';
+                error.hidden = false;
+                return;
+            }
+            button.disabled = true;
+            error.hidden = true;
+            button.textContent = 'Reading…';
+            try {
+                const result = await grabitApi('/links', { method: 'POST', body: { url, source: 'manual' } });
+                toast('Link saved.');
+                miniGo(grabitLinkView(result.data));
+            } catch (err) {
+                error.textContent = err.message || 'Could not read that link.';
+                error.hidden = false;
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Read the link';
+            }
+        };
+
+        button.onclick = submit;
+        input.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                submit();
+            }
+        });
+
+        return h('div', { class: 'form-grid' },
+            miniField('Link', input),
+            error,
+            h('div', { class: 'form-actions' }, button),
+        );
+    }
+
+    async function buildGrabit() {
+        const meta = await cachedApi('/grabit/meta');
+        const details = meta.data || {};
+        const stats = details.stats || {};
+        const footprint = details.footprint || {};
+        const usage = details.usage || {};
+        const allowance = stats.allowance || {};
+        const grabs = await api('/grabit/grabs', { query: { status: 'active', per_page: 5 } });
+        const links = await api('/grabit/links', { query: { per_page: 5 } });
+        const liveRows = (grabs.data || []).filter((row) => GRABIT_LIVE_STATES.has(String(row.status || '')));
+        const recent = links.data || [];
+        const root = h('div', { class: 'mini-wrap' });
+
+        if (meta.offline) root.append(miniOfflineNotice(meta.savedAt));
+
+        root.append(moduleHero({
+            icon: 'download',
+            colors: MODULE_COLORS.grabit,
+            eyebrow: 'Save from the web',
+            title: 'GrabIT',
+            body: `${footprint.kept || 0} files kept · ${formatBytes(footprint.kept_bytes) || '0 B'} in your locker`,
+            actions: [
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo(grabitQueueView()),
+                }, svgIcon('folder'), 'Queue'),
+                h('button', {
+                    class: 'btn btn-hero-ghost btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'grabit-search', title: 'Search', subtitle: 'Find a clip or file to save' }),
+                }, svgIcon('search'), 'Find'),
+            ],
+        }));
+
+        root.append(h('section', { class: 'mini-section' },
+            h('div', { class: 'mini-section-head' }, h('h3', {}, 'Paste a link')),
+            grabitPasteForm(),
+        ));
+
+        root.append(statStrip([
+            ['Saving now', String(stats.running ?? liveRows.length)],
+            ['Kept', String(footprint.kept ?? 0)],
+            ['This month', formatBytes(usage.bytes) || '0 B'],
+            ['Jobs left today', allowance.daily_jobs != null
+                ? String(Math.max(0, Number(allowance.daily_jobs) - Number(stats.jobs_today || 0)))
+                : '—'],
+        ]));
+
+        root.append(miniSection('On the queue', liveRows.length
+            ? h('div', { class: 'svc-list' }, ...liveRows.map(grabitGrabCard))
+            : miniState({
+                icon: 'check_circle',
+                title: 'Nothing downloading',
+                body: 'Paste a link above and GrabIT will start keeping it.',
+            }),
+            liveRows.length ? () => miniGo(grabitQueueView()) : null,
+            'Open queue',
+        ));
+
+        root.append(miniSection('Recently read', recent.length
+            ? h('div', { class: 'svc-list' }, ...recent.map(grabitLinkCard))
+            : miniState({
+                icon: 'info',
+                title: 'No links yet',
+                body: 'Everything you paste lands here, ready to save.',
+            }),
+            recent.length ? () => miniGo(grabitQueueView('links')) : null,
+            'See all',
+        ));
+
+        root.append(miniSection('GrabIT', h('div', { class: 'wallet-shortcuts' },
+            walletShortcut('Download queue', 'Moving, waiting and kept', 'folder', () => miniGo(grabitQueueView())),
+            walletShortcut('Saved links', 'Every page GrabIT has read', 'file', () => miniGo(grabitQueueView('links'))),
+            walletShortcut('Search and save', 'Find a clip, then keep it', 'search',
+                () => miniGo({ name: 'grabit-search', title: 'Search', subtitle: 'Find a clip or file to save' })),
+            walletShortcut('Settings', 'Where saves go and how they run', 'tune',
+                () => miniGo({ name: 'grabit-settings', title: 'GrabIT settings', subtitle: 'Where saves go and how they run' })),
+        )));
+
+        return root;
+    }
+
+    async function buildGrabitQueue(view) {
+        const tab = view.params?.tab === 'links' ? 'links' : 'downloads';
+        const root = h('div', { class: 'mini-wrap' });
+        const rows = h('div', { class: 'svc-list' });
+        const more = h('div', { class: 'mini-more' });
+        const filters = h('div', { class: 'chip-row' });
+        let page = 1;
+        let hasMore = false;
+        let filter = tab === 'links' ? '' : 'active';
+
+        const fill = (list, append) => {
+            if (!append) rows.replaceChildren();
+            if (!list.length && !append) {
+                rows.append(miniState({
+                    icon: tab === 'links' ? 'file' : 'check_circle',
+                    title: tab === 'links' ? 'No links yet' : 'Nothing here',
+                    body: tab === 'links'
+                        ? 'Paste a link on the GrabIT home screen and it will land here.'
+                        : 'Nothing matches this filter right now.',
+                }));
+            } else {
+                rows.append(...list.map(tab === 'links' ? grabitLinkCard : grabitGrabCard));
+            }
+            more.replaceChildren(hasMore
+                ? h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: () => load(false) }, 'Load more')
+                : null);
+        };
+
+        const load = async (reset) => {
+            if (reset) page = 1;
+            const query = { page, per_page: 20 };
+            if (filter) {
+                if (tab === 'links') query.status = filter;
+                else query.status = filter;
+            }
+            const result = await api(tab === 'links' ? '/grabit/links' : '/grabit/grabs', { query });
+            const list = result.data || [];
+            hasMore = Boolean(result.meta?.has_more);
+            fill(list, !reset && page > 1);
+        };
+
+        const chips = tab === 'links'
+            ? [['', 'All'], ['resolving', 'Reading'], ['ready', 'Ready'], ['error', 'Could not read'], ['queued', 'Queued']]
+            : [['active', 'Moving'], ['', 'All'], ['finished', 'Finished'], ['failed', 'Failed'], ['canceled', 'Canceled']];
+
+        filters.append(...chips.map(([value, label]) => h('button', {
+            class: `chip-btn${filter === value ? ' active' : ''}`,
+            type: 'button',
+            onclick: () => {
+                if (filter === value) return;
+                filter = value;
+                filters.querySelectorAll('.chip-btn').forEach((node) => node.classList.remove('active'));
+                filters.querySelectorAll('.chip-btn')[chips.findIndex(([v]) => v === value)]?.classList.add('active');
+                load(true).catch((error) => toast(error.message, 'error'));
+            },
+        }, label)));
+
+        root.append(moduleStrip({
+            icon: 'download',
+            colors: MODULE_COLORS.grabit,
+            title: tab === 'links' ? 'Saved links' : 'Download queue',
+            body: tab === 'links'
+                ? 'Every page GrabIT has read, newest first.'
+                : 'What is moving now, and what is kept on your account.',
+        }));
+
+        root.append(tabRow([
+            { value: 'downloads', label: 'Downloads' },
+            { value: 'links', label: 'Links' },
+        ], tab, (value) => miniGo(grabitQueueView(value), { replace: true })));
+
+        root.append(filters, rows, more);
+
+        // A live queue is worth watching, but only while this screen is the one
+        // on top — the timer ends itself the moment the visitor walks away.
+        const timer = window.setInterval(() => {
+            if (mini.stack.at(-1) !== view) {
+                window.clearInterval(timer);
+                return;
+            }
+            if (tab !== 'downloads') return;
+            load(true).catch(() => {});
+        }, 6000);
+
+        await load(true);
+        return root;
+    }
+
+    async function buildGrabitLink(view) {
+        const link = view.params?.link && Number(view.params.link.id) === Number(view.params?.id)
+            ? view.params.link
+            : (await grabitApi(`/links/${Number(view.params?.id)}`)).data;
+        const grabs = link.grabs || [];
+        const root = h('div', { class: 'mini-wrap' });
+        const error = link.error || null;
+
+        root.append(detailHero({
+            image: link.thumbnail || null,
+            icon: grabitKindIcon(link.kind),
+            colors: MODULE_COLORS.grabit,
+            eyebrow: link.host,
+            title: link.title || link.url,
+            subtitle: link.uploader || null,
+            badges: [
+                pill(link.status === 'ready' ? 'Ready to save' : humanLabel(link.status), grabitTone(link.status)),
+                link.is_live ? pill('Live now', 'red') : null,
+                humanLabel(link.kind || ''),
+            ].filter(Boolean),
+            meta: [
+                link.duration ? formatDuration(link.duration) : null,
+                link.views ? `${new Intl.NumberFormat('en-US').format(Number(link.views))} views` : null,
+                link.published_at ? shortDate(link.published_at) : null,
+                link.entry_count > 1 ? `${link.entry_count} items in this link` : null,
+            ].filter(Boolean),
+        }));
+
+        if (error) {
+            root.append(h('section', { class: 'mini-section' },
+                h('h3', {}, 'This link could not be read'),
+                detailText(error.message || 'The site did not hand the file over.'),
+                error.hint ? h('p', { class: 'muted small' }, error.hint) : null,
+                h('div', { class: 'form-actions' },
+                    h('button', {
+                        class: 'btn btn-secondary',
+                        type: 'button',
+                        onclick: async (event) => {
+                            event.currentTarget.disabled = true;
+                            try {
+                                await grabitApi(`/links/${link.id}/retry`, { method: 'POST' });
+                                toast('Reading the link again.');
+                                renderMini();
+                            } catch (err) {
+                                toast(err.message, 'error');
+                                event.currentTarget.disabled = false;
+                            }
+                        },
+                    }, svgIcon('refresh'), 'Read it again'),
+                ),
+            ));
+        }
+
+        if (link.description) {
+            root.append(miniSection('About', detailText(link.description)));
+        }
+
+        if (link.status === 'resolving') {
+            root.append(miniSection('Still reading', miniState({
+                icon: 'refresh',
+                title: 'GrabIT is reading this link',
+                body: 'This takes a few seconds. The screen will fill in when it is done.',
+                actionLabel: 'Check again',
+                action: () => renderMini(),
+            })));
+        }
+
+        if (link.file?.name) {
+            root.append(statStrip([
+                ['File', link.file.name],
+                ['Kind', humanLabel(link.file.ext || link.kind || '')],
+                ['Size', formatBytes(link.file.bytes) || '—'],
+            ]));
+        }
+
+        const entries = link.entries || [];
+        const qualities = link.qualities || [];
+        const chosen = new Set(entries.length ? [] : null);
+        const qualitySelect = selectOptions(
+            qualities.map((row) => ({ value: row.value, label: `${row.label}${row.bytes ? ` · ${formatBytes(row.bytes)}` : ''}` })),
+            'Best available',
+            '',
+        );
+        const modeSelect = selectOptions(
+            [{ value: 'file', label: 'Keep the file' }, { value: 'audio', label: 'Audio only' }],
+            'Keep the file',
+            link.kind === 'audio' ? 'audio' : 'file',
+        );
+
+        if (entries.length) {
+            const entryRows = entries.map((entry) => {
+                const box = h('input', { type: 'checkbox' });
+                box.addEventListener('change', () => {
+                    if (box.checked) chosen.add(entry.index);
+                    else chosen.delete(entry.index);
+                });
+                return h('label', { class: 'field docscan-check-row' },
+                    box,
+                    h('span', { class: 'field-label' },
+                        `${entry.title || `Item ${entry.index + 1}`}${entry.duration ? ` · ${formatDuration(entry.duration)}` : ''}`,
+                    ),
+                );
+            });
+            root.append(miniSection(`${entries.length} items in this link`,
+                h('div', { class: 'form-grid' }, ...entryRows),
+                () => {
+                    const selectAll = chosen.size !== entries.length;
+                    chosen.clear();
+                    if (selectAll) entries.forEach((entry) => chosen.add(entry.index));
+                    entryRows.forEach((row) => { row.querySelector('input').checked = selectAll; });
+                },
+                'Select all',
+            ));
+        }
+
+        const save = h('button', { class: 'btn btn-primary', type: 'button' }, 'Start saving');
+        const saveError = formErrorNode();
+        saveError.hidden = true;
+        save.onclick = async () => {
+            save.disabled = true;
+            saveError.hidden = true;
+            try {
+                const body = {
+                    link_id: link.id,
+                    mode: modeSelect.value || undefined,
+                    quality: qualitySelect.value || undefined,
+                };
+                if (chosen.size) body.entries = [...chosen].sort((a, b) => a - b);
+                const result = await grabitApi('/grabs', { method: 'POST', body });
+                const first = (result.data || [])[0];
+                toast(result.data?.length > 1 ? `${result.data.length} saves started.` : 'Saving started.');
+                if (first) miniGo(grabitGrabView(first));
+                else renderMini();
+            } catch (err) {
+                saveError.textContent = err.message || 'Could not start this save.';
+                saveError.hidden = false;
+                save.disabled = false;
+            }
+        };
+
+        if (link.status === 'ready') {
+            root.append(miniSection('Save it',
+                h('div', { class: 'form-grid' },
+                    miniField('Quality', qualitySelect),
+                    miniField('What to keep', modeSelect),
+                    saveError,
+                    h('div', { class: 'form-actions' }, save),
+                ),
+            ));
+        }
+
+        if (grabs.length) {
+            root.append(miniSection('Saves from this link',
+                h('div', { class: 'svc-list' }, ...grabs.map(grabitGrabCard))));
+        }
+
+        root.append(miniSection('Link', h('div', { class: 'wallet-shortcuts' },
+            walletShortcut('Open the page', 'See the original in a new tab', 'globe', () => {
+                const anchor = h('a', { href: resolveUrl(link.url) || link.url, target: '_blank', rel: 'noopener noreferrer' });
+                document.body.append(anchor);
+                anchor.click();
+                anchor.remove();
+            }),
+            walletShortcut('Copy the link', 'Send it to somebody else', 'copy', () => shareText(link.url, link.title || 'GrabIT link')),
+            walletShortcut('Forget this link', 'Remove it from your list', 'trash', async () => {
+                if (!window.confirm('Forget this link? Saves already kept stay on your account.')) return;
+                try {
+                    await grabitApi(`/links/${link.id}`, { method: 'DELETE' });
+                    toast('Link removed.');
+                    miniBack();
+                } catch (err) {
+                    toast(err.message, 'error');
+                }
+            }),
+        )));
+
+        return root;
+    }
+
+    async function buildGrabitGrab(view) {
+        // The queue rows do not carry the download door; only the show does, so
+        // the detail screen always reads the row again.
+        const grab = (await grabitApi(`/grabs/${Number(view.params?.id)}`)).data;
+        const root = h('div', { class: 'mini-wrap' });
+        const live = GRABIT_LIVE_STATES.has(String(grab.status || ''));
+
+        root.append(detailHero({
+            image: grab.thumbnail || null,
+            icon: grabitKindIcon(grab.kind),
+            colors: MODULE_COLORS.grabit,
+            eyebrow: grab.site || 'GrabIT',
+            title: grab.title || grab.filename || 'Download',
+            subtitle: grab.filename || null,
+            badges: [pill(grab.state || humanLabel(grab.status), grabitTone(grab.status))].filter(Boolean),
+            meta: [
+                grab.mode === 'audio' ? 'Audio only' : humanLabel(grab.kind || ''),
+                grab.quality && grab.quality !== 'best' ? `Quality ${grab.quality}` : null,
+                grab.container ? String(grab.container).toUpperCase() : null,
+                relativeTime(grab.created_at),
+            ].filter(Boolean),
+        }));
+
+        if (live) {
+            root.append(h('section', { class: 'mini-section' },
+                h('h3', {}, 'Saving'),
+                progressBar(grab.progress),
+                statStrip([
+                    ['Progress', `${Math.round(Number(grab.progress) || 0)}%`],
+                    ['Speed', grab.speed_bps ? `${formatBytes(grab.speed_bps)}/s` : '—'],
+                    ['Left', grab.eta_seconds ? formatDuration(grab.eta_seconds) : '—'],
+                    ['Size', grab.bytes_total ? formatBytes(grab.bytes_total) : '—'],
+                ]),
+            ));
+        } else {
+            root.append(statStrip([
+                ['Size', formatBytes(grab.bytes_total || grab.bytes_done) || '—'],
+                ['Tries', String(grab.attempts || 1)],
+                ['Finished', grab.finished_at ? relativeTime(grab.finished_at) : '—'],
+                ['Keeps until', grab.expires_at ? shortDate(grab.expires_at) : '—'],
+            ]));
+        }
+
+        if (grab.error) {
+            root.append(h('section', { class: 'mini-section' },
+                h('h3', {}, 'This save did not finish'),
+                detailText(grab.error.message || 'The file could not be kept.'),
+                grab.error.hint ? h('p', { class: 'muted small' }, grab.error.hint) : null,
+            ));
+        }
+
+        const actions = h('div', { class: 'wallet-shortcuts' });
+        if (grab.file_exists) {
+            actions.append(walletShortcut('Download', 'Keep a copy on this device', 'download', () => grabitDownload(grab)));
+        }
+        if (live) {
+            actions.append(walletShortcut('Stop this save', 'The bytes already kept go away', 'close', async () => {
+                if (!window.confirm('Stop saving this file?')) return;
+                try {
+                    await grabitApi(`/grabs/${grab.id}/cancel`, { method: 'POST' });
+                    toast('Stopped.');
+                    renderMini();
+                } catch (err) {
+                    toast(err.message, 'error');
+                }
+            }));
+        }
+        if (['failed', 'canceled', 'waiting'].includes(String(grab.status))) {
+            actions.append(walletShortcut('Try again', 'Put this save back on the queue', 'refresh', async () => {
+                try {
+                    await grabitApi(`/grabs/${grab.id}/retry`, { method: 'POST' });
+                    toast('Back on the queue.');
+                    renderMini();
+                } catch (err) {
+                    toast(err.message, 'error');
+                }
+            }));
+        }
+        if (grab.file_exists && !live) {
+            actions.append(walletShortcut('Delete the file', 'Keep the record, drop the bytes', 'trash', async () => {
+                if (!window.confirm('Delete the saved file from your locker?')) return;
+                try {
+                    await grabitApi(`/grabs/${grab.id}/purge`, { method: 'POST' });
+                    toast('File deleted.');
+                    renderMini();
+                } catch (err) {
+                    toast(err.message, 'error');
+                }
+            }));
+        }
+        actions.append(walletShortcut('Forget this save', 'Remove the row from your queue', 'trash', async () => {
+            if (!window.confirm('Remove this save from your queue?')) return;
+            try {
+                await grabitApi(`/grabs/${grab.id}`, { method: 'DELETE' });
+                toast('Removed.');
+                miniBack();
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        }));
+        root.append(miniSection('What to do', actions));
+
+        if (grab.link_id) {
+            root.append(miniSection('Where it came from', h('div', { class: 'wallet-shortcuts' },
+                walletShortcut('The saved link', 'Title, page and other saves', 'file', () => miniGo(grabitLinkView({ id: grab.link_id, title: grab.title, host: grab.site }))),
+            )));
+        }
+
+        if (live) {
+            // The queue moves on its own; this screen keeps up while it is open.
+            const timer = window.setInterval(() => {
+                if (mini.stack.at(-1) !== view) {
+                    window.clearInterval(timer);
+                    return;
+                }
+                renderMini();
+            }, 5000);
+        }
+
+        return root;
+    }
+
+    async function buildGrabitSearch(view) {
+        const root = h('div', { class: 'mini-wrap' });
+        const input = h('input', {
+            class: 'mini-input',
+            type: 'search',
+            placeholder: 'Find a clip or file to save',
+            value: String(view.params?.q || ''),
+            autocomplete: 'off',
+        });
+        const results = h('div', { class: 'svc-list' });
+        const status = h('div', {});
+        let recents = miniRecents('grabit');
+
+        const search = async () => {
+            const term = input.value.trim();
+            if (!term) return;
+            miniRememberRecent('grabit', term);
+            recents = miniRecents('grabit');
+            status.replaceChildren(listStatus(h('span', { class: 'spinner' })));
+            results.replaceChildren();
+            try {
+                const result = await grabitApi('/search', { query: { q: term, limit: 18 } });
+                const rows = result.data || [];
+                status.replaceChildren();
+                if (result.meta && result.meta.available === false) {
+                    results.append(miniState({
+                        icon: 'info',
+                        title: 'Search is turned off right now',
+                        body: 'You can still paste a link on the GrabIT home screen to save it.',
+                    }));
+                    return;
+                }
+                if (!rows.length) {
+                    results.append(miniState({ icon: 'search', title: 'Nothing found', body: 'Try another title or a different site.' }));
+                    return;
+                }
+                results.append(...rows.map((row) => svcCard({
+                    thumb: svcThumb(row.thumbnail, 'play', MODULE_COLORS.grabit),
+                    title: row.title || row.url,
+                    subtitle: row.uploader || '',
+                    meta: [row.duration, row.views, row.live ? 'Live now' : null].filter(Boolean),
+                    onclick: () => {
+                        const anchor = h('a', { href: row.url, target: '_blank', rel: 'noopener noreferrer' });
+                        document.body.append(anchor);
+                        anchor.click();
+                        anchor.remove();
+                    },
+                    footer: h('div', { class: 'svc-foot-actions' },
+                        h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: async (event) => {
+                                event.stopPropagation();
+                                event.currentTarget.disabled = true;
+                                try {
+                                    const saved = await grabitApi('/links', { method: 'POST', body: { url: row.url, source: 'search' } });
+                                    toast('Reading this link.');
+                                    miniGo(grabitLinkView(saved.data));
+                                } catch (err) {
+                                    toast(err.message, 'error');
+                                    event.currentTarget.disabled = false;
+                                }
+                            },
+                        }, svgIcon('download'), 'Save'),
+                    ),
+                })));
+            } catch (error) {
+                status.replaceChildren();
+                results.append(miniState({ icon: 'info', title: 'Search did not answer', body: error.message || 'Please try again.' }));
+            }
+        };
+
+        input.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                search();
+            }
+        });
+
+        root.append(moduleStrip({
+            icon: 'search',
+            colors: MODULE_COLORS.grabit,
+            title: 'Search and save',
+            body: 'Find a clip, then keep it on your Atutu account.',
+        }));
+
+        root.append(h('section', { class: 'mini-section' },
+            miniSearchBar(input, h('button', { class: 'btn btn-primary btn-inline', type: 'button', onclick: search }, 'Search')),
+            miniRecentRow(recents, (term) => {
+                input.value = term;
+                search();
+            }, () => {
+                miniClearRecents('grabit');
+                renderMini();
+            }),
+            status,
+            results,
+        ));
+
+        if (input.value.trim()) search();
+        return root;
+    }
+
+    async function buildGrabitSettings() {
+        const meta = await grabitApi('/meta');
+        const details = meta.data || {};
+        const prefs = details.prefs || {};
+        const limits = prefs.limits || {};
+        const root = h('div', { class: 'mini-wrap' });
+
+        root.append(moduleStrip({
+            icon: 'tune',
+            colors: MODULE_COLORS.grabit,
+            title: 'GrabIT settings',
+            body: 'Where saves go, how many run at once, and what you are told.',
+        }));
+
+        const form = suiteForm({
+            title: 'Your defaults',
+            done: 'Settings saved.',
+            fields: [
+                {
+                    key: 'folder_label',
+                    label: 'Save folder',
+                    type: 'text',
+                    value: prefs.folderLabel || '',
+                    placeholder: 'The folder on your device',
+                    maxlength: 80,
+                    clears: true,
+                },
+                {
+                    key: 'max_concurrent',
+                    label: 'Saves at once',
+                    type: 'select',
+                    value: prefs.maxConcurrent != null ? String(prefs.maxConcurrent) : '',
+                    placeholder: `${prefs.maxConcurrent ?? 'Default'}`,
+                    options: (prefs.concurrentPresets || [1, 2, 3, 4, 6]).map((value) => ({ value: String(value), label: `${value} at a time` })),
+                },
+                {
+                    key: 'slices',
+                    label: 'Download slices',
+                    type: 'select',
+                    value: prefs.slices != null ? String(prefs.slices) : '',
+                    placeholder: `${prefs.slices ?? 'Default'}`,
+                    options: (prefs.connectionPresets || [1, 2, 3, 4, 6, 8, 12]).map((value) => ({ value: String(value), label: `${value} slices` })),
+                },
+                {
+                    key: 'default_quality',
+                    label: 'Default quality',
+                    type: 'select',
+                    value: prefs.defaultQuality || '',
+                    placeholder: prefs.defaultQuality ? humanLabel(prefs.defaultQuality) : 'Best available',
+                    options: (prefs.qualityPresets || ['best', '2160', '1440', '1080', '720', '480', '360', 'audio'])
+                        .map((value) => ({ value, label: value === 'best' ? 'Best available' : value === 'audio' ? 'Audio only' : `${value}p` })),
+                },
+                {
+                    key: 'default_audio_format',
+                    label: 'Audio format',
+                    type: 'select',
+                    value: prefs.defaultAudioFormat || '',
+                    placeholder: prefs.defaultAudioFormat ? String(prefs.defaultAudioFormat).toUpperCase() : 'Default',
+                    options: (prefs.audioFormats || ['m4a']).map((value) => ({ value, label: String(value).toUpperCase() })),
+                },
+                {
+                    key: 'default_audio_bitrate',
+                    label: 'Audio bitrate',
+                    type: 'select',
+                    value: prefs.defaultAudioBitrate || '',
+                    placeholder: prefs.defaultAudioBitrate ? `${prefs.defaultAudioBitrate} kbps` : 'Default',
+                    options: (prefs.audioBitrates || ['128', '192', '256', '320']).map((value) => ({ value, label: `${value} kbps` })),
+                },
+                {
+                    key: 'notify_done',
+                    label: 'Tell me when a save finishes',
+                    type: 'select',
+                    value: prefs.notifyDone == null ? '' : (prefs.notifyDone ? '1' : '0'),
+                    placeholder: 'Leave as it is',
+                    options: [{ value: '1', label: 'On' }, { value: '0', label: 'Off' }],
+                },
+                {
+                    key: 'notify_failed',
+                    label: 'Tell me when a save fails',
+                    type: 'select',
+                    value: prefs.notifyFailed == null ? '' : (prefs.notifyFailed ? '1' : '0'),
+                    placeholder: 'Leave as it is',
+                    options: [{ value: '1', label: 'On' }, { value: '0', label: 'Off' }],
+                },
+                {
+                    key: 'notify_queued',
+                    label: 'Tell me when a save is queued',
+                    type: 'select',
+                    value: prefs.notifyQueued == null ? '' : (prefs.notifyQueued ? '1' : '0'),
+                    placeholder: 'Leave as it is',
+                    options: [{ value: '1', label: 'On' }, { value: '0', label: 'Off' }],
+                },
+            ],
+            read: (body) => {
+                ['notify_done', 'notify_failed', 'notify_queued'].forEach((key) => {
+                    if (body[key] === '1') body[key] = true;
+                    else if (body[key] === '0') body[key] = false;
+                });
+            },
+            submit: (body) => grabitApi('/prefs', { method: 'PATCH', body }),
+            after: () => renderMini(),
+        }, 'Save settings');
+
+        root.append(form);
+
+        root.append(miniSection('What your plan allows', statStrip([
+            ['Biggest file', limits.maxFileMb ? `${limits.maxFileMb} MB` : '—'],
+            ['Kept for', limits.retentionDays ? `${limits.retentionDays} days` : '—'],
+            ['Jobs a day', limits.dailyJobs != null ? String(limits.dailyJobs) : '—'],
+            ['A month', limits.monthlyGb ? `${limits.monthlyGb} GB` : '—'],
+        ])));
+
+        return root;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Expos & fairs: what a visitor needs before the doors open — the
+     * floor plan, who is showing, what is on — and the desk the hall
+     * staff work from. The visitor's reads are public; the desk is not.
+     * ------------------------------------------------------------------ */
+
+    function expoApi(path, options = {}) {
+        return api(`/expo${path}`, options);
+    }
+
+    function expoDeskApi(path, options = {}) {
+        return api(`/expo/desk${path}`, options);
+    }
+
+    function expoFairView(slug, params = {}) {
+        return {
+            name: 'expo',
+            title: 'Expo',
+            subtitle: 'Floor plans, exhibitors and the programme',
+            params: { slug: String(slug || ''), ...params },
+        };
+    }
+
+    // A visit is counted against a browser, not a person, so the beacon keeps
+    // one anonymous marker per device and never asks who is holding the phone.
+    function expoVisitorToken() {
+        const key = 'atutu.expo.visitor';
+        let token = miniStorageRead(key, null);
+        if (!token || !/^[a-z0-9]{8,40}$/.test(String(token))) {
+            token = Array.from({ length: 16 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+            miniStorageWrite(key, token);
+        }
+        return token;
+    }
+
+    function expoBeacon(slug, body = {}) {
+        api(`/expo/${slug}/visit`, {
+            method: 'POST',
+            body: { entry: 'web', visitor_token: expoVisitorToken(), ...body },
+        }).catch(() => {});
+    }
+
+    function expoFairCard(fair) {
+        return mediaCard({
+            image: fair.hero_image_url || null,
+            icon: 'storefront',
+            colors: MODULE_COLORS.expo,
+            title: fair.name_myanmar || fair.name,
+            subtitle: [fair.name_myanmar ? fair.name : null, fair.city, fair.venue_name].filter(Boolean).join(' · '),
+            price: fair.starts_at ? `${shortDate(fair.starts_at)}${fair.ends_at ? ` – ${shortDate(fair.ends_at)}` : ''}` : null,
+            badge: fair.is_open_now ? pill('Open now', 'green') : null,
+            onclick: () => miniGo(expoFairView(fair.slug)),
+        });
+    }
+
+    async function buildExpoList() {
+        const result = await expoApi('', { query: { } });
+        const fairs = result.data || [];
+        const desk = await expoDeskApi('').catch(() => null);
+        const deskRows = desk?.data || [];
+        const root = h('div', { class: 'mini-wrap' });
+
+        root.append(moduleHero({
+            icon: 'storefront',
+            colors: MODULE_COLORS.expo,
+            eyebrow: 'Trade fairs',
+            title: 'Expos & Fairs',
+            body: 'Floor plans, exhibitors and the programme — before and during the show.',
+        }));
+
+        if (deskRows.length) {
+            root.append(miniSection('Your desk', h('div', { class: 'svc-list' }, ...deskRows.map((fair) => svcCard({
+                thumb: svcThumb(null, 'work', MODULE_COLORS.expo),
+                title: fair.name_myanmar || fair.name,
+                subtitle: [fair.city, shortDate(fair.starts_at)].filter(Boolean).join(' · '),
+                badges: [
+                    pill(humanLabel(fair.role || ''), fair.role === 'scanner' ? 'blue' : 'green'),
+                    fair.is_open_now ? pill('Open now', 'green') : null,
+                ].filter(Boolean),
+                onclick: () => miniGo(expoFairView(fair.slug, { tab: 'desk', desk: fair.role === 'scanner' ? 'gate' : 'pulse' })),
+            })))));
+        }
+
+        root.append(miniSection(fairs.length ? 'Fairs now and next' : 'Fairs',
+            fairs.length
+                ? h('div', { class: 'svc-list' }, ...fairs.map(expoFairCard))
+                : miniState({
+                    icon: 'calendar',
+                    title: 'No fair is listed',
+                    body: 'When a trade fair opens its floor plan, it shows up here.',
+                }),
+        ));
+
+        return root;
+    }
+
+    function expoAnnouncementRow(notice) {
+        return svcCard({
+            thumb: svcThumb(null, notice.urgent ? 'warning' : (notice.pinned ? 'pin' : 'bell'), MODULE_COLORS.expo),
+            title: notice.title_myanmar || notice.title,
+            subtitle: notice.body_myanmar || notice.body || '',
+            meta: [humanLabel(notice.kind || 'info'), notice.published_at ? relativeTime(notice.published_at) : null].filter(Boolean),
+            badges: [
+                notice.pinned ? pill('Pinned', 'blue') : null,
+                notice.urgent ? pill('Urgent', 'red') : null,
+            ].filter(Boolean),
+        });
+    }
+
+    function expoSessionRow(session) {
+        return svcCard({
+            thumb: svcThumb(null, 'calendar', MODULE_COLORS.expo),
+            title: session.title_myanmar || session.title,
+            subtitle: [session.speaker, session.speaker_org].filter(Boolean).join(' · ') || humanLabel(session.kind || ''),
+            meta: [
+                `${clockText(session.starts_at)} – ${clockText(session.ends_at)}`,
+                session.room,
+                session.language ? humanLabel(session.language) : null,
+                session.capacity ? `${session.capacity} seats` : null,
+            ].filter(Boolean),
+            badges: [
+                session.live ? pill('On now', 'green') : null,
+                session.registration_required ? pill('Sign up first', 'blue') : null,
+            ].filter(Boolean),
+        });
+    }
+
+    function expoExhibitorCard(exhibitor, onOpen) {
+        return svcCard({
+            thumb: svcThumb(exhibitor.logo_url, 'storefront', MODULE_COLORS.expo),
+            title: exhibitor.name_myanmar || exhibitor.name,
+            subtitle: exhibitor.summary || [exhibitor.sector, exhibitor.country].filter(Boolean).join(' · '),
+            meta: [
+                (exhibitor.booths || []).map((booth) => booth.code).join(', ') || null,
+                (exhibitor.sectors || []).slice(0, 3).join(' · ') || null,
+            ].filter(Boolean),
+            badges: [
+                exhibitor.featured ? pill('Featured', 'blue') : null,
+                exhibitor.verified ? pill('Verified', 'green') : null,
+            ].filter(Boolean),
+            onclick: onOpen,
+        });
+    }
+
+    function expoBoothMap(hall, onPick) {
+        const width = Number(hall.map_width) || 1000;
+        const height = Number(hall.map_height) || 1000;
+        const map = h('div', {
+            class: 'expo-map',
+            style: { aspectRatio: `${width} / ${height}` },
+        });
+        (hall.booths || []).forEach((booth) => {
+            const x = Number(booth.x) || 0;
+            const y = Number(booth.y) || 0;
+            const w = Number(booth.w) || 1;
+            const hh = Number(booth.h) || 1;
+            map.append(h('button', {
+                class: `expo-booth is-${String(booth.status || 'available')}${booth.featured ? ' is-featured' : ''}`,
+                type: 'button',
+                title: `${booth.code}${booth.exhibitor_name ? ` · ${booth.exhibitor_name}` : ''}`,
+                style: {
+                    left: `${(x / width) * 100}%`,
+                    top: `${(y / height) * 100}%`,
+                    width: `${Math.max((w / width) * 100, 3)}%`,
+                    height: `${Math.max((hh / height) * 100, 4)}%`,
+                },
+                onclick: () => onPick(booth),
+            }, h('span', {}, booth.code)));
+        });
+        return map;
+    }
+
+    async function buildExpo(view) {
+        if (!view.params?.slug) return buildExpoList();
+
+        const slug = String(view.params.slug);
+        const tab = String(view.params.tab || 'home');
+        const result = await expoApi(`/${slug}`);
+        // The public fair payload is the whole body — there is no data key to
+        // unwrap on the legacy door, and one on the versioned door.
+        const catalog = result.data && result.event ? result.data : (result.data || result);
+        const event = catalog.event || {};
+        const halls = catalog.halls || [];
+        const exhibitors = catalog.exhibitors || [];
+        const sessions = catalog.sessions || [];
+        const announcements = catalog.announcements || [];
+        const stats = catalog.stats || {};
+        const deskRows = await expoDeskApi('').catch(() => null);
+        const desk = (deskRows?.data || []).find((row) => row.slug === slug) || null;
+        const mayRunDesk = desk && desk.role !== 'scanner';
+        const mayScan = Boolean(desk);
+        const root = h('div', { class: 'mini-wrap' });
+
+        expoBeacon(slug, { target_kind: 'page', source: `tab:${tab}` });
+
+        root.append(moduleHero({
+            icon: 'storefront',
+            colors: MODULE_COLORS.expo,
+            eyebrow: [event.name_myanmar ? event.name : null, event.city, event.day_number ? `Day ${event.day_number} of ${event.day_count}` : null]
+                .filter(Boolean).join(' · '),
+            title: event.name_myanmar || event.name || 'Expo',
+            body: event.tagline || event.doors_label || null,
+            actions: [
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo(expoFairView(slug, { tab: 'map' })),
+                }, svgIcon('pin'), 'Floor plan'),
+                mayRunDesk || mayScan
+                    ? h('button', {
+                        class: 'btn btn-hero-ghost btn-inline',
+                        type: 'button',
+                        onclick: () => miniGo(expoFairView(slug, { tab: 'desk', desk: desk.role === 'scanner' ? 'gate' : 'pulse' })),
+                    }, svgIcon('work'), 'Desk')
+                    : null,
+            ].filter(Boolean),
+        }));
+
+        root.append(statStrip([
+            ['Open now', event.is_open_now ? 'Yes' : 'Not yet'],
+            ['Halls', String(stats.halls ?? halls.length)],
+            ['Exhibitors', String(stats.exhibitors ?? exhibitors.length)],
+            ['Booths free', String(stats.booths_available ?? '—')],
+        ]));
+
+        const tabs = [
+            { value: 'home', label: 'Overview' },
+            { value: 'map', label: 'Floor plan' },
+            { value: 'exhibitors', label: 'Exhibitors' },
+            { value: 'sessions', label: 'Programme' },
+        ];
+        if (mayRunDesk) tabs.push({ value: 'desk', label: 'Desk' });
+        else if (mayScan) tabs.push({ value: 'desk', label: 'Gate' });
+
+        root.append(tabRow(tabs, tab, (value) => miniGo(expoFairView(slug, { tab: value }), { replace: true })));
+
+        if (tab === 'home') {
+            const notices = [...announcements].sort((a, b) => Number(b.pinned) - Number(a.pinned) || Number(b.urgent) - Number(a.urgent));
+            root.append(miniSection('Notices', notices.length
+                ? h('div', { class: 'svc-list' }, ...notices.slice(0, 6).map(expoAnnouncementRow))
+                : miniState({ icon: 'bell', title: 'No notices yet', body: 'The organiser posts updates here.' })));
+
+            root.append(miniSection('Today in the halls', sessions.length
+                ? h('div', { class: 'svc-list' }, ...sessions.slice(0, 5).map(expoSessionRow))
+                : miniState({ icon: 'calendar', title: 'No sessions listed', body: 'The programme appears when the organiser adds it.' }),
+                sessions.length ? () => miniGo(expoFairView(slug, { tab: 'sessions' })) : null,
+                'Full programme',
+            ));
+
+            if (event.highlights?.length || event.facilities?.length || event.travel?.length) {
+                root.append(miniSection('Good to know', h('div', {},
+                    event.highlights?.length ? detailSection('Highlights', detailList(event.highlights)) : null,
+                    event.facilities?.length ? detailSection('Facilities', detailList(event.facilities)) : null,
+                    event.travel?.length ? detailSection('Getting there', detailList(event.travel)) : null,
+                )));
+            }
+
+            root.append(miniSection('The venue', h('div', {},
+                infoLine('place', [event.venue_name, event.venue_address].filter(Boolean).join(' · ')),
+                infoLine('clock', [event.doors_label, event.local_date ? `${event.local_date} ${event.local_time || ''}` : null].filter(Boolean).join(' · ')),
+                infoLine('phone', event.contact_phone),
+                infoLine('globe', event.website),
+            )));
+        }
+
+        if (tab === 'map') {
+            const pick = h('div', {});
+            halls.forEach((hall) => {
+                const booths = hall.booths || [];
+                root.append(miniSection(
+                    [hall.code, hall.name_myanmar || hall.name].filter(Boolean).join(' · '),
+                    h('div', {},
+                        hall.description ? h('p', { class: 'muted small' }, hall.description) : null,
+                        expoBoothMap(hall, (booth) => {
+                            expoBeacon(slug, { target_kind: 'booth', booth_id: booth.id, hall_id: hall.id });
+                            pick.replaceChildren(h('section', { class: 'mini-section' },
+                                h('h3', {}, `${booth.code}${booth.label ? ` · ${booth.label}` : ''}`),
+                                statStrip([
+                                    ['Kind', humanLabel(booth.kind || '')],
+                                    ['Status', humanLabel(booth.status || '')],
+                                    ['Size', booth.size_sqm ? `${booth.size_sqm} m²` : '—'],
+                                    ['Sector', booth.sector || '—'],
+                                ]),
+                                booth.exhibitor_name
+                                    ? h('div', { class: 'form-actions' },
+                                        h('button', {
+                                            class: 'btn btn-secondary',
+                                            type: 'button',
+                                            onclick: () => miniGo(expoFairView(slug, { tab: 'exhibitors', exhibitor: booth.exhibitor_id }), { replace: true }),
+                                        }, booth.exhibitor_name),
+                                    )
+                                    : h('p', { class: 'muted small' }, 'This booth is still free.'),
+                            ));
+                            pick.scrollIntoView({ block: 'nearest' });
+                        }),
+                    ),
+                ));
+            });
+            root.append(pick);
+
+            if (!halls.some((hall) => (hall.booths || []).length)) {
+                root.append(miniState({ icon: 'pin', title: 'No booths listed', body: 'The floor plan appears when the organiser publishes it.' }));
+            }
+        }
+
+        if (tab === 'exhibitors') {
+            const wanted = Number(view.params?.exhibitor) || null;
+            const chosen = wanted ? exhibitors.find((row) => Number(row.id) === wanted) : null;
+
+            if (chosen) {
+                expoBeacon(slug, { target_kind: 'exhibitor', exhibitor_id: chosen.id });
+                root.append(detailHero({
+                    image: chosen.logo_url || null,
+                    icon: 'storefront',
+                    colors: MODULE_COLORS.expo,
+                    eyebrow: [chosen.sector, chosen.country].filter(Boolean).join(' · '),
+                    title: chosen.name_myanmar || chosen.name,
+                    subtitle: chosen.summary || null,
+                    badges: [
+                        chosen.featured ? pill('Featured', 'blue') : null,
+                        chosen.verified ? pill('Verified', 'green') : null,
+                    ].filter(Boolean),
+                    meta: (chosen.booths || []).map((booth) => `Booth ${booth.code}`),
+                }));
+
+                if (chosen.description) root.append(miniSection('About', detailText(chosen.description)));
+                if (chosen.products?.length) root.append(miniSection('Showing', detailList(chosen.products)));
+                root.append(miniSection('Find them', h('div', {},
+                    infoLine('pin', (chosen.booths || []).map((booth) => `Booth ${booth.code}`).join(' · ') || 'No booth listed'),
+                    infoLine('user', chosen.contact_name),
+                    infoLine('phone', chosen.contact_phone),
+                    infoLine('globe', chosen.website),
+                )));
+                root.append(h('div', { class: 'form-actions' },
+                    h('button', {
+                        class: 'btn btn-secondary',
+                        type: 'button',
+                        onclick: () => miniGo(expoFairView(slug, { tab: 'exhibitors' }), { replace: true }),
+                    }, svgIcon('back'), 'All exhibitors'),
+                ));
+            } else {
+                root.append(miniSection(`${exhibitors.length} exhibitors`, exhibitors.length
+                    ? h('div', { class: 'svc-list' }, ...exhibitors.map((row) => expoExhibitorCard(row,
+                        () => miniGo(expoFairView(slug, { tab: 'exhibitors', exhibitor: row.id }), { replace: true }))))
+                    : miniState({ icon: 'storefront', title: 'No exhibitors listed', body: 'The directory appears when the organiser adds it.' }),
+                ));
+            }
+        }
+
+        if (tab === 'sessions') {
+            const byDay = new Map();
+            sessions.forEach((session) => {
+                const day = session.day || shortDate(session.starts_at) || 'Programme';
+                if (!byDay.has(day)) byDay.set(day, []);
+                byDay.get(day).push(session);
+            });
+            if (!byDay.size) {
+                root.append(miniState({ icon: 'calendar', title: 'No sessions listed', body: 'The programme appears when the organiser adds it.' }));
+            }
+            byDay.forEach((list, day) => {
+                root.append(miniSection(day, h('div', { class: 'svc-list' }, ...list.map(expoSessionRow))));
+            });
+        }
+
+        if (tab === 'desk') {
+            const deskTab = String(view.params.desk || (desk?.role === 'scanner' ? 'gate' : 'pulse'));
+            const deskTabs = mayRunDesk
+                ? [
+                    { value: 'pulse', label: 'Today' },
+                    { value: 'floor', label: 'Floor' },
+                    { value: 'gate', label: 'Gate' },
+                    { value: 'notices', label: 'Notices' },
+                ]
+                : [{ value: 'gate', label: 'Gate' }];
+            root.append(tabRow(deskTabs, deskTab, (value) => miniGo(expoFairView(slug, { tab: 'desk', desk: value }), { replace: true })));
+
+            if (deskTab === 'pulse' && mayRunDesk) {
+                root.append(await expoDeskPulse(slug));
+            }
+            if (deskTab === 'floor' && mayRunDesk) {
+                root.append(await expoDeskFloor(slug));
+            }
+            if (deskTab === 'gate' && mayScan) {
+                root.append(await expoDeskGate(slug));
+            }
+            if (deskTab === 'notices' && mayRunDesk) {
+                root.append(expoDeskNotices(slug));
+            }
+        }
+
+        return root;
+    }
+
+    async function expoDeskPulse(slug) {
+        const wrap = h('div', {});
+        let date = null;
+
+        const load = async () => {
+            const result = await expoDeskApi(`/${slug}/pulse`, { query: date ? { date } : {} });
+            const pulse = result.data || result;
+            date = pulse.date || date;
+            const hours = pulse.hours || [];
+            const peak = hours.reduce((max, row) => Math.max(max, Number(row.visitors) || 0), 0) || 1;
+
+            wrap.replaceChildren(
+                h('div', { class: 'chip-row' },
+                    h('button', {
+                        class: 'chip-btn', type: 'button', onclick: () => { date = shiftDay(date, -1); load().catch((error) => toast(error.message, 'error')); },
+                    }, svgIcon('back'), 'Day before'),
+                    h('span', { class: 'chip-btn active' }, pulse.date || 'Today'),
+                    h('button', {
+                        class: 'chip-btn', type: 'button', onclick: () => { date = shiftDay(date, 1); load().catch((error) => toast(error.message, 'error')); },
+                    }, 'Day after'),
+                ),
+                statStrip([
+                    ['Visitors', String(pulse.visitors ?? 0)],
+                    ['Touches', String(pulse.touches ?? 0)],
+                    ['Booths filled', pulse.floor ? `${Number(pulse.floor.filled_pct) || 0}%` : '—'],
+                    ['Today’s sessions', String((pulse.entries ? Object.values(pulse.entries) : []).reduce((a, b) => a + Number(b || 0), 0))],
+                ]),
+                hours.length ? miniSection('By the hour', h('div', { class: 'expo-hours' }, ...hours.map((row) => h('div', { class: 'expo-hour' },
+                    h('div', {
+                        class: 'expo-hour-bar',
+                        style: { height: `${Math.max(4, ((Number(row.visitors) || 0) / peak) * 100)}%` },
+                    }),
+                    h('span', {}, String(row.hour ?? '')),
+                    h('span', { class: 'muted small' }, String(row.visitors ?? 0)),
+                )))) : null,
+                (pulse.halls || []).length ? miniSection('Halls', statStrip(pulse.halls.map((hall) => [
+                    `${hall.code || hall.name}`,
+                    `${hall.visitors ?? 0} visitors`,
+                ]))) : null,
+                (pulse.booths || []).length ? miniSection('Busiest booths', h('div', { class: 'svc-list' }, ...pulse.booths.slice(0, 8).map((row) => svcCard({
+                    thumb: svcThumb(null, 'pin', MODULE_COLORS.expo),
+                    title: row.code || `Booth ${row.target}`,
+                    subtitle: `${row.visitors ?? 0} visitors · ${row.touches ?? 0} touches`,
+                })))) : null,
+                (pulse.exhibitors || []).length ? miniSection('Busiest exhibitors', h('div', { class: 'svc-list' }, ...pulse.exhibitors.slice(0, 8).map((row) => svcCard({
+                    thumb: svcThumb(null, 'storefront', MODULE_COLORS.expo),
+                    title: row.name || `Exhibitor ${row.target}`,
+                    subtitle: `${row.visitors ?? 0} visitors · ${row.touches ?? 0} touches`,
+                })))) : null,
+                pulse.entries ? miniSection('How they came in', statStrip(Object.entries(pulse.entries).map(([key, value]) => [humanLabel(key), String(value)]))) : null,
+            );
+        };
+
+        await load();
+        return wrap;
+    }
+
+    function shiftDay(date, delta) {
+        const base = date ? new Date(`${date}T00:00:00`) : new Date();
+        if (Number.isNaN(base.getTime())) return date;
+        base.setDate(base.getDate() + delta);
+        return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, '0')}-${String(base.getDate()).padStart(2, '0')}`;
+    }
+
+    async function expoDeskFloor(slug) {
+        const result = await expoDeskApi(`/${slug}/floor`);
+        const floor = result.data || result;
+        const wrap = h('div', {});
+        const editor = h('div', {});
+
+        const openEditor = (hall, booth) => {
+            const statusSelect = selectOptions(
+                ['available', 'reserved', 'occupied', 'closed'],
+                humanLabel(booth.status || 'Choose'),
+                booth.status || '',
+            );
+            const note = h('input', { class: 'mini-input', type: 'text', maxlength: '200', value: booth.staff_note || '' });
+            const save = h('button', { class: 'btn btn-primary', type: 'button' }, 'Save booth');
+            const error = formErrorNode();
+            error.hidden = true;
+
+            save.onclick = async () => {
+                if (!statusSelect.value) {
+                    error.textContent = 'Pick a status first.';
+                    error.hidden = false;
+                    return;
+                }
+                save.disabled = true;
+                error.hidden = true;
+                try {
+                    await expoDeskApi(`/${slug}/booths/${booth.id}`, {
+                        method: 'PATCH',
+                        body: {
+                            status: statusSelect.value,
+                            staff_note: note.value.trim() ? note.value.trim() : null,
+                        },
+                    });
+                    toast(`${booth.code} saved.`);
+                    renderMini();
+                } catch (err) {
+                    error.textContent = err.message || 'Could not save this booth.';
+                    error.hidden = false;
+                    save.disabled = false;
+                }
+            };
+
+            editor.replaceChildren(h('section', { class: 'mini-section' },
+                h('h3', {}, `${booth.code}${booth.label ? ` · ${booth.label}` : ''}`),
+                h('div', { class: 'form-grid' },
+                    miniField('Status', statusSelect),
+                    miniField('Staff note', note),
+                    error,
+                    h('div', { class: 'form-actions' }, save),
+                ),
+            ));
+        };
+
+        (floor.halls || []).forEach((hall) => {
+            wrap.append(miniSection([hall.code, hall.name_myanmar || hall.name].filter(Boolean).join(' · '),
+                h('div', { class: 'svc-list' }, ...(hall.booths || []).map((booth) => svcCard({
+                    thumb: svcThumb(null, 'pin', MODULE_COLORS.expo),
+                    title: `${booth.code}${booth.label ? ` · ${booth.label}` : ''}`,
+                    subtitle: [humanLabel(booth.kind || ''), booth.size_sqm ? `${booth.size_sqm} m²` : null, booth.rent_amount ? money(booth.rent_amount) : null]
+                        .filter(Boolean).join(' · '),
+                    meta: booth.staff_note ? [booth.staff_note] : [],
+                    badges: [pill(humanLabel(booth.status || ''), booth.status === 'occupied' ? 'green' : (booth.status === 'closed' ? 'red' : 'blue'))],
+                    onclick: () => openEditor(hall, booth),
+                })))),
+            );
+        });
+
+        wrap.append(editor);
+        return wrap;
+    }
+
+    async function expoDeskGate(slug) {
+        const wrap = h('div', {});
+        const code = h('input', { class: 'mini-input', type: 'text', maxlength: '30', placeholder: 'Booth code on the badge', autocomplete: 'off' });
+        const exhibitor = h('input', { class: 'mini-input', type: 'number', min: '1', placeholder: 'Or an exhibitor id', autocomplete: 'off' });
+        const button = h('button', { class: 'btn btn-primary', type: 'button' }, 'Count the entry');
+        const error = formErrorNode();
+        const log = h('div', { class: 'svc-list' });
+        error.hidden = true;
+        const counted = [];
+
+        button.onclick = async () => {
+            const body = {};
+            if (code.value.trim()) body.booth_code = code.value.trim();
+            if (exhibitor.value.trim()) body.exhibitor_id = Number(exhibitor.value.trim());
+            if (!body.booth_code && !body.exhibitor_id) {
+                error.textContent = 'Give a booth code or an exhibitor id.';
+                error.hidden = false;
+                return;
+            }
+            button.disabled = true;
+            error.hidden = true;
+            try {
+                const result = await expoDeskApi(`/${slug}/gate`, { method: 'POST', body });
+                const row = result.data || result;
+                counted.unshift({ ...row, at: new Date().toISOString() });
+                code.value = '';
+                exhibitor.value = '';
+                log.replaceChildren(...counted.slice(0, 10).map((entry) => svcCard({
+                    thumb: svcThumb(null, 'check_circle', MODULE_COLORS.expo),
+                    title: entry.booth ? `Booth ${entry.booth}` : 'Entry counted',
+                    subtitle: entry.exhibitor || '',
+                    meta: [relativeTime(entry.at)],
+                })));
+                toast('Entry counted.');
+            } catch (err) {
+                error.textContent = err.message || 'Could not count this entry.';
+                error.hidden = false;
+            } finally {
+                button.disabled = false;
+            }
+        };
+
+        wrap.append(moduleStrip({
+            icon: 'qr',
+            colors: MODULE_COLORS.expo,
+            title: 'Gate',
+            body: 'Type the booth code on the visitor’s badge to count the entry.',
+        }));
+        wrap.append(h('section', { class: 'mini-section' },
+            h('div', { class: 'form-grid' },
+                miniField('Booth code', code),
+                miniField('Exhibitor id', exhibitor),
+                error,
+                h('div', { class: 'form-actions' }, button),
+            ),
+        ));
+        wrap.append(miniSection('Counted this session', log));
+        return wrap;
+    }
+
+    function expoDeskNotices(slug) {
+        return suiteForm({
+            title: 'Post a notice',
+            done: 'The notice is out.',
+            fields: [
+                { key: 'title', label: 'Title', type: 'text', required: true, maxlength: 191 },
+                { key: 'title_myanmar', label: 'Burmese title', type: 'text', maxlength: 191, clears: true },
+                { key: 'body', label: 'What it says', type: 'textarea', required: true, rows: 4, maxlength: 2000 },
+                { key: 'body_myanmar', label: 'In Burmese', type: 'textarea', rows: 4, maxlength: 2000, clears: true },
+                {
+                    key: 'kind',
+                    label: 'Kind',
+                    type: 'select',
+                    placeholder: 'Information',
+                    options: [
+                        { value: 'info', label: 'Information' },
+                        { value: 'schedule', label: 'Schedule' },
+                        { value: 'security', label: 'Security' },
+                        { value: 'transport', label: 'Transport' },
+                        { value: 'lost_found', label: 'Lost & found' },
+                        { value: 'promo', label: 'Promotion' },
+                    ],
+                },
+                {
+                    key: 'is_pinned',
+                    label: 'Pin it to the top',
+                    type: 'select',
+                    placeholder: 'No',
+                    options: [{ value: '1', label: 'Yes' }, { value: '0', label: 'No' }],
+                },
+                {
+                    key: 'is_urgent',
+                    label: 'Mark it urgent',
+                    type: 'select',
+                    placeholder: 'No',
+                    options: [{ value: '1', label: 'Yes' }, { value: '0', label: 'No' }],
+                },
+                {
+                    key: 'publish',
+                    label: 'Publish now',
+                    type: 'select',
+                    value: '1',
+                    options: [{ value: '1', label: 'Yes' }, { value: '0', label: 'Keep as draft' }],
+                },
+            ],
+            read: (body) => {
+                ['is_pinned', 'is_urgent', 'publish'].forEach((key) => {
+                    if (body[key] === '1') body[key] = true;
+                    else if (body[key] === '0') body[key] = false;
+                });
+            },
+            submit: (body) => expoDeskApi(`/${slug}/announcements`, { method: 'POST', body }),
+            after: () => miniGo(expoFairView(slug, { tab: 'home' })),
+        }, 'Post the notice');
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Music Player: the parts a phone cannot keep for itself — playlists,
+     * the listening ledger and the equalizer — plus the shelf of tracks
+     * bought on Music. The audio itself never reaches the server, so only
+     * bought tracks play here; device tracks keep their record.
+     * ------------------------------------------------------------------ */
+
+    function musicPlayerApi(path, options = {}) {
+        return api(`/music-player${path}`, options);
+    }
+
+    function musicPlaylistView(playlist = null) {
+        return {
+            name: 'music-playlist',
+            title: playlist?.name || 'Playlist',
+            subtitle: playlist?.summary || 'Music Player',
+            params: { id: playlist?.id ?? null },
+        };
+    }
+
+    function musicOwnsPlaylist(playlist) {
+        return playlist?.owner_id != null && Number(playlist.owner_id) === Number(state.me?.id || 0);
+    }
+
+    // One listening session at a time: what started, when, and how much of it
+    // was actually heard. The ledger row is written when the sound stops, so
+    // the record says what happened rather than what was tapped.
+    const musicLedger = { track: null, startedAt: 0 };
+
+    function musicLedgerFlush(completed) {
+        const track = musicLedger.track;
+        const startedAt = musicLedger.startedAt;
+        musicLedger.track = null;
+        musicLedger.startedAt = 0;
+        if (!track || !startedAt) return;
+        const listened = Date.now() - startedAt;
+        if (listened < 1000 && !completed) return;
+        musicPlayerApi('/plays', {
+            method: 'POST',
+            body: {
+                title: track.title || 'Track',
+                artist: track.artist || undefined,
+                album: track.album || undefined,
+                file_key: track.file_key || undefined,
+                duration_ms: track.duration_ms || undefined,
+                played_ms: Math.round(listened),
+                completed: Boolean(completed),
+                source: track.source || 'shop',
+            },
+        }).catch(() => {});
+    }
+
+    function musicPlayOwned(track) {
+        const src = track.stream_url || track.uri || null;
+        if (!src) {
+            toast('This track lives on your phone — it plays in the Atutu mobile app.', 'error');
+            return;
+        }
+        musicLedgerFlush(false);
+        const player = musicEnsurePlayer();
+        if (!player.audio.dataset.ledger) {
+            player.audio.dataset.ledger = '1';
+            player.audio.addEventListener('pause', () => musicLedgerFlush(false));
+            player.audio.addEventListener('ended', () => musicLedgerFlush(true));
+        }
+        musicLedger.track = track;
+        musicLedger.startedAt = Date.now();
+        musicPlay({
+            src,
+            title: track.title || 'Track',
+            subtitle: track.artist || track.album || 'Your shelf',
+        });
+    }
+
+    function musicTrackRow(track, { playlist = null, onRemove = null, onMove = null } = {}) {
+        return svcCard({
+            thumb: svcThumb(null, 'music_note', MODULE_COLORS.musicPlayer),
+            title: track.display_name || track.title || 'Track',
+            subtitle: [track.artist, track.album].filter(Boolean).join(' · '),
+            meta: [
+                track.duration_ms ? formatDuration(Math.round(Number(track.duration_ms) / 1000)) : null,
+                track.play_count != null ? `${track.play_count} plays` : null,
+                track.source === 'shop' ? 'From your shelf' : 'On your phone',
+            ].filter(Boolean),
+            badges: [playlist ? pill(`#${track.position ?? '—'}`, 'gray') : null].filter(Boolean),
+            onclick: () => musicPlayOwned(track),
+            footer: (onRemove || onMove) ? h('div', { class: 'svc-foot-actions' },
+                onMove ? h('button', {
+                    class: 'icon-btn', type: 'button', title: 'Move up', 'aria-label': 'Move up',
+                    onclick: (event) => { event.stopPropagation(); onMove(-1); },
+                }, svgIcon('up')) : null,
+                onMove ? h('button', {
+                    class: 'icon-btn', type: 'button', title: 'Move down', 'aria-label': 'Move down',
+                    onclick: (event) => { event.stopPropagation(); onMove(1); },
+                }, svgIcon('down')) : null,
+                onRemove ? h('button', {
+                    class: 'icon-btn', type: 'button', title: 'Remove from playlist', 'aria-label': 'Remove from playlist',
+                    onclick: (event) => { event.stopPropagation(); onRemove(); },
+                }, svgIcon('trash')) : null,
+            ) : null,
+        });
+    }
+
+    async function musicOwnedTracks() {
+        const result = await musicPlayerApi('/purchases');
+        return result.data || [];
+    }
+
+    async function buildMusicPlayer() {
+        const [prefsResult, playlistsResult, purchasesResult] = await Promise.all([
+            musicPlayerApi('/prefs').catch(() => ({ data: {} })),
+            musicPlayerApi('/playlists', { query: { per_page: 6 } }).catch(() => ({ data: [] })),
+            musicPlayerApi('/purchases').catch(() => ({ data: [] })),
+        ]);
+        const prefs = prefsResult.data || {};
+        const playlists = playlistsResult.data || [];
+        const owned = purchasesResult.data || [];
+        const root = h('div', { class: 'mini-wrap' });
+
+        root.append(moduleHero({
+            icon: 'headphones',
+            colors: MODULE_COLORS.musicPlayer,
+            eyebrow: 'Your sound, on every device',
+            title: 'Music Player',
+            body: 'Playlists, listening history and the equalizer follow your Atutu account.',
+            actions: [
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'music-playlists', title: 'Playlists', subtitle: 'Kept on your Atutu account' }),
+                }, svgIcon('music_note'), 'Playlists'),
+                h('button', {
+                    class: 'btn btn-hero-ghost btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'music-search', title: 'Find music', subtitle: 'Playlists and your shelf' }),
+                }, svgIcon('search'), 'Find'),
+            ],
+        }));
+
+        root.append(statStrip([
+            ['Playlists', String(playlistsResult.total ?? playlists.length)],
+            ['Your shelf', String(purchasesResult.total ?? owned.length)],
+            ['Volume', prefs.volume != null ? `${Math.round(Number(prefs.volume) * 100)}%` : '—'],
+            ['Repeat', humanLabel(prefs.repeat_mode || 'off')],
+        ]));
+
+        root.append(miniSection('Your shelf', owned.length
+            ? h('div', { class: 'svc-list' }, ...owned.slice(0, 6).map((track) => svcCard({
+                thumb: svcThumb(track.cover_url, 'music_note', MODULE_COLORS.musicPlayer),
+                title: track.title || 'Track',
+                subtitle: [track.artist, track.album].filter(Boolean).join(' · '),
+                meta: [track.format ? String(track.format).toUpperCase() : null, track.size_bytes ? formatBytes(track.size_bytes) : null].filter(Boolean),
+                onclick: () => musicPlayOwned(track),
+                footer: h('div', { class: 'svc-foot-actions' },
+                    track.download_url ? h('button', {
+                        class: 'icon-btn', type: 'button', title: 'Download', 'aria-label': 'Download',
+                        onclick: (event) => {
+                            event.stopPropagation();
+                            const anchor = h('a', { href: track.download_url, target: '_blank', rel: 'noopener noreferrer' });
+                            document.body.append(anchor);
+                            anchor.click();
+                            anchor.remove();
+                        },
+                    }, svgIcon('download')) : null,
+                ),
+            })))
+            : miniState({
+                icon: 'music_note',
+                title: 'Your shelf is empty',
+                body: 'Tracks you buy on Music are kept here and play anywhere.',
+            }),
+            owned.length ? () => miniGo({ name: 'music-search', title: 'Find music', subtitle: 'Playlists and your shelf' }) : null,
+            'Find more',
+        ));
+
+        root.append(miniSection('Playlists', playlists.length
+            ? h('div', { class: 'svc-list' }, ...playlists.map((playlist) => musicPlaylistCard(playlist)))
+            : miniState({
+                icon: 'music_note',
+                title: 'No playlists yet',
+                body: 'Make one and it follows your account to every device.',
+            }),
+            playlists.length ? () => miniGo({ name: 'music-playlists', title: 'Playlists', subtitle: 'Kept on your Atutu account' }) : null,
+            'See all',
+        ));
+
+        root.append(miniSection('Music Player', h('div', { class: 'wallet-shortcuts' },
+            walletShortcut('Listening history', 'What played, and when', 'clock',
+                () => miniGo({ name: 'music-history', title: 'Listening history', subtitle: 'What played, and when' })),
+            walletShortcut('Equalizer', 'Sound that follows your account', 'tune',
+                () => miniGo({ name: 'music-equalizer', title: 'Equalizer', subtitle: 'Sound that follows your account' })),
+            walletShortcut('Now playing', 'Volume, repeat and sleep timer', 'play',
+                () => miniGo({ name: 'music-now-playing', title: 'Now playing', subtitle: 'Volume, repeat and the sleep timer' })),
+        )));
+
+        return root;
+    }
+
+    function musicPlaylistCard(playlist) {
+        return svcCard({
+            thumb: svcThumb(null, 'music_note', playlist.cover_color
+                ? [playlist.cover_color, playlist.cover_color]
+                : MODULE_COLORS.musicPlayer),
+            title: playlist.name || 'Playlist',
+            subtitle: playlist.description || playlist.summary || '',
+            meta: [
+                playlist.duration_label || (playlist.duration_ms ? formatDuration(Math.round(Number(playlist.duration_ms) / 1000)) : null),
+                playlist.play_count != null ? `${playlist.play_count} plays` : null,
+            ].filter(Boolean),
+            badges: [
+                pill(`${playlist.track_count ?? 0} tracks`, 'gray'),
+                playlist.is_public ? pill('Public', 'green') : null,
+                playlist.kind && playlist.kind !== 'manual' ? pill(humanLabel(playlist.kind), 'blue') : null,
+            ].filter(Boolean),
+            onclick: () => miniGo(musicPlaylistView(playlist)),
+        });
+    }
+
+    async function buildMusicPlaylists(view) {
+        const scope = view.params?.scope === 'public' ? 'public' : 'mine';
+        const creating = view.params?.form === 'new';
+        const result = await musicPlayerApi('/playlists', { query: { scope, per_page: 50 } });
+        const playlists = result.data || [];
+        const root = h('div', { class: 'mini-wrap' });
+
+        root.append(moduleStrip({
+            icon: 'music_note',
+            colors: MODULE_COLORS.musicPlayer,
+            title: scope === 'public' ? 'Shared playlists' : 'Your playlists',
+            body: scope === 'public'
+                ? 'Playlists other members opened to everyone.'
+                : 'Made on any device, kept on your account.',
+        }));
+
+        root.append(tabRow([
+            { value: 'mine', label: 'Mine' },
+            { value: 'public', label: 'Shared' },
+        ], scope, (value) => miniGo({ name: 'music-playlists', title: 'Playlists', subtitle: 'Kept on your Atutu account', params: { scope: value } }, { replace: true })));
+
+        if (creating) {
+            root.append(suiteForm({
+                title: 'New playlist',
+                done: 'Playlist made.',
+                fields: [
+                    { key: 'name', label: 'Name', type: 'text', required: true, maxlength: 120 },
+                    { key: 'description', label: 'What it is for', type: 'textarea', rows: 3, maxlength: 500, clears: true },
+                    { key: 'cover_color', label: 'Cover colour (like #6D28D9)', type: 'text', maxlength: 7, clears: true },
+                    {
+                        key: 'is_public',
+                        label: 'Anyone can see it',
+                        type: 'select',
+                        placeholder: 'No',
+                        options: [{ value: '1', label: 'Yes' }, { value: '0', label: 'No' }],
+                    },
+                ],
+                read: (body) => {
+                    if (body.is_public === '1') body.is_public = true;
+                    else if (body.is_public === '0') body.is_public = false;
+                },
+                submit: (body) => musicPlayerApi('/playlists', { method: 'POST', body }),
+                after: (result2) => miniGo(musicPlaylistView(result2.data)),
+            }, 'Make the playlist'));
+        }
+
+        root.append(miniSection(playlists.length ? `${playlists.length} playlists` : 'Playlists',
+            playlists.length
+                ? h('div', { class: 'svc-list' }, ...playlists.map(musicPlaylistCard))
+                : miniState({
+                    icon: 'music_note',
+                    title: scope === 'public' ? 'Nothing shared yet' : 'No playlists yet',
+                    body: scope === 'public'
+                        ? 'When a member opens a playlist to everyone, it shows up here.'
+                        : 'Make one and it follows your account to every device.',
+                }),
+        ));
+
+        if (scope === 'mine' && !creating) {
+            root.append(miniSection('Start', h('div', { class: 'wallet-shortcuts' },
+                walletShortcut('New playlist', 'Name it, then fill it', 'plus', () => miniGo({
+                    name: 'music-playlists',
+                    title: 'Playlists',
+                    subtitle: 'Kept on your Atutu account',
+                    params: { scope, form: 'new' },
+                })),
+            )));
+        }
+
+        return root;
+    }
+
+    async function buildMusicPlaylist(view) {
+        const form = String(view.params?.form || '');
+        const result = await musicPlayerApi(`/playlists/${Number(view.params?.id)}`);
+        const playlist = result.data || {};
+        const mine = musicOwnsPlaylist(playlist);
+
+        if (form === 'add') {
+            const owned = await musicOwnedTracks().catch(() => []);
+            const picked = new Set();
+            const list = h('div', { class: 'svc-list' }, ...owned.map((track) => {
+                const box = h('input', { type: 'checkbox' });
+                box.addEventListener('change', () => (box.checked ? picked.add(track) : picked.delete(track)));
+                return h('label', { class: 'field docscan-check-row' },
+                    box,
+                    h('span', { class: 'field-label' }, `${track.title || 'Track'}${track.artist ? ` · ${track.artist}` : ''}`),
+                );
+            }));
+            const add = h('button', { class: 'btn btn-primary', type: 'button' }, 'Add the picked tracks');
+            const error = formErrorNode();
+            error.hidden = true;
+            add.onclick = async () => {
+                if (!picked.size) {
+                    error.textContent = 'Pick a track first.';
+                    error.hidden = false;
+                    return;
+                }
+                add.disabled = true;
+                error.hidden = true;
+                try {
+                    await musicPlayerApi(`/playlists/${playlist.id}/tracks`, {
+                        method: 'POST',
+                        body: {
+                            tracks: [...picked].map((track) => ({
+                                file_key: track.file_key,
+                                title: track.title || 'Track',
+                                artist: track.artist || undefined,
+                                album: track.album || undefined,
+                                uri: track.stream_url || track.uri || undefined,
+                                duration_ms: track.duration_ms || undefined,
+                                source: 'shop',
+                            })),
+                        },
+                    });
+                    toast('Tracks added.');
+                    miniGo(musicPlaylistView(playlist), { replace: true });
+                } catch (err) {
+                    error.textContent = err.message || 'Could not add these tracks.';
+                    error.hidden = false;
+                    add.disabled = false;
+                }
+            };
+
+            return h('div', { class: 'mini-wrap' },
+                moduleStrip({
+                    icon: 'plus',
+                    colors: MODULE_COLORS.musicPlayer,
+                    title: `Add to ${playlist.name || 'playlist'}`,
+                    body: owned.length
+                        ? 'Everything you bought on Music is here to pick from.'
+                        : 'Your shelf is empty — buy a track on Music first.',
+                }),
+                owned.length ? h('section', { class: 'mini-section' }, list, error, h('div', { class: 'form-actions' }, add)) : null,
+            );
+        }
+
+        if (form === 'edit') {
+            const name = h('input', { class: 'mini-input', type: 'text', maxlength: '120', value: playlist.name || '' });
+            const description = h('textarea', { class: 'mini-input', rows: '3', maxlength: '500' }, playlist.description || '');
+            const color = h('input', { class: 'mini-input', type: 'text', maxlength: '7', value: playlist.cover_color || '' });
+            const makePublic = selectOptions(['0', '1'], 'Leave as it is', playlist.is_public ? '1' : '0');
+            const save = h('button', { class: 'btn btn-primary', type: 'button' }, 'Save changes');
+            const error = formErrorNode();
+            error.hidden = true;
+            save.onclick = async () => {
+                save.disabled = true;
+                error.hidden = true;
+                try {
+                    await musicPlayerApi(`/playlists/${playlist.id}`, {
+                        method: 'PATCH',
+                        body: {
+                            name: name.value.trim(),
+                            description: description.value.trim() || null,
+                            cover_color: color.value.trim() || null,
+                            is_public: makePublic.value === '1',
+                        },
+                    });
+                    toast('Saved.');
+                    miniGo(musicPlaylistView(playlist), { replace: true });
+                } catch (err) {
+                    error.textContent = err.message || 'Could not save this.';
+                    error.hidden = false;
+                    save.disabled = false;
+                }
+            };
+
+            return h('div', { class: 'mini-wrap' },
+                moduleStrip({
+                    icon: 'tune',
+                    colors: MODULE_COLORS.musicPlayer,
+                    title: 'Playlist setup',
+                    body: 'Name it, colour it, and choose who can see it.',
+                }),
+                h('section', { class: 'mini-section' },
+                    h('div', { class: 'form-grid' },
+                        miniField('Name', name),
+                        miniField('Description', description),
+                        miniField('Cover colour', color),
+                        miniField('Anyone can see it', makePublic),
+                        error,
+                        h('div', { class: 'form-actions' }, save),
+                    ),
+                ),
+            );
+        }
+
+        const tracks = playlist.tracks || [];
+        const owned = await musicOwnedTracks().catch(() => []);
+        const playable = new Map(owned.map((row) => [row.file_key, row]));
+        const root = h('div', { class: 'mini-wrap' });
+
+        root.append(detailHero({
+            icon: 'music_note',
+            colors: playlist.cover_color ? moduleGradient(playlist.cover_color) : MODULE_COLORS.musicPlayer,
+            eyebrow: playlist.is_public ? 'Shared playlist' : 'Your playlist',
+            title: playlist.name || 'Playlist',
+            subtitle: playlist.description || playlist.summary || null,
+            badges: [
+                playlist.kind && playlist.kind !== 'manual' ? pill(humanLabel(playlist.kind), 'blue') : null,
+                playlist.is_public ? pill('Public', 'green') : null,
+            ].filter(Boolean),
+            meta: [
+                playlist.duration_label || (playlist.duration_ms ? formatDuration(Math.round(Number(playlist.duration_ms) / 1000)) : null),
+                `${playlist.track_count ?? tracks.length} tracks`,
+                playlist.play_count != null ? `${playlist.play_count} plays` : null,
+            ].filter(Boolean),
+        }));
+
+        const rowFor = (track, index) => musicTrackRow(
+            playable.get(track.file_key) ? { ...track, ...playable.get(track.file_key), position: track.position } : track,
+            {
+                playlist,
+                onRemove: mine ? async () => {
+                    if (!window.confirm(`Remove “${track.title || 'this track'}” from the playlist?`)) return;
+                    try {
+                        await musicPlayerApi(`/playlists/${playlist.id}/tracks`, { method: 'DELETE', body: { track_ids: [track.id] } });
+                        toast('Removed.');
+                        renderMini();
+                    } catch (error) {
+                        toast(error.message, 'error');
+                    }
+                } : null,
+                onMove: mine ? (delta) => musicMoveTrack(playlist, tracks, index, delta) : null,
+            },
+        );
+
+        root.append(miniSection(tracks.length ? 'Tracks' : 'Nothing in it yet',
+            tracks.length
+                ? h('div', { class: 'svc-list' }, ...tracks.map(rowFor))
+                : miniState({
+                    icon: 'music_note',
+                    title: 'An empty playlist',
+                    body: mine
+                        ? 'Add tracks from your shelf and they follow your account everywhere.'
+                        : 'The owner has not added any tracks yet.',
+                }),
+        ));
+
+        if (mine) {
+            root.append(miniSection('Manage', h('div', { class: 'wallet-shortcuts' },
+                walletShortcut('Add from your shelf', 'Bought tracks go in with one tap', 'plus', () => {
+                    miniGo({ name: 'music-playlist', title: 'Add tracks', subtitle: playlist.name || 'Playlist', params: { id: playlist.id, form: 'add' } });
+                }),
+                walletShortcut('Rename it', 'Or change the cover colour', 'copy', () => {
+                    miniGo({ name: 'music-playlist', title: 'Playlist setup', subtitle: playlist.name || '', params: { id: playlist.id, form: 'edit' } });
+                }),
+                walletShortcut('Delete the playlist', 'The tracks stay on your shelf', 'trash', async () => {
+                    if (!window.confirm(`Delete “${playlist.name || 'this playlist'}”?`)) return;
+                    try {
+                        await musicPlayerApi(`/playlists/${playlist.id}`, { method: 'DELETE' });
+                        toast('Playlist deleted.');
+                        miniBack();
+                    } catch (error) {
+                        toast(error.message, 'error');
+                    }
+                }),
+            )));
+        }
+
+        return root;
+    }
+
+    async function musicMoveTrack(playlist, tracks, index, delta) {
+        const target = index + delta;
+        if (target < 0 || target >= tracks.length) return;
+        const ordered = [...tracks];
+        const [moved] = ordered.splice(index, 1);
+        ordered.splice(target, 0, moved);
+        try {
+            await musicPlayerApi(`/playlists/${playlist.id}/order`, {
+                method: 'PATCH',
+                body: { tracks: ordered.map((track, position) => ({ id: track.id, position: position + 1 })) },
+            });
+            renderMini();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    async function buildMusicNowPlaying() {
+        const prefsResult = await musicPlayerApi('/prefs');
+        const prefs = prefsResult.data || {};
+        const player = musicPlayer.bar ? musicPlayer : null;
+        const root = h('div', { class: 'mini-wrap' });
+        const volume = h('input', {
+            class: 'mini-input',
+            type: 'range',
+            min: '0',
+            max: '100',
+            step: '1',
+            value: String(Math.round(Number(prefs.volume ?? 1) * 100)),
+        });
+        const repeat = selectOptions(
+            [{ value: 'off', label: 'Off' }, { value: 'all', label: 'All tracks' }, { value: 'one', label: 'This track' }],
+            'Off',
+            prefs.repeat_mode || 'off',
+        );
+        const shuffle = selectOptions(['0', '1'], prefs.shuffle ? 'Yes' : 'No', prefs.shuffle ? '1' : '0');
+        const sleep = selectOptions(
+            [15, 30, 45, 60, 90, 120].map((value) => ({ value: String(value), label: `${value} minutes` })),
+            'No sleep timer',
+            prefs.sleep_minutes ? String(prefs.sleep_minutes) : '',
+        );
+        const save = h('button', { class: 'btn btn-primary', type: 'button' }, 'Save');
+        const error = formErrorNode();
+        error.hidden = true;
+
+        save.onclick = async () => {
+            save.disabled = true;
+            error.hidden = true;
+            try {
+                await musicPlayerApi('/prefs', {
+                    method: 'PUT',
+                    body: {
+                        repeat_mode: repeat.value || 'off',
+                        shuffle: shuffle.value === '1',
+                        volume: Number(volume.value) / 100,
+                        sleep_minutes: sleep.value ? Number(sleep.value) : null,
+                    },
+                });
+                toast('Playback setup saved.');
+            } catch (err) {
+                error.textContent = err.message || 'Could not save this.';
+                error.hidden = false;
+            } finally {
+                save.disabled = false;
+            }
+        };
+
+        root.append(moduleHero({
+            icon: 'play',
+            colors: MODULE_COLORS.musicPlayer,
+            eyebrow: player?.current ? 'Playing now' : 'Playback',
+            title: player?.title?.textContent || 'Nothing playing',
+            body: player?.subtitle?.textContent || 'Start a track from your shelf or a playlist.',
+        }));
+
+        root.append(miniSection('Playback setup', h('div', { class: 'form-grid' },
+            miniField('Volume', volume),
+            miniField('Repeat', repeat),
+            miniField('Shuffle', shuffle),
+            miniField('Sleep timer', sleep),
+            error,
+            h('div', { class: 'form-actions' }, save),
+        )));
+
+        root.append(miniSection('Music Player', h('div', { class: 'wallet-shortcuts' },
+            walletShortcut('Your shelf', 'Bought tracks, ready to play', 'music_note',
+                () => miniGo({ name: 'music-player', title: 'Music Player', subtitle: 'Playlists and listening that follow you' })),
+            walletShortcut('Listening history', 'What played, and when', 'clock',
+                () => miniGo({ name: 'music-history', title: 'Listening history', subtitle: 'What played, and when' })),
+            walletShortcut('Equalizer', 'Sound that follows your account', 'tune',
+                () => miniGo({ name: 'music-equalizer', title: 'Equalizer', subtitle: 'Sound that follows your account' })),
+        )));
+
+        return root;
+    }
+
+    async function buildMusicEqualizer() {
+        const prefsResult = await musicPlayerApi('/prefs');
+        const prefs = prefsResult.data || {};
+        const eq = prefs.equalizer || {};
+        const defaultFrequencies = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+        const bands = (eq.bands && eq.bands.length
+            ? eq.bands
+            : defaultFrequencies.map((frequency_hz) => ({ frequency_hz, gain_millibel: 0 })))
+            .map((band) => ({
+                frequency_hz: Number(band.frequency_hz) || 1000,
+                gain_millibel: Number(band.gain_millibel) || 0,
+            }));
+        const root = h('div', { class: 'mini-wrap' });
+
+        root.append(moduleStrip({
+            icon: 'tune',
+            colors: MODULE_COLORS.musicPlayer,
+            title: 'Equalizer',
+            body: 'Kept on your Atutu account and applied wherever you sign in.',
+        }));
+
+        const enabled = selectOptions(['0', '1'], eq.enabled ? 'On' : 'Off', eq.enabled ? '1' : '0');
+        const name = h('input', { class: 'mini-input', type: 'text', maxlength: '120', value: eq.name || 'My sound' });
+        const bass = h('input', {
+            class: 'mini-input', type: 'range', min: '0', max: '1000', step: '10',
+            value: String(Number(eq.bass_boost) || 0),
+        });
+        const virtualizer = h('input', {
+            class: 'mini-input', type: 'range', min: '0', max: '1000', step: '10',
+            value: String(Number(eq.virtualizer) || 0),
+        });
+        const sliders = h('div', { class: 'eq-bands' });
+        bands.forEach((band) => {
+            const slider = h('input', {
+                class: 'mini-input',
+                type: 'range',
+                min: '-1500',
+                max: '1500',
+                step: '50',
+                value: String(band.gain_millibel),
+            });
+            const label = h('span', { class: 'muted small' }, `${(band.gain_millibel / 100).toFixed(1)} dB`);
+            slider.addEventListener('input', () => {
+                band.gain_millibel = Number(slider.value);
+                label.textContent = `${(band.gain_millibel / 100).toFixed(1)} dB`;
+            });
+            sliders.append(h('div', { class: 'eq-band' },
+                h('span', { class: 'field-label' }, band.frequency_hz >= 1000 ? `${band.frequency_hz / 1000} kHz` : `${band.frequency_hz} Hz`),
+                slider,
+                label,
+            ));
+        });
+
+        const save = h('button', { class: 'btn btn-primary', type: 'button' }, 'Save the sound');
+        const error = formErrorNode();
+        error.hidden = true;
+        save.onclick = async () => {
+            save.disabled = true;
+            error.hidden = true;
+            try {
+                await musicPlayerApi('/prefs', {
+                    method: 'PUT',
+                    body: {
+                        equalizer: {
+                            id: eq.id || 'web-equalizer',
+                            name: name.value.trim() || 'My sound',
+                            enabled: enabled.value === '1',
+                            preselect: Number(eq.preselect ?? -1),
+                            bass_boost: Number(bass.value),
+                            virtualizer: Number(virtualizer.value),
+                            gains_db: bands.map((band) => band.gain_millibel / 100),
+                            bands: bands.map((band) => ({
+                                frequency_hz: band.frequency_hz,
+                                gain_millibel: band.gain_millibel,
+                            })),
+                        },
+                    },
+                });
+                toast('Equalizer saved.');
+            } catch (err) {
+                error.textContent = err.message || 'Could not save the equalizer.';
+                error.hidden = false;
+            } finally {
+                save.disabled = false;
+            }
+        };
+
+        root.append(h('section', { class: 'mini-section' },
+            h('h3', {}, 'Your sound'),
+            h('div', { class: 'form-grid' },
+                miniField('Name', name),
+                miniField('Turned on', enabled),
+                miniField('Bass boost', bass),
+                miniField('Virtualizer', virtualizer),
+            ),
+            sliders,
+            error,
+            h('div', { class: 'form-actions' }, save),
+        ));
+
+        return root;
+    }
+
+    async function buildMusicHistory(view) {
+        const root = h('div', { class: 'mini-wrap' });
+        const rows = h('div', {});
+        const more = h('div', { class: 'mini-more' });
+        let page = 1;
+        let hasMore = false;
+
+        const load = async (reset) => {
+            if (reset) {
+                page = 1;
+                rows.replaceChildren();
+            }
+            const result = await musicPlayerApi('/history', { query: { page, per_page: 60 } });
+            const groups = result.data || [];
+            hasMore = Boolean(result.has_more ?? result.meta?.has_more);
+            groups.forEach((group) => {
+                rows.append(miniSection(group.day || 'One day',
+                    h('div', { class: 'svc-list' }, ...(group.plays || []).map((play) => svcCard({
+                        thumb: svcThumb(null, 'music_note', MODULE_COLORS.musicPlayer),
+                        title: play.title || 'Track',
+                        subtitle: [play.artist, play.album].filter(Boolean).join(' · '),
+                        meta: [
+                            play.played_at ? clockText(play.played_at) : null,
+                            play.played_ms ? `${formatDuration(Math.round(Number(play.played_ms) / 1000))} heard` : null,
+                            play.source === 'shop' ? 'From your shelf' : 'On your phone',
+                        ].filter(Boolean),
+                        badges: [
+                            play.completed ? pill('Finished', 'green') : pill(`${Math.round(Number(play.progress || 0) * 100)}%`, 'blue'),
+                        ],
+                    }))),
+                ));
+            });
+            if (!groups.length && reset) {
+                rows.append(miniState({
+                    icon: 'clock',
+                    title: 'Nothing played yet',
+                    body: 'What you listen to is kept here, day by day.',
+                }));
+            }
+            more.replaceChildren(hasMore
+                ? h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: async () => {
+                        page += 1;
+                        try {
+                            await load(false);
+                        } catch (error) {
+                            toast(error.message, 'error');
+                        }
+                    },
+                }, 'Load more')
+                : null);
+        };
+
+        root.append(moduleStrip({
+            icon: 'clock',
+            colors: MODULE_COLORS.musicPlayer,
+            title: 'Listening history',
+            body: 'The ledger of what played — on every device, in one list.',
+        }));
+        root.append(rows, more);
+        await load(true);
+        return root;
+    }
+
+    async function buildMusicSearch(view) {
+        const root = h('div', { class: 'mini-wrap' });
+        const input = h('input', {
+            class: 'mini-input',
+            type: 'search',
+            placeholder: 'A playlist, a track, an artist',
+            value: String(view.params?.q || ''),
+            autocomplete: 'off',
+        });
+        const results = h('div', {});
+        const status = h('div', {});
+
+        const search = async () => {
+            const term = input.value.trim();
+            if (!term) return;
+            miniRememberRecent('music-player', term);
+            status.replaceChildren(listStatus(h('span', { class: 'spinner' })));
+            results.replaceChildren();
+            try {
+                const [mine, shared, shelf] = await Promise.all([
+                    musicPlayerApi('/playlists', { query: { scope: 'mine', q: term, per_page: 10 } }),
+                    musicPlayerApi('/playlists', { query: { scope: 'public', q: term, per_page: 10 } }),
+                    musicOwnedTracks().catch(() => []),
+                ]);
+                status.replaceChildren();
+                const mineRows = mine.data || [];
+                const sharedRows = shared.data || [];
+                const shelfRows = shelf.filter((track) => `${track.title || ''} ${track.artist || ''} ${track.album || ''}`.toLowerCase().includes(term.toLowerCase()));
+
+                if (!mineRows.length && !sharedRows.length && !shelfRows.length) {
+                    results.append(miniState({ icon: 'search', title: 'Nothing found', body: 'Try another name.' }));
+                    return;
+                }
+                if (mineRows.length) {
+                    results.append(miniSection('Your playlists', h('div', { class: 'svc-list' }, ...mineRows.map(musicPlaylistCard))));
+                }
+                if (sharedRows.length) {
+                    results.append(miniSection('Shared playlists', h('div', { class: 'svc-list' }, ...sharedRows.map(musicPlaylistCard))));
+                }
+                if (shelfRows.length) {
+                    results.append(miniSection('Your shelf', h('div', { class: 'svc-list' }, ...shelfRows.map((track) => musicTrackRow({
+                        ...track,
+                        title: track.title,
+                        source: 'shop',
+                    })))));
+                }
+            } catch (error) {
+                status.replaceChildren();
+                results.append(miniState({ icon: 'info', title: 'Search did not answer', body: error.message || 'Please try again.' }));
+            }
+        };
+
+        input.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                search();
+            }
+        });
+
+        root.append(moduleStrip({
+            icon: 'search',
+            colors: MODULE_COLORS.musicPlayer,
+            title: 'Find music',
+            body: 'Your playlists, shared playlists and the shelf you own.',
+        }));
+        root.append(h('section', { class: 'mini-section' },
+            miniSearchBar(input, h('button', { class: 'btn btn-primary btn-inline', type: 'button', onclick: search }, 'Search')),
+            miniRecentRow(miniRecents('music-player'), (term) => {
+                input.value = term;
+                search();
+            }, () => {
+                miniClearRecents('music-player');
+                renderMini();
+            }),
+            status,
+            results,
+        ));
+
+        if (input.value.trim()) search();
+        return root;
+    }
+
+    /* ------------------------------------------------------------------
+     * Doc Scanner: the phone camera turned into a file worth sending.
+     * Bills, IDs and contracts live here. Every page face sits behind the
+     * member's own bearer token, so it goes through docscanMediaUrl before it
+     * can ever be an <img> — the same door the moment photos use.
+     * ------------------------------------------------------------------ */
+    const DOCS_TYPES = [
+        { value: 'bill', label: 'Bill' },
+        { value: 'invoice', label: 'Invoice' },
+        { value: 'contract', label: 'Contract' },
+        { value: 'receipt', label: 'Receipt' },
+        { value: 'id_card', label: 'ID card' },
+        { value: 'certificate', label: 'Certificate' },
+        { value: 'tax_roll', label: 'Tax roll' },
+        { value: 'business_card', label: 'Business card' },
+        { value: 'note', label: 'Note' },
+        { value: 'letter', label: 'Letter' },
+        { value: 'whiteboard', label: 'Whiteboard' },
+        { value: 'book', label: 'Book' },
+        { value: 'script', label: 'Script' },
+        { value: 'painting', label: 'Painting' },
+        { value: 'other', label: 'Other' },
+    ];
+    const DOCS_FILTERS = ['none', 'magic', 'color', 'black_white', 'grayscale', 'lighten', 'darken', 'blueprint', 'doc_mode'];
+    const DOCS_LANGS = [
+        { value: 'my', label: 'Burmese' },
+        { value: 'en', label: 'English' },
+        { value: 'my+en', label: 'Burmese and English' },
+    ];
+    const DOCS_EXPORT_KINDS = ['pdf', 'jpeg', 'txt', 'zip'];
+    const DOCS_ROLES = ['view', 'comment', 'edit'];
+    const DOCS_TABS = [
+        { value: 'library', label: 'Everything' },
+        { value: 'drafts', label: 'Drafts' },
+        { value: 'ready', label: 'Ready' },
+        { value: 'archive', label: 'Archive' },
+        { value: 'favorites', label: 'Favourites' },
+        { value: 'review', label: 'Shared with me' },
+    ];
+
+    function docscanApi(path, opts = {}) {
+        return api(`/docscan${path}`, opts);
+    }
+
+    const docscanMediaCache = new Map();
+
+    function docscanMediaUrl(path, query = {}) {
+        if (!path) return Promise.resolve(null);
+        if (/^(https?:|blob:|data:)/i.test(path)) return Promise.resolve(path);
+        if (!state.token) return Promise.resolve(null);
+        const params = Object.entries(query)
+            .filter(([, value]) => value !== undefined && value !== null && value !== '')
+            .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+            .join('&');
+        const key = `${path}|${params}`;
+        if (!docscanMediaCache.has(key)) {
+            docscanMediaCache.set(key, fetch(`${API_BASE}${String(path).replace(/^\//, '')}${params ? `?${params}` : ''}`, {
+                headers: { Accept: '*/*', Authorization: `Bearer ${state.token}` },
+            }).then((response) => {
+                if (!response.ok || response.redirected) throw new Error('Could not load this scan.');
+                return response.blob();
+            }).then((blob) => URL.createObjectURL(blob)).catch(() => {
+                docscanMediaCache.delete(key);
+                return null;
+            }));
+        }
+        return docscanMediaCache.get(key);
+    }
+
+    function docscanImage(path, query = {}, alt = '') {
+        const img = h('img', { class: 'docscan-thumb', alt });
+        img.hidden = true;
+        docscanMediaUrl(path, query).then((url) => {
+            if (!url) return;
+            img.src = url;
+            img.hidden = false;
+        });
+        return img;
+    }
+
+    function docscanThumb(path, icon = 'scanner', alt = '', query = {}) {
+        const node = h('span', { class: 'svc-thumb', style: { background: gradient(MODULE_COLORS.docScanner) } });
+        const fallback = svgIcon(icon);
+        if (path) {
+            docscanMediaUrl(path, query).then((url) => {
+                if (!url) {
+                    node.append(fallback);
+                    return;
+                }
+                const img = h('img', { class: 'docscan-thumb', src: url, alt, loading: 'lazy' });
+                img.addEventListener('error', () => {
+                    img.remove();
+                    node.append(fallback);
+                });
+                node.append(img);
+            });
+        } else {
+            node.append(fallback);
+        }
+        return node;
+    }
+
+    function docsTypeLabel(value) {
+        return optionLabel(DOCS_TYPES, value, humanLabel(value || 'other'));
+    }
+
+    function docsStatusPill(doc) {
+        if (doc?.locked) return pill('Locked', 'red');
+        const status = String(doc?.status || 'draft');
+        return pill(humanLabel(status), status === 'ready' ? 'green' : status === 'archived' ? 'gray' : 'blue');
+    }
+
+    function docsQuery(view, page = 1) {
+        const tab = String(view.params?.tab || 'library');
+        const query = { page, per_page: 20, scope: tab === 'review' ? 'review' : 'mine' };
+        const term = String(view.params?.q || '').trim();
+        const folder = view.params?.folder;
+
+        if (term) query.q = term;
+        if (folder && folder !== 'all') query.folder = folder;
+        if (tab === 'drafts') query.status = 'draft';
+        if (tab === 'ready') query.status = 'ready';
+        if (tab === 'archive') query.status = 'archived';
+        if (tab === 'favorites') query.favorite = 1;
+
+        return query;
+    }
+
+    function docsDocCard(doc, picked = false, onPick = null) {
+        const rows = `${Number(doc.page_count) || 0} page${Number(doc.page_count) === 1 ? '' : 's'}`;
+        return svcCard({
+            thumb: docscanThumb(doc.cover_path, doc.is_credential ? 'shield' : 'scanner', doc.title || 'Scanned document', { thumb: 1 }),
+            title: doc.title || doc.number || 'Untitled scan',
+            subtitle: `${docsTypeLabel(doc.doc_type)} · ${rows}`,
+            badges: [
+                docsStatusPill(doc),
+                ...(doc.tags || []).slice(0, 3).map((tag) => pill(tag, 'gray')),
+            ],
+            meta: [
+                shortDate(doc.updated_at),
+                doc.ocr_status && doc.ocr_status !== 'none' ? `Words: ${humanLabel(doc.ocr_status)}` : null,
+                doc.is_favorite ? '★ Favourite' : null,
+                doc.is_credential ? 'Credential' : null,
+            ],
+            onclick: () => miniGo({ name: 'doc-scanner', title: doc.title || doc.number || 'Scan', subtitle: 'Doc Scanner', params: { id: doc.id } }),
+            footer: onPick ? h('label', { class: 'docscan-check-row' },
+                h('input', {
+                    type: 'checkbox',
+                    checked: picked,
+                    onchange: (event) => onPick(doc.id, event.target.checked),
+                }),
+                h('span', { class: 'field-label' }, 'Pick for a bundle'),
+            ) : null,
+        });
+    }
+
+    function docsPageTile(doc, page) {
+        return h('button', {
+            class: 'docscan-page',
+            type: 'button',
+            onclick: () => miniGo({
+                name: 'doc-scanner',
+                title: `Page ${page.position}`,
+                subtitle: doc.title || doc.number || 'Scan',
+                params: { id: doc.id, page: page.id },
+            }, { replace: true }),
+        },
+            docscanImage(page.image_path, { thumb: 1 }, `Page ${page.position}`),
+            h('span', { class: 'docscan-page-label' }, `#${page.position}${page.signature_id ? ' · signed' : ''}`),
+        );
+    }
+
+    function docsMovePage(doc, index, delta) {
+        const ids = (doc.pages || []).map((page) => page.id);
+        const target = index + delta;
+        if (target < 0 || target >= ids.length) return Promise.resolve();
+        ids.splice(target, 0, ids.splice(index, 1)[0]);
+        return docscanApi(`/documents/${doc.id}/pages/order`, { method: 'POST', body: { ids } })
+            .then(() => renderMini());
+    }
+
+    async function buildDocScanner(view) {
+        return Number(view.params?.id) ? docscanDocumentView(view) : docscanLibraryView(view);
+    }
+
+    async function docscanLibraryView(view) {
+        const tab = String(view.params?.tab || 'library');
+        const picked = new Set((view.params?.pick || []).map(Number));
+        const root = h('div', { class: 'mini-wrap' });
+
+        const [plan, folders, first] = await Promise.all([
+            docscanApi('/plan').catch(() => null),
+            docscanApi('/folders').catch(() => null),
+            docscanApi('/documents', { query: docsQuery(view, 1) }).catch((error) => ({ failed: error.message })),
+        ]);
+
+        const details = plan?.data || {};
+        const limits = details.limits || {};
+        const used = details.used || {};
+        const shelves = [{ value: 'all', label: 'Every folder' }, { value: 'none', label: 'No folder' }]
+            .concat((folders?.data || []).map((folder) => ({ value: String(folder.id), label: folder.name || `Folder ${folder.id}` })));
+
+        root.append(moduleHero({
+            icon: 'scanner',
+            colors: MODULE_COLORS.docScanner,
+            eyebrow: 'Doc Scanner',
+            title: 'Papers worth keeping',
+            body: 'Snap a bill, an ID or a contract. The words get read, the pages get kept, and you hand them over by link.',
+            tagline: details.pages_left_today != null
+                ? `${details.pages_left_today} more page${Number(details.pages_left_today) === 1 ? '' : 's'} read today`
+                : null,
+        }));
+
+        root.append(statStrip([
+            ['Scans kept', String(used.documents ?? '—')],
+            ['Pages', String(used.pages ?? '—')],
+            ['Storage', used.storage_mb != null ? `${used.storage_mb} MB` : '—'],
+            ['Read today', String(used.ocr_today ?? '—')],
+        ]));
+
+        const input = h('input', {
+            class: 'mini-input',
+            type: 'search',
+            placeholder: 'Search your scans',
+            value: String(view.params?.q || ''),
+        });
+        const run = () => miniGo({
+            name: 'doc-scanner',
+            title: 'Doc Scanner',
+            subtitle: 'Papers worth keeping',
+            params: { ...view.params, q: input.value.trim(), page: 1 },
+        }, { replace: true });
+        input.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') run();
+        });
+
+        root.append(miniSearchBar(input, h('button', {
+            class: 'btn btn-secondary btn-inline',
+            type: 'button',
+            onclick: run,
+        }, 'Search')));
+        root.append(miniRecentRow(miniRecents('doc-scanner'), (term) => {
+            input.value = term;
+            run();
+        }, () => {
+            miniClearRecents('doc-scanner');
+            renderMini();
+        }));
+        if (input.value.trim()) miniRememberRecent('doc-scanner', input.value.trim());
+
+        root.append(tabRow(DOCS_TABS, tab, (value) => miniGo({
+            name: 'doc-scanner',
+            title: 'Doc Scanner',
+            subtitle: 'Papers worth keeping',
+            params: { ...view.params, tab: value, page: 1 },
+        }, { replace: true })));
+        root.append(tabRow(shelves, String(view.params?.folder || 'all'), (value) => miniGo({
+            name: 'doc-scanner',
+            title: 'Doc Scanner',
+            subtitle: 'Papers worth keeping',
+            params: { ...view.params, folder: value, page: 1 },
+        }, { replace: true })));
+
+        const list = h('div', { class: 'svc-list' });
+        const more = h('div', { class: 'mini-more' });
+        let rows = [];
+        let page = 1;
+        let hasMore = false;
+
+        const draw = () => {
+            list.replaceChildren(...rows.map((doc) => docsDocCard(doc, picked.has(Number(doc.id)), (id, checked) => {
+                if (checked) picked.add(Number(id));
+                else picked.delete(Number(id));
+                miniGo({
+                    name: 'doc-scanner',
+                    title: 'Doc Scanner',
+                    subtitle: 'Papers worth keeping',
+                    params: { ...view.params, pick: [...picked] },
+                }, { replace: true });
+            })));
+            more.replaceChildren(hasMore ? h('button', {
+                class: 'btn btn-secondary btn-inline',
+                type: 'button',
+                onclick: load,
+            }, 'Load more') : null);
+        };
+
+        if (first?.failed) {
+            root.append(miniError(first.failed, () => renderMini()));
+            return root;
+        }
+
+        rows = first?.data || [];
+        page = Number(first?.page || 1);
+        hasMore = Boolean(first?.has_more ?? first?.meta?.has_more);
+        draw();
+
+        async function load() {
+            try {
+                const next = await docscanApi('/documents', { query: docsQuery(view, page + 1) });
+                rows = rows.concat(next.data || []);
+                page = Number(next.page || page + 1);
+                hasMore = Boolean(next.has_more ?? next.meta?.has_more);
+                draw();
+            } catch (error) {
+                toast(error.message, 'error');
+            }
+        }
+
+        root.append(list);
+        if (!rows.length) {
+            root.append(miniState({
+                icon: 'scanner',
+                title: 'Nothing here yet',
+                body: 'Scans you keep land in this list, newest first.',
+                actionLabel: 'Start a scan',
+                action: () => miniGo({ name: 'doc-scan-new', title: 'New document', subtitle: 'Doc Scanner' }),
+            }));
+        }
+        root.append(more);
+
+        if (picked.size) {
+            root.append(h('div', { class: 'form-actions' },
+                h('button', {
+                    class: 'btn btn-primary',
+                    type: 'button',
+                    onclick: async (event) => {
+                        const button = event.currentTarget;
+                        button.disabled = true;
+                        try {
+                            const result = await docscanApi('/exports/bundle', {
+                                method: 'POST',
+                                body: { ids: [...picked], label: `Bundle ${shortDate(new Date().toISOString())}` },
+                            });
+                            const row = result.data || result;
+                            if (row.download_path) {
+                                await downloadApiFile(row.download_path, row.filename || 'scans.zip');
+                                toast('Bundle downloaded.');
+                            } else {
+                                toast('Bundle queued — it will be in Exports shortly.');
+                            }
+                            miniGo({ name: 'doc-scanner', title: 'Doc Scanner', subtitle: 'Papers worth keeping', params: { ...view.params, pick: [] } }, { replace: true });
+                        } catch (error) {
+                            toast(error.message || 'Could not bundle these scans.', 'error');
+                            button.disabled = false;
+                        }
+                    },
+                }, `Bundle ${picked.size} scan${picked.size === 1 ? '' : 's'}`),
+            ));
+        }
+
+        root.append(miniSection('Tools', h('div', { class: 'wallet-shortcuts' },
+            walletShortcut('New document', 'Name it before you scan', 'plus', () => {
+                miniGo({ name: 'doc-scan-new', title: 'New document', subtitle: 'Doc Scanner' });
+            }),
+            walletShortcut('Signatures', 'Draw once, stamp on many', 'check_circle', () => {
+                miniGo({ name: 'doc-scan-signatures', title: 'Signatures', subtitle: 'Doc Scanner' });
+            }),
+            walletShortcut('Shared with me', 'Scans a colleague handed over', 'users', () => {
+                miniGo({ name: 'doc-scanner', title: 'Doc Scanner', subtitle: 'Shared with me', params: { tab: 'review' } }, { replace: true });
+            }),
+        )));
+
+        return root;
+    }
+
+    async function docscanDocumentView(view) {
+        const result = await docscanApi(`/documents/${Number(view.params?.id)}`);
+        const body = result.data ? result : { data: result };
+        const doc = body.data || {};
+        const pages = doc.pages || [];
+        const abilities = doc.abilities || {};
+        const mayWrite = abilities.write !== false;
+
+        if (view.params?.form === 'edit') {
+            return h('div', { class: 'mini-wrap' },
+                moduleStrip({
+                    icon: 'tune',
+                    colors: MODULE_COLORS.docScanner,
+                    title: 'Scan setup',
+                    body: 'What this scan is called, and where it lives.',
+                }),
+                suiteForm({
+                    title: 'About this scan',
+                    done: 'Saved.',
+                    fields: [
+                        { key: 'title', label: 'Title', type: 'text', value: doc.title || '', maxlength: 180, required: true },
+                        { key: 'doc_type', label: 'Kind', type: 'select', value: doc.doc_type || '', options: DOCS_TYPES },
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            type: 'select',
+                            value: doc.status || '',
+                            options: [
+                                { value: 'draft', label: 'Draft' },
+                                { value: 'ready', label: 'Ready' },
+                                { value: 'archived', label: 'Archived' },
+                            ],
+                        },
+                        {
+                            key: 'folder_id',
+                            label: 'Folder',
+                            type: 'select',
+                            value: doc.folder_id ? String(doc.folder_id) : '',
+                            placeholder: 'No folder',
+                            options: await docscanApi('/folders').catch(() => ({ data: [] })).then((fold) => (fold.data || [])
+                                .map((folder) => ({ value: String(folder.id), label: folder.name || `Folder ${folder.id}` }))),
+                            clears: true,
+                        },
+                        { key: 'tags', label: 'Tags', type: 'text', value: (doc.tags || []).join(', '), placeholder: 'Comma separated' },
+                        { key: 'ocr_lang', label: 'Read words in', type: 'select', value: doc.ocr_lang || '', options: DOCS_LANGS },
+                        { key: 'keep_days', label: 'Keep for (days)', type: 'number', value: '', placeholder: 'Leave empty to keep forever', clears: true },
+                    ],
+                    read: (payload) => {
+                        if (typeof payload.tags === 'string') {
+                            const tags = payload.tags.split(',').map((tag) => tag.trim()).filter(Boolean).slice(0, 12);
+                            if (tags.length) payload.tags = tags;
+                            else delete payload.tags;
+                        }
+                    },
+                    submit: (payload) => docscanApi(`/documents/${doc.id}`, { method: 'PATCH', body: payload }),
+                    after: () => miniGo({
+                        name: 'doc-scanner',
+                        title: doc.title || doc.number || 'Scan',
+                        subtitle: 'Doc Scanner',
+                        params: { id: doc.id },
+                    }, { replace: true }),
+                }),
+            );
+        }
+
+        const root = h('div', { class: 'mini-wrap' });
+
+        root.append(detailHero({
+            icon: 'scanner',
+            colors: MODULE_COLORS.docScanner,
+            eyebrow: `${docsTypeLabel(doc.doc_type)} · ${doc.number || ''}`.trim(),
+            title: doc.title || 'Untitled scan',
+            subtitle: `${pages.length || doc.page_count || 0} page${(pages.length || doc.page_count) === 1 ? '' : 's'}${doc.folder_name ? ` · ${doc.folder_name}` : ''}`,
+            badges: [docsStatusPill(doc), ...(doc.tags || []).map((tag) => pill(tag, 'gray'))],
+            meta: [
+                shortDate(doc.updated_at),
+                doc.owner?.name ? `Kept by ${doc.owner.name}` : null,
+                doc.ocr_status && doc.ocr_status !== 'none' ? `Words: ${humanLabel(doc.ocr_status)}` : 'Words not read yet',
+                doc.expires_at ? `Keeps until ${shortDate(doc.expires_at)}` : 'Kept for good',
+            ],
+        }));
+
+        root.append(statStrip([
+            ['Pages', String(pages.length || doc.page_count || 0)],
+            ['Size', formatBytes(Number(doc.size_bytes) || 0) || '—'],
+            ['Words', String(doc.ocr_chars || 0)],
+            ['Reads left today', body.pages_left_today != null ? String(body.pages_left_today) : '—'],
+        ]));
+
+        const selectedId = Number(view.params?.page || 0);
+        root.append(miniSection(pages.length ? 'Pages' : 'No pages yet',
+            pages.length
+                ? h('div', { class: 'docscan-pages' }, ...pages.map((page) => {
+                    const tile = docsPageTile(doc, page);
+                    if (page.id === selectedId) tile.classList.add('active');
+                    return tile;
+                }))
+                : miniState({
+                    icon: 'camera',
+                    title: 'An empty scan',
+                    body: 'Add the first photo and the document has something to keep.',
+                }),
+        ));
+
+        const selected = pages.find((page) => Number(page.id) === selectedId) || null;
+
+        if (mayWrite) {
+            const photoInput = h('input', { class: 'mini-input', type: 'file', accept: 'image/*', multiple: true });
+            const add = h('button', { class: 'btn btn-primary', type: 'button' }, 'Add the picked photos');
+            add.onclick = async () => {
+                const files = [...(photoInput.files || [])];
+                if (!files.length) {
+                    toast('Pick a photo first.', 'error');
+                    return;
+                }
+                add.disabled = true;
+                try {
+                    for (const file of files) {
+                        const form = new FormData();
+                        form.append('photo', file);
+                        form.append('auto_crop', '1');
+                        await docscanApi(`/documents/${doc.id}/pages`, { method: 'POST', body: form });
+                    }
+                    toast('Pages added.');
+                    renderMini();
+                } catch (error) {
+                    toast(error.message || 'Could not add that page.', 'error');
+                    add.disabled = false;
+                }
+            };
+
+            root.append(miniSection('Add pages', h('div', { class: 'form-grid' },
+                miniField('Photos', photoInput),
+                h('div', { class: 'form-actions' }, add),
+            )));
+        }
+
+        if (selected) {
+            root.append(docsPagePanel(doc, selected, pages, mayWrite, body));
+        }
+
+        root.append(miniSection('Words', h('div', { class: 'wallet-shortcuts' },
+            walletShortcut('Read the words', 'OCR every page in this scan', 'translate', async (event) => {
+                const button = event.currentTarget;
+                button.disabled = true;
+                try {
+                    const run = await docscanApi(`/documents/${doc.id}/ocr`, { method: 'POST' });
+                    const summary = run.data && typeof run.data === 'object' ? run.data : run;
+                    toast(`${summary.read ?? 0} page${Number(summary.read) === 1 ? '' : 's'} read.`);
+                    renderMini();
+                } catch (error) {
+                    toast(error.message || 'Could not read this scan.', 'error');
+                    button.disabled = false;
+                }
+            }),
+            walletShortcut('Open the text', 'Read, copy and fix what was read', 'menu_book', () => {
+                miniGo({ name: 'doc-scan-text', title: 'The words', subtitle: doc.title || doc.number || 'Scan', params: { id: doc.id } });
+            }),
+            walletShortcut('Share it', 'A link, a colleague, a note', 'share', () => {
+                miniGo({ name: 'doc-scan-share', title: 'Share & colleagues', subtitle: doc.title || doc.number || 'Scan', params: { id: doc.id } });
+            }),
+        )));
+
+        if (mayWrite) {
+            root.append(miniSection('Take it out', h('div', { class: 'wallet-shortcuts' },
+                ...DOCS_EXPORT_KINDS.map((kind) => walletShortcut(
+                    `Export as ${kind.toUpperCase()}`,
+                    kind === 'pdf' ? 'The printable file' : kind === 'jpeg' ? 'A picture per page' : kind === 'txt' ? 'Just the words' : 'Everything, zipped',
+                    'download',
+                    async (event) => {
+                        const button = event.currentTarget;
+                        button.disabled = true;
+                        try {
+                            const created = await docscanApi(`/documents/${doc.id}/exports`, {
+                                method: 'POST',
+                                body: { kind },
+                            });
+                            const row = created.data || created;
+                            if (row.download_path) {
+                                await downloadApiFile(row.download_path, row.filename || `${doc.number || 'scan'}.${kind}`);
+                                toast('Export downloaded.');
+                            } else {
+                                toast(`Export queued — status: ${humanLabel(row.status || 'working')}.`);
+                            }
+                        } catch (error) {
+                            toast(error.message || 'Could not export this scan.', 'error');
+                        }
+                        button.disabled = false;
+                    },
+                )),
+            )));
+        }
+
+        root.append(miniSection('Lock & keep', h('div', { class: 'wallet-shortcuts' },
+            walletShortcut(doc.is_favorite ? 'Take off favourites' : 'Mark as favourite', 'Your own short list', 'star', async () => {
+                try {
+                    await docscanApi(`/documents/${doc.id}`, { method: 'PATCH', body: { is_favorite: !doc.is_favorite } });
+                    renderMini();
+                } catch (error) {
+                    toast(error.message, 'error');
+                }
+            }),
+            walletShortcut('Scan setup', 'Title, kind, folder and tags', 'tune', () => {
+                miniGo({
+                    name: 'doc-scanner',
+                    title: 'Scan setup',
+                    subtitle: doc.title || doc.number || 'Scan',
+                    params: { id: doc.id, form: 'edit' },
+                }, { replace: true });
+            }),
+            doc.has_passcode
+                ? walletShortcut('Remove the passcode', 'Sharing by link works again', 'key', async () => {
+                    if (!window.confirm('Remove the passcode from this scan?')) return;
+                    try {
+                        await docscanApi(`/documents/${doc.id}/passcode`, { method: 'DELETE' });
+                        toast('Passcode removed.');
+                        renderMini();
+                    } catch (error) {
+                        toast(error.message, 'error');
+                    }
+                })
+                : walletShortcut('Set a passcode', 'A code to open this scan', 'key', () => {
+                    const code = window.prompt('Choose a passcode (4–12 characters):');
+                    if (!code) return;
+                    docscanApi(`/documents/${doc.id}/passcode`, { method: 'POST', body: { code } })
+                        .then(() => {
+                            toast('Passcode set.');
+                            renderMini();
+                        })
+                        .catch((error) => toast(error.message, 'error'));
+                }),
+            walletShortcut(doc.locked ? 'Unlock it now' : 'Lock it now', doc.locked ? 'Type the passcode to read again' : 'Closes the window without removing the code', 'lock', () => {
+                if (doc.locked) {
+                    const code = window.prompt('Passcode:');
+                    if (!code) return;
+                    docscanApi(`/documents/${doc.id}/unlock`, { method: 'POST', body: { code } })
+                        .then((opened) => {
+                            toast(`Unlocked for ${opened.minutes || 10} minutes.`);
+                            renderMini();
+                        })
+                        .catch((error) => toast(error.message, 'error'));
+                    return;
+                }
+                docscanApi(`/documents/${doc.id}/lock`, { method: 'POST' })
+                    .then(() => {
+                        toast('Locked.');
+                        renderMini();
+                    })
+                    .catch((error) => toast(error.message, 'error'));
+            }),
+            abilities.destroy !== false
+                ? walletShortcut('Delete the scan', 'Pages and exports go with it', 'trash', async () => {
+                    if (!window.confirm(`Delete “${doc.title || doc.number || 'this scan'}”?`)) return;
+                    try {
+                        await docscanApi(`/documents/${doc.id}`, { method: 'DELETE' });
+                        toast('Scan deleted.');
+                        miniGo({ name: 'doc-scanner', title: 'Doc Scanner', subtitle: 'Papers worth keeping' });
+                    } catch (error) {
+                        toast(error.message, 'error');
+                    }
+                })
+                : null,
+        )));
+
+        return root;
+    }
+
+    function docsPagePanel(doc, page, pages, mayWrite, body) {
+        const index = pages.findIndex((item) => item.id === page.id);
+        const filterSelect = selectOptions(DOCS_FILTERS, 'Leave the filter as it is', page.filter || '');
+        const applyFilter = async (value) => {
+            if (!value) return;
+            try {
+                await docscanApi(`/documents/${doc.id}/pages/${page.id}`, { method: 'PATCH', body: { filter: value } });
+                renderMini();
+            } catch (error) {
+                toast(error.message, 'error');
+            }
+        };
+
+        return miniSection(`Page ${page.position} actions`, h('div', { class: 'docscan-page-panel' },
+            h('div', { class: 'docscan-page-panel-head' },
+                docscanImage(page.image_path, { thumb: 1 }, `Page ${page.position}`),
+                h('div', { class: 'docscan-page-panel-body' },
+                    h('strong', {}, `Page ${page.position}`),
+                    h('p', { class: 'muted small' }, [
+                        formatBytes(Number(page.bytes) || 0) || '—',
+                        page.ocr_chars ? `${page.ocr_chars} words` : 'Words not read',
+                        page.rotation ? `Turned ${page.rotation}°` : null,
+                    ].filter(Boolean).join(' · ')),
+                    h('div', { class: 'docscan-page-actions' },
+                        mayWrite ? h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: async (event) => {
+                                event.currentTarget.disabled = true;
+                                try {
+                                    await docscanApi(`/documents/${doc.id}/pages/${page.id}`, {
+                                        method: 'PATCH',
+                                        body: { rotation: (Number(page.rotation) || 0) + 90 },
+                                    });
+                                    renderMini();
+                                } catch (error) {
+                                    toast(error.message, 'error');
+                                    event.currentTarget.disabled = false;
+                                }
+                            },
+                        }, 'Turn') : null,
+                        mayWrite ? h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: () => docsMovePage(doc, index, -1),
+                        }, 'Move up') : null,
+                        mayWrite ? h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: () => docsMovePage(doc, index, 1),
+                        }, 'Move down') : null,
+                        h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: async (event) => {
+                                event.currentTarget.disabled = true;
+                                try {
+                                    const run = await docscanApi(`/documents/${doc.id}/pages/${page.id}/ocr`, { method: 'POST' });
+                                    const summary = run.data && typeof run.data === 'object' ? run.data : run;
+                                    toast(summary.text ? `${summary.chars || 0} words read.` : (summary.reason || 'Nothing to read on this page.'));
+                                    renderMini();
+                                } catch (error) {
+                                    toast(error.message, 'error');
+                                    event.currentTarget.disabled = false;
+                                }
+                            },
+                        }, 'Read this page'),
+                        mayWrite ? h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: async () => {
+                                if (!window.confirm(`Delete page ${page.position}?`)) return;
+                                try {
+                                    await docscanApi(`/documents/${doc.id}/pages/${page.id}`, { method: 'DELETE' });
+                                    toast('Page deleted.');
+                                    miniGo({ name: 'doc-scanner', title: doc.title || doc.number || 'Scan', subtitle: 'Doc Scanner', params: { id: doc.id } }, { replace: true });
+                                } catch (error) {
+                                    toast(error.message, 'error');
+                                }
+                            },
+                        }, 'Delete page') : null,
+                    ),
+                ),
+            ),
+            mayWrite ? miniField('Filter', filterSelect) : null,
+            mayWrite ? h('div', { class: 'form-actions' },
+                h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => applyFilter(filterSelect.value),
+                }, 'Apply the filter'),
+            ) : null,
+        ));
+    }
+
+    async function buildDocScanNew() {
+        const folders = await docscanApi('/folders').catch(() => ({ data: [] }));
+
+        return suiteForm({
+            title: 'New document',
+            done: 'Scan started.',
+            fields: [
+                { key: 'title', label: 'Title', type: 'text', maxlength: 180, placeholder: 'The electricity bill, the lease, the ID', required: true },
+                { key: 'doc_type', label: 'Kind', type: 'select', value: 'note', options: DOCS_TYPES },
+                {
+                    key: 'folder_id',
+                    label: 'Folder',
+                    type: 'select',
+                    placeholder: 'No folder',
+                    options: (folders.data || []).map((folder) => ({ value: String(folder.id), label: folder.name || `Folder ${folder.id}` })),
+                    clears: true,
+                },
+                { key: 'tags', label: 'Tags', type: 'text', placeholder: 'Comma separated — home, 2026' },
+                { key: 'ocr_lang', label: 'Read words in', type: 'select', value: 'my+en', options: DOCS_LANGS },
+                { key: 'keep_days', label: 'Keep for (days)', type: 'number', placeholder: 'Empty keeps it for good', clears: true },
+            ],
+            read: (payload) => {
+                if (typeof payload.tags === 'string') {
+                    const tags = payload.tags.split(',').map((tag) => tag.trim()).filter(Boolean).slice(0, 12);
+                    if (tags.length) payload.tags = tags;
+                    else delete payload.tags;
+                }
+                payload.source = 'web';
+            },
+            submit: (payload) => docscanApi('/documents', { method: 'POST', body: payload }),
+            after: (result) => {
+                const created = result.data || result;
+                miniGo({
+                    name: 'doc-scanner',
+                    title: created.title || 'New scan',
+                    subtitle: 'Doc Scanner',
+                    params: { id: created.id },
+                }, { replace: true });
+            },
+        }, 'Start the scan');
+    }
+
+    async function buildDocScanShare(view) {
+        const docId = Number(view.params?.id || 0);
+        const tab = String(view.params?.tab || 'links');
+        const root = h('div', { class: 'mini-wrap' });
+
+        const [docResult, links, people, notes] = await Promise.all([
+            docscanApi(`/documents/${docId}`).catch(() => null),
+            docscanApi(`/documents/${docId}/shares`).catch((error) => ({ failed: error.message })),
+            docscanApi(`/documents/${docId}/reviewers`).catch(() => ({ data: [] })),
+            docscanApi(`/documents/${docId}/comments`).catch(() => ({ data: [] })),
+        ]);
+
+        const doc = docResult?.data || {};
+        root.append(moduleStrip({
+            icon: 'share',
+            colors: MODULE_COLORS.docScanner,
+            title: 'Share & colleagues',
+            body: doc.title ? `“${doc.title}” — who can see it, and what they say.` : 'Who can see this scan, and what they say.',
+        }));
+
+        root.append(tabRow([
+            { value: 'links', label: 'Links' },
+            { value: 'people', label: 'Colleagues' },
+            { value: 'notes', label: 'Notes' },
+        ], tab, (value) => miniGo({
+            name: 'doc-scan-share',
+            title: 'Share & colleagues',
+            subtitle: doc.title || '',
+            params: { id: docId, tab: value },
+        }, { replace: true })));
+
+        if (tab === 'links') {
+            const mode = selectOptions(['view', 'download'], 'View only', 'view');
+            const password = h('input', { class: 'mini-input', type: 'text', maxlength: '72', placeholder: 'Optional' });
+            const days = h('input', { class: 'mini-input', type: 'number', min: '1', max: '365', value: '30' });
+            const maxUses = h('input', { class: 'mini-input', type: 'number', min: '0', max: '100000', placeholder: 'No limit' });
+            const allowDownload = selectOptions(['1', '0'], 'No', '0');
+            const allowComment = selectOptions(['1', '0'], 'No', '0');
+            const note = h('textarea', { class: 'mini-input', rows: '2', maxlength: '200', placeholder: 'What this link is for' });
+            const create = h('button', { class: 'btn btn-primary', type: 'button' }, 'Make the link');
+            const error = formErrorNode();
+            error.hidden = true;
+
+            create.onclick = async () => {
+                create.disabled = true;
+                error.hidden = true;
+                try {
+                    await docscanApi(`/documents/${docId}/shares`, {
+                        method: 'POST',
+                        body: {
+                            mode: mode.value || 'view',
+                            password: password.value.trim() || null,
+                            days: Number(days.value) || null,
+                            max_uses: maxUses.value === '' ? null : Number(maxUses.value),
+                            allow_download: allowDownload.value === '1',
+                            allow_comment: allowComment.value === '1',
+                            note: note.value.trim() || null,
+                        },
+                    });
+                    toast('Link ready.');
+                    renderMini();
+                } catch (err) {
+                    error.textContent = err.message || 'Could not make this link.';
+                    error.hidden = false;
+                    create.disabled = false;
+                }
+            };
+
+            root.append(miniSection('Make a link', h('div', { class: 'form-grid' },
+                miniField('Who may open it', mode),
+                miniField('Password', password),
+                miniField('Good for (days)', days),
+                miniField('Opens allowed', maxUses),
+                miniField('May download the file', allowDownload),
+                miniField('May leave a note', allowComment),
+                miniField('What it is for', note),
+                error,
+                h('div', { class: 'form-actions' }, create),
+            )));
+
+            const rows = links?.data || [];
+            root.append(miniSection(rows.length ? 'Open links' : 'No links yet',
+                rows.length
+                    ? h('div', { class: 'svc-list' }, ...rows.map((share) => svcCard({
+                        thumb: docscanThumb(null, 'share', share.note || 'Share link'),
+                        title: share.note || `${humanLabel(share.mode || 'view')} link`,
+                        subtitle: share.url || share.api_path || '',
+                        badges: [
+                            pill(share.is_open ? 'Open' : humanLabel(share.closed_reason || 'Closed'), share.is_open ? 'green' : 'gray'),
+                            share.has_password ? pill('Password', 'blue') : null,
+                            share.allow_download ? pill('May download', 'gray') : null,
+                            share.allow_comment ? pill('May comment', 'gray') : null,
+                        ],
+                        meta: [
+                            share.expires_at ? `Ends ${shortDate(share.expires_at)}` : 'No end date',
+                            share.max_uses ? `${share.uses}/${share.max_uses} opens` : `${share.uses} opens`,
+                        ],
+                        footer: h('div', { class: 'svc-foot-actions' },
+                            h('button', {
+                                class: 'btn btn-secondary btn-inline',
+                                type: 'button',
+                                onclick: async () => {
+                                    try {
+                                        await navigator.clipboard.writeText(share.url || share.api_path || '');
+                                        toast('Link copied.');
+                                    } catch {
+                                        toast('Copy it from the line above.', 'error');
+                                    }
+                                },
+                            }, 'Copy'),
+                            h('button', {
+                                class: 'btn btn-secondary btn-inline',
+                                type: 'button',
+                                onclick: async () => {
+                                    if (!window.confirm('Close this link?')) return;
+                                    try {
+                                        await docscanApi(`/shares/${share.id}`, { method: 'DELETE' });
+                                        toast('Link closed.');
+                                        renderMini();
+                                    } catch (error) {
+                                        toast(error.message, 'error');
+                                    }
+                                },
+                            }, 'Close it'),
+                        ),
+                    })))
+                    : miniState({ icon: 'link', title: 'Nothing shared by link', body: 'A link is one door for one hand — close it when the need is over.' }),
+            ));
+        }
+
+        if (tab === 'people') {
+            const phone = h('input', { class: 'mini-input', type: 'text', maxlength: '24', placeholder: 'Phone number or member id' });
+            const role = selectOptions(DOCS_ROLES, 'What they may do', 'view');
+            const invite = h('button', { class: 'btn btn-primary', type: 'button' }, 'Invite them');
+            const error = formErrorNode();
+            error.hidden = true;
+
+            invite.onclick = async () => {
+                const raw = phone.value.trim();
+                if (!raw) {
+                    error.textContent = 'Give a phone number or a member id to invite.';
+                    error.hidden = false;
+                    return;
+                }
+                invite.disabled = true;
+                error.hidden = true;
+                try {
+                    await docscanApi(`/documents/${docId}/reviewers`, {
+                        method: 'POST',
+                        body: /^\d+$/.test(raw) && raw.length > 6
+                            ? { phone: raw, role: role.value || 'view' }
+                            : { user_id: Number(raw), role: role.value || 'view' },
+                    });
+                    toast('Invited.');
+                    renderMini();
+                } catch (err) {
+                    error.textContent = err.message || 'Could not invite them.';
+                    error.hidden = false;
+                    invite.disabled = false;
+                }
+            };
+
+            root.append(miniSection('Invite a colleague', h('div', { class: 'form-grid' },
+                miniField('Phone or member id', phone),
+                miniField('What they may do', role),
+                error,
+                h('div', { class: 'form-actions' }, invite),
+            )));
+
+            const rows = people?.data || [];
+            root.append(miniSection(rows.length ? 'On this scan' : 'Nobody else yet',
+                rows.length
+                    ? h('div', { class: 'svc-list' }, ...rows.map((review) => svcCard({
+                        thumb: docscanThumb(null, 'users', review.reviewer?.name || 'Colleague'),
+                        title: review.reviewer?.name || review.reviewer?.phone || `Member ${review.reviewer_id || ''}`.trim(),
+                        subtitle: humanLabel(review.role || 'view'),
+                        badges: [pill(humanLabel(review.status || 'invited'), review.status === 'accepted' ? 'green' : 'blue')],
+                        meta: [shortDate(review.created_at)],
+                        footer: h('div', { class: 'svc-foot-actions' },
+                            review.status !== 'accepted' && review.is_mine
+                                ? h('button', {
+                                    class: 'btn btn-secondary btn-inline',
+                                    type: 'button',
+                                    onclick: async () => {
+                                        try {
+                                            await docscanApi(`/reviews/${review.id}`, { method: 'PATCH', body: { accept: true } });
+                                            toast('Accepted.');
+                                            renderMini();
+                                        } catch (error) {
+                                            toast(error.message, 'error');
+                                        }
+                                    },
+                                }, 'Accept it')
+                                : null,
+                            h('button', {
+                                class: 'btn btn-secondary btn-inline',
+                                type: 'button',
+                                onclick: async () => {
+                                    if (!window.confirm('Take them off this scan?')) return;
+                                    try {
+                                        await docscanApi(`/reviews/${review.id}`, { method: 'DELETE' });
+                                        toast('Removed.');
+                                        renderMini();
+                                    } catch (error) {
+                                        toast(error.message, 'error');
+                                    }
+                                },
+                            }, 'Take off'),
+                        ),
+                    })))
+                    : miniState({ icon: 'users', title: 'No colleagues yet', body: 'Invite someone and they see this scan in their own library.' }),
+            ));
+        }
+
+        if (tab === 'notes') {
+            const mayComment = notes?.may_comment !== false;
+            const rows = notes?.data || [];
+            const body = h('textarea', { class: 'mini-input', rows: '3', maxlength: '2000', placeholder: 'What you want to say about this page' });
+            const add = h('button', { class: 'btn btn-primary', type: 'button' }, 'Leave the note');
+            const error = formErrorNode();
+            error.hidden = true;
+
+            add.onclick = async () => {
+                if (!body.value.trim()) {
+                    error.textContent = 'Write something first.';
+                    error.hidden = false;
+                    return;
+                }
+                add.disabled = true;
+                error.hidden = true;
+                try {
+                    await docscanApi(`/documents/${docId}/comments`, {
+                        method: 'POST',
+                        body: { body: body.value.trim() },
+                    });
+                    toast('Note left.');
+                    renderMini();
+                } catch (err) {
+                    error.textContent = err.message || 'Could not leave that note.';
+                    error.hidden = false;
+                    add.disabled = false;
+                }
+            };
+
+            root.append(miniSection(rows.length ? 'Notes' : 'No notes yet',
+                rows.length
+                    ? h('div', { class: 'svc-list' }, ...rows.map((comment) => svcCard({
+                        thumb: docscanThumb(null, 'chat', comment.author?.name || 'Note'),
+                        title: comment.author?.name || 'A colleague',
+                        subtitle: comment.body || '',
+                        meta: [shortDate(comment.created_at), comment.page_id ? `On page ${comment.page_position || comment.page_id}` : 'On the whole scan'],
+                        footer: comment.is_mine !== false ? h('div', { class: 'svc-foot-actions' },
+                            h('button', {
+                                class: 'btn btn-secondary btn-inline',
+                                type: 'button',
+                                onclick: async () => {
+                                    if (!window.confirm('Take this note away?')) return;
+                                    try {
+                                        await docscanApi(`/comments/${comment.id}`, { method: 'DELETE' });
+                                        toast('Note taken away.');
+                                        renderMini();
+                                    } catch (error) {
+                                        toast(error.message, 'error');
+                                    }
+                                },
+                            }, 'Take away'),
+                        ) : null,
+                    })))
+                    : miniState({ icon: 'chat', title: 'Nothing said yet', body: 'Notes stay with the scan, so the story of it is never lost.' }),
+            ));
+
+            if (mayComment) {
+                root.append(miniSection('Leave a note', h('div', { class: 'form-grid' },
+                    miniField('Your note', body),
+                    error,
+                    h('div', { class: 'form-actions' }, add),
+                )));
+            }
+        }
+
+        return root;
+    }
+
+    async function buildDocScanText(view) {
+        const docId = Number(view.params?.id || 0);
+        const result = await docscanApi(`/documents/${docId}/text`).catch((error) => ({ failed: error.message }));
+        const root = h('div', { class: 'mini-wrap' });
+
+        if (result?.failed) {
+            root.append(miniError(result.failed, () => renderMini()));
+            return root;
+        }
+
+        const text = result.data && result.data.document_id ? result.data : (result.data || result);
+
+        root.append(moduleStrip({
+            icon: 'translate',
+            colors: MODULE_COLORS.docScanner,
+            title: text.title || 'The words',
+            body: text.number ? `${text.number} · ${text.chars || 0} words read` : `${text.chars || 0} words read`,
+        }));
+
+        root.append(statStrip([
+            ['Words', String(text.chars || 0)],
+            ['Pages', String((text.pages || []).length)],
+            ['Read in', optionLabel(DOCS_LANGS, text.ocr_lang, humanLabel(text.ocr_lang || 'my+en'))],
+            ['Status', humanLabel(text.ocr_status || 'none')],
+        ]));
+
+        const rows = text.pages || [];
+        root.append(miniSection('Whole scan',
+            text.body
+                ? h('div', { class: 'docscan-text' }, text.body)
+                : miniState({
+                    icon: 'translate',
+                    title: 'No words read yet',
+                    body: 'Reading spends part of your daily allowance — the counter is on the scan itself.',
+                }),
+        ));
+
+        root.append(miniSection('Page by page',
+            rows.length
+                ? h('div', { class: 'svc-list' }, ...rows.map((page) => docsTextRow(docId, page)))
+                : miniState({ icon: 'scan', title: 'No pages', body: 'A scan without pages has no words.' }),
+        ));
+
+        root.append(h('div', { class: 'form-actions' },
+            h('button', {
+                class: 'btn btn-secondary btn-inline',
+                type: 'button',
+                onclick: async (event) => {
+                    event.currentTarget.disabled = true;
+                    try {
+                        await navigator.clipboard.writeText(text.body || rows.map((page) => page.text || '').join('\n\n'));
+                        toast('Words copied.');
+                    } catch {
+                        toast('Could not copy these words.', 'error');
+                    }
+                    event.currentTarget.disabled = false;
+                },
+            }, 'Copy every word'),
+            h('button', {
+                class: 'btn btn-secondary btn-inline',
+                type: 'button',
+                onclick: async (event) => {
+                    event.currentTarget.disabled = true;
+                    try {
+                        const run = await docscanApi(`/documents/${docId}/ocr`, { method: 'POST' });
+                        const summary = run.data && typeof run.data === 'object' ? run.data : run;
+                        toast(`${summary.read ?? 0} page${Number(summary.read) === 1 ? '' : 's'} read.`);
+                        renderMini();
+                    } catch (error) {
+                        toast(error.message, 'error');
+                        event.currentTarget.disabled = false;
+                    }
+                },
+            }, 'Read everything again'),
+        ));
+
+        return root;
+    }
+
+    function docsTextRow(docId, page) {
+        const editing = h('textarea', { class: 'mini-input', rows: '5', maxlength: '20000' }, page.text || '');
+        const editForm = h('div', { class: 'form-grid' },
+            miniField('The words on this page', editing),
+            h('div', { class: 'form-actions' },
+                h('button', {
+                    class: 'btn btn-primary',
+                    type: 'button',
+                    onclick: async (event) => {
+                        event.currentTarget.disabled = true;
+                        try {
+                            await docscanApi(`/documents/${docId}/pages/${page.id}/text`, {
+                                method: 'PATCH',
+                                body: { text: editing.value },
+                            });
+                            toast('Words saved.');
+                            renderMini();
+                        } catch (error) {
+                            toast(error.message, 'error');
+                            event.currentTarget.disabled = false;
+                        }
+                    },
+                }, 'Save the words'),
+            ),
+        );
+        editForm.hidden = true;
+
+        return h('div', { class: 'svc-card' },
+            h('div', { class: 'svc-main' },
+                h('div', { class: 'svc-body' },
+                    h('div', { class: 'svc-top' },
+                        h('strong', { class: 'svc-title' }, `Page ${page.position}`),
+                        h('span', { class: 'svc-price' }, `${page.chars || 0}`),
+                    ),
+                    page.text
+                        ? h('p', { class: 'svc-sub docscan-text' }, page.text)
+                        : h('span', { class: 'svc-sub' }, page.extracted_at ? 'Nothing was legible here.' : 'Not read yet.'),
+                    h('div', { class: 'svc-meta' },
+                        h('span', {}, page.extracted_at ? `Read ${shortDate(page.extracted_at)}` : '—'),
+                        page.confidence != null ? h('span', {}, `Faith: ${Math.round(Number(page.confidence) * 100) / 100}`) : null,
+                    ),
+                    h('div', { class: 'docscan-page-actions' },
+                        h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: async (event) => {
+                                event.currentTarget.disabled = true;
+                                try {
+                                    const run = await docscanApi(`/documents/${docId}/pages/${page.id}/ocr`, { method: 'POST' });
+                                    const summary = run.data && typeof run.data === 'object' ? run.data : run;
+                                    toast(summary.reason || `${summary.chars || 0} words read.`);
+                                    renderMini();
+                                } catch (error) {
+                                    toast(error.message, 'error');
+                                    event.currentTarget.disabled = false;
+                                }
+                            },
+                        }, 'Read it again'),
+                        h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: () => { editForm.hidden = !editForm.hidden; },
+                        }, 'Fix the words'),
+                    ),
+                    editForm,
+                ),
+            ),
+        );
+    }
+
+    async function buildDocScanSignatures() {
+        const root = h('div', { class: 'mini-wrap' });
+        const result = await docscanApi('/signatures').catch((error) => ({ failed: error.message }));
+
+        root.append(moduleStrip({
+            icon: 'check_circle',
+            colors: MODULE_COLORS.docScanner,
+            title: 'Signatures',
+            body: 'Drawn once here, stamped on any page of any scan.',
+        }));
+
+        if (result?.failed) {
+            root.append(miniError(result.failed, () => renderMini()));
+            return root;
+        }
+
+        const rows = result.data || [];
+        root.append(miniSection(rows.length ? 'Yours' : 'None yet',
+            rows.length
+                ? h('div', { class: 'svc-list' }, ...rows.map((signature) => docsSignatureRow(signature)))
+                : miniState({
+                    icon: 'check_circle',
+                    title: 'No signature kept',
+                    body: 'Upload a picture of your signature and it is ready to stamp.',
+                }),
+        ));
+
+        const image = h('input', { class: 'mini-input', type: 'file', accept: 'image/*' });
+        const name = h('input', { class: 'mini-input', type: 'text', maxlength: '80', placeholder: 'My signature' });
+        const ink = h('input', { class: 'mini-input', type: 'text', maxlength: '16', placeholder: 'ink colour — #111111' });
+        const upload = h('button', { class: 'btn btn-primary', type: 'button' }, 'Keep this signature');
+        const error = formErrorNode();
+        error.hidden = true;
+
+        upload.onclick = async () => {
+            const file = image.files?.[0];
+            if (!file) {
+                error.textContent = 'Pick an image of the signature first.';
+                error.hidden = false;
+                return;
+            }
+            upload.disabled = true;
+            error.hidden = true;
+            try {
+                const form = new FormData();
+                form.append('image', file);
+                if (name.value.trim()) form.append('name', name.value.trim());
+                if (ink.value.trim()) form.append('ink_color', ink.value.trim());
+                form.append('created_from', 'web');
+                await docscanApi('/signatures', { method: 'POST', body: form });
+                toast('Signature kept.');
+                renderMini();
+            } catch (err) {
+                error.textContent = err.message || 'Could not keep this signature.';
+                error.hidden = false;
+                upload.disabled = false;
+            }
+        };
+
+        root.append(miniSection('Add one', h('div', { class: 'form-grid' },
+            miniField('Picture of the signature', image),
+            miniField('Name', name),
+            miniField('Ink colour', ink),
+            error,
+            h('div', { class: 'form-actions' }, upload),
+        )));
+
+        return root;
+    }
+
+    function docsSignatureRow(signature) {
+        const name = h('input', { class: 'mini-input', type: 'text', maxlength: '80', value: signature.name || '' });
+
+        return h('div', { class: 'svc-card' },
+            h('div', { class: 'svc-main' },
+                docscanThumb(signature.image_path, 'check_circle', signature.name || 'Signature'),
+                h('div', { class: 'svc-body' },
+                    h('div', { class: 'svc-top' },
+                        h('strong', { class: 'svc-title' }, signature.name || 'Signature'),
+                        signature.is_default ? pill('Default', 'green') : null,
+                    ),
+                    h('span', { class: 'svc-sub' }, [
+                        humanLabel(signature.created_from || 'web'),
+                        signature.ink_color || null,
+                        formatBytes(Number(signature.bytes) || 0) || null,
+                    ].filter(Boolean).join(' · ')),
+                    h('div', { class: 'svc-meta' }, miniField('Name', name)),
+                    h('div', { class: 'docscan-page-actions' },
+                        h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: async () => {
+                                try {
+                                    await docscanApi(`/signatures/${signature.id}`, {
+                                        method: 'PATCH',
+                                        body: { name: name.value.trim() || signature.name || 'Signature' },
+                                    });
+                                    toast('Saved.');
+                                    renderMini();
+                                } catch (error) {
+                                    toast(error.message, 'error');
+                                }
+                            },
+                        }, 'Save the name'),
+                        !signature.is_default ? h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: async () => {
+                                try {
+                                    await docscanApi(`/signatures/${signature.id}`, {
+                                        method: 'PATCH',
+                                        body: { is_default: true },
+                                    });
+                                    toast('This one is the default now.');
+                                    renderMini();
+                                } catch (error) {
+                                    toast(error.message, 'error');
+                                }
+                            },
+                        }, 'Make it the default') : null,
+                        h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: async () => {
+                                if (!window.confirm('Delete this signature?')) return;
+                                try {
+                                    await docscanApi(`/signatures/${signature.id}`, { method: 'DELETE' });
+                                    toast('Signature deleted.');
+                                    renderMini();
+                                } catch (error) {
+                                    toast(error.message, 'error');
+                                }
+                            },
+                        }, 'Delete'),
+                    ),
+                ),
+            ),
+        );
+    }
+
     function buildMiniPlaceholder(view) {
         const app = view.params?.app || {};
         return h('div', { class: 'mini-wrap' },
@@ -26222,18 +30325,39 @@
         return { bar, nodes: items.map((item) => item.node), show };
     }
 
+    let basemapConfigRequested = false;
+
+    /*
+     * Admin > Maps is the operator's own tile host. It is pulled once, on the
+     * first map a member opens, rather than at boot: surfaces that pass no
+     * preferred source of their own (the bus map, the nearby picker) otherwise
+     * paint the built-in list and the switch would look like it did nothing.
+     * configure() re-sorts any map already mounted once the value lands.
+     */
+    function requestBasemapConfig() {
+        if (basemapConfigRequested || typeof window === 'undefined' || !window.AtutuMapBasemap) return;
+        basemapConfigRequested = true;
+        api('/app/config').then((config) => {
+            window.AtutuMapBasemap.configure(config?.map || null);
+        }).catch(() => {
+            // No session or no route: the built-in OpenStreetMap chain stands.
+            basemapConfigRequested = false;
+        });
+    }
+
     /*
      * Tile sources live in map-basemap.js, which the admin Blade maps load too,
      * so every surface shares one OpenStreetMap list and one failover path. The
      * inline branch only runs for a shell cached before that file existed.
      */
     function addMapBasemap(map, host, preferred = null, onBlocked = null) {
+        requestBasemapConfig();
+
         if (window.AtutuMapBasemap) {
-            window.AtutuMapBasemap.addBasemap(map, host, preferred, onBlocked);
-            return;
+            return window.AtutuMapBasemap.addBasemap(map, host, preferred, onBlocked);
         }
 
-        window.L.tileLayer(preferred?.url || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        return window.L.tileLayer(preferred?.url || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: Number(preferred?.maxZoom) || 19,
             attribution: preferred?.attribution || '© OpenStreetMap contributors',
         }).addTo(map);
@@ -28669,6 +32793,7275 @@
         return root;
     }
 
+    /* ── Voice Recorder ─────────────────────────────────────────────────
+     * A member's own library of captures: record, mark, tag, trim, play.
+     *
+     * Everything on the feature list that a browser page can honestly do is here —
+     * presets with a chosen rate and bit rate, the three audio-processing flags,
+     * microphone switching, marks taken mid-recording, tags, a searchable library,
+     * variable playback speed, a non-destructive trim, .webm/.ogg/.wav/.m4a files and a
+     * server-side library that survives the phone.
+     *
+     * What is missing is missing on purpose rather than faked with a disabled button. A
+     * web page cannot read the phone's own audio, write to an SD card, set a ringtone,
+     * back up to Google Drive, or hear the telephony stack well enough to pause on an
+     * incoming call. Those belong in the Android build. The closest real equivalents are
+     * used instead: the library *is* the backup, a screen wake lock stands in for
+     * recording with the display off, and the share sheet is the Web Share API.
+     */
+
+    const VOICE = {
+        catalogue: null,
+        prefs: null,
+        limits: null,
+        session: null,
+        audio: null,
+        audioRow: null,
+    };
+
+    /**
+     * The recorder sheet is built from the member's last settings, so the numbers behind
+     * the presets come from the server once per session rather than being guessed here —
+     * a grid the client invents is a grid the API will reject.
+     */
+    async function voicePreferences() {
+        if (VOICE.prefs) return VOICE.prefs;
+        try {
+            const data = await api('/voice/preferences');
+
+            VOICE.prefs = data?.data?.settings || null;
+            VOICE.limits = data?.data?.limits || null;
+            if (data?.data?.catalogue) VOICE.catalogue = data.data.catalogue;
+        } catch {
+            VOICE.prefs = null;
+        }
+
+        return VOICE.prefs;
+    }
+
+    /**
+     * Last-used capture settings, written only once a take is safely in the library: a
+     * member who records lectures every morning should not re-pick the mode each time.
+     */
+    function voiceRemember(draft) {
+        const body = {
+            mode: draft.mode,
+            format: draft.format,
+            sample_rate: draft.sample_rate,
+            bit_rate: draft.bit_rate || null,
+            channels: draft.channels,
+            device_id: draft.device_id || null,
+            echo_cancellation: draft.echo_cancellation,
+            noise_suppression: draft.noise_suppression,
+            auto_gain_control: draft.auto_gain_control,
+        };
+
+        VOICE.prefs = { ...(VOICE.prefs || {}), ...body };
+        api('/voice/preferences', { method: 'PUT', body }).catch(() => {});
+    }
+
+    function voiceHomeView(params = {}) {
+        return {
+            name: 'voice',
+            title: 'Voice Recorder',
+            subtitle: 'Record, mark and keep every voice note',
+            params,
+        };
+    }
+
+    function voiceDetailView(params = {}) {
+        return {
+            name: 'voice-detail',
+            title: 'Recording',
+            subtitle: 'Playback, marks and trimming',
+            params,
+        };
+    }
+
+    function voiceModeLabel(recording) {
+        const mode = (VOICE.catalogue?.modes || []).find((entry) => entry.key === recording.mode);
+
+        return mode?.label || recording.mode_label || 'Standard';
+    }
+
+    /**
+     * The kept-seconds label under a row: minutes read better than 2,431 s, and a
+     * member scanning a library is comparing lengths, not exact durations.
+     */
+    function voiceLength(ms) {
+        const seconds = Math.max(0, Math.round((Number(ms) || 0) / 1000));
+
+        if (seconds < 60) return `${seconds}s`;
+        if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+
+        return `${Math.floor(seconds / 3600)}h ${Math.floor((seconds % 3600) / 60)}m`;
+    }
+
+    function voiceStamp(value) {
+        if (!value) return '';
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
+    }
+
+    /**
+     * The container to ask the browser for. `wav` returns empty because a WAV is not a
+     * MediaRecorder output at all — it is PCM this file encodes by hand.
+     */
+    function voicePickMime(format) {
+        if (!window.MediaRecorder || format === 'wav') return '';
+        const probes = {
+            ogg: ['audio/ogg;codecs=opus', 'audio/ogg'],
+            mp4: ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4'],
+            webm: ['audio/webm;codecs=opus', 'audio/webm'],
+        }[format] || ['audio/webm;codecs=opus', 'audio/webm'];
+
+        return probes.find((mime) => MediaRecorder.isTypeSupported(mime)) || '';
+    }
+
+    function voiceAvailableFormats() {
+        const offered = VOICE.catalogue?.formats || ['webm', 'wav'];
+
+        return offered.filter((format) => format === 'wav' || voicePickMime(format));
+    }
+
+    function voiceRateLabel(sampleRate) {
+        return `${(Number(sampleRate) || 0) / 1000} kHz`;
+    }
+
+    /**
+     * 16-bit PCM written by hand, because no browser encoder gives a member a WAV from a
+     * microphone. ScriptProcessor is deprecated and used anyway: the alternative is an
+     * AudioWorklet module, which needs a file of its own — and this shell is one script.
+     */
+    function voiceEncodeWav(buffers, channels, sampleRate) {
+        const channelCount = Math.max(1, channels);
+        const frames = Math.floor((buffers[0]?.length || 0) / channelCount);
+        const bytes = frames * channelCount * 2;
+        const out = new ArrayBuffer(44 + bytes);
+        const view = new DataView(out);
+        const ascii = (offset, text) => {
+            for (let i = 0; i < text.length; i += 1) view.setUint8(offset + i, text.charCodeAt(i));
+        };
+
+        ascii(0, 'RIFF');
+        view.setUint32(4, 36 + bytes, true);
+        ascii(8, 'WAVE');
+        ascii(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, channelCount, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * channelCount * 2, true);
+        view.setUint16(32, channelCount * 2, true);
+        view.setUint16(34, 16, true);
+        ascii(36, 'data');
+        view.setUint32(40, bytes, true);
+
+        let offset = 44;
+
+        for (let frame = 0; frame < frames; frame += 1) {
+            for (let channel = 0; channel < channelCount; channel += 1) {
+                const sample = buffers[channel]?.[frame] ?? 0;
+                const clamped = Math.max(-1, Math.min(1, sample));
+
+                view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+                offset += 2;
+            }
+        }
+
+        return new Blob([out], { type: 'audio/wav' });
+    }
+
+    /**
+     * Fold a stream of loudness readings into the N bars the library draws. The server
+     * keeps the result so a row paints instantly instead of decoding audio it is only
+     * about to be scrolled past.
+     */
+    function voiceDownsamplePeaks(levels, bins) {
+        if (!levels.length) return [];
+        const count = Math.max(8, bins || 160);
+        const span = levels.length / count;
+        const peaks = [];
+
+        for (let i = 0; i < count; i += 1) {
+            const from = Math.floor(i * span);
+            const to = Math.max(from + 1, Math.floor((i + 1) * span));
+            let top = 0;
+
+            for (let j = from; j < to && j < levels.length; j += 1) top = Math.max(top, levels[j]);
+            peaks.push(Math.round(top * 1000) / 1000);
+        }
+
+        return peaks;
+    }
+
+    function voiceWave(peaks, { bars = 56, progress = 1 } = {}) {
+        const wrap = h('div', { class: 'voice-waveform', 'aria-hidden': 'true' });
+        const source = peaks && peaks.length ? peaks : Array.from({ length: bars }, (_, i) => 0.18 + ((i * 37) % 60) / 100);
+        const step = source.length / bars;
+
+        for (let i = 0; i < bars; i += 1) {
+            const value = source[Math.min(source.length - 1, Math.floor(i * step))] || 0.08;
+            const bar = h('i', {
+                class: i / bars <= progress ? 'on' : null,
+                style: { height: `${Math.max(12, Math.round(value * 100))}%` },
+            });
+            wrap.append(bar);
+        }
+
+        return wrap;
+    }
+
+    /** Stop whatever is playing the moment the member leaves the screen. */
+    function voiceHush() {
+        if (VOICE.audio) {
+            try { VOICE.audio.pause(); } catch {}
+            VOICE.audio = null;
+        }
+        VOICE.audioRow = null;
+    }
+
+    /** The shell's icon builder returns a node, not markup, so a swap is a replace. */
+    function voiceIcon(node, name) {
+        node.replaceChildren(svgIcon(name));
+    }
+
+    async function voiceStopSession() {
+        const session = VOICE.session;
+
+        if (!session) return null;
+        VOICE.session = null;
+
+        return session.finish();
+    }
+
+    function voiceReleaseStream(stream) {
+        stream?.getTracks?.().forEach((track) => {
+            try { track.stop(); } catch {}
+        });
+    }
+
+    async function voiceRecorderProblemNote() {
+        const problem = voiceRecorderProblem();
+        if (problem) showVoiceRecorderProblem(problem);
+
+        return problem;
+    }
+
+    /**
+     * The capture sheet: mode, the numbers behind it, the microphone, and the three
+     * browser audio flags — then, once the tape is running, timer, level, marks.
+     */
+    async function openVoiceRecorder({ presets = {}, onSaved = null, onDiscard = null } = {}) {
+        if (await voiceRecorderProblemNote()) return;
+        if (!navigator.mediaDevices?.getUserMedia || (!window.MediaRecorder && !window.AudioContext)) {
+            toast('This browser cannot record audio. Try Chrome, Edge or Safari.', 'error');
+            return;
+        }
+        await voicePreferences();
+
+        const formats = voiceAvailableFormats();
+        const draft = {
+            mode: presets.mode || VOICE.prefs?.mode || 'standard',
+            format: formats.includes(VOICE.prefs?.format) ? VOICE.prefs.format : (formats[0] || 'webm'),
+            sample_rate: Number(VOICE.prefs?.sample_rate) || 48000,
+            bit_rate: Number(VOICE.prefs?.bit_rate) || 0,
+            channels: Number(VOICE.prefs?.channels) === 2 ? 2 : 1,
+            device_id: VOICE.prefs?.device_id || '',
+            echo_cancellation: VOICE.prefs?.echo_cancellation !== false,
+            noise_suppression: VOICE.prefs?.noise_suppression !== false,
+            auto_gain_control: VOICE.prefs?.auto_gain_control !== false,
+        };
+
+        const dialog = h('dialog', { class: 'modal voice-modal', 'aria-label': 'Record audio' });
+        const settings = h('div', { class: 'voice-settings' });
+        const stage = h('div', { class: 'voice-stage' });
+        const close = () => {
+            voiceStopSession().finally(() => {
+                dialog.close();
+                dialog.remove();
+            });
+        };
+
+        dialog.append(
+            h('div', { class: 'modal-head' },
+                h('h2', {}, 'Record'),
+                h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: close }, svgIcon('close'))),
+            h('div', { class: 'modal-body' }, stage, settings),
+        );
+        document.body.append(dialog);
+        dialog.addEventListener('close', () => {
+            voiceStopSession();
+            if (!dialog.isConnected) return;
+            dialog.remove();
+        });
+        dialog.showModal();
+
+        let mics = [];
+
+        const labelFor = (deviceId) => mics.find((device) => device.deviceId === deviceId)?.label || '';
+
+        try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            mics = devices.filter((device) => device.kind === 'audioinput');
+            if (!draft.device_id) draft.device_id = mics[0]?.deviceId || '';
+            draft.device_label = labelFor(draft.device_id);
+        } catch {
+            mics = [];
+        }
+
+        const modeChips = h('div', { class: 'chip-row' });
+        const drawModes = () => {
+            const modes = VOICE.catalogue?.modes || [];
+
+            modeChips.replaceChildren(...modes.map((mode) => h('button', {
+                class: `chip-btn${draft.mode === mode.key ? ' active' : ''}`,
+                type: 'button',
+                title: mode.blurb,
+                onclick: () => {
+                    draft.mode = mode.key;
+                    draft.sample_rate = mode.sample_rate || draft.sample_rate;
+                    draft.bit_rate = mode.bit_rate || draft.bit_rate;
+                    draft.channels = mode.channels || 1;
+                    if (formats.includes(mode.format)) draft.format = mode.format;
+                    drawModes();
+                    drawSettings();
+                },
+            }, mode.label)));
+        };
+
+        const toggle = (key, label, hint) => h('label', { class: 'voice-toggle' },
+            h('input', {
+                type: 'checkbox',
+                checked: draft[key],
+                onchange: (event) => { draft[key] = event.target.checked; },
+            }),
+            h('span', { class: 'voice-toggle-text' },
+                h('b', {}, label),
+                hint ? h('small', {}, hint) : null),
+        );
+
+        const formatNames = { webm: 'WebM (Opus)', ogg: 'Ogg (Opus)', wav: 'WAV (uncompressed)', mp4: 'M4A (AAC)' };
+
+        const pick = (label, options, current, onpick, { disabled = false, wide = false } = {}) => h('label', { class: `voice-field${wide ? ' voice-field-wide' : ''}` },
+            h('span', {}, label),
+            h('select', {
+                class: 'mini-select',
+                disabled,
+                onchange: (event) => onpick(event.target.value),
+            }, ...options.map(([value, text]) => {
+                const option = h('option', { value }, text);
+                option.selected = String(value) === String(current);
+
+                return option;
+            })),
+        );
+
+        const drawSettings = () => {
+            const rates = (VOICE.catalogue?.sample_rates || [44100, 48000]).map((rate) => [rate, voiceRateLabel(rate)]);
+            const bitRates = (VOICE.catalogue?.bit_rates || [96, 128, 256]).map((rate) => [rate, `${rate} kbps`]);
+            const micList = mics.length ? mics : [{ deviceId: '', label: 'Default microphone' }];
+
+            settings.replaceChildren(
+                h('div', { class: 'voice-sheet-title' },
+                    h('b', {}, 'Recording mode'),
+                    h('small', {}, (VOICE.catalogue?.modes || []).find((mode) => mode.key === draft.mode)?.blurb || '')),
+                modeChips,
+                h('div', { class: 'voice-fields' },
+                    pick('File', formats.map((format) => [format, formatNames[format] || format.toUpperCase()]), draft.format, (value) => {
+                        draft.format = value;
+                        if (value === 'wav') draft.bit_rate = null;
+                        drawSettings();
+                    }),
+                    pick('Sample rate', rates, draft.sample_rate, (value) => { draft.sample_rate = Number(value); syncSummary(); }),
+                    pick('Bit rate', bitRates, draft.bit_rate || 128, (value) => { draft.bit_rate = Number(value); syncSummary(); }, { disabled: draft.format === 'wav' }),
+                    pick('Channels', [[1, 'Mono'], [2, 'Stereo']], draft.channels, (value) => { draft.channels = Number(value); syncSummary(); }),
+                    pick('Microphone', micList.map((device, index) => [device.deviceId, device.label || `Microphone ${index + 1}`]), draft.device_id, (value) => {
+                        draft.device_id = value;
+                        draft.device_label = labelFor(value);
+                    }, { wide: true })),
+                h('div', { class: 'voice-toggles' },
+                    toggle('noise_suppression', 'Noise suppression', 'Steady hiss and room hum out'),
+                    toggle('echo_cancellation', 'Echo cancellation', 'Keeps a speakerphone loop from howling'),
+                    toggle('auto_gain_control', 'Auto gain', 'Levels a quiet voice up and a loud one down')),
+                h('p', { class: 'voice-hint' }, 'The screen is kept awake while a take runs, because a browser that dims the display stops recording. Marks you add are saved with the recording as chapters.'),
+            );
+            syncSummary();
+        };
+
+        drawModes();
+        drawSettings();
+
+        const summary = h('p', { class: 'voice-sub' });
+
+        function syncSummary() {
+            const label = (VOICE.catalogue?.modes || []).find((mode) => mode.key === draft.mode)?.label || 'Standard';
+
+            summary.textContent = `${label} · ${draft.channels === 2 ? 'stereo' : 'mono'} · ${voiceRateLabel(draft.sample_rate)}`
+                + (draft.format === 'wav' ? ' · uncompressed WAV' : ` · ${draft.bit_rate || 128} kbps · ${draft.format.toUpperCase()}`);
+        }
+
+        const drawIdle = () => {
+            const record = h('button', { class: 'voice-record-btn', type: 'button' }, h('span', {}));
+            record.addEventListener('click', begin);
+            stage.replaceChildren(
+                h('div', { class: 'voice-idle' }, record, h('p', {}, 'Tap to start'), summary),
+            );
+            settings.hidden = false;
+            syncSummary();
+        };
+
+        const begin = async () => {
+            const time = h('div', { class: 'voice-time' }, '0:00');
+            const meter = h('div', { class: 'voice-meter' }, h('i', {}));
+            const markList = h('div', { class: 'voice-marklist' });
+            const liveNote = h('p', { class: 'voice-live-note', hidden: true });
+            let pauseBtn = null;
+
+            const showLoss = (reason) => {
+                liveNote.textContent = reason;
+                liveNote.hidden = false;
+                stage.classList.add('paused');
+                pauseBtn?.replaceChildren(svgIcon('play'), 'Resume');
+            };
+
+            stage.replaceChildren(
+                h('div', { class: 'voice-live' },
+                    h('span', { class: 'voice-rec-dot' }),
+                    time,
+                    meter,
+                    liveNote),
+                h('div', { class: 'voice-live-actions' }),
+                markList,
+            );
+            settings.hidden = true;
+            time.textContent = 'Opening mic…';
+
+            const session = await voiceBeginCapture(draft, {
+                onLevel: (level) => meter.style.setProperty('--level', String(level)),
+                onElapsed: (text) => { time.textContent = text; },
+                onInterrupt: showLoss,
+            });
+
+            if (!session) {
+                toast('Could not open the microphone. Allow access and try again.', 'error');
+                drawIdle();
+
+                return;
+            }
+
+            const drawMarks = () => {
+                markList.replaceChildren(...session.marks.map((mark, index) => h('button', {
+                    class: 'voice-mark',
+                    type: 'button',
+                    title: 'Name this mark',
+                    onclick: () => {
+                        const label = window.prompt('What is at this moment?', mark.label || '');
+                        if (label === null) return;
+                        session.marks[index].label = label.slice(0, 120);
+                        drawMarks();
+                    },
+                }, h('b', {}, durationLabel(mark.position_ms)), mark.label ? h('span', {}, mark.label) : h('span', { class: 'voice-mark-hint' }, 'name it'))));
+            };
+
+            const addMark = h('button', { class: 'btn btn-secondary', type: 'button' }, svgIcon('plus'), 'Mark');
+            addMark.addEventListener('click', () => {
+                session.mark();
+                drawMarks();
+            });
+
+            pauseBtn = h('button', { class: 'btn btn-secondary', type: 'button' }, svgIcon('pause'), 'Pause');
+            pauseBtn.addEventListener('click', () => {
+                const paused = session.togglePause();
+                pauseBtn.replaceChildren(svgIcon(paused ? 'play' : 'pause'), paused ? 'Resume' : 'Pause');
+                stage.classList.toggle('paused', paused);
+                if (!paused) liveNote.hidden = true;
+            });
+
+            const stopBtn = h('button', { class: 'btn btn-primary', type: 'button' }, svgIcon('check'), 'Stop');
+            stopBtn.addEventListener('click', async () => {
+                stopBtn.disabled = true;
+                time.textContent = 'Encoding…';
+                const result = await voiceStopSession();
+                if (result) review(result);
+                else { toast('Nothing was captured.', 'error'); drawIdle(); }
+            });
+
+            stage.querySelector('.voice-live-actions')?.replaceChildren(addMark, pauseBtn, stopBtn);
+            drawMarks();
+            time.textContent = '0:00';
+        };
+
+        const review = (result) => {
+            const titleInput = h('input', {
+                class: 'input',
+                type: 'text',
+                maxlength: 180,
+                value: presets.title || result.suggestedTitle,
+                'aria-label': 'Recording name',
+            });
+            const tagInput = h('input', {
+                class: 'input',
+                type: 'text',
+                value: (presets.tags || []).join(', '),
+                placeholder: 'work, ideas — comma separated',
+                'aria-label': 'Tags',
+            });
+            const noteInput = h('textarea', { class: 'input', rows: 2, maxlength: 2000, placeholder: 'Notes (optional)' });
+            const preview = h('audio', { controls: true, preload: 'metadata' });
+            preview.src = result.url;
+            const save = h('button', { class: 'btn btn-primary', type: 'button' }, svgIcon('download'), 'Save to library');
+            const again = h('button', { class: 'btn btn-secondary', type: 'button' }, svgIcon('refresh'), 'Record again');
+
+            const discard = h('button', { class: 'btn btn-ghost', type: 'button' }, 'Throw away');
+            discard.addEventListener('click', () => {
+                URL.revokeObjectURL(result.url);
+                close();
+            });
+            again.addEventListener('click', () => {
+                URL.revokeObjectURL(result.url);
+                drawIdle();
+            });
+
+            save.addEventListener('click', async () => {
+                save.disabled = true;
+                save.textContent = 'Saving…';
+                try {
+                    const recording = await voiceUpload(result, {
+                        draft,
+                        title: titleInput.value,
+                        tags: tagInput.value,
+                        note: noteInput.value,
+                    });
+                    URL.revokeObjectURL(result.url);
+                    dialog.close();
+                    toast('Saved to your library.', 'success');
+                    voiceRemember(draft);
+                    if (onSaved) onSaved(recording);
+                } catch (error) {
+                    save.disabled = false;
+                    save.textContent = 'Save to library';
+                    toast(error.message || 'The save failed.', 'error');
+                }
+            });
+
+            stage.replaceChildren(
+                h('div', { class: 'voice-review' },
+                    h('p', { class: 'voice-sub' }, `${durationLabel(result.duration_ms)} · ${formatBytes(result.blob.size) || 'audio'} · ${draft.format.toUpperCase()}`),
+                    result.lost ? h('p', { class: 'voice-live-note' }, `${result.lost} Saving keeps it at ${durationLabel(result.duration_ms)}.`) : null,
+                    preview,
+                    h('label', { class: 'voice-field' }, h('span', {}, 'Name'), titleInput),
+                    h('label', { class: 'voice-field' }, h('span', {}, 'Tags'), tagInput),
+                    h('label', { class: 'voice-field' }, h('span', {}, 'Notes'), noteInput),
+                    result.marks.length ? h('div', { class: 'voice-marklist' }, ...result.marks.map((mark) => h('span', { class: 'voice-mark static' },
+                        h('b', {}, durationLabel(mark.position_ms)), mark.label ? h('span', {}, mark.label) : null))) : null,
+                    h('div', { class: 'modal-actions' }, discard, again, save)),
+            );
+            settings.hidden = true;
+            onDiscard?.();
+        };
+
+        drawIdle();
+    }
+
+    /**
+     * Open the microphone and start a take. Returns the live session — a small object
+     * with `marks`, `mark()`, `togglePause()` and `finish()` — or null when the member
+     * said no to the permission prompt.
+     */
+    async function voiceBeginCapture(draft, { onLevel, onElapsed }) {
+        const constraints = {
+            audio: {
+                echoCancellation: draft.echo_cancellation,
+                noiseSuppression: draft.noise_suppression,
+                autoGainControl: draft.auto_gain_control,
+                channelCount: draft.channels,
+                sampleRate: { ideal: draft.sample_rate },
+                ...(draft.device_id ? { deviceId: { exact: draft.device_id } } : {}),
+            },
+            video: false,
+        };
+
+        let stream;
+
+        try {
+            stream = await navigator.mediaDevices.getUserMedia(constraints);
+        } catch {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            } catch {
+                return null;
+            }
+        }
+
+        let wakeLock = null;
+
+        try {
+            if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+        } catch {
+            wakeLock = null;
+        }
+
+        const startedAt = Date.now();
+        let pausedMs = 0;
+        let pauseFrom = 0;
+        const levels = [];
+        const marks = [];
+        const context = new (window.AudioContext || window.webkitAudioContext)();
+
+        context.resume?.().catch(() => {});
+
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 512;
+        context.createMediaStreamSource(stream).connect(analyser);
+        const samples = new Uint8Array(analyser.fftSize);
+
+        const tick = setInterval(() => {
+            const elapsed = Date.now() - startedAt - pausedMs;
+
+            onElapsed?.(durationLabel(elapsed));
+            analyser.getByteTimeDomainData(samples);
+            let peak = 0;
+            for (let i = 0; i < samples.length; i += 1) peak = Math.max(peak, Math.abs(samples[i] - 128) / 128);
+            onLevel?.(Math.round(peak * 100) / 100);
+
+            if (!pauseFrom) levels.push(peak);
+        }, 120);
+
+        const pcm = draft.format === 'wav' ? voiceOpenPcm(context, stream, draft.channels) : null;
+        const mime = draft.format === 'wav' ? 'audio/wav' : voicePickMime(draft.format);
+        let recorder = null;
+        const chunks = [];
+
+        const pauseOnly = () => {
+            if (pauseFrom) return false;
+            pauseFrom = Date.now();
+            if (recorder && recorder.state === 'recording') recorder.pause();
+            pcm?.setPaused(true);
+
+            return true;
+        };
+
+        if (!pcm) {
+            recorder = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: (draft.bit_rate || 128) * 1000 } : undefined);
+            recorder.ondataavailable = (event) => {
+                if (event.data && event.data.size) chunks.push(event.data);
+            };
+            recorder.start(1000);
+        }
+
+        const track = stream.getAudioTracks()[0];
+        const settings = track?.getSettings?.() || {};
+
+        const session = {
+            marks,
+            mark() {
+                marks.push({ position_ms: Date.now() - startedAt - pausedMs, label: '' });
+            },
+            togglePause() {
+                if (pauseFrom) {
+                    pausedMs += Date.now() - pauseFrom;
+                    pauseFrom = 0;
+                    if (recorder && recorder.state === 'paused') recorder.resume();
+                    pcm?.setPaused(false);
+
+                    return false;
+                }
+
+                return pauseOnly();
+            },
+            info: {
+                // The track's own settings are what the browser actually delivered, which
+                // is not always what was asked for — a 96 kHz request usually lands on 48.
+                sample_rate: settings.sampleRate || pcm?.sampleRate || context.sampleRate || draft.sample_rate,
+                channels: settings.channelCount || pcm?.channels || draft.channels,
+                codec: pcm ? 'pcm_s16le' : (recorder?.mimeType?.split(';')[1]?.split('=')[1] || '').replace(/"/g, ''),
+                device: {
+                    mic: draft.device_label || settings.deviceId || '',
+                    engine: voiceEngine(),
+                    os: voicePlatform(),
+                },
+            },
+            finish() {
+                return new Promise((resolve) => {
+                    const durationMs = Date.now() - startedAt - pausedMs;
+                    const finishWith = (blob) => {
+                        clearInterval(tick);
+                        watching.forEach(([target, type, handler]) => {
+                            try { target.removeEventListener(type, handler); } catch {}
+                        });
+                        voiceReleaseStream(stream);
+                        try { wakeLock?.release?.(); } catch {}
+                        try { context.close(); } catch {}
+                        if (!blob || !blob.size) {
+                            resolve(null);
+
+                            return;
+                        }
+                        resolve({
+                            ...session.info,
+                            blob,
+                            duration_ms: durationMs,
+                            marks: marks.slice(),
+                            lost: session.lost || '',
+                            peaks: voiceDownsamplePeaks(levels, VOICE.limits?.peaks || 160),
+                            url: URL.createObjectURL(blob),
+                            mime: blob.type || mime || 'audio/webm',
+                            suggestedTitle: voiceDefaultTitle(draft.mode),
+                        });
+                    };
+
+                    if (pcm) {
+                        const buffers = pcm.stop();
+                        finishWith(voiceEncodeWav(buffers, pcm.channels, pcm.sampleRate));
+
+                        return;
+                    }
+
+                    recorder.onstop = () => finishWith(new Blob(chunks, { type: recorder.mimeType || mime || 'audio/webm' }));
+                    // A recorder the browser already stopped (the track ended, the device
+                    // vanished) never fires onstop again, so stopping it here would leave
+                    // the sheet waiting on a callback that cannot come.
+                    if (recorder.state === 'inactive') finishWith(new Blob(chunks, { type: recorder.mimeType || mime || 'audio/webm' }));
+                    else recorder.stop();
+                });
+            },
+        };
+
+        /*
+         * A call, a headset that sleeps or an unplugged interface takes the microphone
+         * away without asking the page. The track then ends and MediaRecorder stops by
+         * itself, so the clock would keep counting dead air over a take that is already
+         * over. Pausing on the loss is what "auto-pause on a call" means for a browser:
+         * the seconds that were recorded stay, the member is told, and the tape can be
+         * stopped or resumed onto whatever device answers next.
+         */
+        const watching = [];
+        const watch = (target, type, handler) => {
+            target?.addEventListener?.(type, handler);
+            if (target) watching.push([target, type, handler]);
+        };
+        const lose = (reason) => {
+            pauseOnly();
+            session.lost = reason;
+            onInterrupt?.(reason);
+        };
+        const micLost = 'The microphone went quiet — another app took it. The take is paused up to the last second that was yours.';
+
+        watch(track, 'ended', () => lose(micLost));
+        watch(navigator.mediaDevices, 'devicechange', () => {
+            if (!stream.active || track?.readyState === 'ended') lose(micLost);
+        });
+        watch(document, 'visibilitychange', async () => {
+            if (document.visibilityState !== 'visible' || !stream.active) return;
+            // A hidden tab loses the screen lock, and a locked screen that goes to sleep
+            // mid-lecture stops the capture. Ask for it again the moment the page is back.
+            if (wakeLock && wakeLock.terminated !== true) return;
+            wakeLock = null;
+            try { wakeLock = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch {}
+        });
+
+        VOICE.session = session;
+
+        return session;
+    }
+
+    function voiceDefaultTitle(mode) {
+        const label = (VOICE.catalogue?.modes || []).find((entry) => entry.key === mode)?.label || 'Recording';
+        const now = new Date();
+
+        return `${label} ${now.toLocaleDateString()} ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    }
+
+    /**
+     * The PCM tap behind a WAV take. `stop()` hands back per-channel Float32 lists, which
+     * `voiceEncodeWav` turns into a file.
+     *
+     * ScriptProcessor is deprecated and used anyway: the alternative is an AudioWorklet,
+     * which needs a module file of its own, and this shell ships as one script. The
+     * processor has to stay wired to the destination for the browser to run it, so a
+     * silent gain node sits between the two — otherwise the microphone plays back out of
+     * the speaker while recording.
+     */
+    function voiceOpenPcm(context, stream, requestedChannels) {
+        const channels = Math.min(2, Math.max(1, requestedChannels));
+        const source = context.createMediaStreamSource(stream);
+        const node = context.createScriptProcessor(4096, channels, channels);
+        const sink = context.createGain();
+        const buffers = Array.from({ length: channels }, () => []);
+        let paused = false;
+
+        sink.gain.value = 0;
+        node.onaudioprocess = (event) => {
+            if (paused) return;
+            for (let channel = 0; channel < channels; channel += 1) {
+                buffers[channel].push(new Float32Array(event.inputBuffer.getChannelData(channel)));
+            }
+        };
+        source.connect(node);
+        node.connect(sink);
+        sink.connect(context.destination);
+
+        return {
+            channels,
+            get sampleRate() { return context.sampleRate; },
+            setPaused(value) { paused = value; },
+            stop() {
+                try { node.disconnect(); sink.disconnect(); source.disconnect(); } catch {}
+
+                return buffers.map((parts) => {
+                    const total = parts.reduce((sum, part) => sum + part.length, 0);
+                    const merged = new Float32Array(total);
+                    let offset = 0;
+                    parts.forEach((part) => { merged.set(part, offset); offset += part.length; });
+
+                    return merged;
+                });
+            },
+        };
+    }
+
+    function voiceEngine() {
+        const ua = navigator.userAgent || '';
+
+        if (ua.includes('Edg')) return 'Edge';
+        if (ua.includes('OPR')) return 'Opera';
+        if (ua.includes('Firefox')) return 'Firefox';
+        if (ua.includes('Chrome')) return 'Chrome';
+        if (ua.includes('Safari')) return 'Safari';
+
+        return '';
+    }
+
+    function voicePlatform() {
+        const ua = navigator.userAgent || '';
+
+        if (/Android/i.test(ua)) return 'Android';
+        if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
+        if (/Windows/i.test(ua)) return 'Windows';
+        if (/Mac OS X/i.test(ua)) return 'macOS';
+        if (/Linux/i.test(ua)) return 'Linux';
+
+        return '';
+    }
+
+    async function voiceUpload(result, { draft, title, tags, note }) {
+        const extension = result.mime.includes('wav') ? 'wav'
+            : (result.mime.includes('ogg') || result.mime.includes('opus')) ? 'ogg'
+                : result.mime.includes('mp4') ? 'm4a' : 'webm';
+        const form = new FormData();
+
+        form.append('file', result.blob, `recording-${Date.now()}.${extension}`);
+        form.append('title', (title || '').trim() || voiceDefaultTitle(draft.mode));
+        form.append('mode', draft.mode);
+        form.append('format', draft.format);
+        form.append('mime', result.mime);
+        form.append('codec', result.codec);
+        form.append('sample_rate', String(result.sample_rate || draft.sample_rate));
+        if (draft.format !== 'wav') form.append('bit_rate', String(draft.bit_rate || 128));
+        form.append('channels', String(result.channels || draft.channels));
+        form.append('duration_ms', String(Math.round(result.duration_ms)));
+        form.append('source', 'mic');
+        Object.entries(result.device || {}).forEach(([key, value]) => {
+            if (value) form.append(`device[${key}]`, String(value));
+        });
+        if (note?.trim()) form.append('note', note.trim());
+        result.marks.forEach((mark, index) => {
+            form.append(`marks[${index}][position_ms]`, String(Math.round(mark.position_ms)));
+            if (mark.label) form.append(`marks[${index}][label]`, mark.label);
+        });
+        (tags || '').split(',').map((tag) => tag.trim()).filter(Boolean).slice(0, 40).forEach((tag, index) => {
+            form.append(`tags[${index}]`, tag);
+        });
+        result.peaks.forEach((peak, index) => form.append(`peaks[${index}]`, String(peak)));
+
+        const saved = await api('/voice/recordings', { method: 'POST', body: form, timeoutMs: 600000 });
+
+        return saved?.data || saved;
+    }
+
+    /* ---------------------------------------------------------------------
+     * The VPN console: the server library without the tunnel.
+     *
+     * A page cannot claim a network interface, so the browser gets the three jobs a
+     * desk is genuinely better at — pasting a long `ss://` link, reading what that
+     * link says about its own security before traffic is trusted to it, and showing a
+     * QR the phone can scan. Connecting, and the live byte counters a tunnel is the
+     * only source of, stay on the device. Both screens read the same rows, and a
+     * password crosses to this one only through the call that exists for it.
+     */
+
+    /** A textarea of package names or CIDRs, one per line or separated by punctuation. */
+    function vpnListOf(value) {
+        return String(value || '')
+            .split(/[\s,;]+/)
+            .map((item) => item.trim())
+            .filter(Boolean);
+    }
+
+    /**
+     * The server's own notes on a link, at the four levels the API emits: `error` says
+     * do not trust this hop, `warn` says it may not work, `ok` says something was done
+     * right, `info` is context. A screen that showed them all the same colour would
+     * teach a member to ignore the one that matters.
+     */
+    function vpnNoteList(notes) {
+        const usable = (Array.isArray(notes) ? notes : []).filter((note) => note?.message);
+
+        if (!usable.length) return null;
+
+        return h('div', { class: 'vpn-notes' }, ...usable.map((note) => h('p', {
+            class: `vpn-note is-${note.level}`,
+        }, svgIcon(note.level === 'error' || note.level === 'warn' ? 'warning' : note.level === 'ok' ? 'check_circle' : 'info'), h('span', {}, note.message))));
+    }
+
+    async function buildVpn(view) {
+        const st = view.state || (view.state = {
+            servers: null,
+            meta: null,
+            seq: 0,
+            open: 0,
+            reveal: 0,
+            linkCache: null,
+        });
+
+        const root = h('div', { class: 'mini-wrap' });
+        const accent = moduleColorsForSlug('vpn') || ['#0B6BCB', '#074A8F'];
+        const listWrap = h('div', { class: 'vpn-list' });
+        const libraryLine = h('p', { class: 'vpn-library-line' });
+        const linkInput = h('input', {
+            class: 'input vpn-link-input',
+            type: 'text',
+            placeholder: 'ss://YWVzLTI1Ni1ncm…@203.0.113.9:8388#Yangon',
+            autocomplete: 'off',
+            autocapitalize: 'off',
+            spellcheck: false,
+            'aria-label': 'Shadowsocks link',
+        });
+        const checkBox = h('div', { class: 'vpn-check', hidden: true });
+        const addError = formErrorNode();
+        const scanStatus = h('p', { class: 'wallet-hint', hidden: true });
+        const video = h('video', { class: 'wallet-scanner-video', playsinline: true, muted: true, hidden: true });
+        const scanLabel = h('span', {}, 'Scan QR');
+        let scanning = false;
+
+        const cardBtn = (icon, label, onclick, extra = '') => h('button', {
+            class: `btn btn-ghost btn-sm vpn-btn${extra ? ' ' + extra : ''}`,
+            type: 'button',
+            onclick,
+        }, svgIcon(icon), label);
+
+        const setBusy = (busy) => {
+            [scanBtn, checkBtn, addBtn].forEach((button) => { button.disabled = busy; });
+        };
+
+        const showCheck = (data) => {
+            const notes = vpnNoteList(data.diagnostics);
+
+            checkBox.hidden = false;
+            checkBox.replaceChildren(
+                h('div', { class: 'vpn-check-head' },
+                    h('b', {}, data.remark || 'This server'),
+                    h('code', {}, `${data.ipv6 ? `[${data.host}]` : data.host}:${data.port}`),
+                    h('span', { class: 'vpn-chip' }, data.cipher),
+                    data.transport ? h('span', { class: 'vpn-chip' }, `over ${data.transport}`) : null,
+                ),
+                notes || h('p', { class: 'vpn-hint' }, 'Nothing to flag — a cipher this app knows, and a password with length behind it.'),
+                h('p', { class: 'vpn-hint' }, `Saved as ${data.masked_link}`),
+            );
+        };
+
+        const check = async () => {
+            const link = linkInput.value.trim();
+
+            addError.textContent = '';
+            if (!link) { addError.textContent = 'Paste an ss:// link to check it.'; return; }
+            setBusy(true);
+            try {
+                const data = await api('/vpn/preview', { method: 'POST', body: { link } });
+                showCheck(data?.data || {});
+            } catch (error) {
+                checkBox.hidden = true;
+                addError.textContent = error.message;
+            } finally {
+                setBusy(false);
+            }
+        };
+
+        const add = async () => {
+            const link = linkInput.value.trim();
+
+            addError.textContent = '';
+            if (!link) { addError.textContent = 'Paste or scan an ss:// link first.'; return; }
+            setBusy(true);
+            try {
+                const saved = await api('/vpn/servers', { method: 'POST', body: { link } });
+
+                linkInput.value = '';
+                checkBox.hidden = true;
+                toast(`${saved?.data?.remark || 'Server'} is in your library — your phone has it now.`, 'success');
+                await load();
+            } catch (error) {
+                addError.textContent = error.message;
+            } finally {
+                setBusy(false);
+            }
+        };
+
+        const stopScan = () => {
+            scanning = false;
+            scanLabel.textContent = 'Scan QR';
+            scanStatus.hidden = true;
+            scanner.stop();
+        };
+
+        const scanner = startCodeScanner({
+            video,
+            status: scanStatus,
+            formats: ['qr_code'],
+            hint: 'Hold the QR from your server panel or another client in the frame.',
+            readStill: codeStillReader(['qr_code']),
+            onCode: (value) => {
+                // The scanner has already released the camera by now. Reading a whole
+                // link is the rare case, so it goes straight in rather than waiting for
+                // a second press on a box the member was never asked to look at.
+                scanning = false;
+                scanLabel.textContent = 'Scan QR';
+                linkInput.value = String(value || '').trim();
+                add();
+            },
+        });
+
+        const toggleScan = async () => {
+            if (scanning) { stopScan(); return; }
+
+            scanStatus.hidden = false;
+            scanLabel.textContent = 'Stop';
+            const live = await scanner.start();
+
+            if (!live) {
+                scanning = false;
+                scanLabel.textContent = 'Scan QR';
+            } else {
+                scanning = true;
+            }
+        };
+
+        const scanBtn = h('button', { class: 'btn btn-secondary btn-sm', type: 'button', onclick: toggleScan }, svgIcon('qr'), scanLabel);
+        const checkBtn = h('button', { class: 'btn btn-secondary btn-sm', type: 'button', onclick: check }, svgIcon('info'), 'Check');
+        const addBtn = h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: add }, svgIcon('plus'), 'Add server');
+
+        const fillReveal = async (server, box) => {
+            const render = (link, tunnel) => {
+                if (st.reveal !== server.id) return;
+
+                box.replaceChildren(
+                    h('p', { class: 'vpn-warn' }, svgIcon('warning'), h('span', {},
+                        'The text and the code below carry your server password. Anyone who scans this can use the server. Close it once the phone has it.',
+                    )),
+                    qrCodeNode(link) || h('code', { class: 'vpn-link-plain' }, '••••'),
+                    h('code', { class: 'vpn-link-plain' }, link),
+                    tunnel?.mode ? h('p', { class: 'vpn-hint' },
+                        `The phone gets these settings with it: ${tunnel.mode === 'proxy' ? 'proxy only' : 'VPN mode'}`
+                        + `${tunnel.bypass_local_networks ? ', local networks direct' : ''}`
+                        + `${tunnel.blocked_apps?.length ? `, ${tunnel.blocked_apps.length} app${tunnel.blocked_apps.length > 1 ? 's' : ''} kept off` : ''}`
+                        + `${tunnel.bypass_subnets?.length ? `, ${tunnel.bypass_subnets.length} address range${tunnel.bypass_subnets.length > 1 ? 's' : ''} direct` : ''}.`,
+                    ) : null,
+                    h('div', { class: 'vpn-actions' },
+                        cardBtn('copy', 'Copy link', () => copyText(link, 'Server link copied. Paste it into any Shadowsocks client.', 'Could not copy the link.')),
+                        cardBtn('close', 'Hide it again', () => { st.reveal = 0; st.linkCache = null; draw(); }),
+                    ),
+                );
+            };
+
+            if (st.linkCache?.id === server.id) {
+                render(st.linkCache.link, st.linkCache.tunnel);
+
+                return;
+            }
+
+            box.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            try {
+                const data = await api(`/vpn/servers/${server.id}/link`);
+
+                st.linkCache = { id: server.id, link: String(data?.data?.link || ''), tunnel: data?.data?.tunnel || null };
+                render(st.linkCache.link, st.linkCache.tunnel);
+            } catch (error) {
+                box.replaceChildren(h('p', { class: 'form-error', role: 'alert' }, error.message));
+            }
+        };
+
+        const renderSettings = (server, box) => {
+            const tunnel = server.tunnel || {};
+            const modes = st.meta?.modes || [{ key: 'vpn', label: 'VPN mode', hint: '' }];
+            const remark = h('input', { class: 'input', type: 'text', maxlength: '180', value: server.remark });
+            const modeSelect = h('select', { class: 'mini-select' }, ...modes.map((mode) => h('option', { value: mode.key }, mode.label)));
+            const modeHint = h('p', { class: 'vpn-hint' }, modes.find((mode) => mode.key === tunnel.mode)?.hint || '');
+            const bypassLocal = h('input', { type: 'checkbox' });
+            const dnsTunnel = h('input', { type: 'checkbox' });
+            const apps = h('textarea', { class: 'input vpn-textarea', rows: '3', spellcheck: false, placeholder: 'com.facebook.katana\norg.telegram.messenger' });
+            const subnets = h('textarea', { class: 'input vpn-textarea', rows: '3', spellcheck: false, placeholder: '192.168.0.0/16\n10.0.0.0/8' });
+            const err = formErrorNode();
+
+            modeSelect.value = tunnel.mode || 'vpn';
+            bypassLocal.checked = tunnel.bypass_local_networks !== false;
+            dnsTunnel.checked = tunnel.dns_through_tunnel !== false;
+            apps.value = (tunnel.blocked_apps || []).join('\n');
+            subnets.value = (tunnel.bypass_subnets || []).join('\n');
+            modeSelect.addEventListener('change', () => {
+                modeHint.textContent = modes.find((mode) => mode.key === modeSelect.value)?.hint || '';
+            });
+
+            const fillLan = () => {
+                const ranges = st.meta?.local_cidrs || [];
+                const known = new Set(vpnListOf(subnets.value));
+
+                subnets.value = [...(tunnel.bypass_subnets || []), ...ranges.filter((range) => !known.has(range))].join('\n');
+            };
+
+            const save = cardBtn('check', 'Save settings', null, 'vpn-save');
+
+            save.addEventListener('click', async () => {
+                err.textContent = '';
+                save.disabled = true;
+                try {
+                    const data = await api(`/vpn/servers/${server.id}`, {
+                        method: 'PATCH',
+                        body: {
+                            remark: remark.value.trim() || server.remark,
+                            mode: modeSelect.value,
+                            bypass_local_networks: bypassLocal.checked,
+                            dns_through_tunnel: dnsTunnel.checked,
+                            blocked_apps: vpnListOf(apps.value).slice(0, st.meta?.limits?.bypass_apps || 128),
+                            bypass_subnets: vpnListOf(subnets.value).slice(0, st.meta?.limits?.bypass_subnets || 64),
+                        },
+                    });
+                    if (data?.data) Object.assign(server, data.data);
+                    st.linkCache = null;
+                    toast('Settings saved.', 'success');
+                    draw();
+                } catch (error) {
+                    err.textContent = error.message;
+                    save.disabled = false;
+                }
+            });
+
+            box.replaceChildren(
+                miniField('Name', remark),
+                miniField('How it runs on the phone', h('div', {}, modeSelect, modeHint)),
+                h('label', { class: 'switch-row' }, h('span', {}, 'Keep the local network direct'), bypassLocal),
+                h('label', { class: 'switch-row' }, h('span', {}, 'Resolve names through the tunnel'), dnsTunnel),
+                miniField('Apps that never use it (package names, one per line)', apps),
+                miniField('Addresses that go direct (CIDRs, one per line)', h('div', { class: 'vpn-subnets' },
+                    subnets,
+                    cardBtn('wifi', 'Add my home ranges', fillLan),
+                )),
+                err,
+                h('div', { class: 'vpn-actions' }, save),
+            );
+        };
+
+        const setDefault = async (server) => {
+            try {
+                await api(`/vpn/servers/${server.id}/default`, { method: 'POST' });
+                await load();
+                toast(`${server.remark} is the server your phone opens first.`, 'success');
+            } catch (error) {
+                toast(error.message, 'error');
+            }
+        };
+
+        const move = async (index, delta) => {
+            const next = [...st.servers];
+            const target = index + delta;
+
+            if (target < 0 || target >= next.length) return;
+            [next[index], next[target]] = [next[target], next[index]];
+            try {
+                // The whole library goes in one list: a partial order would silently drop a
+                // server to the bottom of the screen the member is looking at, so the API
+                // refuses it and this call says so.
+                await api('/vpn/order', { method: 'POST', body: { order: next.map((server) => server.id) } });
+                st.servers = next;
+                draw();
+            } catch (error) {
+                toast(error.message, 'error');
+                load();
+            }
+        };
+
+        const remove = async (server) => {
+            if (!window.confirm(`Delete ${server.remark}? Your phone loses it at the same moment, and you would paste the link again to bring it back.`)) return;
+            try {
+                await api(`/vpn/servers/${server.id}`, { method: 'DELETE' });
+                if (st.open === server.id) st.open = 0;
+                st.reveal = 0;
+                st.linkCache = null;
+                await load();
+                toast('Server deleted.', 'success');
+            } catch (error) {
+                toast(error.message, 'error');
+            }
+        };
+
+        const vpnCard = (server, index) => {
+            const panel = h('div', { class: 'vpn-panel' });
+            const revealBox = h('div', { class: 'vpn-reveal' });
+
+            if (st.open === server.id) renderSettings(server, panel);
+
+            const row = h('div', { class: `vpn-card${server.is_default ? ' is-default' : ''}` },
+                h('div', { class: 'vpn-card-head' },
+                    h('b', { class: 'vpn-name' }, server.remark),
+                    server.is_default ? h('span', { class: 'vpn-chip is-default' }, svgIcon('star'), 'Opens first') : null,
+                    h('span', { class: 'vpn-chip' }, server.cipher),
+                    h('span', { class: 'vpn-chip' }, server.tunnel?.mode === 'proxy' ? 'Proxy only' : 'VPN mode'),
+                    server.transport ? h('span', { class: 'vpn-chip' }, `over ${server.transport}`) : null,
+                    server.ipv6 ? h('span', { class: 'vpn-chip' }, 'IPv6') : null,
+                    server.decryptable === false ? h('span', { class: 'vpn-chip is-bad' }, 'Needs re-pasting') : null,
+                ),
+                h('div', { class: 'vpn-card-meta' },
+                    h('code', {}, server.endpoint),
+                    h('span', {}, server.connect_count
+                        ? `${server.connect_count} connect${server.connect_count === 1 ? '' : 's'}${server.last_connected_at ? ` · last ${shortDate(server.last_connected_at)}` : ''}`
+                        : 'not connected yet'),
+                ),
+                h('code', { class: 'vpn-mask' }, server.masked_link),
+                vpnNoteList(server.diagnostics),
+                h('div', { class: 'vpn-actions' },
+                    cardBtn('qr', st.reveal === server.id ? 'Hide link' : 'Link & QR', () => {
+                        st.reveal = st.reveal === server.id ? 0 : server.id;
+                        draw();
+                    }),
+                    cardBtn('tune', st.open === server.id ? 'Close settings' : 'Settings', () => {
+                        st.open = st.open === server.id ? 0 : server.id;
+                        draw();
+                    }),
+                    server.is_default ? null : cardBtn('star', 'Open this first', () => setDefault(server)),
+                    index > 0 ? cardBtn('up', 'Up', () => move(index, -1)) : null,
+                    index < st.servers.length - 1 ? cardBtn('down', 'Down', () => move(index, 1)) : null,
+                    cardBtn('trash', 'Delete', () => remove(server), 'danger'),
+                ),
+                panel,
+                revealBox,
+            );
+
+            if (st.reveal === server.id) fillReveal(server, revealBox);
+
+            return row;
+        };
+
+        const draw = () => {
+            const servers = st.servers || [];
+            const cap = st.meta?.limits?.servers || 24;
+
+            libraryLine.textContent = servers.length
+                ? `${servers.length} of ${cap} servers · the password is never in a list, only in “Link & QR”`
+                : `Up to ${cap} servers, each one a Shadowsocks server you run or were given.`;
+
+            if (!servers.length) {
+                listWrap.replaceChildren(miniState({
+                    icon: 'shield',
+                    title: 'No server yet',
+                    body: 'Atutu does not run the hop for you. Paste an ss:// link from your own Shadowsocks server, or scan the QR another client shows, and it lands on your phone too.',
+                    actionLabel: 'Paste a link',
+                    action: () => linkInput.focus(),
+                }));
+
+                return;
+            }
+
+            listWrap.replaceChildren(...servers.map((server, index) => vpnCard(server, index)));
+        };
+
+        const load = async () => {
+            const seq = ++st.seq;
+
+            listWrap.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            try {
+                const data = await api('/vpn/servers');
+
+                if (seq !== st.seq || mini.stack.at(-1) !== view) return;
+
+                st.servers = data?.data || [];
+                st.meta = data?.meta || null;
+                st.reveal = 0;
+                st.linkCache = null;
+                draw();
+            } catch (error) {
+                if (seq !== st.seq) return;
+                listWrap.replaceChildren(miniState({
+                    icon: 'shield',
+                    title: 'Could not load your servers',
+                    body: error.message,
+                    actionLabel: 'Retry',
+                    action: load,
+                }));
+            }
+        };
+
+        root.append(
+            moduleStrip({
+                icon: 'shield',
+                colors: accent,
+                title: 'Your servers',
+                body: 'Bring your own Shadowsocks server. The library is stored with your Atutu account, so the phone shows the same list the moment you sign in.',
+            }),
+            h('div', { class: 'vpn-handoff' },
+                svgIcon('smartphone'),
+                h('div', {},
+                    h('b', {}, 'This browser does not carry your traffic.'),
+                    h('p', {}, 'Only an installed app can open a tunnel, and that is Atutu on your phone: it reads this list, connects in one tap, and counts the bytes while it runs. What you do here is the library — add a server, read its security notes, set which one the phone opens first.'),
+                ),
+            ),
+            h('div', { class: 'vpn-add' },
+                miniField('Shadowsocks link', linkInput),
+                h('div', { class: 'vpn-add-row' }, scanBtn, checkBtn, addBtn),
+                addError,
+                scanStatus,
+                video,
+                checkBox,
+            ),
+            libraryLine,
+            listWrap,
+            h('p', { class: 'vpn-fineprint' },
+                'Saved links are encrypted at rest and never appear in a list response, but Atutu holds the key and reads one back when your phone asks to connect. Do not save a server here that you would not hand to the platform.',
+            ),
+        );
+
+        mini.cleanup = scanner.stop;
+
+        await load();
+
+        const wanted = Number(view.params?.server || view.params?.id || 0);
+
+        if (view.params?.view === 'add' || (wanted && (st.servers || []).some((server) => server.id === wanted))) {
+            st.open = wanted || 0;
+            draw();
+            linkInput.focus();
+        }
+
+        return root;
+    }
+
+    async function buildVoice(view) {
+        const st = view.state || (view.state = {
+            items: null,
+            meta: null,
+            q: '',
+            tag: '',
+            mode: '',
+            favorite: view.params.view === 'favorites',
+            sort: 'newest',
+            seq: 0,
+        });
+
+        const root = h('div', { class: 'mini-wrap' });
+        const accent = moduleColorsForSlug('voice') || ['#e8a317', '#a66a08'];
+        const listWrap = h('div', { class: 'voice-list' });
+        const chips = h('div', { class: 'chip-row' });
+        const search = h('input', { class: 'input voice-filter', type: 'search', placeholder: 'Search recordings', 'aria-label': 'Search recordings' });
+        search.value = st.q;
+
+        root.append(
+            moduleStrip({
+                icon: 'mic',
+                colors: accent,
+                title: 'Your recordings',
+                body: 'Captures, marks and tags — kept in your Atutu library, on every device you sign in from.',
+            }),
+        );
+
+        const recordBtn = h('button', { class: 'btn btn-primary voice-cta', type: 'button' }, svgIcon('mic'), 'Record');
+        const quota = h('p', { class: 'voice-quota' });
+
+        root.append(h('div', { class: 'voice-cta-row' }, recordBtn, quota), search, chips, listWrap);
+
+        const openRecorder = (prefill = {}) => openVoiceRecorder({
+            presets: { ...prefill, title: prefill.title || st.meta?.next_title },
+            onSaved: (recording) => {
+                if (recording?.id) miniGo(voiceDetailView({ recording_id: recording.id }));
+                else load();
+            },
+        });
+
+        recordBtn.addEventListener('click', () => openRecorder({ mode: st.mode || undefined }));
+
+        const drawChips = () => {
+            const tags = st.meta?.tags || [];
+
+            chips.replaceChildren(
+                ...[
+                    ['all', 'All'],
+                    ['fav', 'Starred'],
+                    ...(VOICE.catalogue?.modes || []).map((mode) => [`mode:${mode.key}`, mode.label]),
+                    ...tags.map((tag) => [`tag:${tag.name}`, tag.name, tag]),
+                ].map(([key, label, tag]) => {
+                    const active = key === 'all'
+                        ? !st.tag && !st.mode && !st.favorite
+                        : key === 'fav' ? st.favorite
+                            : key === `mode:${st.mode}` ? true
+                                : key === `tag:${st.tag}`;
+
+                    const chip = h('button', {
+                        class: `chip-btn${active ? ' active' : ''}`,
+                        type: 'button',
+                        onclick: () => {
+                            if (key === 'all') { st.tag = ''; st.mode = ''; st.favorite = false; }
+                            else if (key === 'fav') st.favorite = !st.favorite;
+                            else if (key.startsWith('mode:')) { st.mode = st.mode === key.slice(5) ? '' : key.slice(5); }
+                            else { st.tag = st.tag === key.slice(4) ? '' : key.slice(4); }
+                            drawChips();
+                            load();
+                        },
+                    });
+                    if (tag?.color) chip.style.setProperty('--chip', tag.color);
+                    chip.append(label);
+                    if (tag?.count) chip.append(h('small', {}, String(tag.count)));
+
+                    return chip;
+                }),
+            );
+        };
+
+        const drawQuota = () => {
+            const used = st.meta?.quota;
+
+            if (!used) { quota.textContent = ''; return; }
+            const left = formatBytes(used.remaining_bytes) || '0 B';
+            const full = used.bytes >= used.limit * 0.9;
+
+            quota.textContent = full
+                ? `${used.recordings} recordings · only ${left} of your library left — delete a few to keep recording.`
+                : `${used.recordings} recordings · ${voiceLength((used.seconds || 0) * 1000)} of audio · ${left} free`;
+            quota.classList.toggle('warn', full);
+        };
+
+        const load = async () => {
+            const seq = ++st.seq;
+            listWrap.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            try {
+                const data = await api('/voice/recordings', {
+                    query: {
+                        q: st.q || undefined,
+                        tag: st.tag || undefined,
+                        mode: st.mode || undefined,
+                        favorite: st.favorite ? 1 : undefined,
+                        sort: st.sort,
+                        per_page: 60,
+                    },
+                });
+                if (seq !== st.seq || mini.stack.at(-1) !== view) return;
+
+                st.items = data?.data || [];
+                st.meta = data?.meta || null;
+                if (st.meta?.catalogue) VOICE.catalogue = st.meta.catalogue;
+                drawQuota();
+                drawChips();
+
+                if (!st.items.length) {
+                    listWrap.replaceChildren(miniState({
+                        icon: 'mic',
+                        title: st.q || st.tag || st.mode || st.favorite ? 'Nothing matches' : 'No recordings yet',
+                        body: st.q || st.tag || st.mode || st.favorite
+                            ? 'Clear the filters, or record something new.'
+                            : 'Your first take is a tap away. Lectures, calls, ideas — mark the moments you will want back.',
+                        actionLabel: 'Record',
+                        action: () => openRecorder(),
+                    }));
+
+                    return;
+                }
+
+                listWrap.replaceChildren(...st.items.map((recording) => voiceRow(recording, accent, () => load())));
+            } catch (error) {
+                if (seq !== st.seq) return;
+                listWrap.replaceChildren(miniState({
+                    icon: 'info',
+                    title: 'Could not load your library',
+                    body: error.message,
+                    actionLabel: 'Retry',
+                    action: load,
+                }));
+            }
+        };
+
+        const sortSelect = h('select', { class: 'mini-select', 'aria-label': 'Sort recordings' },
+            h('option', { value: 'newest' }, 'Newest first'),
+            h('option', { value: 'oldest' }, 'Oldest first'),
+            h('option', { value: 'longest' }, 'Longest'),
+            h('option', { value: 'shortest' }, 'Shortest'),
+            h('option', { value: 'largest' }, 'Largest file'),
+            h('option', { value: 'title' }, 'Name'),
+        );
+        sortSelect.value = st.sort;
+        sortSelect.addEventListener('change', () => { st.sort = sortSelect.value; load(); });
+        search.addEventListener('change', () => { st.q = search.value.trim(); load(); });
+
+        root.querySelector('.voice-cta-row')?.append(sortSelect);
+
+        mini.cleanup = () => {
+            voiceHush();
+            if (VOICE.session) voiceStopSession();
+        };
+
+        await load();
+
+        if (view.params.view === 'record') openRecorder();
+
+        return root;
+    }
+
+    /**
+     * One row in the library. The row opens the recording; the button inside it plays
+     * without leaving the list, because most of the time a member is only checking
+     * which of four near-identical notes is the one they meant.
+     */
+    function voiceRow(recording, accent, onChanged) {
+        const play = h('button', { class: 'voice-play-btn', type: 'button', 'aria-label': `Play ${recording.title}` });
+        voiceIcon(play, 'play');
+        const bar = h('div', { class: 'voice-progress' });
+        const wave = voiceWave(recording.peaks, { bars: 44 });
+        const body = h('div', { class: 'voice-row-body' },
+            h('b', {}, recording.title),
+            h('div', { class: 'voice-row-meta' },
+                h('span', {}, voiceLength(recording.duration_ms)),
+                h('span', {}, voiceModeLabel(recording)),
+                h('span', {}, String(recording.format || '').toUpperCase()),
+                recording.marks?.length ? h('span', { class: 'voice-tagchip' }, `${recording.marks.length} marks`) : null,
+            ),
+            h('div', { class: 'voice-row-wave' }, wave, bar),
+            recording.tags?.length ? h('div', { class: 'voice-row-tags' }, ...recording.tags.slice(0, 4).map((tag) => h('span', { class: 'voice-tagchip' }, tag.name))) : null,
+        );
+
+        const row = h('div', { class: `voice-row${recording.is_favorite ? ' starred' : ''}` },
+            play,
+            body,
+            h('button', {
+                class: 'icon-btn voice-star',
+                type: 'button',
+                title: recording.is_favorite ? 'Unstar' : 'Star',
+                onclick: async (event) => {
+                    event.stopPropagation();
+                    try {
+                        await api(`/voice/recordings/${recording.id}`, { method: 'PATCH', body: { is_favorite: !recording.is_favorite } });
+                        onChanged?.();
+                    } catch (error) {
+                        toast(error.message, 'error');
+                    }
+                },
+            }, svgIcon('star')),
+        );
+
+        body.addEventListener('click', () => miniGo(voiceDetailView({ recording_id: recording.id })));
+
+        if (!recording.url) {
+            play.disabled = true;
+            play.title = 'The file is missing from storage';
+        } else {
+            play.addEventListener('click', (event) => {
+                event.stopPropagation();
+                if (VOICE.audioRow === recording.id) {
+                    voiceHush();
+                    voiceIcon(play, 'play');
+
+                    return;
+                }
+                voiceHush();
+                document.querySelectorAll('.voice-row .voice-play-btn').forEach((node) => voiceIcon(node, 'play'));
+
+                const audio = new Audio(recording.url);
+                VOICE.audio = audio;
+                VOICE.audioRow = recording.id;
+                voiceIcon(play, 'pause');
+                audio.addEventListener('timeupdate', () => {
+                    const share = audio.duration ? audio.currentTime / audio.duration : 0;
+                    bar.style.setProperty('--at', `${Math.round(share * 100)}%`);
+                });
+                audio.addEventListener('ended', () => { voiceHush(); voiceIcon(play, 'play'); bar.style.setProperty('--at', '0%'); });
+                audio.addEventListener('error', () => { toast('This browser cannot play that file.', 'error'); voiceHush(); });
+                audio.play().catch(() => toast('Playback was blocked. Tap play again.', 'error'));
+            });
+        }
+
+        return row;
+    }
+
+    async function buildVoiceDetail(view) {
+        const id = Number(view.params.recording_id || view.params.id);
+        const st = view.state || (view.state = { recording: null, seq: 0, speed: 1 });
+
+        if (!id) return miniState({ icon: 'info', title: 'No recording selected', body: 'Open one from your library.' });
+
+        const root = h('div', { class: 'mini-wrap' });
+        const accent = moduleColorsForSlug('voice') || ['#e8a317', '#a66a08'];
+
+        const load = async () => {
+            const seq = ++st.seq;
+            root.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            try {
+                const data = await api(`/voice/recordings/${id}`);
+                if (seq !== st.seq || mini.stack.at(-1) !== view) return;
+                st.recording = data?.data || data;
+                render();
+            } catch (error) {
+                if (seq !== st.seq) return;
+                root.replaceChildren(miniState({ icon: 'info', title: 'Could not open that recording', body: error.message, actionLabel: 'Retry', action: load }));
+            }
+        };
+
+        const render = () => {
+            const recording = st.recording;
+
+            if (!recording) return;
+
+            const audio = new Audio(recording.url || undefined);
+            audio.playbackRate = st.speed;
+            VOICE.audio = audio;
+            VOICE.audioRow = recording.id;
+
+            els.miniappsTitle.textContent = recording.title;
+            els.miniappsSubtitle.textContent = `${voiceLength(recording.duration_ms)} · ${voiceModeLabel(recording)}`;
+
+            const canvas = voiceWave(recording.peaks, { bars: 68 });
+            const playBtn = h('button', { class: 'voice-play-btn big', type: 'button', 'aria-label': 'Play' });
+            voiceIcon(playBtn, 'play');
+            const clock = h('span', { class: 'voice-time small' }, '0:00');
+            const seek = h('input', { class: 'voice-seek', type: 'range', min: 0, max: 1000, value: 0, 'aria-label': 'Seek' });
+
+            const position = () => Math.round((audio.currentTime || 0) * 1000);
+            const atMark = () => {
+                const now = position();
+                const before = (recording.marks || []).filter((mark) => mark.position_ms <= now + 250);
+
+                return before.length ? before[before.length - 1] : null;
+            };
+            const markDot = h('div', { class: 'voice-atmark' });
+
+            let seeking = false;
+
+            audio.addEventListener('play', () => { voiceIcon(playBtn, 'pause'); });
+            audio.addEventListener('pause', () => { voiceIcon(playBtn, 'play'); });
+            audio.addEventListener('loadedmetadata', () => { if (Number.isFinite(audio.duration)) seek.max = String(Math.round(audio.duration * 1000)); });
+            audio.addEventListener('timeupdate', () => {
+                clock.textContent = `${durationLabel(position())} / ${durationLabel((audio.duration || recording.duration_ms / 1000) * 1000)}`;
+                if (!seeking) seek.value = String(Math.round((audio.currentTime || 0) * 1000));
+                const mark = atMark();
+                markDot.textContent = mark ? (mark.label || `Mark ${durationLabel(mark.position_ms)}`) : '';
+            });
+            audio.addEventListener('ended', () => { voiceIcon(playBtn, 'play'); });
+            audio.addEventListener('error', () => toast('This browser cannot play that file.', 'error'));
+
+            seek.addEventListener('pointerdown', () => { seeking = true; });
+            seek.addEventListener('pointerup', () => { seeking = false; });
+            seek.addEventListener('change', () => { seeking = false; });
+            seek.addEventListener('input', () => {
+                const seconds = Number(seek.value) / 1000;
+                if (Number.isFinite(seconds)) audio.currentTime = seconds;
+            });
+
+            playBtn.addEventListener('click', () => {
+                if (audio.paused) audio.play().catch(() => toast('Playback was blocked.', 'error'));
+                else audio.pause();
+            });
+
+            const jump = (delta) => h('button', {
+                class: 'voice-jump',
+                type: 'button',
+                title: `${delta > 0 ? 'Forward' : 'Back'} ${Math.abs(delta)} seconds`,
+                onclick: () => {
+                    audio.currentTime = Math.min(Math.max(0, (audio.currentTime || 0) + delta), audio.duration || recording.duration_ms / 1000);
+                },
+            }, `${delta > 0 ? '+' : ''}${delta}s`);
+
+            const speeds = h('div', { class: 'chip-row' }, ...[0.5, 0.75, 1, 1.25, 1.5, 2].map((rate) => h('button', {
+                class: `chip-btn${st.speed === rate ? ' active' : ''}`,
+                type: 'button',
+                onclick: () => {
+                    st.speed = rate;
+                    audio.playbackRate = rate;
+                    speeds.querySelectorAll('.chip-btn').forEach((node, index) => {
+                        node.classList.toggle('active', [0.5, 0.75, 1, 1.25, 1.5, 2][index] === rate);
+                    });
+                },
+            }, `${rate}×`)));
+
+            const markList = h('div', { class: 'voice-marklist' }, ...(recording.marks || []).map((mark) => h('button', {
+                class: 'voice-mark',
+                type: 'button',
+                onclick: () => { audio.currentTime = mark.position_ms / 1000; },
+            }, h('b', {}, durationLabel(mark.position_ms)), h('span', {}, mark.label || 'Mark'))));
+
+            root.replaceChildren(
+                moduleStrip({ icon: 'mic', colors: accent, title: recording.title, body: `${voiceStamp(recording.created_at)} · ${voiceLength(recording.duration_ms)} · ${voiceModeLabel(recording)} · ${String(recording.format).toUpperCase()} ${voiceRateLabel(recording.sample_rate)}${recording.bit_rate ? ` · ${recording.bit_rate} kbps` : ''}${recording.channels === 2 ? ' · stereo' : ' · mono'}` }),
+                h('div', { class: 'voice-player' },
+                    playBtn,
+                    h('div', { class: 'voice-player-mid' }, seek, h('div', { class: 'voice-player-foot' }, clock, markDot)),
+                ),
+                canvas,
+                h('div', { class: 'voice-transport' }, jump(-10), jump(5), jump(30), h('span', {}), h('small', {}, 'Speed'), speeds),
+                recording.edit ? h('p', { class: 'voice-hint' }, `Playing your trim (${durationLabel(recording.edit.start_ms)}–${durationLabel(recording.edit.end_ms)}). The original is untouched.`) : null,
+                markList,
+                h('div', { class: 'voice-actions' },
+                    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => openVoiceRename(recording, load) }, svgIcon('chat'), 'Rename'),
+                    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => openVoiceTags(recording, load) }, svgIcon('tag'), 'Tags'),
+                    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => openVoiceTrim(recording, audio, load) }, svgIcon('clip'), 'Trim'),
+                    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => voiceShare(recording) }, svgIcon('share'), 'Share'),
+                    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => voiceDownload(recording) }, svgIcon('download'), 'Download'),
+                    recording.edit ? h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => voiceRevertTrim(recording, load) }, 'Revert trim') : null,
+                    h('button', { class: 'btn btn-danger', type: 'button', onclick: () => voiceDelete(recording) }, svgIcon('trash'), 'Delete'),
+                ),
+                h('section', { class: 'voice-notes' },
+                    h('h3', {}, 'Notes'),
+                    h('p', { class: 'voice-note-body' }, recording.note || 'Nothing written yet.'),
+                    h('div', { class: 'voice-meta' },
+                        h('span', {}, formatBytes(recording.size_bytes) || 'unknown size'),
+                        recording.edit?.size_bytes ? h('span', {}, `trim ${formatBytes(recording.edit.size_bytes)}`) : null,
+                        recording.device?.mic ? h('span', {}, recording.device.mic) : null,
+                    ),
+                ),
+            );
+
+            mini.cleanup = () => {
+                try { audio.pause(); } catch {}
+                if (VOICE.audio === audio) voiceHush();
+            };
+        };
+
+        await load();
+
+        return root;
+    }
+
+    async function openVoiceRename(recording, onDone) {
+        const next = window.prompt('Name this recording', recording.title);
+        if (next === null) return;
+        try {
+            await api(`/voice/recordings/${recording.id}`, { method: 'PATCH', body: { title: next.trim() || recording.title } });
+            onDone?.();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    async function openVoiceTags(recording, onDone) {
+        const current = (recording.tags || []).map((tag) => tag.name).join(', ');
+        const next = window.prompt('Tags, comma separated', current);
+        if (next === null) return;
+        try {
+            await api(`/voice/recordings/${recording.id}`, { method: 'PATCH', body: { tags: next.split(',').map((tag) => tag.trim()).filter(Boolean) } });
+            onDone?.();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    /**
+     * Trim, kept non-destructive: the slice is written as a second file and the original
+     * stays exactly as recorded, so widening the cut later is still possible.
+     */
+    async function openVoiceTrim(recording, audio, onDone) {
+        if (!recording.original_url) { toast('The original file is missing.', 'error'); return; }
+
+        const dialog = h('dialog', { class: 'modal voice-modal', 'aria-label': 'Trim recording' });
+        const startInput = h('input', { class: 'input', type: 'number', min: 0, step: 1, value: 0, 'aria-label': 'Start seconds' });
+        const endInput = h('input', { class: 'input', type: 'number', min: 1, step: 1, value: Math.round(recording.duration_ms / 1000), 'aria-label': 'End seconds' });
+        const preview = voiceWave(recording.peaks, { bars: 68 });
+        const status = h('p', { class: 'voice-hint' }, 'The cut is saved as a copy. Your original recording is never overwritten.');
+
+        dialog.append(
+            h('div', { class: 'modal-head' },
+                h('h2', {}, 'Trim'),
+                h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: () => { dialog.close(); dialog.remove(); } }, svgIcon('close'))),
+            h('div', { class: 'modal-body' },
+                preview,
+                h('div', { class: 'voice-fields' },
+                    h('label', { class: 'voice-field' }, h('span', {}, 'Keep from (s)'), startInput),
+                    h('label', { class: 'voice-field' }, h('span', {}, 'to (s)'), endInput)),
+                status,
+                h('div', { class: 'modal-actions' },
+                    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => { dialog.close(); dialog.remove(); } }, 'Cancel'),
+                    h('button', { class: 'btn btn-primary', type: 'button' }, 'Save trim'))),
+        );
+        document.body.append(dialog);
+        dialog.addEventListener('close', () => dialog.remove());
+        dialog.showModal();
+
+        const saveBtn = dialog.querySelector('.btn-primary');
+
+        saveBtn.addEventListener('click', async () => {
+            const start = Math.max(0, Number(startInput.value) || 0);
+            const end = Math.max(start + 1, Number(endInput.value) || 0);
+
+            saveBtn.disabled = true;
+            status.textContent = 'Cutting…';
+
+            try {
+                const response = await fetch(recording.original_url);
+                if (!response.ok) throw new Error('The original file could not be read.');
+                const buffer = await response.arrayBuffer();
+                const context = new (window.AudioContext || window.webkitAudioContext)();
+                const decoded = await context.decodeAudioData(buffer);
+                const startFrame = Math.min(decoded.length, Math.floor(start * decoded.sampleRate));
+                const endFrame = Math.min(decoded.length, Math.max(startFrame + 1, Math.floor(end * decoded.sampleRate)));
+                const frames = endFrame - startFrame;
+                const buffers = [];
+
+                for (let channel = 0; channel < decoded.numberOfChannels; channel += 1) {
+                    buffers.push(decoded.getChannelData(channel).slice(startFrame, endFrame));
+                }
+                const blob = voiceEncodeWav(buffers, decoded.numberOfChannels, decoded.sampleRate);
+                const form = new FormData();
+
+                form.append('file', blob, 'trimmed.wav');
+                form.append('mime', 'audio/wav');
+                form.append('format', 'wav');
+                form.append('start_ms', String(Math.round(start * 1000)));
+                form.append('end_ms', String(Math.round((start + frames / decoded.sampleRate) * 1000)));
+                form.append('duration_ms', String(Math.round(frames / decoded.sampleRate * 1000)));
+
+                await api(`/voice/recordings/${recording.id}/trim`, { method: 'PUT', body: form, timeoutMs: 600000 });
+                context.close();
+                dialog.close();
+                toast('Trim saved.', 'success');
+                onDone?.();
+            } catch (error) {
+                status.textContent = error.message || 'The trim failed.';
+                saveBtn.disabled = false;
+            }
+        });
+    }
+
+    async function voiceRevertTrim(recording, onDone) {
+        if (!window.confirm('Throw away the trim and keep only the original recording?')) return;
+        try {
+            const response = await fetch(recording.original_url);
+            if (!response.ok) throw new Error('The original could not be read.');
+            const blob = await response.blob();
+            const form = new FormData();
+
+            form.append('file', blob, recording.title || 'original');
+            form.append('mime', recording.mime || blob.type);
+            form.append('format', recording.format || 'webm');
+            form.append('start_ms', '0');
+            form.append('end_ms', String(recording.duration_ms));
+            form.append('duration_ms', String(recording.duration_ms));
+            await api(`/voice/recordings/${recording.id}/trim`, { method: 'PUT', body: form, timeoutMs: 600000 });
+            onDone?.();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    async function voiceDownload(recording) {
+        try {
+            const response = await fetch(recording.original_url || recording.url);
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = h('a', { href: url, download: (recording.title || 'recording').replace(/[^\w.\- ]+/g, '').trim() || 'recording' });
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        } catch {
+            toast('The file could not be fetched.', 'error');
+        }
+    }
+
+    async function voiceShare(recording) {
+        try {
+            const response = await fetch(recording.original_url || recording.url);
+            const blob = await response.blob();
+            const name = `${(recording.title || 'recording').replace(/[\\/:*?"<>|]+/g, '-')}.${String(recording.format || 'webm')}`;
+            const file = new File([blob], name, { type: blob.type || recording.mime || 'audio/webm' });
+
+            if (navigator.canShare?.({ files: [file] })) {
+                await navigator.share({ files: [file], title: recording.title, text: recording.note || '' });
+
+                return;
+            }
+            if (navigator.share) {
+                await navigator.share({ title: recording.title, text: recording.note || '' });
+
+                return;
+            }
+            voiceDownload(recording);
+        } catch (error) {
+            if (error?.name !== 'AbortError') toast('Sharing is not available for this file.', 'error');
+        }
+    }
+
+    async function voiceDelete(recording) {
+        if (!window.confirm(`Delete “${recording.title}”? The recording and its marks are gone for good.`)) return;
+        try {
+            await api(`/voice/recordings/${recording.id}`, { method: 'DELETE' });
+            miniBack();
+            toast('Recording deleted.', 'success');
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+
+    /* ------------------------------------------------------------------ *
+     * Cloud Storage — the paid locker.
+     *
+     * One screen holds the files with a trash tab, a second sells the space. Every
+     * byte figure shown here comes from the server's own meter, and an over-allowance
+     * write is refused by the server rather than guessed at by this client: the screen
+     * repeats the refusal it was given instead of paraphrasing a number it cannot read.
+     * ------------------------------------------------------------------ */
+
+    const CLOUD = {
+        quota: null,      // GET /cloud — the meter reading both screens share
+    };
+
+    const CLOUD_KINDS = [
+        ['image', 'Photos', 'image'],
+        ['video', 'Video', 'movie'],
+        ['audio', 'Audio', 'mic'],
+        ['document', 'Documents', 'file'],
+    ];
+
+    const CLOUD_SOURCES = {
+        upload: 'uploaded here',
+        chat: 'kept from chat',
+        docscan: 'DocScan export',
+        grabit: 'GrabIt save',
+        moment: 'a moment',
+        voice: 'a voice note',
+        shop: 'a shop file',
+    };
+
+    function cloudKindIcon(kind) {
+        const row = CLOUD_KINDS.find(([value]) => value === kind);
+
+        return row ? row[2] : 'file';
+    }
+
+    function cloudSourceLabel(source) {
+        return CLOUD_SOURCES[source] || humanLabel(source) || 'in your locker';
+    }
+
+    function cloudBytes(value) {
+        return formatBytes(value) || '0 B';
+    }
+
+    function cloudLockerView(params = {}) {
+        return {
+            name: 'cloud-storage',
+            title: 'Cloud Storage',
+            subtitle: 'Files, kept for every device you sign in from',
+            params,
+        };
+    }
+
+    function cloudBuyView(params = {}) {
+        return { name: 'cloud-buy', title: 'Buy space', subtitle: 'Add room to your locker', params };
+    }
+
+    /** The meter, asked of the server. `refresh` makes it re-read the disk first. */
+    async function cloudQuota(refresh = false) {
+        const data = await api('/cloud', { query: refresh ? { refresh: 1 } : undefined });
+
+        CLOUD.quota = data?.data || CLOUD.quota;
+
+        return CLOUD.quota;
+    }
+
+    /**
+     * Locker bytes sit behind a bearer header an <img src> cannot carry, so a preview is
+     * fetched here and handed back as an object URL. `direct_url` covers a deployment that
+     * keeps the files on a signed bucket; that URL expires, so it is never cached.
+     */
+    async function cloudBlob(file) {
+        const headers = { Accept: '*/*' };
+
+        if (state.token) headers.Authorization = `Bearer ${state.token}`;
+
+        const response = await fetch(`${API_BASE}/${file.download_path || `cloud/files/${file.id}/download`}`, { headers });
+
+        if (!response.ok) {
+            let detail = 'The file could not be fetched.';
+
+            try {
+                detail = (await response.json())?.message || detail;
+            } catch (error) { /* the body was the file, not a message */ }
+
+            throw new ApiError(detail, response.status);
+        }
+
+        return response.blob();
+    }
+
+    async function cloudSaveFile(file) {
+        try {
+            const url = URL.createObjectURL(await cloudBlob(file));
+            const link = h('a', { href: url, download: file.name || `cloud-file-${file.id}` });
+
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    async function cloudPreviewFile(file) {
+        let url = file.direct_url || null;
+        let revoke = false;
+
+        if (!url) {
+            try {
+                url = URL.createObjectURL(await cloudBlob(file));
+                revoke = true;
+            } catch (error) {
+                toast(error.message, 'error');
+
+                return;
+            }
+        }
+
+        const stage = h('div', { class: 'cloud-stage' });
+
+        if (file.kind === 'image') stage.append(h('img', { src: url, alt: file.name }));
+        else if (file.kind === 'video') stage.append(h('video', { src: url, controls: true, playsinline: true }));
+        else if (file.kind === 'audio') stage.append(h('audio', { src: url, controls: true }));
+        else {
+            stage.append(miniState({
+                icon: 'file',
+                title: 'This browser will not show it inline',
+                body: `${file.name} · ${cloudBytes(file.bytes)} — download it to open in a reader.`,
+                actionLabel: 'Download',
+                action: () => cloudSaveFile(file),
+            }));
+        }
+
+        const dialog = h('dialog', { class: 'modal cloud-modal', 'aria-label': file.name });
+
+        dialog.append(
+            h('div', { class: 'modal-head' },
+                h('h2', {}, file.name),
+                h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: () => dialog.close() }, svgIcon('close'))),
+            h('div', { class: 'modal-body' }, stage,
+                h('p', { class: 'modal-hint' },
+                    `${cloudSourceLabel(file.source)} · ${cloudBytes(file.bytes)} · kept ${shortDate(file.created_at) || 'recently'}`)),
+            h('div', { class: 'modal-actions' },
+                h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => cloudSaveFile(file) }, svgIcon('download'), 'Download'),
+                h('button', { class: 'btn btn-primary', type: 'button', onclick: () => dialog.close() }, 'Done')),
+        );
+        document.body.append(dialog);
+        dialog.addEventListener('close', () => {
+            if (revoke) URL.revokeObjectURL(url);
+            dialog.remove();
+        });
+        dialog.showModal();
+    }
+
+    /**
+     * The folder tree as an indented picker. The server sends a flat list with a
+     * `parent_id`, so the depth is worked out here rather than assumed from the order.
+     *
+     * @param  list<{id: int, parent_id: int|null}>  $folders
+     * @return list<{id: int|null, label: string}>
+     */
+    function cloudFolderOptions(folders) {
+        const byParent = new Map();
+
+        folders.forEach((folder) => {
+            const key = folder.parent_id || 0;
+
+            byParent.set(key, [...(byParent.get(key) || []), folder]);
+        });
+
+        const out = [{ id: null, label: 'Locker root' }];
+        const walk = (parentId, depth) => (byParent.get(parentId) || []).forEach((folder) => {
+            out.push({ id: folder.id, label: `${'— '.repeat(depth - 1)}${folder.name}` });
+            walk(folder.id, depth + 1);
+        });
+
+        walk(0, 1);
+
+        return out;
+    }
+
+    function cloudDialog(title, body, actions) {
+        const dialog = h('dialog', { class: 'modal cloud-modal', 'aria-label': title });
+
+        dialog.append(
+            h('div', { class: 'modal-head' },
+                h('h2', {}, title),
+                h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: () => dialog.close() }, svgIcon('close'))),
+            h('div', { class: 'modal-body' }, ...body),
+            h('div', { class: 'modal-actions' }, ...actions),
+        );
+        document.body.append(dialog);
+        dialog.addEventListener('close', () => dialog.remove());
+        dialog.showModal();
+
+        return dialog;
+    }
+
+    /**
+     * A named form that runs one call. `run` returns the message for the toast, so the
+     * button can show it worked without each caller writing its own success line.
+     */
+    function cloudFormDialog({ title, label, value = '', hint, confirmLabel, placeholder = '', onConfirm }) {
+        const input = h('input', { class: 'input', type: 'text', 'aria-label': label, placeholder, value });
+        const error = h('p', { class: 'cloud-error' });
+        const submit = h('button', { class: 'btn btn-primary', type: 'button' }, confirmLabel);
+        const dialog = cloudDialog(title, [
+            h('label', { class: 'cloud-field' }, label, input),
+            hint ? h('p', { class: 'modal-hint' }, hint) : null,
+            error,
+        ], [
+            h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+            submit,
+        ]);
+
+        const go = async () => {
+            submit.disabled = true;
+            error.textContent = '';
+
+            try {
+                const message = await onConfirm(input.value.trim());
+
+                dialog.close();
+                toast(message, 'success');
+            } catch (caught) {
+                error.textContent = caught.message;
+                submit.disabled = false;
+            }
+        };
+
+        submit.addEventListener('click', go);
+        input.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                go();
+            }
+        });
+        input.focus();
+
+        return dialog;
+    }
+
+    /** Everything one file can do, in one sheet, so the list rows stay readable. */
+    function cloudFileSheet(file, handlers) {
+        const rows = [
+            file.kind !== 'document' && handlers.preview
+                ? ['image', 'Preview', handlers.preview]
+                : null,
+            handlers.download ? ['download', 'Download', handlers.download] : null,
+            handlers.star ? ['star', file.is_favorite ? 'Remove the star' : 'Star this file', handlers.star] : null,
+            handlers.rename ? ['tune', 'Rename', handlers.rename] : null,
+            handlers.move ? ['folder', 'Move to a folder', handlers.move] : null,
+            handlers.trash ? ['trash', 'Move to trash', handlers.trash] : null,
+            handlers.restore ? ['refresh', 'Put it back', handlers.restore] : null,
+            handlers.destroy ? ['trash', 'Delete forever', handlers.destroy, true] : null,
+        ].filter(Boolean);
+
+        const dialog = cloudDialog(file.name, [
+            h('p', { class: 'modal-hint' },
+                `${cloudBytes(file.bytes)} · ${cloudSourceLabel(file.source)} · kept ${shortDate(file.created_at) || 'recently'}`),
+            h('div', { class: 'cloud-sheet' },
+                ...rows.map(([icon, label, onClick, danger]) => h('button', {
+                    class: `cloud-sheet-row${danger ? ' is-danger' : ''}`,
+                    type: 'button',
+                    onclick: () => { dialog.close(); onClick(); },
+                }, svgIcon(icon), h('span', {}, label)))),
+        ], [h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => dialog.close() }, 'Close')]);
+
+        return dialog;
+    }
+
+    async function buildCloudLocker(view) {
+        const st = view.state || (view.state = {
+            quota: CLOUD.quota,
+            items: [],
+            meta: null,
+            folders: [],
+            trash: view.params.tab === 'trash',
+            folderId: null,
+            q: '',
+            kind: '',
+            favorite: false,
+            sort: 'newest',
+            page: 1,
+            seq: 0,
+        });
+
+        const root = h('div', { class: 'mini-wrap cloud-wrap' });
+        const accent = moduleColorsForSlug('cloud-storage') || ['#155E75', '#0f4454'];
+        const quotaCard = h('div', { class: 'cloud-quota' });
+        const tabs = h('div', { class: 'chip-row cloud-tabs' });
+        const crumb = h('div', { class: 'cloud-crumb' });
+        const toolbar = h('div', { class: 'cloud-toolbar' });
+        const filters = h('div', { class: 'chip-row cloud-filters' });
+        const note = h('p', { class: 'cloud-note' });
+        const listWrap = h('div', { class: 'cloud-list' });
+        const moreRow = h('div', { class: 'cloud-more' });
+        const search = h('input', {
+            class: 'input cloud-search', type: 'search', value: st.q,
+            placeholder: 'Search file names', 'aria-label': 'Search your locker',
+        });
+        const picker = h('input', {
+            type: 'file', multiple: true, class: 'cloud-picker',
+            accept: 'image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.heic',
+        });
+        let busy = false;
+
+        const uploadBtn = h('button', { class: 'btn btn-primary cloud-cta', type: 'button' }, svgIcon('upload'), 'Upload');
+        const folderBtn = h('button', { class: 'btn btn-secondary cloud-cta', type: 'button' }, svgIcon('folder'), 'New folder');
+        const sortSelect = h('select', { class: 'mini-select', 'aria-label': 'Sort files' },
+            h('option', { value: 'newest' }, 'Newest first'),
+            h('option', { value: 'oldest' }, 'Oldest first'),
+            h('option', { value: 'name' }, 'Name'),
+            h('option', { value: 'largest' }, 'Largest'),
+            h('option', { value: 'smallest' }, 'Smallest'),
+            h('option', { value: 'recent' }, 'Recently opened'),
+        );
+
+        sortSelect.value = st.sort;
+        toolbar.append(uploadBtn, folderBtn, sortSelect, search);
+        root.append(
+            moduleStrip({
+                icon: 'cloud',
+                colors: accent,
+                title: 'Your locker',
+                body: 'The files you upload, keep or record — the same ones on your phone and here.',
+            }),
+            quotaCard, tabs, crumb, toolbar, filters, note, listWrap, moreRow,
+        );
+
+        const setNote = (message) => {
+            note.textContent = message || '';
+        };
+
+        const setBusy = (value) => {
+            busy = Boolean(value);
+            uploadBtn.disabled = busy || Boolean(st.quota?.blocked);
+            folderBtn.disabled = busy;
+        };
+
+        const trail = () => {
+            const byId = new Map(st.folders.map((folder) => [folder.id, folder]));
+            const chain = [];
+            let cursor = st.folderId;
+            let guard = 0;
+
+            while (cursor && byId.has(cursor) && guard++ < 12) {
+                const folder = byId.get(cursor);
+
+                chain.unshift(folder);
+                cursor = folder.parent_id;
+            }
+
+            return chain;
+        };
+
+        const drawQuota = () => {
+            const q = st.quota;
+
+            /*
+             * A list response carries only a slice of the meter, and a slice cannot say
+             * whether the locker is switched on. Until the whole meter lands there is
+             * nothing honest to draw, so the card stays empty rather than guessing.
+             */
+            if (!q || q.enabled === undefined) {
+                quotaCard.replaceChildren();
+
+                return;
+            }
+
+            if (q.enabled === false) {
+                uploadBtn.disabled = true;
+                folderBtn.disabled = true;
+                quotaCard.replaceChildren(miniState({
+                    icon: 'cloud',
+                    title: 'Cloud storage is switched off',
+                    body: 'This platform has the locker disabled, so nothing can be uploaded or bought yet.',
+                }));
+
+                return;
+            }
+
+            const used = Number(q.used_bytes) || 0;
+            const allowance = Number(q.allowance_bytes) || 0;
+            const share = allowance > 0 ? Math.min(100, Math.round(used / allowance * 100)) : 0;
+            const fill = h('span', { class: `cloud-quota-fill${q.over ? ' over' : ''}` });
+            const current = (q.subscriptions || []).find((row) => row.is_current) || (q.subscriptions || [])[0];
+            const sources = (q.sources || []).filter((row) => row.counted && Number(row.bytes) > 0);
+            const alert = q.over
+                ? h('p', { class: 'cloud-alert' },
+                    `You are ${cloudBytes(q.over_bytes)} over your allowance, so new uploads are refused until you free space.`
+                    + (q.policy === 'lock'
+                        ? ' Files beyond the allowance are locked until you are back inside.'
+                        : q.policy === 'trim'
+                            ? ' The oldest copies kept from other apps are trimmed to fit.'
+                            : Number(q.grace_days_left) > 0
+                                ? ` ${Math.round(Number(q.grace_days_left))} day(s) of grace remain before the oldest copies are trimmed.`
+                                : ' Your grace period has run out, so the oldest copies are trimmed.'))
+                : null;
+
+            fill.style.width = `${share}%`;
+            quotaCard.replaceChildren(
+                h('div', { class: 'cloud-quota-top' },
+                    h('b', {}, `${cloudBytes(used)} of ${cloudBytes(allowance)}`),
+                    h('span', {}, q.over
+                        ? `${cloudBytes(q.free_bytes)} over`
+                        : `${cloudBytes(q.free_bytes)} free`)),
+                h('div', { class: 'cloud-quota-bar' }, fill),
+                h('div', { class: 'cloud-quota-meta' },
+                    h('span', {}, `${Number(q.file_count) || 0} of ${Number(q.max_files) || 0} files`),
+                    Number(q.purchased_gb) > 0 ? h('span', {}, `${q.purchased_gb} GB bought`) : h('span', {}, `${Number(q.free_gb) || 0} GB free tier`),
+                    h('span', {}, `one file up to ${cloudBytes(q.max_file_bytes)}`),
+                    sources.length
+                        ? h('span', { class: 'cloud-sources' },
+                            h('em', {}, 'this allowance also holds'),
+                            ...sources.map((row) => h('i', {}, `${humanLabel(row.source)} ${cloudBytes(row.bytes)}`)))
+                        : null),
+                // replaceChildren stringifies a null argument, so optional nodes are spread.
+                ...(alert ? [alert] : []),
+                current
+                    ? h('p', { class: 'cloud-sub-line' },
+                        `${current.gigabytes} GB · ${humanLabel(current.billing_cycle || 'monthly')}`
+                        + `${current.ends_at ? ` · until ${shortDate(current.ends_at)}` : ''}`
+                        + `${current.in_grace ? ' · in grace' : ''}`
+                        + `${current.auto_renew ? ' · renews itself' : ' · will not renew'}`)
+                    : h('p', { class: 'cloud-sub-line' }, 'Nothing bought yet — the free tier is all this locker holds.'),
+                h('div', { class: 'cloud-quota-actions' },
+                    h('button', { class: 'chip-btn', type: 'button', onclick: () => miniGo(cloudBuyView()) }, svgIcon('plus'), 'Buy space'),
+                    h('button', {
+                        class: 'chip-btn', type: 'button', onclick: async () => {
+                            setNote('Re-reading the meter…');
+
+                            try {
+                                st.quota = await cloudQuota(true);
+                                drawQuota();
+                            } catch (error) {
+                                toast(error.message, 'error');
+                            }
+
+                            setNote('');
+                        },
+                    }, svgIcon('refresh'), 'Re-read the meter')),
+            );
+            uploadBtn.disabled = busy || Boolean(q.blocked);
+            uploadBtn.title = q.blocked ? 'You are over your allowance — free space or buy more first.' : '';
+        };
+
+        const drawTabs = () => {
+            const q = st.quota;
+
+            tabs.replaceChildren(...[
+                [false, 'Files', q ? String(Number(q.file_count) || 0) : ''],
+                [true, 'Trash', q?.locker?.trash_bytes ? cloudBytes(q.locker.trash_bytes) : ''],
+            ].map(([trash, label, count]) => {
+                const chip = h('button', {
+                    class: `chip-btn${st.trash === trash ? ' active' : ''}`, type: 'button',
+                    onclick: () => {
+                        if (st.trash === trash) return;
+                        st.trash = trash;
+                        st.page = 1;
+                        drawTabs();
+                        drawCrumb();
+                        load();
+                    },
+                }, svgIcon(trash ? 'trash' : 'file'), label);
+
+                if (count) chip.append(h('small', {}, count));
+
+                return chip;
+            }));
+
+            folderBtn.style.display = st.trash ? 'none' : '';
+            folderBtn.disabled = busy;
+        };
+
+        const drawCrumb = () => {
+            if (st.trash) {
+                crumb.replaceChildren(
+                    h('span', { class: 'cloud-crumb-here' }, 'Trash'),
+                    h('button', {
+                        class: 'chip-btn danger', type: 'button', onclick: emptyTrash,
+                    }, svgIcon('trash'), 'Empty the trash'),
+                );
+
+                return;
+            }
+
+            const nodes = [h('button', {
+                class: `cloud-crumb-item${st.folderId ? '' : ' here'}`, type: 'button',
+                onclick: () => openFolder(null),
+            }, svgIcon('cloud'), 'Locker root')];
+
+            trail().forEach((folder, index, chain) => nodes.push(
+                h('span', { class: 'cloud-crumb-sep' }, svgIcon('chevron')),
+                h('button', {
+                    class: `cloud-crumb-item${index === chain.length - 1 ? ' here' : ''}`,
+                    type: 'button', onclick: () => openFolder(folder.id),
+                }, folder.name),
+            ));
+
+            crumb.replaceChildren(...nodes);
+        };
+
+        const drawFilters = () => {
+            const chips = [
+                ['', 'All kinds'],
+                ...CLOUD_KINDS.map(([value, label]) => [value, label]),
+                ['fav', 'Starred'],
+            ];
+
+            filters.replaceChildren(...chips.map(([value, label]) => {
+                const active = value === 'fav' ? st.favorite : value === '' ? !st.kind : st.kind === value;
+
+                return h('button', {
+                    class: `chip-btn${active ? ' active' : ''}`, type: 'button',
+                    onclick: () => {
+                        if (value === 'fav') st.favorite = !st.favorite;
+                        else st.kind = st.kind === value ? '' : value;
+                        st.page = 1;
+                        drawFilters();
+                        load();
+                    },
+                }, label);
+            }));
+        };
+
+        const folderRow = (folder) => h('button', { class: 'cloud-row cloud-folder-row', type: 'button', onclick: () => openFolder(folder.id) },
+            h('span', { class: 'cloud-row-icon' }, svgIcon('folder')),
+            h('span', { class: 'cloud-row-main' },
+                h('b', {}, folder.name),
+                h('span', { class: 'cloud-row-meta' },
+                    `${folder.files} ${folder.files === 1 ? 'file' : 'files'}${folder.bytes ? ` · ${cloudBytes(folder.bytes)}` : ''}`)),
+            h('span', { class: 'cloud-row-go' }, svgIcon('chevron')),
+        );
+
+        const fileRow = (file) => {
+            const row = h('div', { class: `cloud-row${file.is_favorite ? ' starred' : ''}${file.status === 'locked' ? ' locked' : ''}` },
+                h('span', { class: 'cloud-row-icon' }, svgIcon(cloudKindIcon(file.kind))),
+                h('button', { class: 'cloud-row-main', type: 'button' },
+                    h('b', {}, file.name),
+                    h('span', { class: 'cloud-row-meta' },
+                        h('i', {}, cloudBytes(file.bytes)),
+                        h('i', {}, cloudSourceLabel(file.source)),
+                        st.trash
+                            ? h('i', {}, `trashed ${shortDate(file.trashed_at) || 'recently'}`)
+                            : h('i', {}, shortDate(file.created_at) || ''),
+                        file.status === 'locked' ? h('i', { class: 'cloud-lockflag' }, svgIcon('lock'), 'locked') : null),
+                ),
+                h('span', { class: 'cloud-row-acts' },
+                    file.is_favorite ? h('span', { class: 'cloud-starred' }, svgIcon('star')) : null,
+                    h('button', {
+                        class: 'icon-btn', type: 'button', title: 'Download', 'aria-label': `Download ${file.name}`,
+                        onclick: () => cloudSaveFile(file),
+                    }, svgIcon('download')),
+                    h('button', {
+                        class: 'icon-btn', type: 'button', title: 'More', 'aria-label': `More actions for ${file.name}`,
+                        onclick: () => cloudFileSheet(file, handlers(file)),
+                    }, svgIcon('tune')),
+                ),
+            );
+
+            row.querySelector('.cloud-row-main').addEventListener('click', () => {
+                if (st.trash || !file.readable) cloudFileSheet(file, handlers(file));
+                else cloudPreviewFile(file);
+            });
+
+            return row;
+        };
+
+        const handlers = (file) => ({
+            preview: () => cloudPreviewFile(file),
+            download: () => cloudSaveFile(file),
+            star: () => mutate(() => api(`/cloud/files/${file.id}`, { method: 'PATCH', body: { is_favorite: !file.is_favorite } }), 'Saved.'),
+            rename: () => cloudFormDialog({
+                title: 'Rename this file',
+                label: 'File name',
+                value: file.name,
+                confirmLabel: 'Rename',
+                onConfirm: async (name) => {
+                    if (!name) throw new ApiError('Give the file a name.', 422);
+                    await api(`/cloud/files/${file.id}`, { method: 'PATCH', body: { name } });
+                    load();
+
+                    return `Renamed to ${name}.`;
+                },
+            }),
+            move: () => {
+                const options = cloudFolderOptions(st.folders);
+                const select = h('select', { class: 'mini-select', 'aria-label': 'Destination folder' },
+                    ...options.map((option) => h('option', { value: option.id === null ? '' : String(option.id) }, option.label)));
+
+                select.value = file.folder_id === null || file.folder_id === undefined ? '' : String(file.folder_id);
+
+                const submit = h('button', { class: 'btn btn-primary', type: 'button' }, 'Move it');
+                const error = h('p', { class: 'cloud-error' });
+                const dialog = cloudDialog('Move to a folder', [select, error], [
+                    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+                    submit,
+                ]);
+
+                submit.onclick = async () => {
+                    submit.disabled = true;
+
+                    try {
+                        await api(`/cloud/files/${file.id}`, { method: 'PATCH', body: { folder_id: select.value ? Number(select.value) : null } });
+                        dialog.close();
+                        toast('Moved.', 'success');
+                        load();
+                    } catch (caught) {
+                        error.textContent = caught.message;
+                        submit.disabled = false;
+                    }
+                };
+            },
+            trash: () => mutate(
+                () => api(`/cloud/files/${file.id}/trash`, { method: 'POST', body: {} }),
+                `${file.name} is in the trash — it still uses space until you delete it.`,
+            ),
+            restore: () => mutate(() => api(`/cloud/files/${file.id}/restore`, { method: 'POST', body: {} }), 'Back in your locker.'),
+            destroy: () => {
+                if (!window.confirm(`Delete “${file.name}” for good? The bytes go now and there is no way back.`)) return;
+
+                mutate(
+                    () => api(`/cloud/files/${file.id}`, { method: 'DELETE' }),
+                    (data) => `${file.name} is gone for good and ${cloudBytes(data?.data?.freed_bytes)} is back.`,
+                    true,
+                );
+            },
+        });
+
+        /** One write, then a re-read: the meter, not the client, decides the numbers. */
+        const mutate = async (run, message, keepCounts = false) => {
+            try {
+                const data = await run();
+
+                if (keepCounts && data?.data) st.quota = { ...(st.quota || {}), ...data.data };
+                else st.quota = await cloudQuota().catch(() => st.quota);
+                toast(typeof message === 'function' ? message(data) : message, 'success');
+                drawQuota();
+                load();
+            } catch (error) {
+                toast(error.message, 'error');
+            }
+        };
+
+        const emptyTrash = () => {
+            if (!window.confirm('Empty the trash? Every file in it is deleted for good.')) return;
+
+            mutate(
+                () => api('/cloud/trash', { method: 'DELETE' }),
+                (data) => {
+                    const result = data?.data || {};
+
+                    return result.stuck
+                        ? `${result.purged} gone and ${cloudBytes(result.freed)} back. ${result.stuck} could not be released by the storage service, so they are still counted.`
+                        : `${result.purged} file${result.purged === 1 ? '' : 's'} gone, ${cloudBytes(result.freed)} of space back.`;
+                },
+                true,
+            );
+        };
+
+        const openFolder = (folderId) => {
+            st.folderId = folderId;
+            st.page = 1;
+            drawCrumb();
+            load();
+        };
+
+        const newFolder = () => cloudFormDialog({
+            title: 'New folder',
+            label: 'Folder name',
+            hint: st.folderId ? `It will sit inside “${trail().at(-1)?.name || 'this folder'}”.` : 'It will sit at the top of your locker.',
+            confirmLabel: 'Create',
+            onConfirm: async (name) => {
+                if (!name) throw new ApiError('Give the folder a name.', 422);
+                await api('/cloud/folders', { method: 'POST', body: { name, parent_id: st.folderId || null } });
+                st.folders = await api('/cloud/folders').then((data) => data?.data || []).catch(() => st.folders);
+                drawCrumb();
+                load();
+
+                return `Folder “${name}” is ready.`;
+            },
+        });
+
+        const removeFolder = (folder) => {
+            if (!window.confirm(`Delete “${folder.name}”? Its ${folder.files} file(s) move up to the folder above — nothing is deleted.`)) return;
+
+            mutate(async () => {
+                const data = await api(`/cloud/folders/${folder.id}`, { method: 'DELETE' });
+
+                return data;
+            }, 'Folder removed; its files moved up.', true);
+            st.folderId = folder.parent_id || null;
+        };
+
+        const upload = async (files) => {
+            const ceiling = Number(st.quota?.max_file_bytes) || 0;
+            const picked = [...files];
+            let done = 0;
+            let skipped = 0;
+
+            setBusy(true);
+            setNote(`Uploading ${done} of ${picked.length}…`);
+
+            for (const file of picked) {
+                if (ceiling && file.size > ceiling) {
+                    skipped++;
+                    done++;
+                    continue;
+                }
+
+                const form = new FormData();
+
+                form.append('file', file, file.name);
+                if (st.folderId) form.append('folder_id', String(st.folderId));
+
+                try {
+                    await api('/cloud/files', { method: 'POST', body: form, timeoutMs: 600000 });
+                } catch (error) {
+                    toast(`${file.name}: ${error.message}`, 'error');
+                    skipped++;
+                }
+
+                done++;
+                setNote(`Uploading ${done} of ${picked.length}…`);
+            }
+
+            try {
+                st.quota = await cloudQuota(true);
+            } catch (error) { /* the list reload below still reports a dead meter */ }
+
+            setBusy(false);
+            setNote(done - skipped
+                ? `${done - skipped} file${done - skipped === 1 ? '' : 's'} added${skipped ? `, ${skipped} refused — too large for one file, or over your allowance` : ''}.`
+                : `${skipped} file${skipped === 1 ? '' : 's'} refused — too large for one file, or over your allowance.`);
+            drawQuota();
+            load();
+        };
+
+        const draw = () => {
+            const folders = st.trash
+                ? []
+                : st.folders.filter((folder) => (folder.parent_id || null) === (st.folderId || null));
+            const rows = [...folders.map(folderRow), ...st.items.map(fileRow)];
+
+            if (st.trash) {
+                rows.unshift(h('p', { class: 'cloud-trash-hint' },
+                    'A trashed file still counts against your allowance until it is deleted for good.'));
+            } else if (folders.length) {
+                rows.splice(folders.length, 0, h('button', {
+                    class: 'cloud-row cloud-folder-row is-delete', type: 'button',
+                    onclick: () => removeFolder(trail().at(-1)),
+                }, svgIcon('trash'), h('span', { class: 'cloud-row-main' }, h('b', {}, 'Remove this folder'))));
+            }
+
+            listWrap.replaceChildren(...rows.length
+                ? rows
+                : [miniState({
+                    icon: st.trash ? 'trash' : 'cloud',
+                    title: st.trash
+                        ? 'Nothing is in the trash'
+                        : st.q || st.kind || st.favorite
+                            ? 'Nothing matches'
+                            : st.folderId ? 'This folder is empty' : 'Your locker is empty',
+                    body: st.trash
+                        ? 'Files you move to trash wait here, still using space, until you delete them.'
+                        : st.q || st.kind || st.favorite
+                            ? 'Clear the filters, or add something new.'
+                            : 'Upload a document, a photo or a recording. Anything you keep here is waiting on your phone too.',
+                    actionLabel: st.trash ? '' : 'Upload a file',
+                    action: st.trash ? null : () => picker.click(),
+                })]);
+
+            const page = Number(st.meta?.current_page) || 1;
+            const last = Number(st.meta?.last_page) || page;
+
+            const more = page < last
+                ? h('button', {
+                    class: 'btn btn-secondary', type: 'button',
+                    onclick: () => load({ append: true }),
+                }, `Load ${page * 40 < Number(st.meta?.total) ? 'more' : 'the rest'}`)
+                : st.items.length > 20
+                    ? h('p', { class: 'cloud-end' }, `${Number(st.meta?.total) || st.items.length} files · ${cloudBytes(st.quota?.locker_bytes)} held`)
+                    : null;
+
+            // A null argument would be stringified into a "null" text node and unhide
+            // this row, so nothing is passed at all when there is no pager.
+            moreRow.replaceChildren(...(more ? [more] : []));
+        };
+
+        /**
+         * The whole meter. The list response carries a slice of it, and only the full
+         * one says whether the locker is on, so the screen always reads this too.
+         */
+        const readMeter = async () => {
+            try {
+                const meter = await cloudQuota();
+
+                if (meter) st.quota = meter;
+            } catch (error) { /* the list already said what a dead meter costs */ }
+
+            drawQuota();
+            drawTabs();
+        };
+
+        const load = async ({ append = false } = {}) => {
+            const seq = ++st.seq;
+
+            if (!append) listWrap.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            else moreRow.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+
+            try {
+                const data = await api('/cloud/files', {
+                    query: {
+                        status: st.trash ? 'trash' : 'active',
+                        folder_id: st.trash ? undefined : (st.folderId ?? 'root'),
+                        kind: st.kind || undefined,
+                        is_favorite: st.favorite ? 1 : undefined,
+                        q: st.q || undefined,
+                        sort: st.sort,
+                        limit: 40,
+                        page: append ? st.page + 1 : 1,
+                    },
+                });
+
+                if (seq !== st.seq || mini.stack.at(-1) !== view) return;
+
+                const rows = data?.data || [];
+
+                st.items = append ? [...st.items, ...rows] : rows;
+                st.meta = data?.meta || null;
+                st.folders = data?.folders || st.folders;
+                st.quota = { ...(st.quota || {}), ...(data?.quota || {}) };
+                CLOUD.quota = st.quota;
+                st.page = Number(st.meta?.current_page) || 1;
+
+                drawQuota();
+                drawTabs();
+                drawCrumb();
+                draw();
+            } catch (error) {
+                if (seq !== st.seq) return;
+                listWrap.replaceChildren(miniState({
+                    icon: 'info',
+                    title: 'Could not open your locker',
+                    body: error.message,
+                    actionLabel: 'Retry',
+                    action: load,
+                }));
+            }
+        };
+
+        uploadBtn.addEventListener('click', () => picker.click());
+        picker.addEventListener('change', () => {
+            if (picker.files?.length) upload(picker.files);
+            picker.value = '';
+        });
+        folderBtn.addEventListener('click', newFolder);
+        sortSelect.addEventListener('change', () => {
+            st.sort = sortSelect.value;
+            st.page = 1;
+            load();
+        });
+        search.addEventListener('change', () => {
+            st.q = search.value.trim();
+            st.page = 1;
+            load();
+        });
+
+        drawTabs();
+        drawFilters();
+        drawCrumb();
+        drawQuota();
+        await Promise.all([load(), readMeter()]);
+
+        return root;
+    }
+
+    /**
+     * Buying space is a wallet debit, so the screen shows what the money is for: the
+     * allowance today, what a pack adds, and the balance the debit will come out of.
+     */
+    async function buildCloudBuy(view) {
+        const st = view.state || (view.state = {
+            plans: null,
+            quota: CLOUD.quota,
+            wallet: null,
+            gb: Math.max(1, Number(view.params.gb) || 1),
+            cycle: view.params.cycle === 'yearly' ? 'yearly' : 'monthly',
+            planId: null,
+            quote: null,
+            autoRenew: true,
+            seq: 0,
+            busy: false,
+        });
+
+        const root = h('div', { class: 'mini-wrap cloud-wrap cloud-buy' });
+        const accent = moduleColorsForSlug('cloud-storage') || ['#155E75', '#0f4454'];
+        const usage = h('div', { class: 'cloud-quota' });
+        const packRow = h('div', { class: 'cloud-packs' });
+        const stepper = h('div', { class: 'cloud-stepper' });
+        const cycles = h('div', { class: 'chip-row cloud-cycles' });
+        const priceLine = h('p', { class: 'cloud-price' });
+        const note = h('p', { class: 'cloud-note' });
+        const subs = h('div', { class: 'cloud-subs' });
+        const amountInput = h('input', {
+            class: 'input cloud-gb', type: 'number', min: '1', step: '1', inputmode: 'numeric',
+            value: String(st.gb), 'aria-label': 'Gigabytes to add',
+        });
+        const renewToggle = h('input', { type: 'checkbox', class: 'cloud-check' });
+
+        renewToggle.checked = st.autoRenew;
+
+        const buy = h('button', { class: 'btn btn-primary cloud-buy-btn', type: 'button' }, svgIcon('cloud'), 'Buy with wallet money');
+
+        root.append(
+            moduleStrip({
+                icon: 'cloud', colors: accent, title: 'Buy locker space',
+                body: 'Space adds to what you already have and runs on the same renewal. The debit comes out of your Atutu wallet.',
+            }),
+            usage, packRow,
+            h('div', { class: 'cloud-section' },
+                h('h3', {}, 'Or name your own size'),
+                stepper, cycles,
+                h('label', { class: 'cloud-inline-check' }, renewToggle, 'Renew this on its own, every period'),
+                priceLine, note, buy),
+            h('div', { class: 'cloud-section' }, h('h3', {}, 'What you have bought'), subs),
+        );
+
+        const drawUsage = () => {
+            const q = st.quota;
+
+            // Only the whole meter says whether the locker is on, so a slice draws nothing.
+            if (!q || q.enabled === undefined) {
+                usage.replaceChildren();
+
+                return;
+            }
+
+            if (q.enabled === false) {
+                usage.replaceChildren(miniState({
+                    icon: 'cloud',
+                    title: 'Cloud storage is switched off',
+                    body: 'This platform has the locker disabled, so space cannot be bought yet.',
+                }));
+                buy.disabled = true;
+
+                return;
+            }
+
+            usage.replaceChildren(
+                h('div', { class: 'cloud-quota-top' },
+                    h('b', {}, `${cloudBytes(q.used_bytes)} of ${cloudBytes(q.allowance_bytes)} used`),
+                    h('span', {}, `${Number(q.free_gb) || 0} GB free + ${Number(q.purchased_gb) || 0} GB bought`)),
+                h('div', { class: 'cloud-quota-bar' },
+                    h('span', { class: `cloud-quota-fill${q.over ? ' over' : ''}`, style: { width: `${q.allowance_bytes ? Math.min(100, Math.round((Number(q.used_bytes) || 0) / Number(q.allowance_bytes) * 100)) : 0}%` } })),
+                h('p', { class: q.over ? 'cloud-alert' : 'cloud-quota-free' },
+                    q.over
+                        ? `You are ${cloudBytes(q.over_bytes)} over. Buying space lifts the allowance at once; the locked files come back with it.`
+                        : `${cloudBytes(q.free_bytes)} free right now · ${cloudBytes(q.locker_bytes)} of it is the locker itself.`),
+            );
+        };
+
+        const drawSubs = () => {
+            const rows = st.quota?.subscriptions || [];
+
+            if (!rows.length) {
+                subs.replaceChildren(h('p', { class: 'cloud-empty' }, 'Nothing bought yet. The first pack lifts the free allowance the moment it is charged.'));
+
+                return;
+            }
+
+            subs.replaceChildren(...rows.map((sub) => {
+                const check = h('input', { type: 'checkbox', class: 'cloud-check', checked: sub.auto_renew });
+
+                check.addEventListener('change', async () => {
+                    try {
+                        const data = await api('/cloud/auto-renew', {
+                            method: 'POST',
+                            body: { cloud_subscription_id: sub.id, auto_renew: check.checked },
+                        });
+
+                        st.quota = { ...(st.quota || {}), subscriptions: (st.quota?.subscriptions || []).map((row) => (
+                            row.id === sub.id ? { ...row, auto_renew: Boolean(data?.data?.auto_renew ?? check.checked) } : row
+                        )) };
+                        drawSubs();
+                        toast(check.checked ? 'It will renew itself.' : 'It will run to the end of its period.', 'success');
+                    } catch (error) {
+                        check.checked = !check.checked;
+                        toast(error.message, 'error');
+                    }
+                });
+
+                const renew = h('button', { class: 'chip-btn', type: 'button' }, svgIcon('refresh'), 'Renew now');
+
+                renew.onclick = async () => {
+                    renew.disabled = true;
+
+                    try {
+                        const data = await api('/cloud/renew', { method: 'POST', body: { cloud_subscription_id: sub.id } });
+
+                        st.quota = await cloudQuota(true);
+                        toast(`Renewed ${data?.data?.gigabytes || sub.gigabytes} GB until ${shortDate(data?.data?.ends_at) || 'the next period'}.`, 'success');
+                        drawUsage();
+                        drawSubs();
+                    } catch (error) {
+                        renew.disabled = false;
+                        toast(error.message, 'error');
+                    }
+                };
+
+                const cancel = h('button', { class: 'chip-btn danger', type: 'button' }, 'Cancel renewal');
+
+                cancel.onclick = () => {
+                    if (!window.confirm(`Stop renewing this ${sub.gigabytes} GB pack? Space stays until ${shortDate(sub.ends_at) || 'the end of the period'}.`)) return;
+
+                    cancel.disabled = true;
+                    api('/cloud/cancel', { method: 'POST', body: { cloud_subscription_id: sub.id } })
+                        .then(async () => {
+                            st.quota = await cloudQuota(true);
+                            toast('Renewal stopped.', 'success');
+                            drawUsage();
+                            drawSubs();
+                        })
+                        .catch((error) => {
+                            cancel.disabled = false;
+                            toast(error.message, 'error');
+                        });
+                };
+
+                return h('div', { class: `cloud-sub${sub.is_current ? '' : ' past'}` },
+                    h('div', { class: 'cloud-sub-main' },
+                        h('b', {}, `${sub.gigabytes} GB · ${humanLabel(sub.billing_cycle || 'monthly')}`),
+                        h('span', {},
+                            sub.status === 'active' && sub.is_current ? 'running' : humanLabel(sub.status),
+                            sub.ends_at ? ` · until ${shortDate(sub.ends_at)}` : '',
+                            sub.days_remaining != null ? ` · ${sub.days_remaining} day(s) left` : '',
+                            sub.is_comped ? ' · gifted, not charged' : ''),
+                        sub.plan?.name ? h('span', { class: 'cloud-sub-plan' }, sub.plan.name) : null),
+                    h('div', { class: 'cloud-sub-acts' },
+                        h('label', { class: 'cloud-inline-check' }, check, 'auto-renew'),
+                        sub.status !== 'cancelled' ? renew : null,
+                        sub.status === 'active' ? cancel : null),
+                );
+            }));
+        };
+
+        const price = () => {
+            const q = st.quote;
+
+            if (!q) {
+                priceLine.textContent = '';
+
+                return;
+            }
+
+            priceLine.replaceChildren(
+                h('b', {}, money(q.price, q.currency)),
+                h('span', {}, st.cycle === 'yearly' ? `for ${Number(q.months) || 12} months` : 'per month'),
+                ...(Number(q.discount) > 0
+                    ? [h('span', { class: 'cloud-discount' }, `${money(q.discount, q.currency)} off`)]
+                    : []),
+            );
+        };
+
+        const askQuote = async () => {
+            const seq = ++st.seq;
+            const body = st.planId ? { cloud_plan_id: st.planId, billing_cycle: st.cycle } : { gigabytes: st.gb, billing_cycle: st.cycle };
+
+            try {
+                const data = await api('/cloud/quote', { method: 'POST', body });
+
+                if (seq !== st.seq || mini.stack.at(-1) !== view) return;
+                st.quote = data?.data || null;
+                note.textContent = '';
+                price();
+                buy.disabled = false;
+            } catch (error) {
+                if (seq !== st.seq) return;
+                st.quote = null;
+                price();
+                note.textContent = error.message;
+                buy.disabled = true;
+            }
+        };
+
+        const choose = (gb, cycle, planId) => {
+            st.gb = Math.max(1, Number(gb) || 1);
+            st.cycle = cycle === 'yearly' ? 'yearly' : 'monthly';
+            st.planId = planId || null;
+            amountInput.value = String(st.gb);
+            amountInput.disabled = Boolean(planId);
+            drawPacks();
+            drawCycles();
+            askQuote();
+        };
+
+        const drawPacks = () => {
+            const packs = st.plans?.packs || [];
+
+            if (!packs.length) {
+                packRow.replaceChildren(h('p', { class: 'cloud-empty' },
+                    'No fixed packs are on sale here. Name the size you want below instead.'));
+
+                return;
+            }
+
+            packRow.replaceChildren(...packs.map((pack) => h('button', {
+                class: `cloud-pack${st.planId === pack.id ? ' picked' : ''}`, type: 'button',
+                onclick: () => choose(pack.gigabytes, st.cycle, pack.id),
+            },
+                pack.badge ? h('span', { class: 'cloud-pack-badge' }, pack.badge) : null,
+                h('b', {}, `${pack.gigabytes} GB`),
+                h('span', { class: 'cloud-pack-name' }, pack.name),
+                pack.description ? h('span', { class: 'cloud-pack-desc' }, pack.description) : null,
+                h('span', { class: 'cloud-pack-price' }, money(st.cycle === 'yearly' && pack.price_yearly ? pack.price_yearly : pack.price_monthly, pack.currency)),
+                st.cycle === 'yearly' && pack.price_yearly
+                    ? null
+                    : pack.linear_monthly && pack.linear_monthly !== pack.price_monthly
+                        ? h('span', { class: 'cloud-pack-save' }, `plain ${money(pack.linear_monthly, pack.currency)}`)
+                        : null,
+            )));
+        };
+
+        const drawCycles = () => {
+            const list = st.plans?.cycles || ['monthly'];
+
+            cycles.replaceChildren(...list.map((cycle) => h('button', {
+                class: `chip-btn${st.cycle === cycle ? ' active' : ''}`, type: 'button',
+                onclick: () => choose(st.gb, cycle, st.planId),
+            }, cycle === 'yearly'
+                ? `Yearly${Number(st.plans?.yearly_discount_pct) > 0 ? ` −${st.plans.yearly_discount_pct}%` : ''}`
+                : 'Monthly')));
+        };
+
+        amountInput.addEventListener('change', () => choose(amountInput.value, st.cycle, null));
+        stepper.append(
+            h('button', {
+                class: 'icon-btn', type: 'button', 'aria-label': 'Less space',
+                onclick: () => choose(Math.max(1, st.gb - 1), st.cycle, null),
+            }, svgIcon('minus')),
+            amountInput,
+            h('span', { class: 'cloud-unit' }, 'GB'),
+            h('button', {
+                class: 'icon-btn', type: 'button', 'aria-label': 'More space',
+                onclick: () => choose(st.gb + 1, st.cycle, null),
+            }, svgIcon('plus')),
+        );
+
+        renewToggle.addEventListener('change', () => {
+            st.autoRenew = renewToggle.checked;
+        });
+
+        buy.onclick = async () => {
+            buy.disabled = true;
+            note.textContent = 'Charging your wallet…';
+
+            try {
+                const body = st.planId
+                    ? { cloud_plan_id: st.planId, billing_cycle: st.cycle, auto_renew: st.autoRenew }
+                    : { gigabytes: st.gb, billing_cycle: st.cycle, auto_renew: st.autoRenew };
+                const data = await api('/cloud/purchase', { method: 'POST', body });
+                const added = data?.data;
+
+                st.quota = await cloudQuota(true);
+                st.wallet = null;
+                note.textContent = '';
+                toast(`${added?.gigabytes || st.gb} GB added — your locker now holds ${cloudBytes(added?.allowance_bytes || st.quota?.allowance_bytes)}.`, 'success');
+                drawUsage();
+                drawPacks();
+                drawSubs();
+                price();
+            } catch (error) {
+                note.textContent = error.message;
+            }
+
+            buy.disabled = false;
+        };
+
+        drawUsage();
+        await (async () => {
+            try {
+                const [plans, wallet, meter] = await Promise.all([
+                    api('/cloud/plans'),
+                    api('/wallet').catch(() => null),
+                    cloudQuota().catch(() => null),
+                ]);
+
+                st.plans = plans?.data || null;
+                st.wallet = wallet || null;
+                st.quota = meter || st.quota;
+                drawUsage();
+                if (!Number(st.plans?.min_gb) && st.gb < 1) st.gb = 1;
+                drawPacks();
+                drawCycles();
+                drawSubs();
+                await askQuote();
+
+                const balance = Number(st.wallet?.balance) || 0;
+
+                note.textContent = st.wallet
+                    ? `Your wallet holds ${money(balance, st.wallet.currency || 'ATT')}.${st.plans?.yearly_discount_pct ? ` A yearly pack is ${st.plans.yearly_discount_pct}% off the monthly price.` : ''}`
+                    : '';
+            } catch (error) {
+                note.textContent = error.message;
+            }
+        })();
+
+        return root;
+    }
+
+
+    /* ------------------------------------------------------------------ *
+     * Mate — meeting people you have never met, by voice first. Five surfaces
+     * behind one tile: the soul deck, a timed voice date, party rooms, a feed
+     * and an avatar. Nothing here names a stranger: a handle and a generated
+     * face until two people both say yes, and only a match opens a thread.
+     * ------------------------------------------------------------------ */
+
+    const MATE = {
+        desk: null,        // GET /mate — profile, wallet, open rooms, counts, terms
+        traits: null,      // code => {kind, traits}; the wardrobe's drawing recipes
+        layers: [],        // the paint order the server sent
+        roomTimer: null,   // party-chat poll, cleared when the room is left
+        roomCursor: 0,
+        deck: [],
+        deckRail: 'soul',
+        faceSerial: 0,
+    };
+
+    const MATE_SKINS = ['#F2C6A0', '#E8B98C', '#D89E6A', '#C68642', '#8D5524'];
+    const MATE_HAIR = ['#2B2118', '#1F1A16', '#3A2A1E', '#6D3B8C', '#B45309'];
+    const MATE_OUTFIT = ['#F4F1EA', '#C8552F', '#2F4858', '#1B1B2F', '#7C3AED'];
+    const MATE_BACKDROP = ['#F6E9F1', '#DCEBF5', '#F3C98B', '#2B2F6B', '#FFE4EF'];
+
+    /* FNV-1a, because the same seed has to draw the same face on every screen. */
+    function mateHash(value) {
+        let hash = 2166136261;
+
+        for (const character of String(value ?? 0)) {
+            hash ^= character.charCodeAt(0);
+            hash = Math.imul(hash, 16777619) >>> 0;
+        }
+
+        return hash;
+    }
+
+    /**
+     * One call paints everybody: the wardrobe lists every active piece with its recipe, while a
+     * stranger's card carries only the codes that person is wearing. A layer nobody has bought
+     * falls back to a colour the seed picks, so a face exists before the first purchase.
+     */
+    async function ensureMateWardrobe() {
+        if (MATE.traits) return MATE.traits;
+
+        const data = await api('/mate/avatar');
+        const layers = data?.data?.layers || [];
+        const traits = new Map();
+
+        for (const layer of layers) {
+            for (const item of layer.items || []) {
+                traits.set(item.code, { kind: layer.kind, traits: item.traits || {} });
+            }
+        }
+
+        MATE.traits = traits;
+        MATE.layers = layers.map((layer) => layer.kind);
+
+        return traits;
+    }
+
+    function mateFace(seed, equipped = {}, size = 64) {
+        const traits = MATE.traits || new Map();
+        const hash = mateHash(seed);
+        const pick = (list, offset) => list[(hash + offset) % list.length];
+        const recipe = (layer) => traits.get(String(equipped?.[layer] || ''))?.traits || {};
+        const clip = `mate-clip-${++MATE.faceSerial}`;
+
+        const skin = recipe('face').skin || pick(MATE_SKINS, 0);
+        const hairColour = recipe('hair').colour || pick(MATE_HAIR, 3);
+        const outfitColour = recipe('outfit').colour || pick(MATE_OUTFIT, 7);
+        const backdrop = recipe('background').colour || pick(MATE_BACKDROP, 11);
+        const eyeColour = recipe('eyes').colour || '#3A2A1E';
+        const faceShape = recipe('face').shape || (hash % 3 === 0 ? 'oval' : 'round');
+        const hairStyle = recipe('hair').style || 'bob';
+        const eyeShape = recipe('eyes').shape || 'almond';
+        const aura = recipe('aura');
+        const frame = recipe('frame');
+
+        const face = faceShape === 'oval'
+            ? `<ellipse cx="50" cy="48" rx="20" ry="26" fill="${skin}"/>`
+            : faceShape === 'square'
+                ? `<rect x="29" y="24" width="42" height="48" rx="14" fill="${skin}"/>`
+                : `<circle cx="50" cy="48" r="24" fill="${skin}"/>`;
+
+        const hair = hairStyle === 'swept'
+            ? `<path d="M24 46c2-17 14-26 28-26 12 0 22 7 25 19-6-9-16-13-27-12-11 1-20 7-26 19Z" fill="${hairColour}"/>`
+            : `<path d="M22 50c0-19 12-30 28-30s28 11 28 30c0 5-1 8-1 8-3-15-13-22-27-22S26 43 23 58c0 0-1-3-1-8Z" fill="${hairColour}"/>`
+                + (hairStyle === 'braid'
+                    ? `<path d="M75 52q9 13 4 28" fill="none" stroke="${hairColour}" stroke-width="7" stroke-linecap="round"/>`
+                    : hairStyle === 'topknot'
+                        ? `<circle cx="50" cy="17" r="9" fill="${hairColour}"/>`
+                        : '');
+
+        const eyes = eyeShape === 'smile'
+            ? `<path d="M37 48q4-4 8 0M55 48q4-4 8 0" fill="none" stroke="${eyeColour}" stroke-width="2.6" stroke-linecap="round"/>`
+            : eyeShape === 'star'
+                ? `<path d="M41 43l1.7 3.4 3.7.5-2.7 2.6.7 3.7-3.4-1.8-3.4 1.8.7-3.7-2.7-2.6 3.7-.5ZM59 43l1.7 3.4 3.7.5-2.7 2.6.7 3.7-3.4-1.8-3.4 1.8.7-3.7-2.7-2.6 3.7-.5Z" fill="${eyeColour}"/>`
+                : `<ellipse cx="41" cy="47" rx="4.2" ry="3" fill="${eyeColour}"/><ellipse cx="59" cy="47" rx="4.2" ry="3" fill="${eyeColour}"/>`;
+
+        const backdropArt = recipe('background').pattern === 'ripples'
+            ? '<path d="M0 80q12-7 25 0t25 0 25 0 25 0" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="2"/>'
+            : recipe('background').pattern === 'sky'
+                ? '<circle cx="78" cy="24" r="9" fill="#ffffff" fill-opacity=".7"/>'
+                : recipe('background').pattern === 'aurora'
+                    ? '<path d="M-10 30 60-10h26L-4 44Z" fill="#ffffff" fill-opacity=".18"/><path d="M20 100 100 54v22l-56 24Z" fill="#ffffff" fill-opacity=".14"/>'
+                    : '';
+
+        const auraArt = aura.style && aura.style !== 'none' && aura.colour
+            ? `<circle cx="50" cy="50" r="41" fill="${aura.colour}" fill-opacity=".28"/>`
+            : '';
+
+        const frameArt = frame.style === 'ring' && frame.colour
+            ? `<circle cx="50" cy="50" r="46" fill="none" stroke="${frame.colour}" stroke-width="4"/>`
+            : frame.style === 'vip' && frame.colour
+                ? `<circle cx="50" cy="50" r="46" fill="none" stroke="${frame.colour}" stroke-width="4"/><circle cx="50" cy="50" r="41" fill="none" stroke="${frame.colour}" stroke-width="1.6" stroke-dasharray="4 5"/>`
+                : '';
+
+        const span = h('span', { class: `mate-face ${size <= 40 ? 'is-small' : size >= 96 ? 'is-large' : ''}`.trim() });
+        span.innerHTML = `<svg viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="generated avatar">
+            <defs><clipPath id="${clip}"><rect width="100" height="100" rx="24"/></clipPath></defs>
+            <g clip-path="url(#${clip})">
+                <rect width="100" height="100" fill="${backdrop}"/>
+                ${backdropArt}
+                ${auraArt}
+                <path d="M10 100c4-20 18-29 40-29s36 9 40 29Z" fill="${outfitColour}"/>
+                ${face}
+                ${hair}
+                ${eyes}
+                <path d="M44 59q6 5 12 0" fill="none" stroke="#8a5a44" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            ${frameArt}
+        </svg>`;
+
+        return span;
+    }
+
+    function mateView(params = {}) {
+        return {
+            name: 'mate',
+            title: 'Mate',
+            subtitle: 'Meet someone new in one click',
+            params,
+        };
+    }
+
+    function mateSoulView(params = {}) {
+        return { name: 'mate-soul', title: 'Soul Game', subtitle: 'Text, like, connect', params };
+    }
+
+    function mateVoiceView(params = {}) {
+        return { name: 'mate-voice', title: 'Voice Game', subtitle: 'A brief voice call', params };
+    }
+
+    function matePartyView(params = {}) {
+        return { name: 'mate-party', title: 'Party Chat', subtitle: 'Group chatting and gifts', params };
+    }
+
+    function mateRoomView(params = {}) {
+        return { name: 'mate-room', title: 'Room', subtitle: 'Microphones, gifts and the scroll', params };
+    }
+
+    function mateFeedView(params = {}) {
+        return { name: 'mate-feed', title: 'Feed', subtitle: 'Texts, visuals or voice', params };
+    }
+
+    function matePostView(params = {}) {
+        return { name: 'mate-post', title: 'Post', subtitle: 'One member, one thread', params };
+    }
+
+    function mateMemberView(params = {}) {
+        return { name: 'mate-member', title: 'Member', subtitle: 'What they chose to share', params };
+    }
+
+    function mateAvatarView(params = {}) {
+        return { name: 'mate-avatar', title: 'Avatar', subtitle: 'Creativity and identity', params };
+    }
+
+    function mateWalletView(params = {}) {
+        return { name: 'mate-wallet', title: 'Diamonds', subtitle: 'Membership and gifts', params };
+    }
+
+    function mateGiftsView(params = {}) {
+        return { name: 'mate-gifts', title: 'Gifts', subtitle: 'What they sent you', params };
+    }
+
+    function mateHandle(profile) {
+        return profile?.handle || 'someone';
+    }
+
+    function mateCard(profile, { onOpen = null, action = null } = {}) {
+        const avatar = profile?.avatar || {};
+
+        return h('article', { class: 'mate-card' },
+            h('button', {
+                class: 'mate-card-face',
+                type: 'button',
+                onclick: () => onOpen?.(profile),
+                'aria-label': `Open ${mateHandle(profile)}`,
+            }, mateFace(avatar.seed ?? 0, avatar.equipped || {}, 72)),
+            h('div', { class: 'mate-card-body' },
+                h('div', { class: 'mate-card-head' },
+                    h('strong', { class: 'mate-card-handle' }, mateHandle(profile)),
+                    profile?.is_vip ? pill('VIP', 'gold') : null,
+                    profile?.city ? pill(profile.city, 'gray') : null,
+                ),
+                profile?.bio ? h('p', { class: 'mate-card-bio' }, profile.bio) : null,
+                (profile?.interests || []).length
+                    ? h('div', { class: 'chip-row' }, ...(profile.interests || []).map((tag) => pill(tag, 'gray')))
+                    : null,
+                action || null,
+            ),
+        );
+    }
+
+    function mateDoor(icon, label, hint, onOpen) {
+        return h('button', { class: 'mate-door', type: 'button', onclick: onOpen },
+            h('span', { class: 'mate-door-icon' }, svgIcon(icon)),
+            h('span', { class: 'mate-door-text' },
+                h('strong', {}, label),
+                h('small', {}, hint),
+            ),
+        );
+    }
+
+    function mateStat(label, value, tone = 'gray') {
+        return h('div', { class: 'mate-stat' },
+            h('span', { class: `mate-stat-value ${tone}` }, String(value ?? 0)),
+            h('span', { class: 'mate-stat-label' }, label),
+        );
+    }
+
+    async function buildMateHome(view) {
+        const root = h('div', { class: 'mate-wrap' });
+
+        let desk;
+
+        try {
+            desk = (await api('/mate'))?.data;
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        MATE.desk = desk;
+        ensureMateWardrobe().catch(() => {});
+
+        const profile = desk;
+        const terms = desk.terms || {};
+        const counts = desk.counts || {};
+        const wallet = desk.wallet || {};
+
+        root.append(h('section', { class: 'mate-hero' },
+            mateFace(profile.avatar?.seed ?? 0, profile.avatar?.equipped || {}, 76),
+            h('div', { class: 'mate-hero-text' },
+                h('span', { class: 'mate-hero-eyebrow' }, 'Voice first · anonymous until you both say yes'),
+                h('h2', {}, mateHandle(profile)),
+                profile.bio ? h('p', {}, profile.bio) : null,
+                h('div', { class: 'chip-row' },
+                    profile.city ? pill(profile.city, 'gray') : null,
+                    profile.is_vip ? pill(`VIP · ${(profile.vip_days_left || 0)} days left`, 'gold') : pill('Free', 'gray'),
+                    ...(profile.interests || []).slice(0, 3).map((tag) => pill(tag, 'gray')),
+                ),
+            ),
+            h('div', { class: 'mate-hero-actions' },
+                h('button', { class: 'btn btn-sm', type: 'button', onclick: () => miniGo(mateProfileView()) }, 'Edit profile'),
+                h('button', { class: 'btn btn-sm', type: 'button', onclick: () => miniGo(mateWalletView()) }, `${wallet.diamonds ?? 0} diamonds`),
+            ),
+        ));
+
+        root.append(h('div', { class: 'mate-stats' },
+            mateStat('Matches', counts.matches, 'positive'),
+            mateStat('Likes waiting', counts.likes_received, 'positive'),
+            mateStat('In a voice queue', counts.in_queue ? 'yes' : 'no'),
+            mateStat('Free diamonds today', wallet.daily_available ? 'claim' : 'claimed'),
+        ));
+
+        root.append(miniSection('Five doors', h('div', { class: 'mate-door-grid' }, [
+            mateDoor('heart', 'Soul Game', 'Text, like, connect', () => miniGo(mateSoulView({ rail: 'soul' }))),
+            mateDoor('star', 'Likes You', 'Who already liked you', () => miniGo(mateSoulView({ rail: 'admirers' }))),
+            mateDoor('users', 'Matches', 'Both directions', () => miniGo(mateSoulView({ rail: 'matches' }))),
+            mateDoor('mic', 'Voice Game', 'A brief voice call', () => miniGo(mateVoiceView())),
+            mateDoor('chat', 'Party Chat', 'Group chatting and gifts', () => miniGo(matePartyView())),
+            mateDoor('image', 'Feed', 'Texts, visuals or voice', () => miniGo(mateFeedView())),
+            mateDoor('sparkles', 'Avatar', 'Creativity and identity', () => miniGo(mateAvatarView())),
+            mateDoor('redeem', 'Diamonds', 'Buy, gift, go VIP', () => miniGo(mateWalletView())),
+        ])));
+
+        if ((desk.my_rooms || []).length) {
+            root.append(miniSection('Rooms you host', (desk.my_rooms || []).map((room) => h('button', {
+                class: 'mate-row',
+                type: 'button',
+                onclick: () => miniGo(mateRoomView({ id: room.id })),
+            },
+                h('span', { class: 'mate-row-title' }, room.title),
+                h('span', { class: 'mate-row-meta' }, `${room.speakers}/${room.capacity} seats · ${room.gifts} gifts`),
+            ))));
+        }
+
+        root.append(miniSection('Your limits', h('div', { class: 'mate-terms' },
+            ...Object.entries(terms).map(([key, value]) => h('div', { class: 'mate-term' },
+                h('strong', {}, humanLabel(key)),
+                h('span', {}, `${value?.limit ?? 0} per ${mateWindowLabel(value?.window)}`),
+            )),
+        )));
+
+        root.append(h('div', { class: 'mate-danger' },
+            h('p', { class: 'muted small' }, 'Erasing removes your Mate profile, matches, rooms, posts and diamonds. Your Atutu account stays.'),
+            h('button', { class: 'btn btn-sm danger', type: 'button', onclick: () => mateErase() }, 'Erase my Mate presence'),
+        ));
+
+        return root;
+    }
+
+    function mateWindowLabel(seconds) {
+        const value = Number(seconds) || 0;
+        if (value >= 86400) return 'day';
+        if (value >= 3600) return 'hour';
+        return 'minute';
+    }
+
+    async function mateErase() {
+        if (!window.confirm('Erase your Mate presence? Matches, rooms, posts and diamonds go with it.')) return;
+
+        try {
+            await api('/mate/me', { method: 'DELETE' });
+            MATE.desk = null;
+            toast('Your Mate presence is gone.', 'success');
+            miniBack();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    function mateProfileView(params = {}) {
+        return { name: 'mate-profile', title: 'Your Mate profile', subtitle: 'The half of you a stranger sees', params };
+    }
+
+    async function buildMateProfile() {
+        const root = h('div', { class: 'mate-wrap' });
+        const desk = MATE.desk;
+        const profile = desk || {};
+
+        const handle = h('input', { class: 'mate-input', type: 'text', maxlength: 24, value: profile.handle || '', placeholder: 'a name, not your own' });
+        const bio = h('textarea', { class: 'mate-input', rows: 3, maxlength: 280, placeholder: 'One line a stranger would like' }, profile.bio || '');
+        const city = h('input', { class: 'mate-input', type: 'text', maxlength: 60, value: profile.city || '' });
+        const timezone = h('input', { class: 'mate-input', type: 'text', maxlength: 64, value: profile.timezone || '', placeholder: 'Asia/Yangon' });
+        const gender = h('select', { class: 'mate-input' },
+            h('option', { value: '' }, 'Not saying'),
+            ...[['female', 'Female'], ['male', 'Male'], ['other', 'Other']].map(([value, label]) =>
+                h('option', { value, selected: profile.gender === value }, label)),
+        );
+        const seeking = h('select', { class: 'mate-input' },
+            h('option', { value: '' }, 'Not saying'),
+            ...[['female', 'Women'], ['male', 'Men'], ['everyone', 'Everyone']].map(([value, label]) =>
+                h('option', { value, selected: profile.seeking === value }, label)),
+        );
+        const interests = h('input', { class: 'mate-input', type: 'text', value: (profile.interests || []).join(', '), placeholder: 'comma separated, up to 12' });
+        const discoverable = h('input', { type: 'checkbox', checked: profile.is_discoverable !== false });
+
+        const submit = h('button', { class: 'btn btn-primary', type: 'button' }, 'Save');
+        const note = h('p', { class: 'muted small mate-note' });
+
+        submit.onclick = async () => {
+            submit.disabled = true;
+            note.textContent = '';
+
+            try {
+                const body = {
+                    handle: handle.value.trim() || null,
+                    bio: bio.value.trim() || null,
+                    city: city.value.trim() || null,
+                    timezone: timezone.value.trim() || null,
+                    interests: interests.value.split(',').map((tag) => tag.trim()).filter(Boolean).slice(0, 12),
+                    is_discoverable: discoverable.checked,
+                };
+
+                if (gender.value) body.gender = gender.value;
+                if (seeking.value) body.seeking = seeking.value;
+
+                const data = await api('/mate/profile', { method: 'PATCH', body });
+                MATE.desk = { ...(MATE.desk || {}), ...(data?.data || {}) };
+                toast('Profile saved.', 'success');
+                miniBack();
+            } catch (error) {
+                note.textContent = error.message;
+            } finally {
+                submit.disabled = false;
+            }
+        };
+
+        root.append(h('section', { class: 'mate-panel' },
+            miniField('Handle', handle),
+            miniField('Bio', bio),
+            h('div', { class: 'mate-grid-2' }, miniField('Gender', gender), miniField('Looking for', seeking)),
+            h('div', { class: 'mate-grid-2' }, miniField('City', city), miniField('Time zone', timezone)),
+            miniField('Interests', interests),
+            h('label', { class: 'mate-check' }, discoverable, h('span', {}, 'Show me in the deck')),
+            h('div', { class: 'mate-actions' }, submit),
+            note,
+        ));
+
+        root.append(mateVoiceIntroPanel(profile));
+
+        return root;
+    }
+
+    /**
+     * The recorded intro the voice game plays before a date starts. `clear` is a real answer, not a
+     * failure, so the button says so instead of graying out.
+     */
+    function mateVoiceIntroPanel(profile) {
+        const status = h('p', { class: 'muted small mate-note' });
+        let intro = profile?.voice_intro || null;
+
+        const render = () => {
+            status.textContent = intro?.seconds
+                ? `Your intro is ${intro.seconds}s long.`
+                : 'No intro yet — the voice game plays one before a date starts.';
+            record.textContent = recording ? 'Stop' : (intro ? 'Replace intro' : 'Record intro');
+            record.classList.toggle('is-recording', Boolean(recording));
+            record.disabled = Boolean(saving);
+        };
+
+        let recording = false;
+        let saving = false;
+        let recorder = null;
+        let stream = null;
+        let chunks = [];
+        let startedAt = 0;
+
+        const save = async () => {
+            saving = true;
+            render();
+
+            try {
+                const body = new FormData();
+                body.append('voice', new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }), 'mate-intro.webm');
+                body.append('seconds', String(Math.min(120, Math.round((Date.now() - startedAt) / 1000))));
+                const data = await api('/mate/voice-intro', { method: 'POST', body });
+                const seconds = data?.data?.voice_intro?.seconds ?? Math.round((Date.now() - startedAt) / 1000);
+                intro = { seconds };
+                MATE.desk = { ...(MATE.desk || {}), voice_intro: intro };
+                toast('Intro saved.', 'success');
+            } catch (error) {
+                toast(error.message, 'error');
+            } finally {
+                saving = false;
+                recording = false;
+                chunks = [];
+                render();
+            }
+        };
+
+        const record = h('button', { class: 'btn btn-sm', type: 'button' }, 'Record intro');
+
+        record.onclick = async () => {
+            if (recording) {
+                if (recorder && recorder.state !== 'inactive') recorder.stop();
+
+                return;
+            }
+
+            if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+                toast('This browser cannot record audio.', 'error');
+
+                return;
+            }
+
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            } catch {
+                toast('Microphone access was refused.', 'error');
+
+                return;
+            }
+
+            const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find((type) => MediaRecorder.isTypeSupported(type)) || '';
+            recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : {});
+            chunks = [];
+            startedAt = Date.now();
+
+            recorder.ondataavailable = (event) => { if (event.data?.size) chunks.push(event.data); };
+            recorder.onstop = save;
+            recorder.start();
+            recording = true;
+            render();
+            toast('Recording — tap Stop when you are done.', 'info');
+
+            // The intro is a short take, so the microphone cannot be left open by a walk away.
+            setTimeout(() => { if (recording && recorder?.state !== 'inactive') recorder.stop(); }, 15000);
+        };
+
+        const clear = h('button', { class: 'btn btn-sm', type: 'button' }, 'Remove intro');
+
+        clear.onclick = async () => {
+            try {
+                await api('/mate/voice-intro', { method: 'POST', body: { clear: true } });
+                intro = null;
+                MATE.desk = { ...(MATE.desk || {}), voice_intro: null };
+                render();
+            } catch (error) {
+                toast(error.message, 'error');
+            }
+        };
+
+        render();
+
+        return miniSection('Voice intro', h('div', {}, status, h('div', { class: 'mate-actions' }, record, clear)));
+    }
+
+    async function buildMateSoul(view) {
+        const root = h('div', { class: 'mate-wrap' });
+        const rail = view.params?.rail || MATE.deckRail || 'soul';
+        MATE.deckRail = rail;
+
+        root.append(h('div', { class: 'mate-rail' },
+            ...[['soul', 'Soul Game'], ['admirers', 'Likes You'], ['matches', 'Matches']].map(([key, label]) => h('button', {
+                class: `mate-rail-btn ${key === rail ? 'is-active' : ''}`.trim(),
+                type: 'button',
+                onclick: () => miniGo(mateSoulView({ rail: key }), { replace: true }),
+            }, label)),
+        ));
+
+        if (rail === 'matches') return mateMatchesPanel(root);
+        if (rail === 'admirers') return mateAdmirersPanel(root);
+
+        return mateDeckPanel(root, rail);
+    }
+
+    async function mateDeckPanel(root, rail) {
+        const body = h('div', { class: 'mate-deck' });
+        root.append(body);
+
+        let cards = [];
+
+        try {
+            const data = await api('/mate/deck', { query: { deck: rail, size: 10 } });
+            cards = data?.data?.cards || [];
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        MATE.deck = cards;
+
+        if (!cards.length) {
+            body.append(miniState({
+                icon: 'heart',
+                title: 'Nobody new to judge',
+                body: 'The deck is empty for now. Your limits refill daily, and a new member joining your city is what fills it.',
+            }));
+
+            return root;
+        }
+
+        let index = 0;
+        const remaining = h('span', { class: 'muted small' });
+
+        const draw = () => {
+            const card = cards[index];
+            body.replaceChildren(mateDeckCard(card, {
+                remaining: card.remaining_today,
+                onDecide: async (action) => {
+                    const result = await mateDecide(card, action);
+
+                    if (result?.matched) {
+                        toast(`It is a match — say hello to ${result.peer_handle || mateHandle(card)}.`, 'success');
+                        if (result.conversation_id) {
+                            body.append(h('div', { class: 'mate-actions' },
+                                h('button', {
+                                    class: 'btn btn-sm btn-primary',
+                                    type: 'button',
+                                    onclick: async () => {
+                                        closeMiniApps();
+                                        await selectConversation(result.conversation_id);
+                                    },
+                                }, `Open the thread with ${result.peer_handle || mateHandle(card)}`),
+                            ));
+                        }
+                    }
+
+                    index += 1;
+                    remaining.textContent = `${cards.length - index} left in this deck`;
+
+                    if (index < cards.length) draw();
+                    else body.replaceChildren(miniState({
+                        icon: 'check_circle',
+                        title: 'That is the whole deck',
+                        body: 'Come back tomorrow, or open the likes you already have.',
+                    }));
+                },
+            }));
+        };
+
+        remaining.textContent = `${cards.length} faces waiting`;
+        body.append(remaining);
+        draw();
+
+        return root;
+    }
+
+    function mateDeckCard(card, { remaining = null, onDecide }) {
+        const actions = h('div', { class: 'mate-actions mate-swipe' });
+
+        const act = async (action) => {
+            [...actions.querySelectorAll('button')].forEach((button) => { button.disabled = true; });
+
+            try {
+                await onDecide(action);
+            } catch (error) {
+                toast(error.message, 'error');
+                [...actions.querySelectorAll('button')].forEach((button) => { button.disabled = false; });
+            }
+        };
+
+        actions.append(
+            h('button', { class: 'mate-swipe-btn pass', type: 'button', onclick: () => act('pass') }, svgIcon('close'), h('span', {}, 'Pass')),
+            h('button', { class: 'mate-swipe-btn like', type: 'button', onclick: () => act('like') }, svgIcon('heart'), h('span', {}, 'Like')),
+            h('button', { class: 'mate-swipe-btn super', type: 'button', onclick: () => act('super') }, svgIcon('star'), h('span', {}, 'Super')),
+        );
+
+        return h('article', { class: 'mate-deck-card' },
+            mateFace(card.avatar?.seed ?? 0, card.avatar?.equipped || {}, 180),
+            h('div', { class: 'mate-deck-body' },
+                h('div', { class: 'mate-card-head' },
+                    h('strong', {}, mateHandle(card)),
+                    card.is_vip ? pill('VIP', 'gold') : null,
+                    card.city ? pill(card.city, 'gray') : null,
+                ),
+                card.bio ? h('p', {}, card.bio) : null,
+                (card.shared_interests || []).length
+                    ? h('div', { class: 'mate-shared' }, `You both like ${card.shared_interests.join(', ')}`)
+                    : null,
+                remaining != null ? h('span', { class: 'muted small' }, `${remaining} judgments left today`) : null,
+            ),
+            actions,
+        );
+    }
+
+    async function mateDecide(card, action) {
+        const data = await api('/mate/deck', {
+            method: 'POST',
+            body: { user_id: card.user_id, action, deck: MATE.deckRail },
+        });
+
+        return data?.data;
+    }
+
+    async function mateAdmirersPanel(root) {
+        const body = h('div', { class: 'mate-list' });
+        root.append(body);
+
+        let cards = [];
+
+        try {
+            const data = await api('/mate/admirers', { query: { limit: 20 } });
+            cards = data?.data?.cards || [];
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        if (!cards.length) {
+            body.append(miniState({
+                icon: 'star',
+                title: 'No likes waiting',
+                body: 'A like stays here until you answer it. Answering is the only way it becomes a match.',
+            }));
+
+            return root;
+        }
+
+        body.append(...cards.map((card) => mateCard(card, {
+            onOpen: (profile) => miniGo(mateMemberView({ user_id: profile.user_id, handle: mateHandle(profile) })),
+            action: h('div', { class: 'mate-actions' },
+                h('button', {
+                    class: 'btn btn-sm btn-primary',
+                    type: 'button',
+                    onclick: async (event) => {
+                        event.stopPropagation();
+
+                        try {
+                            const result = await api('/mate/deck', { method: 'POST', body: { user_id: card.user_id, action: 'like', deck: 'soul' } });
+                            toast(result?.data?.matched ? 'It is a match.' : 'Liked.', 'success');
+                            miniBack();
+                        } catch (error) {
+                            toast(error.message, 'error');
+                        }
+                    },
+                }, 'Like back'),
+            ),
+        })));
+
+        return root;
+    }
+
+    async function mateMatchesPanel(root) {
+        const body = h('div', { class: 'mate-list' });
+        root.append(body);
+
+        let matches = [];
+
+        try {
+            const data = await api('/mate/matches', { query: { limit: 50 } });
+            matches = data?.data?.matches || [];
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        if (!matches.length) {
+            body.append(miniState({
+                icon: 'users',
+                title: 'No matches yet',
+                body: 'A match is two yeses. Like someone from the deck, or answer a like that is waiting.',
+            }));
+
+            return root;
+        }
+
+        body.append(...matches.map((card) => mateCard(card, {
+            onOpen: (profile) => miniGo(mateMemberView({ user_id: profile.user_id, handle: mateHandle(profile) })),
+            action: h('div', { class: 'mate-actions' },
+                card.conversation_id ? h('button', {
+                    class: 'btn btn-sm btn-primary',
+                    type: 'button',
+                    onclick: async () => {
+                        closeMiniApps();
+                        await selectConversation(card.conversation_id);
+                    },
+                }, 'Open chat') : null,
+                h('button', {
+                    class: 'btn btn-sm',
+                    type: 'button',
+                    onclick: async (event) => {
+                        event.stopPropagation();
+
+                        try {
+                            await api(`/mate/matches/${card.match_id}/archive`, { method: 'POST' });
+                            toast('Match cleared from the list.', 'success');
+                            miniBack();
+                        } catch (error) {
+                            toast(error.message, 'error');
+                        }
+                    },
+                }, 'Clear'),
+            ),
+        })));
+
+        return root;
+    }
+
+    async function buildMateVoice() {
+        const root = h('div', { class: 'mate-wrap' });
+        const body = h('div', { class: 'mate-voice' });
+        root.append(body);
+
+        let payload = null;
+        let timer = null;
+
+        const stop = () => {
+            if (timer) clearInterval(timer);
+            timer = null;
+        };
+
+        const paint = () => {
+            stop();
+            const session = payload?.session;
+
+            if (!session) {
+                body.replaceChildren(mateVoiceIdle(payload, async () => {
+                    const data = await api('/mate/voice', { method: 'POST', body: {} });
+                    payload = data?.data;
+                    paint();
+                }));
+
+                return;
+            }
+
+            body.replaceChildren(mateVoiceStage(session, payload, {
+                onBegin: async () => { await mateVoiceCall('begin'); },
+                onEnd: async (reason) => { await mateVoiceCall('end', { reason }); },
+                onKeep: async () => { await mateVoiceCall('keep'); },
+                onCancel: async () => { await mateVoiceCall('cancel'); },
+            }));
+
+            if (session.status === 'live') {
+                timer = setInterval(async () => {
+                    session.seconds_left = Math.max(0, (Number(session.seconds_left) || 0) - 1);
+                    const meter = body.querySelector('.mate-timer-value');
+                    if (meter) meter.textContent = mateClock(session.seconds_left);
+
+                    try {
+                        // A read, not the queue call: refreshing the screen of a live date must
+                        // never be the thing that spends another of the hour's allowances.
+                        const next = await api('/mate/voice');
+                        payload = next?.data || payload;
+
+                        if (payload.session?.status !== 'live') paint();
+                    } catch {
+                        // A dropped refresh on a live date must not stop the clock the member reads.
+                    }
+                }, 5000);
+
+                mini.cleanup = stop;
+            }
+        };
+
+        const mateVoiceCall = async (what, extra = {}) => {
+            const session = payload?.session;
+
+            if (!session) return;
+
+            if (what === 'cancel') {
+                await api(`/mate/voice/${session.id}`, { method: 'DELETE' });
+                payload = null;
+                paint();
+
+                return;
+            }
+
+            const data = await api(`/mate/voice/${session.id}/${what}`, { method: 'POST', body: extra });
+
+            if (what === 'keep') {
+                // A keep answers with the verdict, not the seat, so it merges rather than replaces.
+                payload = { ...(payload || {}), ...((data?.data) || {}), keep: data?.data };
+            } else {
+                payload = data?.data;
+            }
+
+            paint();
+        };
+
+        try {
+            const data = await api('/mate/voice');
+            payload = data?.data;
+        } catch (error) {
+            payload = null;
+            body.replaceChildren(miniError(error.message, () => renderMini()));
+
+            return root;
+        }
+
+        // A queueing call is idempotent, so a returning member lands on the seat they left open.
+        paint();
+
+        return root;
+    }
+
+    function mateVoiceIdle(payload, onQueue) {
+        const queue = payload?.queue_length ?? 0;
+
+        return h('div', {},
+            h('div', { class: 'mate-voice-idle' },
+                h('span', { class: 'mate-voice-icon' }, svgIcon('mic')),
+                h('h3', {}, 'A brief voice call'),
+                h('p', { class: 'muted small' }, 'Two strangers hear a recorded intro, then get two minutes to talk. Only a yes from both opens a thread.'),
+                h('div', { class: 'mate-actions' },
+                    h('button', {
+                        class: 'btn btn-primary',
+                        type: 'button',
+                        onclick: async (event) => {
+                            event.currentTarget.disabled = true;
+
+                            try {
+                                await onQueue();
+                            } catch (error) {
+                                toast(error.message, 'error');
+                                event.currentTarget.disabled = false;
+                            }
+                        },
+                    }, queue ? `Get in line (${queue} waiting)` : 'Get in line'),
+                    h('button', { class: 'btn btn-sm', type: 'button', onclick: () => miniGo(mateProfileView()) }, 'Record an intro'),
+                ),
+            ),
+        );
+    }
+
+    function mateVoiceStage(session, payload, handlers) {
+        const live = session.status === 'live';
+        const peer = session.peer || {};
+
+        const status = h('div', { class: 'mate-voice-status' },
+            h('span', { class: `mate-voice-state ${session.status}` }, humanLabel(session.status)),
+            session.mode ? pill(session.mode === 'speed' ? 'Speed date' : 'Open room', 'gray') : null,
+        );
+
+        const meter = live
+            ? h('div', { class: 'mate-timer' },
+                h('span', { class: 'mate-timer-value' }, mateClock(session.seconds_left)),
+                h('small', {}, `of ${session.seconds_limit}s`),
+            )
+            : null;
+
+        const keep = payload?.keep || null;
+
+        const verdict = keep
+            ? h('div', { class: `mate-voice-verdict ${keep.matched ? 'is-match' : 'is-waiting'}` },
+                keep.matched
+                    ? h('div', {},
+                        h('strong', {}, `You and ${mateHandle({ handle: keep.peer_handle })} matched.`),
+                        keep.conversation_id
+                            ? h('button', {
+                                class: 'btn btn-sm btn-primary',
+                                type: 'button',
+                                onclick: () => {
+                                    closeMiniApps();
+                                    selectConversation(keep.conversation_id);
+                                },
+                            }, 'Open the thread')
+                            : null,
+                      )
+                    : h('strong', {}, `Waiting on ${mateHandle({ handle: keep.peer_handle })} to answer.`),
+            )
+            : null;
+
+        const actions = h('div', { class: 'mate-actions' });
+
+        if (session.status === 'waiting') {
+            actions.append(h('button', { class: 'btn btn-sm', type: 'button', onclick: () => handlers.onCancel() }, 'Leave the line'));
+        }
+
+        if (session.status === 'claimed') {
+            actions.append(h('button', { class: 'btn btn-primary', type: 'button', onclick: () => handlers.onBegin() }, 'Start the date'));
+            actions.append(h('button', { class: 'btn btn-sm', type: 'button', onclick: () => handlers.onCancel() }, 'Leave the line'));
+        }
+
+        if (live) {
+            actions.append(h('button', { class: 'btn btn-sm danger', type: 'button', onclick: () => handlers.onEnd('hang_up') }, 'Hang up'));
+        }
+
+        if (session.status === 'ended') {
+            if (payload?.can_keep && !keep) {
+                actions.append(h('button', {
+                    class: 'btn btn-sm btn-primary',
+                    type: 'button',
+                    onclick: () => handlers.onKeep(),
+                }, 'Keep talking'));
+            }
+
+            actions.append(h('button', { class: 'btn btn-sm', type: 'button', onclick: () => handlers.onCancel() }, 'Back'));
+        }
+
+        return h('div', { class: 'mate-voice-stage' },
+            status,
+            verdict,
+            h('div', { class: 'mate-voice-peer' },
+                mateFace(peer.avatar?.seed ?? 0, peer.avatar?.equipped || {}, 96),
+                h('div', {},
+                    h('strong', {}, mateHandle(peer)),
+                    peer.city ? h('span', { class: 'muted small' }, peer.city) : null,
+                    peer.voice_intro?.seconds ? h('small', { class: 'muted' }, `${peer.voice_intro.seconds}s intro`) : null,
+                ),
+            ),
+            meter,
+            session.end_reason ? h('p', { class: 'muted small' }, `Ended: ${humanLabel(session.end_reason)}`) : null,
+            actions,
+        );
+    }
+
+    function mateClock(seconds) {
+        const value = Math.max(0, Number(seconds) || 0);
+
+        return `${Math.floor(value / 60)}:${String(value % 60).padStart(2, '0')}`;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Party chat. A room is the same rows a broadcast would carry, read on a
+     * timer: `show()` is the whole state and `ping?since=` is the cheap
+     * refresh, so the shell keeps one scroll in one order whether or not the
+     * socket is attached.
+     * ------------------------------------------------------------------ */
+
+    const MATE_CAPACITIES = [2, 4, 6, 8, 10, 12];
+
+    function mateRoomRow(room) {
+        const open = () => miniGo(mateRoomView({ id: room.id }));
+
+        return h('article', { class: `mate-room-card ${room.is_mine ? 'is-mine' : ''}`.trim() },
+            h('button', { class: 'mate-room-open', type: 'button', onclick: open },
+                room.cover_url
+                    ? h('img', { class: 'mate-room-cover', src: room.cover_url, alt: '', loading: 'lazy' })
+                    : mateFace(room.owner?.avatar_seed ?? room.id, {}, 54),
+                h('div', { class: 'mate-room-copy' },
+                    h('strong', {}, room.title),
+                    room.topic ? h('p', { class: 'muted small' }, room.topic) : null,
+                    h('div', { class: 'mate-room-meta' },
+                        pill(`${room.speakers}/${room.capacity} mics`, room.speakers >= room.capacity ? 'orange' : 'blue'),
+                        pill(`${room.listeners} listening`, 'gray'),
+                        room.gifts ? pill(`${room.gifts} gifts`, 'purple') : null,
+                        room.is_joined ? pill('You are in', 'green') : null,
+                        ...(room.tags || []).slice(0, 3).map((tag) => pill(`#${tag}`, 'gray')),
+                    ),
+                ),
+                room.owner ? h('small', { class: 'muted' }, `hosted by ${mateHandle({ handle: room.owner.handle })}`) : null,
+            ),
+        );
+    }
+
+    /**
+     * The create form is a button until it is needed: a member who came to listen
+     * should not scroll past a form they will not fill.
+     */
+    function mateRoomComposer() {
+        const title = h('input', { class: 'mate-input', type: 'text', maxlength: 80, placeholder: 'A name a stranger would tap' });
+        const topic = h('input', { class: 'mate-input', type: 'text', maxlength: 140, placeholder: 'What the room is about' });
+        const capacity = h('select', { class: 'mate-input' },
+            ...MATE_CAPACITIES.map((seats) => h('option', { value: seats, selected: seats === 6 }, `${seats} microphones`)));
+        const tags = h('input', { class: 'mate-input', type: 'text', placeholder: 'music, study, vent — up to 5' });
+        const visibility = h('select', { class: 'mate-input' },
+            h('option', { value: 'public' }, 'Open to anyone'),
+            h('option', { value: 'invite' }, 'Invite only'),
+        );
+        const cover = h('input', { class: 'mate-input', type: 'file', accept: 'image/jpeg,image/png,image/webp' });
+        const note = h('p', { class: 'muted small mate-note' });
+        const form = h('div', { class: 'mate-form', hidden: true },
+            miniField('Room name', title),
+            miniField('Topic', topic),
+            h('div', { class: 'mate-grid-2' }, miniField('Microphones', capacity), miniField('Who can enter', visibility)),
+            miniField('Tags', tags),
+            miniField('Cover', cover),
+        );
+        const submit = h('button', { class: 'btn btn-primary', type: 'button' }, 'Open the room');
+
+        const toggle = h('button', { class: 'btn btn-secondary', type: 'button' }, 'Open a room');
+        toggle.onclick = () => {
+            form.hidden = !form.hidden;
+            toggle.textContent = form.hidden ? 'Open a room' : 'Not now';
+            if (!form.hidden) title.focus();
+        };
+
+        submit.onclick = async () => {
+            submit.disabled = true;
+            note.textContent = '';
+
+            try {
+                const body = new FormData();
+                body.set('title', title.value.trim());
+                if (topic.value.trim()) body.set('topic', topic.value.trim());
+                body.set('capacity', capacity.value);
+                body.set('visibility', visibility.value);
+
+                for (const tag of tags.value.split(',')) {
+                    const clean = tag.trim();
+                    if (clean) body.append('tags[]', clean);
+                }
+
+                const file = cover.files?.[0];
+                if (file) body.set('cover', file);
+
+                const data = await api('/mate/rooms', { method: 'POST', body });
+                const room = data?.data;
+                toast('The room is open.', 'success');
+
+                if (room?.id) miniGo(mateRoomView({ id: room.id }));
+                else renderMini();
+            } catch (error) {
+                note.textContent = error.message;
+                submit.disabled = false;
+            }
+        };
+
+        form.append(h('div', { class: 'mate-actions' }, submit, note));
+
+        return h('section', { class: 'mate-panel' }, toggle, form);
+    }
+
+    async function buildMateParty(view) {
+        const root = h('div', { class: 'mate-wrap' });
+        let rooms = [];
+
+        try {
+            const data = await api('/mate/rooms', { query: { limit: 30 } });
+            rooms = data?.data?.rooms || [];
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        root.append(mateRoomComposer());
+
+        const list = h('div', { class: 'mate-room-list' });
+
+        if (!rooms.length) {
+            list.append(miniState({
+                icon: 'users',
+                title: 'Nobody is talking right now',
+                body: 'Open the first one — a topic, a few microphones, and whoever wanders in to listen.',
+            }));
+        } else {
+            for (const room of rooms) list.append(mateRoomRow(room));
+        }
+
+        root.append(miniSection(`${rooms.length} live`, list, () => renderMini(), 'Refresh'));
+
+        return root;
+    }
+
+    /**
+     * One room, kept fresh by `ping`. The scroll is appended rather than rebuilt
+     * so a member reading a line does not have it jump while they read it.
+     */
+    async function buildMateRoom(view) {
+        const roomId = Number(view.params?.id) || 0;
+
+        if (!roomId) return miniError('That room is gone.', () => miniBack());
+
+        const root = h('div', { class: 'mate-wrap mate-room' });
+        const head = h('header', { class: 'mate-room-head' });
+        const seats = h('div', { class: 'mate-room-seats' });
+        const scroll = h('div', { class: 'mate-room-scroll' });
+        const footer = h('div', { class: 'mate-room-footer' });
+        const giftSlot = h('div', { class: 'mate-room-gifts' });
+        const note = h('p', { class: 'muted small mate-note' });
+
+        root.append(head, seats, scroll, footer, giftSlot, note);
+
+        let room = null;
+        let footerKey = '';
+        let giftKey = '';
+
+        const stuckToBottom = () => scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120;
+
+        const line = (message) => h('div', { class: `mate-line is-${message.kind || 'chat'}` },
+            message.kind === 'system'
+                ? null
+                : mateFace(message.avatar_seed ?? 0, {}, 28),
+            h('div', { class: 'mate-line-body' },
+                message.kind === 'system'
+                    ? null
+                    : h('span', { class: 'mate-line-who' }, mateHandle({ handle: message.handle })),
+                h('p', {}, message.body),
+            ),
+        );
+
+        function paintHead() {
+            const card = room;
+
+            head.replaceChildren(
+                h('div', { class: 'mate-room-title' },
+                    h('h3', {}, card.title),
+                    card.topic ? h('p', { class: 'muted small' }, card.topic) : null,
+                ),
+                h('div', { class: 'mate-room-meta' },
+                    pill(`${card.speakers}/${card.capacity} mics`, card.speakers >= card.capacity ? 'orange' : 'blue'),
+                    pill(`${card.listeners} listening`, 'gray'),
+                    card.gifts ? pill(`${card.gifts} gifts`, 'purple') : null,
+                    card.visibility === 'invite' ? pill('Invite only', 'orange') : null,
+                    !card.is_open ? pill('Closed', 'red') : null,
+                ),
+            );
+        }
+
+        function paintSeats() {
+            const speakers = (room.members || []).filter((seat) => ['owner', 'host', 'speaker'].includes(seat.role));
+            const listeners = (room.members || []).filter((seat) => !['owner', 'host', 'speaker'].includes(seat.role));
+            const seatsLeft = Number(room.seats_left) || 0;
+
+            const seatChip = (seat) => h('button', {
+                class: `mate-seat is-${seat.role} ${seat.mic === 'on' ? 'is-live' : ''}`.trim(),
+                type: 'button',
+                title: `${mateHandle({ handle: seat.handle })} — ${humanLabel(seat.role)}`,
+                onclick: () => {
+                    if (!room.can_moderate || seat.role === 'owner' || seat.user_id === null) {
+                        miniGo(mateMemberView({ handle: seat.handle, seed: seat.avatar_seed, equipped: seat.avatar_equipped }));
+
+                        return;
+                    }
+
+                    mateSetRole(seat);
+                },
+            },
+                mateFace(seat.avatar_seed ?? 0, seat.avatar_equipped || {}, 46),
+                h('span', { class: 'mate-seat-name' }, mateHandle({ handle: seat.handle })),
+                h('span', { class: `mate-seat-mic ${seat.mic}` }, svgIcon(seat.mic === 'on' ? 'mic' : 'mic_off')),
+                room.can_moderate && seat.role !== 'owner' && seat.user_id !== null
+                    ? h('span', { class: 'mate-seat-action' }, seat.role === 'listener' ? 'Raise' : 'Lower')
+                    : null,
+            );
+
+            seats.replaceChildren(
+                h('div', { class: 'mate-seat-row' },
+                    speakers.length
+                        ? speakers.map(seatChip)
+                        : (seatsLeft > 0
+                            ? Array.from({ length: Math.min(seatsLeft, 4) }, () => h('div', { class: 'mate-seat is-empty' }, h('span', { class: 'mate-seat-name' }, 'open')))
+                            : null),
+                ),
+                listeners.length
+                    ? h('details', { class: 'mate-listeners' },
+                        h('summary', {}, `${listeners.length} listening`),
+                        h('div', { class: 'mate-seat-row is-small' }, listeners.map(seatChip)))
+                    : null,
+            );
+        }
+
+        function paintFooter() {
+            const mine = room.me;
+            const key = [mine?.role || 'out', mine?.mic || '-', room.is_open, room.can_moderate, room.seats_left].join('|');
+            const controls = h('div', { class: 'mate-room-actions' });
+
+            if (mine) {
+                const canSpeak = ['owner', 'host', 'speaker'].includes(mine.role);
+                const micLabel = mine.mic === 'on'
+                    ? 'Mute yourself'
+                    : (canSpeak ? 'Open your microphone' : 'Ask a host for a microphone');
+
+                controls.append(h('button', {
+                    class: `btn btn-sm ${mine.mic === 'on' ? '' : 'btn-secondary'}`.trim(),
+                    type: 'button',
+                    disabled: !canSpeak && mine.mic !== 'on',
+                    title: micLabel,
+                    'aria-label': micLabel,
+                    onclick: () => mateSetMic(mine.mic === 'on' ? 'off' : 'on'),
+                }, svgIcon(mine.mic === 'on' ? 'mic' : 'mic_off')));
+
+                const input = h('input', { class: 'mate-input', type: 'text', maxlength: 500, placeholder: 'Say something', 'aria-label': 'A message to the room' });
+                const send = h('button', { class: 'btn btn-sm btn-primary', type: 'button', title: 'Send', 'aria-label': 'Send' }, svgIcon('send'));
+                const post = async () => {
+                    const body = input.value.trim();
+                    if (!body) return;
+                    send.disabled = true;
+
+                    try {
+                        input.value = '';
+                        await api(`/mate/rooms/${roomId}/messages`, { method: 'POST', body: { body } });
+                        await mateRoomPoll(true);
+                    } catch (error) {
+                        note.textContent = error.message;
+                    } finally {
+                        send.disabled = false;
+                        input.focus();
+                    }
+                };
+                send.onclick = post;
+                input.onkeydown = (event) => {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        post();
+                    }
+                };
+
+                controls.append(h('div', { class: 'mate-room-compose' }, input, send));
+
+                paintGifts();
+            } else if (room.is_open) {
+                controls.append(h('button', {
+                    class: 'btn btn-primary',
+                    type: 'button',
+                    onclick: () => mateRoomJoin('listener'),
+                }, 'Listen in'));
+                controls.append(h('button', {
+                    class: 'btn btn-sm',
+                    type: 'button',
+                    disabled: (Number(room.seats_left) || 0) <= 0,
+                    onclick: () => mateRoomJoin('speaker'),
+                }, 'Ask for a mic'));
+            }
+
+            if (room.me) {
+                controls.append(h('button', { class: 'btn btn-sm', type: 'button', onclick: () => mateRoomLeave() }, 'Leave'));
+            }
+
+            if (room.is_mine && room.is_open) {
+                controls.append(h('button', { class: 'btn btn-sm danger', type: 'button', onclick: () => mateRoomClose() }, 'Close room'));
+            }
+
+            footer.replaceChildren(controls);
+            footerKey = key;
+        }
+
+        /**
+         * The composer holds text the member is still typing, and the gift sheet holds a
+         * picker they may have half opened, so neither is rebuilt on a tick unless the
+         * state that decides its buttons actually changed.
+         */
+        function paintFooterGuarded() {
+            const mine = room.me;
+            const key = [mine?.role || 'out', mine?.mic || '-', room.is_open, room.can_moderate, room.seats_left].join('|');
+            const field = footer.querySelector('input');
+
+            if (footerKey === key && field && (document.activeElement === field || field.value.trim())) return;
+
+            paintFooter();
+        }
+
+        function paintGifts() {
+            if (!room.can_moderate || !room.me) {
+                giftSlot.replaceChildren();
+                giftKey = '';
+
+                return;
+            }
+
+            // Only a moderator's seats carry a user id, so a gift from the stage is a host's
+            // action rather than a button that would have nobody to send it to.
+            const receivers = (room.members || [])
+                .filter((seat) => seat.user_id !== null && seat.user_id !== room.me?.user_id)
+                .map((seat) => ({ id: seat.user_id, label: mateHandle({ handle: seat.handle }) }));
+            const key = receivers.map((person) => person.id).join(',');
+
+            if (key === giftKey) return;
+
+            giftKey = key;
+            giftSlot.replaceChildren(receivers.length
+                ? mateGiftPicker({
+                    places: { room_id: roomId },
+                    receivers,
+                    onSent: () => mateRoomPoll(true),
+                })
+                : null);
+        }
+
+        async function mateRoomJoin(role) {
+            try {
+                room = (await api(`/mate/rooms/${roomId}/join`, { method: 'POST', body: { role } }))?.data;
+                MATE.roomCursor = room.messages?.at(-1)?.id || 0;
+                paint();
+            } catch (error) {
+                note.textContent = error.message;
+            }
+        }
+
+        async function mateRoomLeave() {
+            try {
+                await api(`/mate/rooms/${roomId}/join`, { method: 'DELETE' });
+                toast('You left the room.', 'success');
+                miniBack();
+            } catch (error) {
+                note.textContent = error.message;
+            }
+        }
+
+        async function mateRoomClose() {
+            if (!window.confirm('Close this room for everybody?')) return;
+
+            try {
+                await api(`/mate/rooms/${roomId}`, { method: 'DELETE' });
+                toast('Room closed.', 'success');
+                miniBack();
+            } catch (error) {
+                note.textContent = error.message;
+            }
+        }
+
+        async function mateSetMic(state) {
+            try {
+                room = (await api(`/mate/rooms/${roomId}/mic`, { method: 'PATCH', body: { state } }))?.data;
+                paint();
+            } catch (error) {
+                note.textContent = error.message;
+            }
+        }
+
+        async function mateSetRole(seat) {
+            const next = seat.role === 'listener' ? 'speaker' : 'listener';
+
+            try {
+                room = (await api(`/mate/rooms/${roomId}/members/${seat.user_id}`, { method: 'PATCH', body: { role: next } }))?.data;
+                paint();
+            } catch (error) {
+                note.textContent = error.message;
+            }
+        }
+
+        async function mateRoomPoll(force) {
+            const stick = force || stuckToBottom();
+
+            try {
+                const data = await api(`/mate/rooms/${roomId}/ping`, { query: { since: MATE.roomCursor || 0 } });
+                const delta = data?.data;
+
+                if (!delta) return;
+
+                MATE.roomCursor = Math.max(Number(MATE.roomCursor) || 0, Number(delta.last_id) || 0);
+                room = { ...(room || {}), members: delta.members ?? room.members, seats_left: delta.seats_left ?? room.seats_left, is_open: delta.is_open };
+
+                if (delta.messages?.length) {
+                    for (const message of delta.messages) scroll.append(line(message));
+                }
+
+                if (stick) scroll.scrollTop = scroll.scrollHeight;
+                paintSeats();
+                paintHead();
+                paintFooterGuarded();
+            } catch {
+                // A room that cannot be reached right now keeps the last scroll it showed.
+            }
+        }
+
+        function paint() {
+            paintHead();
+            paintSeats();
+            scroll.replaceChildren(...(room.messages || []).map(line));
+            scroll.scrollTop = scroll.scrollHeight;
+            paintFooter();
+        }
+
+        try {
+            room = (await api(`/mate/rooms/${roomId}`))?.data;
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        if (!room) return miniError('That room is gone.', () => miniBack());
+
+        MATE.roomCursor = room.messages?.at(-1)?.id || 0;
+        paint();
+
+        const timer = setInterval(() => mateRoomPoll(false), 3500);
+        mini.cleanup = () => clearInterval(timer);
+
+        return root;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Feed — words, up to four pictures, or a voice note. Publishing is one
+     * multipart call because a post that referenced an upload afterwards would
+     * strand a recording on the disk every time a member walked away mid-tap.
+     * ------------------------------------------------------------------ */
+
+    const MATE_VISIBILITIES = [
+        { value: 'public', label: 'Anyone in Mate' },
+        { value: 'matches', label: 'Only my matches' },
+        { value: 'self', label: 'Just me' },
+    ];
+
+    /**
+     * Diamonds leave one member and land on another, and the catalogue arrives with
+     * the caller's balance already attached — so an unaffordable gift is dimmed
+     * rather than offered and refused.
+     */
+    function mateGiftPicker({ receivers = [], places = {}, onSent = null } = {}) {
+        const panel = h('details', { class: 'mate-gifts' });
+        const body = h('div', { class: 'mate-gift-body' });
+        panel.append(h('summary', {}, svgIcon('gift'), h('span', {}, 'Send a gift')), body);
+
+        let loaded = null;
+        let chosen = null;
+
+        const render = () => {
+            let receiverId = receivers[0]?.id ?? null;
+            const picker = h('select', {
+                class: 'mate-input',
+                onchange: (event) => { receiverId = Number(event.target.value) || receiverId; },
+            }, ...receivers.map((person) => h('option', { value: person.id }, person.label)));
+            const message = h('input', { class: 'mate-input', type: 'text', maxlength: 191, placeholder: 'A line with it (optional)' });
+            const send = h('button', { class: 'btn btn-sm btn-primary', type: 'button', disabled: !receivers.length }, 'Send');
+            const note = h('p', { class: 'muted small mate-note' });
+            const chips = h('div', { class: 'mate-gift-row' }, loaded.map((gift) => h('button', {
+                class: `mate-gift ${chosen?.id === gift.id ? 'is-chosen' : ''}`.trim(),
+                type: 'button',
+                disabled: gift.locked || !gift.affordable,
+                title: gift.locked ? 'VIP members only' : (!gift.affordable ? 'Not enough diamonds' : gift.name),
+                onclick: (event) => {
+                    chosen = gift;
+                    for (const chip of chips.children) chip.classList.remove('is-chosen');
+                    event.currentTarget.classList.add('is-chosen');
+                    send.disabled = !receivers.length;
+                },
+            },
+                svgIcon(gift.icon || 'gift'),
+                h('span', {}, gift.name),
+                h('small', {}, `${gift.diamonds}`),
+            )));
+
+            send.onclick = async () => {
+                if (!chosen || !receiverId) {
+                    note.textContent = 'Pick a gift and who it goes to.';
+
+                    return;
+                }
+
+                send.disabled = true;
+                note.textContent = '';
+
+                try {
+                    const data = await api('/mate/gifts', {
+                        method: 'POST',
+                        body: { receiver_id: receiverId, gift_id: chosen.id, message: message.value.trim() || null, ...places },
+                    });
+                    const result = data?.data;
+                    toast(`${chosen.name} sent to ${mateHandle({ handle: result?.receiver_handle })}.`, 'success');
+                    chosen = null;
+                    panel.open = false;
+                    if (onSent) await onSent(result);
+                } catch (error) {
+                    note.textContent = error.message;
+                    send.disabled = false;
+                }
+            };
+
+            body.replaceChildren(
+                receivers.length > 1 ? miniField('To', picker) : null,
+                chips,
+                miniField('Message', message),
+                h('div', { class: 'mate-actions' }, send),
+                note,
+            );
+        };
+
+        panel.addEventListener('toggle', async () => {
+            if (!panel.open || loaded) return;
+
+            body.replaceChildren(h('p', { class: 'muted small' }, 'Loading the catalogue…'));
+
+            try {
+                loaded = (await api('/mate/gifts'))?.data?.gifts || [];
+                render();
+            } catch (error) {
+                body.replaceChildren(miniError(error.message, () => { loaded = null; render(); }));
+            }
+        }, { once: true });
+
+        return panel;
+    }
+
+    function matePostCard(post, { onOpen = null, compact = false } = {}) {
+        const author = post.author || {};
+
+        const openAuthor = () => {
+            if (author.is_mine) {
+                miniGo(mateProfileView());
+
+                return;
+            }
+
+            if (author.user_id) {
+                miniGo(mateMemberView({ id: author.user_id }));
+
+                return;
+            }
+
+            toast('You will see who shared this after you match.', 'info');
+        };
+
+        const media = (post.media || []).length
+            ? h('div', { class: `mate-post-media n${Math.min(4, post.media.length)}` },
+                ...post.media.map((item) => (item.kind === 'video'
+                    ? h('video', { src: item.url, controls: true, preload: 'metadata' })
+                    : h('img', { src: item.url, alt: '', loading: 'lazy', onclick: () => item.url && window.open(item.url, '_blank', 'noopener') }))))
+            : null;
+
+        const card = h('article', { class: `mate-post ${compact ? 'is-compact' : ''}`.trim() },
+            h('header', { class: 'mate-post-head' },
+                mateFace(author.avatar_seed ?? 0, {}, 38),
+                h('button', { class: 'mate-post-who', type: 'button', onclick: openAuthor },
+                    h('strong', {}, mateHandle(author)),
+                    author.is_vip ? pill('VIP', 'purple') : null,
+                ),
+                h('span', { class: 'muted small mate-post-when' }, relativeTime(post.at)),
+                post.visibility && post.visibility !== 'public' ? pill(humanLabel(post.visibility), 'orange') : null,
+            ),
+            post.body ? h('p', { class: 'mate-post-body' }, post.body) : null,
+            media,
+            post.voice ? h('audio', { class: 'mate-post-voice', src: post.voice.url, controls: true, preload: 'metadata' }) : null,
+            (post.tags || []).length
+                ? h('div', { class: 'mate-post-tags' }, ...post.tags.map((tag) => pill(`#${tag}`, 'blue')))
+                : null,
+            h('footer', { class: 'mate-post-foot' },
+                h('button', {
+                    class: `mate-like ${post.is_liked ? 'is-on' : ''}`.trim(),
+                    type: 'button',
+                    title: post.is_liked ? 'Liked' : 'Like this post',
+                    'aria-label': post.is_liked ? 'Liked' : 'Like this post',
+                    onclick: async (event) => {
+                        const button = event.currentTarget;
+                        button.disabled = true;
+
+                        try {
+                            const data = await api(`/mate/posts/${post.id}/like`, { method: 'POST', body: {} });
+                            const liked = Boolean(data?.data?.is_liked);
+                            post.is_liked = liked;
+                            post.stats = { ...(post.stats || {}), likes: Number(data?.data?.likes) || 0 };
+                            button.classList.toggle('is-on', liked);
+                            button.title = liked ? 'Liked' : 'Like this post';
+                            button.setAttribute('aria-label', button.title);
+                            count.textContent = String(post.stats.likes);
+                        } catch (error) {
+                            toast(error.message, 'error');
+                        } finally {
+                            button.disabled = false;
+                        }
+                    },
+                }, svgIcon('heart'), h('span', { class: 'mate-count' }, String(post.stats?.likes || 0))),
+                h('button', {
+                    class: 'mate-quiet',
+                    type: 'button',
+                    title: 'Open the thread',
+                    'aria-label': 'Open the thread',
+                    onclick: () => (onOpen || (() => miniGo(matePostView({ id: post.id }))))(post),
+                },
+                    svgIcon('chat'), h('span', { class: 'mate-count' }, String(post.stats?.comments || 0))),
+                post.stats?.gifts ? h('span', { class: 'mate-quiet is-static' }, svgIcon('gift'), h('span', { class: 'mate-count' }, String(post.stats.gifts))) : null,
+                h('span', { class: 'muted small mate-views' }, `${post.stats?.views || 0} views`),
+                post.is_mine
+                    ? h('button', {
+                        class: 'mate-quiet',
+                        type: 'button',
+                        title: 'Delete this post',
+                        onclick: async () => {
+                            if (!window.confirm('Delete this post for good?')) return;
+
+                            try {
+                                await api(`/mate/posts/${post.id}`, { method: 'DELETE' });
+                                toast('Post deleted.', 'success');
+                                card.remove();
+                            } catch (error) {
+                                toast(error.message, 'error');
+                            }
+                        },
+                    }, svgIcon('trash'))
+                    : null,
+            ),
+        );
+
+        const count = card.querySelector('.mate-like .mate-count');
+
+        return card;
+    }
+
+    /**
+     * The composer holds its own files so a member can see what they attached before
+     * it uploads; the voice note gets its own recorder and its own longer guard, because
+     * a note on the wall is allowed to run longer than an intro.
+     */
+    function mateFeedComposer(onPublished) {
+        const body = h('textarea', { class: 'mate-input', rows: 3, maxlength: 1000, placeholder: 'Something a stranger should know about you' });
+        const tags = h('input', { class: 'mate-input', type: 'text', placeholder: 'up to 5 tags' });
+        const visibility = h('select', { class: 'mate-input' },
+            ...MATE_VISIBILITIES.map((option) => h('option', { value: option.value }, option.label)));
+        const images = h('input', { class: 'mate-input', type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif', multiple: true });
+        const previews = h('div', { class: 'mate-preview-row' });
+        const note = h('p', { class: 'muted small mate-note' });
+
+        let voice = null;
+        let voiceSeconds = 0;
+        const voiceState = h('span', { class: 'muted small' });
+
+        const submit = h('button', { class: 'btn btn-primary', type: 'button' }, 'Share');
+
+        images.onchange = () => {
+            previews.replaceChildren(...Array.from(images.files || []).slice(0, 4).map((file) => h('img', {
+                class: 'mate-preview',
+                src: URL.createObjectURL(file),
+                alt: '',
+            })));
+        };
+
+        const recorder = h('button', {
+            class: 'btn btn-sm',
+            type: 'button',
+            title: 'Record a voice note',
+            'aria-label': 'Record a voice note',
+        }, svgIcon('mic'));
+        let mediaRecorder = null;
+        let chunks = [];
+        let startedAt = 0;
+
+        // The 60 second guard can end the take on its own, so the button is put back by the
+        // recorder's own stop event rather than by whichever press happened to end it.
+        const settled = () => {
+            mediaRecorder = null;
+            recorder.classList.remove('is-recording');
+            recorder.title = 'Record a voice note';
+            recorder.setAttribute('aria-label', 'Record a voice note');
+            recorder.replaceChildren(svgIcon('mic'));
+        };
+
+        recorder.onclick = async () => {
+            if (mediaRecorder) {
+                mediaRecorder.stop();
+
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                chunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data && event.data.size) chunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    stream.getTracks().forEach((track) => track.stop());
+                    voice = new Blob(chunks, { type: chunks[0]?.type || 'audio/webm' });
+                    voiceSeconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+                    voiceState.textContent = `Voice note ${voiceSeconds}s`;
+                    settled();
+                };
+
+                startedAt = Date.now();
+                mediaRecorder.start();
+                recorder.classList.add('is-recording');
+                recorder.title = 'Stop';
+                recorder.setAttribute('aria-label', 'Stop');
+                recorder.replaceChildren(svgIcon('record_stop'));
+                setTimeout(() => {
+                    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+                }, 60000);
+            } catch {
+                note.textContent = 'The browser will not share a microphone with this page.';
+            }
+        };
+
+        submit.onclick = async () => {
+            const text = body.value.trim();
+
+            if (!text && !(images.files || []).length && !voice) {
+                note.textContent = 'Words, a picture or a voice — a post needs one.';
+
+                return;
+            }
+
+            submit.disabled = true;
+            note.textContent = '';
+
+            try {
+                const form = new FormData();
+                if (text) form.set('body', text);
+                form.set('visibility', visibility.value);
+
+                for (const tag of tags.value.split(',')) {
+                    const clean = tag.trim();
+                    if (clean) form.append('tags[]', clean);
+                }
+
+                for (const file of Array.from(images.files || []).slice(0, 4)) form.append('images[]', file);
+
+                if (voice) {
+                    form.append('voice', voice, 'mate-voice.webm');
+                    form.set('voice_seconds', String(voiceSeconds));
+                }
+
+                const data = await api('/mate/feed', { method: 'POST', body: form });
+                body.value = '';
+                tags.value = '';
+                images.value = '';
+                previews.replaceChildren();
+                voice = null;
+                voiceState.textContent = '';
+                toast('Shared with Mate.', 'success');
+                await onPublished(data?.data);
+            } catch (error) {
+                note.textContent = error.message;
+            } finally {
+                submit.disabled = false;
+            }
+        };
+
+        return h('section', { class: 'mate-panel' },
+            h('div', { class: 'mate-compose-head' },
+                mateFace((MATE.desk?.avatar || {}).seed ?? 0, (MATE.desk?.avatar || {}).equipped || {}, 38),
+                h('span', { class: 'muted small' }, mateHandle(MATE.desk)),
+            ),
+            body,
+            h('div', { class: 'mate-grid-2' }, miniField('Tags', tags), miniField('Who can see it', visibility)),
+            previews,
+            h('div', { class: 'mate-actions' }, images, recorder, voiceState),
+            h('div', { class: 'mate-actions' }, submit),
+            note,
+        );
+    }
+
+    async function buildMateFeed(view) {
+        const root = h('div', { class: 'mate-wrap' });
+        const list = h('div', { class: 'mate-feed' });
+        let cursor = null;
+        let posts = [];
+
+        const paint = () => {
+            list.replaceChildren(
+                ...(posts.length ? posts.map((post) => matePostCard(post)) : [miniState({
+                    icon: 'chat',
+                    title: 'The wall is empty',
+                    body: 'Say the first thing. A stranger reads it before they ever see your face.',
+                })]),
+            );
+        };
+
+        try {
+            const data = await api('/mate/feed', { query: { size: 12 } });
+            posts = data?.data?.posts || [];
+            cursor = data?.data?.next_cursor ?? null;
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        root.append(mateFeedComposer(async (post) => {
+            if (post) posts = [post, ...posts];
+            paint();
+        }));
+        paint();
+        root.append(list);
+
+        if (cursor) {
+            const more = h('button', { class: 'btn btn-secondary', type: 'button' }, 'Older posts');
+            more.onclick = async () => {
+                more.disabled = true;
+
+                try {
+                    const data = await api('/mate/feed', { query: { cursor, size: 12 } });
+                    posts = [...posts, ...(data?.data?.posts || [])];
+                    cursor = data?.data?.next_cursor ?? null;
+                    paint();
+                    if (!cursor) more.remove();
+                } catch (error) {
+                    toast(error.message, 'error');
+                } finally {
+                    more.disabled = false;
+                }
+            };
+            root.append(more);
+        }
+
+        return root;
+    }
+
+    async function buildMatePost(view) {
+        const postId = Number(view.params?.id) || 0;
+
+        if (!postId) return miniError('That post is gone.', () => miniBack());
+
+        let post;
+        let comments = [];
+
+        try {
+            const data = await api(`/mate/posts/${postId}`);
+            post = data?.data;
+            comments = post?.comments || [];
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        const root = h('div', { class: 'mate-wrap' });
+        const stage = h('div', { class: 'mate-post-stage' });
+        const thread = h('div', { class: 'mate-thread' });
+        const input = h('input', { class: 'mate-input', type: 'text', maxlength: 400, placeholder: 'Add to it' });
+        const send = h('button', { class: 'btn btn-sm btn-primary', type: 'button', title: 'Send', 'aria-label': 'Send' }, svgIcon('send'));
+        const note = h('p', { class: 'muted small mate-note' });
+
+        root.append(stage, thread, h('div', { class: 'mate-compose-row' }, input, send), note);
+
+        const paintComments = () => {
+            thread.replaceChildren(comments.length
+                ? h('div', { class: 'mate-comments' }, ...comments.map((comment) => h('div', { class: 'mate-comment' },
+                    mateFace(comment.avatar_seed ?? 0, {}, 30),
+                    h('div', {},
+                        h('strong', {}, mateHandle({ handle: comment.handle })),
+                        h('p', {}, comment.body),
+                        h('small', { class: 'muted' }, relativeTime(comment.at)),
+                    ))))
+                : h('p', { class: 'muted small' }, 'Nobody has answered yet.'));
+        };
+
+        send.onclick = async () => {
+            const text = input.value.trim();
+            if (!text) return;
+            send.disabled = true;
+
+            try {
+                const data = await api(`/mate/posts/${postId}/comments`, { method: 'POST', body: { body: text } });
+                const added = data?.data;
+
+                if (added) comments = [...comments, { ...added, is_mine: true }];
+                input.value = '';
+                paintComments();
+            } catch (error) {
+                note.textContent = error.message;
+            } finally {
+                send.disabled = false;
+                input.focus();
+            }
+        };
+
+        input.onkeydown = (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                send.click();
+            }
+        };
+
+        const paintStage = () => {
+            const author = post.author || {};
+            let gift = null;
+
+            if (author.is_mine || post.is_mine) {
+                gift = h('p', { class: 'muted small' }, 'A diamond spent here would leave your own wallet and come straight back.');
+            } else if (author.user_id && author.is_matched) {
+                gift = mateGiftPicker({
+                    places: { post_id: postId },
+                    receivers: [{ id: author.user_id, label: mateHandle(author) }],
+                    onSent: async () => {
+                        const data = await api(`/mate/posts/${postId}`);
+                        post = data?.data;
+                        comments = post?.comments || comments;
+                        paintComments();
+                        paintStage();
+                    },
+                });
+            } else if (author.user_id) {
+                gift = h('p', { class: 'muted small' }, 'Match with them before a gift can reach them.');
+            }
+
+            stage.replaceChildren(matePostCard(post, { onOpen: () => {} }), gift);
+        };
+
+        paintStage();
+        paintComments();
+
+        return root;
+    }
+
+    async function buildMateMember(view) {
+        const id = Number(view.params?.id) || 0;
+        const known = view.params || {};
+        const root = h('div', { class: 'mate-wrap' });
+
+        const card = mateCard({
+            user_id: id || null,
+            handle: known.handle,
+            bio: known.bio,
+            city: known.city,
+            is_vip: known.is_vip,
+            avatar: { seed: known.seed ?? known.avatar_seed ?? 0, equipped: known.equipped || {} },
+        }, { action: null });
+
+        root.append(card);
+
+        if (!id) {
+            root.append(miniState({
+                icon: 'lock',
+                title: 'Still a stranger',
+                body: 'Mate keeps a face hidden until you both say yes. Like them in the deck and this screen fills in.',
+            }));
+
+            return root;
+        }
+
+        let posts = [];
+
+        try {
+            const data = await api(`/mate/members/${id}/posts`, { query: { limit: 20 } });
+            posts = data?.data?.posts || [];
+        } catch (error) {
+            root.append(miniError(error.message, () => renderMini()));
+
+            return root;
+        }
+
+        root.append(miniSection(`${posts.length} posts`, h('div', { class: 'mate-feed' },
+            ...(posts.length ? posts.map((post) => matePostCard(post, { compact: true })) : [h('p', { class: 'muted small' }, 'Nothing shared yet.')]))));
+
+        return root;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Avatar — the wardrobe reads as a whole catalogue with ownership already
+     * marked, so one call paints any member's face and this screen.
+     * ------------------------------------------------------------------ */
+
+    const MATE_VIP_DAYS = [1, 7, 30, 90];
+
+    async function buildMateAvatar(view) {
+        const root = h('div', { class: 'mate-wrap' });
+        let wardrobe = null;
+        let equipped = {};
+        let seed = (MATE.desk?.avatar || {}).seed ?? 0;
+        let kind = view.params?.layer || 'face';
+        const preview = h('div', { class: 'mate-avatar-preview' });
+        const rail = h('div', { class: 'mate-rail' });
+        const shelf = h('div', { class: 'mate-shelf' });
+        const note = h('p', { class: 'muted small mate-note' });
+
+        const paintPreview = () => {
+            preview.replaceChildren(
+                mateFace(seed, equipped, 148),
+                h('div', {},
+                    h('strong', {}, mateHandle(MATE.desk)),
+                    h('div', { class: 'mate-actions' },
+                        h('button', {
+                            class: 'btn btn-sm',
+                            type: 'button',
+                            onclick: async () => {
+                                try {
+                                    const data = await api('/mate/avatar/restyle', { method: 'POST', body: {} });
+                                    seed = Number(data?.data?.avatar_seed) || seed;
+                                    MATE.desk = { ...(MATE.desk || {}), avatar: { seed, equipped } };
+                                    paintPreview();
+                                    toast('A new face.', 'success');
+                                } catch (error) {
+                                    note.textContent = error.message;
+                                }
+                            },
+                        }, svgIcon('sparkles'), 'New face'),
+                        h('button', {
+                            class: 'btn btn-sm',
+                            type: 'button',
+                            onclick: () => miniGo(mateWalletView()),
+                        }, svgIcon('heart'), 'Diamonds'),
+                    ),
+                ),
+            );
+        };
+
+        const paintRail = () => {
+            const layers = (wardrobe?.layers || []).map((layer) => layer.kind);
+
+            rail.replaceChildren(...layers.map((name) => h('button', {
+                class: `mate-rail-btn ${name === kind ? 'is-active' : ''}`.trim(),
+                type: 'button',
+                onclick: () => {
+                    kind = name;
+                    paintRail();
+                    paintShelf();
+                },
+            }, humanLabel(name))));
+        };
+
+        const paintShelf = async () => {
+            const layer = (wardrobe?.layers || []).find((entry) => entry.kind === kind);
+            const items = layer?.items || [];
+
+            if (!items.length) {
+                shelf.replaceChildren(h('p', { class: 'muted small' }, 'Nothing in this layer yet.'));
+
+                return;
+            }
+
+            shelf.replaceChildren(...items.map((item) => {
+                const wearing = equipped[kind] === item.code;
+
+                return h('button', {
+                    class: `mate-piece ${wearing ? 'is-worn' : ''} ${item.is_owned ? 'is-owned' : ''} ${item.locked ? 'is-locked' : ''} ${item.affordable ? '' : 'is-poor'}`.trim(),
+                    type: 'button',
+                    disabled: !item.is_owned && (item.locked || !item.affordable),
+                    title: item.locked ? 'VIP members only' : (!item.affordable ? 'Not enough diamonds' : item.name_myanmar || item.name),
+                    onclick: async (event) => {
+                        const button = event.currentTarget;
+                        button.disabled = true;
+                        note.textContent = '';
+
+                        try {
+                            if (!item.is_owned) {
+                                const bought = await api(`/mate/avatar/${item.id}`, { method: 'POST', body: {} });
+                                const result = bought?.data;
+                                toast(`${item.name} unlocked for ${Number(result?.cost) || 0} diamonds.`, 'success');
+                                MATE.desk = { ...(MATE.desk || {}), diamonds: Number(result?.balance) };
+                            }
+
+                            const next = { ...(equipped[kind] === item.code ? {} : { [kind]: item.code }) };
+                            const worn = await api('/mate/avatar', { method: 'PATCH', body: { equipped: next } });
+                            equipped = worn?.data?.equipped || equipped;
+                            MATE.desk = { ...(MATE.desk || {}), avatar: { ...(MATE.desk?.avatar || {}), seed, equipped } };
+                            paintPreview();
+                            paintShelf();
+                        } catch (error) {
+                            note.textContent = error.message;
+                            button.disabled = false;
+                        }
+                    },
+                },
+                    h('span', { class: 'mate-piece-art' }, svgIcon(kind === 'frame' || kind === 'aura' ? 'star' : kind === 'background' ? 'image' : 'user')),
+                    h('span', { class: 'mate-piece-name' }, item.name_myanmar || item.name),
+                    h('span', { class: `mate-piece-tag rarity-${item.rarity}` }, wearing
+                        ? 'Wearing'
+                        : (item.is_owned ? 'Owned' : `${item.diamonds}`)),
+                );
+            }));
+        };
+
+        try {
+            const data = await api('/mate/avatar');
+            wardrobe = data?.data || null;
+            equipped = wardrobe?.equipped || {};
+
+            if (!MATE.traits) await ensureMateWardrobe().catch(() => {});
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        paintPreview();
+        paintRail();
+        await paintShelf();
+
+        root.append(preview, rail, shelf, note);
+
+        return root;
+    }
+
+    /**
+     * Diamonds: the balance, the bundles bought with ATT, the free daily handful, and
+     * the ledger every one of them left behind. A social currency people cannot audit is a
+     * currency they stop spending, so the statement is on the screen, not behind it.
+     */
+    async function buildMateWallet(view) {
+        const root = h('div', { class: 'mate-wrap' });
+        const head = h('div', { class: 'mate-wallet-head' });
+        const packs = h('div', { class: 'mate-pack-row' });
+        const ledger = h('div', { class: 'mate-ledger' });
+        const note = h('p', { class: 'muted small mate-note' });
+        let wallet = null;
+
+        const claim = h('button', { class: 'btn btn-sm btn-primary', type: 'button' }, 'Claim today’s handful');
+
+        claim.onclick = async () => {
+            claim.disabled = true;
+
+            try {
+                const data = await api('/mate/wallet/daily', { method: 'POST', body: {} });
+                const result = data?.data;
+
+                if (result?.claimed) {
+                    toast(`+${Number(result.diamonds) || 0} diamonds.`, 'success');
+                    wallet = { ...(wallet || {}), diamonds: Number(result.balance) || 0, daily_available: false };
+                } else {
+                    toast('Already claimed today.', 'info');
+                }
+
+                paint();
+            } catch (error) {
+                note.textContent = error.message;
+                claim.disabled = false;
+            }
+        };
+
+        const buyVip = (days) => async () => {
+            try {
+                const data = await api('/mate/wallet/vip', { method: 'POST', body: { days } });
+                const result = data?.data;
+                toast(`VIP for ${Number(result?.days) || days} days.`, 'success');
+                MATE.desk = { ...(MATE.desk || {}), is_vip: true, vip_days_left: days };
+                wallet = { ...(wallet || {}), diamonds: Number(result?.balance) || 0 };
+                paint();
+            } catch (error) {
+                note.textContent = error.message;
+            }
+        };
+
+        const paint = () => {
+            claim.disabled = !wallet?.daily_available;
+            claim.textContent = wallet?.daily_available ? 'Claim today’s handful' : 'Claimed today';
+
+            head.replaceChildren(
+                h('div', { class: 'mate-wallet-balance' },
+                    h('strong', {}, String(Number(wallet?.diamonds) || 0)),
+                    h('span', {}, 'diamonds'),
+                    h('small', { class: 'muted' },
+                        `${Number(wallet?.lifetime_earned) || 0} earned · ${Number(wallet?.lifetime_spent) || 0} spent`),
+                ),
+                h('div', { class: 'mate-actions' },
+                    claim,
+                    ...MATE_VIP_DAYS.map((days) => h('button', {
+                        class: 'btn btn-sm',
+                        type: 'button',
+                        onclick: buyVip(days),
+                    }, `${days}d VIP`)),
+                ),
+            );
+
+            packs.replaceChildren(...Object.entries(wallet?.packs || {}).map(([code, pack]) => h('button', {
+                class: 'mate-pack',
+                type: 'button',
+                onclick: async (event) => {
+                    const button = event.currentTarget;
+                    button.disabled = true;
+
+                    try {
+                        const data = await api('/mate/wallet/buy', { method: 'POST', body: { pack: code } });
+                        const result = data?.data;
+                        toast(`+${Number(result?.diamonds) || 0} diamonds for ${money(result?.att_spent, 'ATT')}.`, 'success');
+                        wallet = { ...(wallet || {}), diamonds: Number(result?.balance) || 0 };
+                        paint();
+                    } catch (error) {
+                        note.textContent = error.message;
+                        button.disabled = false;
+                    }
+                },
+            },
+                h('strong', {}, `${Number(pack?.diamonds) || 0}${Number(pack?.bonus) > 0 ? ` + ${pack.bonus}` : ''}`),
+                h('span', {}, money(Number(pack?.att) || 0, 'ATT')),
+            )));
+        };
+
+        try {
+            wallet = (await api('/mate/wallet'))?.data || null;
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        paint();
+        root.append(head, packs, note);
+        root.append(miniSection('Every diamond', ledger));
+
+        const statement = h('button', { class: 'btn btn-secondary', type: 'button' }, 'Show the ledger');
+        statement.onclick = async () => {
+            statement.disabled = true;
+
+            try {
+                const data = await api('/mate/wallet/statement', { query: { limit: 40 } });
+                const entries = data?.data?.entries || [];
+                ledger.replaceChildren(entries.length
+                    ? h('div', { class: 'mate-entries' }, ...entries.map((entry) => h('div', { class: 'mate-entry' },
+                        h('span', { class: `mate-entry-amount ${Number(entry.amount) < 0 ? 'is-out' : 'is-in'}` },
+                            `${Number(entry.amount) > 0 ? '+' : ''}${Number(entry.amount) || 0}`),
+                        h('div', {},
+                            h('span', {}, entry.note || humanLabel(entry.reason)),
+                            h('small', { class: 'muted' }, `${humanLabel(entry.reason)} · ${relativeTime(entry.at)} · ${Number(entry.balance) || 0} left`),
+                        ))))
+                    : h('p', { class: 'muted small' }, 'Nothing spent yet.'));
+                statement.remove();
+            } catch (error) {
+                note.textContent = error.message;
+                statement.disabled = false;
+            }
+        };
+        ledger.append(statement);
+
+        return root;
+    }
+
+    async function buildMateGifts(view) {
+        const root = h('div', { class: 'mate-wrap' });
+        let gifts = [];
+
+        try {
+            const data = await api('/mate/gifts/received', { query: { limit: 30 } });
+            gifts = data?.data?.gifts || [];
+        } catch (error) {
+            return miniError(error.message, () => renderMini());
+        }
+
+        const rows = gifts.length
+            ? gifts.map((gift) => h('div', { class: 'mate-gift-log-row' },
+                svgIcon(gift.icon || 'gift'),
+                h('div', {},
+                    h('strong', {}, gift.gift_name || gift.gift),
+                    h('small', { class: 'muted' },
+                        `${gift.from ? `${mateHandle({ handle: gift.from })} · ` : ''}${gift.diamonds} diamonds · ${relativeTime(gift.at)}`),
+                    gift.message ? h('p', {}, gift.message) : null,
+                )))
+            : [miniState({ icon: 'gift', title: 'No gifts yet', body: 'Send one from a room, a post or a match.' })];
+
+        root.append(miniSection('What they sent you', h('div', { class: 'mate-gift-log' }, ...rows)));
+
+        return root;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Meetup — interest groups, the events they schedule, and the wall in
+     * between.
+     *
+     * The feed is cached on MEETUP so a back navigation paints at once, the way
+     * the launcher's recent apps do; every deeper screen fetches on entry. The
+     * server resolves a member's city and coordinates from the profile, so the
+     * shell only sends a pin when the member asks for "Near me" — a browsing
+     * screen never opens a browser permission dialog it does not need.
+     * ------------------------------------------------------------------ */
+
+    const MEETUP = { feed: null, categories: null };
+
+    const MEETUP_RESPONSES = [
+        { value: 'going', label: 'Going', icon: 'check_circle' },
+        { value: 'interested', label: 'Interested', icon: 'star' },
+        { value: 'declined', label: 'Cannot make it', icon: 'close' },
+    ];
+
+    const MEETUP_RANGES = [
+        { value: 'upcoming', label: 'Upcoming' },
+        { value: 'going', label: 'I am going' },
+        { value: 'saved', label: 'Saved' },
+        { value: 'past', label: 'Past' },
+    ];
+
+    const MEETUP_REACTIONS = [
+        { value: 'like', icon: 'heart', label: 'Like' },
+        { value: 'yes', icon: 'check_circle', label: 'Yes' },
+        { value: 'fire', icon: 'bolt', label: 'Fire' },
+    ];
+
+    function meetupAccent() {
+        return moduleColorsForSlug('meetup') || ['#e5484d', '#9c2226'];
+    }
+
+    function meetupColors(group) {
+        const base = group?.theme_color;
+        return base ? [base, darkenHex(base)] : meetupAccent();
+    }
+
+    function meetupCategoryRow(key) {
+        return (MEETUP.categories || []).find((row) => row.key === key) || null;
+    }
+
+    function meetupCategoryName(key) {
+        if (!key) return 'Meetup';
+        return meetupCategoryRow(key)?.name || humanLabel(key);
+    }
+
+    /**
+     * Category icons arrive as Material Symbols names, the same alphabet the tile launcher
+     * takes — so they go through its map rather than straight at the inline SVG sheet.
+     */
+    function meetupIcon(name) {
+        return miniIconName(name || 'users');
+    }
+
+    function meetupCategoryIcon(key) {
+        return meetupIcon(meetupCategoryRow(key)?.icon || 'users');
+    }
+
+    /**
+     * The feed carries the taxonomy, but a member can land straight on a filtered list from a
+     * notification. One request per session, and the pickers are never empty for that.
+     */
+    async function meetupEnsureCategories() {
+        if (MEETUP.categories) return MEETUP.categories;
+        try {
+            const data = await api('/meetup/categories');
+            MEETUP.categories = data?.categories || [];
+        } catch {
+            MEETUP.categories = [];
+        }
+
+        return MEETUP.categories;
+    }
+
+    /**
+     * A sheet can open before the taxonomy is known — a deep link straight to a group, say —
+     * so its select is refilled on arrival and keeps whatever had been chosen.
+     */
+    function meetupFillCategories(select, wanted, lead = []) {
+        if (MEETUP.categories) return;
+        meetupEnsureCategories().then((rows) => {
+            if (!rows.length || !select.isConnected) return;
+            select.replaceChildren(...lead, ...rows.map((row) => h('option', { value: row.key }, row.name)));
+            if (rows.some((row) => row.key === wanted)) select.value = wanted;
+        });
+    }
+
+    /**
+     * A gathering is booked for a wall clock in the place it happens, so the Meetup screens
+     * read the event's own zone rather than the browser's — `dateOf`/`timeHM` would show a
+     * Thursday 17:30 in Yangon as "Fri at 00:00" to a member who is standing in Yangon.
+     */
+    function meetupZoned(iso, zone) {
+        const d = dateOf(iso);
+        if (!d) return null;
+        const options = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+
+        if (zone) options.timeZone = zone;
+
+        try {
+            const parts = new Intl.DateTimeFormat('en-CA', options).formatToParts(d).reduce((acc, p) => {
+                acc[p.type] = p.value;
+
+                return acc;
+            }, {});
+
+            return {
+                key: `${parts.year}-${parts.month}-${parts.day}`,
+                weekday: WEEKDAYS[new Date(Number(parts.year), Number(parts.month) - 1, Number(parts.day), 12).getDay()],
+                day: Number(parts.day),
+                month: MONTHS[Number(parts.month) - 1],
+                clock: `${parts.hour}:${parts.minute}`,
+            };
+        } catch {
+            return {
+                key: null,
+                weekday: WEEKDAYS[d.getDay()],
+                day: d.getDate(),
+                month: MONTHS[d.getMonth()],
+                clock: timeHM(iso),
+            };
+        }
+    }
+
+    function meetupDayLabel(iso, zone = null) {
+        const at = meetupZoned(iso, zone);
+        if (!at) return '';
+        const today = meetupZoned(new Date(), zone);
+        const diff = at.key && today?.key
+            ? Math.round((Date.parse(`${today.key}T00:00:00Z`) - Date.parse(`${at.key}T00:00:00Z`)) / 86400000)
+            : dayDiff(iso);
+        if (diff === 0) return 'Today';
+        if (diff === 1) return 'Yesterday';
+        if (diff === -1) return 'Tomorrow';
+        if (diff < 0 && diff > -7) return at.weekday;
+
+        return `${at.weekday} ${at.day} ${at.month}`;
+    }
+
+    function meetupWhen(iso, zone = null) {
+        const at = meetupZoned(iso, zone);
+        if (!at) return 'Time to be set';
+
+        return `${meetupDayLabel(iso, zone)} at ${at.clock}`;
+    }
+
+    function meetupPlaceLine(event) {
+        if (event.mode === 'online') return 'Online';
+        const where = event.venue_name || event.venue_address;
+        return [where, event.city].filter(Boolean).join(' · ') || 'Venue to be announced';
+    }
+
+    function meetupSeatLine(event) {
+        const going = Number(event.attendees_count) || 0;
+        if (!event.capacity) return `${going} going`;
+        if (event.is_full) return `Full · ${(Number(event.waitlist_count) || 0)} waiting`;
+        return `${going} going · ${event.spots_left} seats left`;
+    }
+
+    function meetupDistanceLabel(km) {
+        if (km == null) return null;
+        const value = Number(km);
+        return value < 1 ? `${Math.round(value * 1000)} m away` : `${value.toFixed(1)} km away`;
+    }
+
+    function meetupHomeView(params = {}) {
+        return { name: 'meetup', title: 'Meetup', subtitle: 'Groups and events near you', params };
+    }
+
+    function meetupEventsView(params = {}) {
+        return { name: 'meetup-events', title: 'Events', subtitle: 'Local and online meetups', params };
+    }
+
+    function meetupGroupsView(params = {}) {
+        return { name: 'meetup-groups', title: 'Groups', subtitle: 'Find your people', params };
+    }
+
+    function meetupGroupView(params = {}) {
+        return { name: 'meetup-group', title: 'Group', subtitle: 'Meetup', params };
+    }
+
+    function meetupEventView(params = {}) {
+        return { name: 'meetup-event', title: 'Event', subtitle: 'Meetup', params };
+    }
+
+    function meetupDiscussionView(params = {}) {
+        return { name: 'meetup-discussion', title: 'Discussion', subtitle: 'Meetup', params };
+    }
+
+    function meetupSavedView(params = {}) {
+        return { name: 'meetup-saved', title: 'Saved events', subtitle: 'Meetup', params };
+    }
+
+    function meetupCreateView(params = {}) {
+        return { name: 'meetup-create', title: 'Plan an event', subtitle: 'Meetup', params };
+    }
+
+    /**
+     * Cards carry their own titles, so the header is rewritten once the row is known
+     * rather than showing "Group" above somebody's running club.
+     */
+    function meetupOpenGroup(group) {
+        miniGo(meetupGroupView({ id: group.id }));
+    }
+
+    function meetupOpenEvent(event) {
+        miniGo(meetupEventView({ id: event.id }));
+    }
+
+    function meetupGroupCard(group) {
+        const badge = group.is_member ? pill('Member', 'green')
+            : group.is_pending ? pill('Requested', 'orange')
+                : group.is_banned ? pill('Blocked', 'red')
+                    : group.visibility === 'private' ? pill('Private', 'gray') : null;
+        const distance = meetupDistanceLabel(group.distance_km);
+
+        return h('button', { class: 'svc-card meetup-group-card', type: 'button', onclick: () => meetupOpenGroup(group) },
+            h('span', { class: 'meetup-group-icon', style: { background: gradient(meetupColors(group)) } },
+                svgIcon(meetupIcon(group.icon))),
+            h('span', { class: 'meetup-group-body' },
+                h('b', {}, group.name),
+                h('span', { class: 'meetup-group-sub' },
+                    group.category_name || meetupCategoryName(group.category),
+                    group.city ? ` · ${group.city}` : '',
+                    distance ? ` · ${distance}` : ''),
+                h('span', { class: 'meetup-group-meta' },
+                    svgIcon('users'), `${group.members_count}`,
+                    svgIcon('calendar'), `${group.events_count}`,
+                    badge),
+            ),
+            svgIcon('chevron', 'meetup-card-go'),
+        );
+    }
+
+    function meetupEventCard(event, onChanged) {
+        const status = event.my_response?.status;
+        const seat = status === 'going' ? pill('Going', 'green')
+            : status === 'waitlist' ? pill('Waitlisted', 'orange')
+                : status === 'interested' ? pill('Interested', 'blue')
+                    : status === 'declined' ? pill('Not coming', 'gray') : null;
+        const distance = meetupDistanceLabel(event.distance_km);
+        const cover = event.cover_image
+            ? h('img', { class: 'meetup-event-cover', src: resolveUrl(event.cover_image), alt: '', loading: 'lazy' })
+            : h('span', { class: 'meetup-event-cover meetup-event-cover-empty', style: { background: gradient(meetupAccent()) } },
+                svgIcon(meetupCategoryIcon(event.category)));
+
+        const card = h('div', { class: `svc-card meetup-event-card${event.status === 'cancelled' ? ' is-off' : ''}` },
+            h('button', { class: 'meetup-event-main', type: 'button', onclick: () => meetupOpenEvent(event) },
+                cover,
+                h('span', { class: 'meetup-event-body' },
+                    h('span', { class: 'meetup-event-when' },
+                        svgIcon('clock'), meetupWhen(event.starts_at, event.timezone),
+                        event.is_past ? pill('Past', 'gray') : null,
+                        event.status === 'cancelled' ? pill('Cancelled', 'red') : null,
+                        event.status === 'draft' ? pill('Draft', 'orange') : null),
+                    h('b', {}, event.title),
+                    h('span', { class: 'meetup-event-sub' },
+                        svgIcon(event.mode === 'online' ? 'globe' : 'place'), meetupPlaceLine(event),
+                        distance ? ` · ${distance}` : ''),
+                    event.group?.name
+                        ? h('span', { class: 'meetup-event-group' }, svgIcon('users'), event.group.name)
+                        : null,
+                    h('span', { class: 'meetup-event-meta' },
+                        svgIcon('users'), meetupSeatLine(event),
+                        seat,
+                        event.my_response?.is_saved ? pill('Saved', 'purple') : null),
+                ),
+            ),
+            event.accepts_responses
+                ? h('div', { class: 'meetup-event-quick' },
+                    ...MEETUP_RESPONSES.slice(0, 2).map((option) => h('button', {
+                        class: `chip-btn${status === option.value ? ' active' : ''}`,
+                        type: 'button',
+                        onclick: () => meetupRespond(event, option.value, {}, onChanged),
+                    }, option.label)))
+                : null,
+        );
+
+        return card;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Home — the member's own commitment first, then what is near.
+     * ------------------------------------------------------------------ */
+
+    async function buildMeetup(view) {
+        const st = view.state || (view.state = { feed: MEETUP.feed, seq: 0 });
+        const root = h('div', { class: 'mini-wrap' });
+
+        const draw = () => {
+            const feed = st.feed || {};
+            const next = feed.my_next || [];
+            const events = feed.events || [];
+            const myGroups = feed.my_groups || [];
+            const nearby = feed.nearby_groups || [];
+            const interests = feed.interests || [];
+            const categories = feed.categories || [];
+            MEETUP.categories = categories.length ? categories : MEETUP.categories;
+
+            const chips = h('div', { class: 'chip-row' },
+                h('button', { class: 'chip-btn active', type: 'button', onclick: () => miniGo(meetupEventsView({})) },
+                    svgIcon('calendar'), 'All events'),
+                ...interests.slice(0, 5).map((key) => h('button', {
+                    class: 'chip-btn',
+                    type: 'button',
+                    onclick: () => miniGo(meetupEventsView({ category: key })),
+                }, svgIcon(meetupCategoryIcon(key)), meetupCategoryName(key))));
+
+            root.replaceChildren(
+                moduleStrip({
+                    icon: 'users',
+                    colors: meetupAccent(),
+                    title: feed.city ? `Meetups around ${feed.city}` : 'Meetups near you',
+                    body: 'Groups that meet over something you care about — and the events they have on the calendar.',
+                }),
+                h('div', { class: 'mini-action-grid' },
+                    h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openMeetupGroupSheet(load) },
+                        svgIcon('plus'), 'Start a group'),
+                    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => miniGo(meetupCreateView()) },
+                        svgIcon('calendar'), 'Plan an event'),
+                    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => miniGo(meetupSavedView()) },
+                        svgIcon('bookmark'), 'Saved')),
+                chips,
+                next.length
+                    ? miniSection('What you already committed to',
+                        h('div', { class: 'meetup-stack' }, ...next.map((event) => meetupEventCard(event, load))),
+                        () => miniGo(meetupSavedView()), 'Everything')
+                    : null,
+                miniSection(
+                    myGroups.length ? 'Your groups' : 'Groups near you',
+                    h('div', { class: 'meetup-stack' },
+                        ...(myGroups.length ? myGroups : nearby).map((group) => meetupGroupCard(group))),
+                    () => miniGo(meetupGroupsView(myGroups.length ? { mine: 1 } : {})),
+                ),
+                myGroups.length && nearby.length
+                    ? miniSection('Other groups nearby',
+                        h('div', { class: 'meetup-stack' }, ...nearby.map((group) => meetupGroupCard(group))),
+                        () => miniGo(meetupGroupsView()))
+                    : null,
+                miniSection(
+                    events.length ? 'Happening around you' : 'Nothing on the calendar yet',
+                    events.length
+                        ? h('div', { class: 'meetup-stack' }, ...events.map((event) => meetupEventCard(event, load)))
+                        : miniState({
+                            icon: 'calendar',
+                            title: 'No events near you right now',
+                            body: 'Start a group and be the first one on the calendar, or widen the search to another city.',
+                            actionLabel: 'Browse groups',
+                            action: () => miniGo(meetupGroupsView()),
+                        }),
+                    () => miniGo(meetupEventsView()),
+                ),
+                categories.length
+                    ? miniSection('Browse by interest', h('div', { class: 'meetup-cats' },
+                        ...categories.map((row) => h('button', {
+                            class: 'meetup-cat', type: 'button', onclick: () => miniGo(meetupEventsView({ category: row.key })),
+                        }, svgIcon(meetupIcon(row.icon)), h('span', {}, row.name)))))
+                    : null,
+            );
+        };
+
+        const load = async () => {
+            const seq = ++st.seq;
+            root.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            try {
+                const data = await api('/meetup/feed');
+                if (seq !== st.seq) return;
+                st.feed = data || null;
+                MEETUP.feed = data || null;
+                draw();
+            } catch (error) {
+                if (seq !== st.seq) return;
+                root.replaceChildren(miniError(error.message, load));
+            }
+        };
+
+        if (st.feed) draw();
+        await load();
+
+        return root;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Event browsing — filters, the list, and the map of what is around.
+     * ------------------------------------------------------------------ */
+
+    async function buildMeetupEvents(view) {
+        await meetupEnsureCategories();
+        const st = view.state || (view.state = {
+            q: view.params.q || '',
+            category: view.params.category || '',
+            range: view.params.range || 'upcoming',
+            mode: view.params.mode || 'all',
+            sort: view.params.sort || '',
+            city: '',
+            groupId: Number(view.params.group_id) || null,
+            groupName: view.params.group_name || '',
+            coords: null,
+            map: false,
+            items: null,
+            places: null,
+            seq: 0,
+        });
+        const accent = meetupAccent();
+        const root = h('div', { class: 'mini-wrap' });
+        const listWrap = h('div', { class: 'meetup-stack' });
+        const chips = h('div', { class: 'chip-row' });
+        const mapWrap = h('div', { class: 'meetup-map-wrap' });
+        const countLine = h('p', { class: 'mini-lead' });
+
+        const search = h('input', { class: 'mini-input', type: 'search', placeholder: 'Search events, groups or venues', 'aria-label': 'Search events' });
+        search.value = st.q;
+
+        root.append(
+            moduleStrip({ icon: 'calendar', colors: accent, title: 'Local and online events', body: 'By category, by keyword, or on the map of what is happening around you.' }),
+            st.groupId
+                ? h('div', { class: 'meetup-scope' },
+                    h('span', {}, svgIcon('users'), st.groupName ? `Only ${st.groupName}` : 'One group only'),
+                    h('button', {
+                        class: 'link-btn', type: 'button',
+                        onclick: () => { st.groupId = null; st.groupName = ''; load(); },
+                    }, 'Show every event'))
+                : null,
+            h('div', { class: 'meetup-filters' },
+                search,
+                h('div', { class: 'meetup-filter-line' },
+                    h('select', { class: 'mini-select', 'aria-label': 'Interest' },
+                        h('option', { value: '' }, 'All interests'),
+                        ...(MEETUP.categories || []).map((row) => h('option', { value: row.key }, row.name))),
+                    h('select', { class: 'mini-select', 'aria-label': 'Format' },
+                        h('option', { value: 'all' }, 'In person and online'),
+                        h('option', { value: 'in_person' }, 'In person'),
+                        h('option', { value: 'online' }, 'Online'),
+                        h('option', { value: 'either' }, 'Either')),
+                    h('select', { class: 'mini-select', 'aria-label': 'Sort events' },
+                        h('option', { value: '' }, 'Soonest first'),
+                        h('option', { value: 'distance' }, 'Nearest first'),
+                        h('option', { value: 'popularity' }, 'Most going'),
+                        h('option', { value: 'newest' }, 'Newest')),
+                    h('input', { class: 'mini-input meetup-city', type: 'search', placeholder: 'City', 'aria-label': 'City' }),
+                    h('button', { class: 'btn btn-secondary meetup-near', type: 'button' }, svgIcon('gps'), 'Near me'),
+                    h('button', { class: 'btn btn-secondary meetup-map-toggle', type: 'button' }, svgIcon('pin'), 'Map')),
+                chips),
+            mapWrap,
+            countLine,
+            listWrap,
+        );
+
+        const categorySelect = root.querySelector('select[aria-label="Interest"]');
+        const modeSelect = root.querySelector('select[aria-label="Format"]');
+        const sortSelect = root.querySelector('select[aria-label="Sort events"]');
+        const cityInput = root.querySelector('.meetup-city');
+        const nearBtn = root.querySelector('.meetup-near');
+        const mapBtn = root.querySelector('.meetup-map-toggle');
+        categorySelect.value = st.category;
+        modeSelect.value = st.mode;
+        sortSelect.value = st.sort;
+        cityInput.value = st.city;
+
+        const drawChips = () => {
+            chips.replaceChildren(...MEETUP_RANGES.map((row) => h('button', {
+                class: `chip-btn${st.range === row.value ? ' active' : ''}`,
+                type: 'button',
+                onclick: () => { st.range = row.value; drawChips(); load(); },
+            }, row.label)));
+        };
+
+        const drawMap = (places) => {
+            if (!st.map) { mapWrap.replaceChildren(); return; }
+            if (!places) {
+                mapWrap.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            const points = [
+                ...(places.events || []).map((row) => ({ ...row, name: row.title })),
+                ...(places.groups || []).map((row) => ({ ...row, color: '#e5484d' })),
+            ];
+            const ctl = bizMapPanel({
+                latitude: places.centre?.lat,
+                longitude: places.centre?.lng,
+                label: 'You are here',
+                points,
+                radiusKm: places.radius_km,
+                zoom: 13,
+            });
+            mapWrap.replaceChildren(ctl.node,
+                places.truncated ? h('p', { class: 'mini-lead' }, 'Showing the nearest places — zoom out or narrow the city for more.') : null);
+            mini.afterRender = () => ctl.attach();
+            mini.cleanup = () => ctl.destroy();
+        };
+
+        const load = async () => {
+            const seq = ++st.seq;
+            listWrap.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            const query = {
+                q: st.q || undefined,
+                category: st.category || undefined,
+                city: st.city || undefined,
+                mode: st.mode !== 'all' ? st.mode : undefined,
+                range: st.range,
+                sort: st.sort || undefined,
+                group_id: st.groupId || undefined,
+                limit: 60,
+                lat: st.coords?.lat,
+                lng: st.coords?.lng,
+            };
+            try {
+                const data = await api('/meetup/events', { query });
+                if (seq !== st.seq) return;
+                st.items = data?.events || [];
+                countLine.textContent = st.items.length
+                    ? `${st.items.length} event${st.items.length === 1 ? '' : 's'}${st.coords ? ' within your radius' : ''}`
+                    : '';
+                drawChips();
+                drawMapToggle();
+
+                if (!st.items.length) {
+                    listWrap.replaceChildren(miniState({
+                        icon: 'calendar',
+                        title: 'Nothing matches',
+                        body: 'Clear a filter, or start the group you were looking for.',
+                        actionLabel: 'Start a group',
+                        action: () => openMeetupGroupSheet(() => miniGo(meetupGroupsView(), { replace: true })),
+                    }));
+
+                    return;
+                }
+                listWrap.replaceChildren(...st.items.map((event) => meetupEventCard(event, load)));
+
+                if (st.map) {
+                    api('/meetup/places', { query: { category: st.category || undefined, q: st.q || undefined, lat: st.coords?.lat, lng: st.coords?.lng } })
+                        .then((places) => { if (seq === st.seq) { st.places = places; drawMap(places); } })
+                        .catch(() => { if (seq === st.seq) drawMap({ centre: null, events: [], groups: [] }); });
+                }
+            } catch (error) {
+                if (seq !== st.seq) return;
+                listWrap.replaceChildren(miniState({
+                    icon: 'info', title: 'Could not load events', body: error.message, actionLabel: 'Retry', action: load,
+                }));
+            }
+        };
+
+        const drawMapToggle = () => {
+            mapBtn.classList.toggle('active', st.map);
+            mapBtn.innerHTML = '';
+            mapBtn.append(svgIcon('pin'), st.map ? 'List' : 'Map');
+            if (!st.map) mapWrap.replaceChildren();
+        };
+
+        categorySelect.addEventListener('change', () => { st.category = categorySelect.value; load(); });
+        modeSelect.addEventListener('change', () => { st.mode = modeSelect.value; load(); });
+        sortSelect.addEventListener('change', () => { st.sort = sortSelect.value; load(); });
+        cityInput.addEventListener('change', () => { st.city = cityInput.value.trim(); st.coords = null; load(); });
+        search.addEventListener('change', () => { st.q = search.value.trim(); load(); });
+        mapBtn.addEventListener('click', () => { st.map = !st.map; drawMapToggle(); load(); });
+        nearBtn.addEventListener('click', () => {
+            if (st.coords) { st.coords = null; nearBtn.classList.remove('active'); load(); return; }
+            if (!navigator.geolocation) { toast('Location is not available in this browser.', 'error'); return; }
+            nearBtn.disabled = true;
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    st.coords = { lat: position.coords.latitude, lng: position.coords.longitude };
+                    st.sort = st.sort || 'distance';
+                    sortSelect.value = st.sort;
+                    nearBtn.disabled = false;
+                    nearBtn.classList.add('active');
+                    load();
+                },
+                () => {
+                    nearBtn.disabled = false;
+                    toast('Could not get your location. Browse by city instead.', 'error');
+                },
+                { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
+            );
+        });
+
+        drawChips();
+        await load();
+
+        return root;
+    }
+
+    async function buildMeetupGroups(view) {
+        await meetupEnsureCategories();
+        const st = view.state || (view.state = {
+            q: view.params.q || '',
+            category: view.params.category || '',
+            sort: view.params.sort || 'members',
+            mine: Boolean(view.params.mine),
+            city: '',
+            coords: null,
+            items: null,
+            seq: 0,
+        });
+        const root = h('div', { class: 'mini-wrap' });
+        const listWrap = h('div', { class: 'meetup-stack' });
+        const chips = h('div', { class: 'chip-row' });
+        const search = h('input', { class: 'mini-input', type: 'search', placeholder: 'Search groups by name or interest', 'aria-label': 'Search groups' });
+        search.value = st.q;
+
+        root.append(
+            moduleStrip({ icon: 'users', colors: meetupAccent(), title: 'Groups', body: 'Start one, or join a few hundred people who already meet over the thing you like.' }),
+            h('div', { class: 'meetup-filters' },
+                search,
+                h('div', { class: 'meetup-filter-line' },
+                    h('select', { class: 'mini-select', 'aria-label': 'Interest' },
+                        h('option', { value: '' }, 'All interests'),
+                        ...(MEETUP.categories || []).map((row) => h('option', { value: row.key }, row.name))),
+                    h('select', { class: 'mini-select', 'aria-label': 'Sort groups' },
+                        h('option', { value: 'members' }, 'Most members'),
+                        h('option', { value: 'distance' }, 'Nearest'),
+                        h('option', { value: 'events' }, 'Most active'),
+                        h('option', { value: 'newest' }, 'Newest')),
+                    h('input', { class: 'mini-input meetup-city', type: 'search', placeholder: 'City', 'aria-label': 'City' }),
+                    h('button', { class: 'btn btn-secondary meetup-mine', type: 'button' }, svgIcon('users'), 'My groups'),
+                    h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openMeetupGroupSheet(load) }, svgIcon('plus'), 'Start')),
+                chips),
+            listWrap,
+        );
+
+        const categorySelect = root.querySelector('select[aria-label="Interest"]');
+        const sortSelect = root.querySelector('select[aria-label="Sort groups"]');
+        const cityInput = root.querySelector('.meetup-city');
+        const mineBtn = root.querySelector('.meetup-mine');
+        categorySelect.value = st.category;
+        sortSelect.value = st.sort;
+        cityInput.value = st.city;
+
+        const drawChips = () => {
+            const rows = MEETUP.categories || [];
+            categorySelect.value = st.category;
+
+            chips.replaceChildren(
+                h('button', {
+                    class: `chip-btn${!st.category ? ' active' : ''}`, type: 'button',
+                    onclick: () => { st.category = ''; drawChips(); load(); },
+                }, 'All'),
+                ...rows.map((row) => h('button', {
+                    class: `chip-btn${st.category === row.key ? ' active' : ''}`,
+                    type: 'button',
+                    onclick: () => { st.category = st.category === row.key ? '' : row.key; drawChips(); load(); },
+                }, svgIcon(meetupIcon(row.icon)), row.name, row.groups ? h('small', {}, String(row.groups)) : null)),
+            );
+        };
+
+        const load = async () => {
+            const seq = ++st.seq;
+            listWrap.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            mineBtn.classList.toggle('active', st.mine);
+            try {
+                const data = await api('/meetup/groups', {
+                    query: {
+                        q: st.q || undefined,
+                        category: st.category || undefined,
+                        city: st.city || undefined,
+                        mine: st.mine ? 1 : undefined,
+                        sort: st.sort,
+                        limit: 60,
+                        lat: st.coords?.lat,
+                        lng: st.coords?.lng,
+                    },
+                });
+                if (seq !== st.seq) return;
+                st.items = data?.groups || [];
+                drawChips();
+
+                if (!st.items.length) {
+                    listWrap.replaceChildren(miniState({
+                        icon: 'users',
+                        title: st.mine ? 'You have not joined a group' : 'No group matches',
+                        body: st.mine
+                            ? 'Join one nearby, or start the group you wish existed.'
+                            : 'Loosen the filters — or start the group yourself and the members come to you.',
+                        actionLabel: 'Start a group',
+                        action: () => openMeetupGroupSheet(load),
+                    }));
+
+                    return;
+                }
+                listWrap.replaceChildren(...st.items.map((group) => meetupGroupCard(group)));
+            } catch (error) {
+                if (seq !== st.seq) return;
+                listWrap.replaceChildren(miniState({
+                    icon: 'info', title: 'Could not load groups', body: error.message, actionLabel: 'Retry', action: load,
+                }));
+            }
+        };
+
+        categorySelect.addEventListener('change', () => { st.category = categorySelect.value; load(); });
+        sortSelect.addEventListener('change', () => { st.sort = sortSelect.value; load(); });
+        cityInput.addEventListener('change', () => { st.city = cityInput.value.trim(); st.coords = null; load(); });
+        search.addEventListener('change', () => { st.q = search.value.trim(); load(); });
+        mineBtn.addEventListener('click', () => { st.mine = !st.mine; load(); });
+
+        drawChips();
+        await load();
+
+        return root;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * One group: the roster, the calendar and the wall.
+     * ------------------------------------------------------------------ */
+
+    async function buildMeetupGroup(view) {
+        const id = Number(view.params.id || view.params.group_id);
+        if (!id) return miniState({ icon: 'info', title: 'No group selected', body: 'Open one from the group list.' });
+        await meetupEnsureCategories();
+
+        const st = view.state || (view.state = { data: null, seq: 0 });
+        const root = h('div', { class: 'mini-wrap' });
+
+        const load = async () => {
+            const seq = ++st.seq;
+            root.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            try {
+                const data = await api(`/meetup/groups/${id}`);
+                if (seq !== st.seq) return;
+                st.data = data || null;
+                draw();
+            } catch (error) {
+                if (seq !== st.seq) return;
+                root.replaceChildren(miniError(error.message, load));
+            }
+        };
+
+        const draw = () => {
+            const group = st.data?.group;
+            if (!group) return;
+            const events = st.data?.events || [];
+            const posts = st.data?.posts || [];
+            const accent = meetupColors(group);
+
+            els.miniappsTitle.textContent = group.name;
+            els.miniappsSubtitle.textContent = `${group.members_count} members · ${meetupCategoryName(group.category)}`;
+
+            const badges = [
+                pill(`${group.members_count} members`, 'blue'),
+                pill(`${group.events_count} events`, 'gray'),
+                group.is_member ? pill('Member', 'green') : group.is_pending ? pill('Requested', 'orange') : null,
+                group.visibility === 'private' ? pill('Private', 'gray') : null,
+                group.join_policy === 'approved' ? pill('Approval needed', 'orange') : null,
+                group.join_policy === 'closed' ? pill('Closed', 'red') : null,
+                group.post_policy === 'organisers' ? pill('Organisers post', 'gray') : null,
+                group.can_manage ? pill('You manage', 'purple') : null,
+            ];
+
+            root.replaceChildren(
+                detailHero({
+                    image: group.cover_image,
+                    icon: meetupIcon(group.icon),
+                    colors: accent,
+                    eyebrow: meetupCategoryName(group.category),
+                    title: group.name,
+                    subtitle: [group.name_myanmar, group.city].filter(Boolean).join(' · ') || null,
+                    badges,
+                }),
+                meetupGroupActions(group, load),
+                group.about ? h('section', { class: 'mini-info' }, h('p', { class: 'mini-text' }, group.about)) : null,
+                group.can_manage && group.pending_count
+                    ? h('div', { class: 'mini-actions' }, h('button', {
+                        class: 'btn btn-secondary', type: 'button', onclick: () => openMeetupMembers(group, load),
+                    }, svgIcon('bell'), `${group.pending_count} waiting to get in`))
+                    : null,
+                group.next_event
+                    ? miniSection('Next up', h('div', { class: 'meetup-stack' }, meetupEventCard(group.next_event, load)))
+                    : null,
+                miniSection('On the calendar',
+                    events.length
+                        ? h('div', { class: 'meetup-stack' }, ...events.map((event) => meetupEventCard(event, load)))
+                        : miniState({
+                            icon: 'calendar',
+                            title: 'Nothing scheduled',
+                            body: group.is_member || group.can_manage
+                                ? 'Put the next one on the calendar so people have a reason to show up.'
+                                : 'Join and be told the moment this group announces something.',
+                            actionLabel: group.can_post || group.can_manage || group.is_member ? 'Plan an event' : 'Join the group',
+                            action: group.can_post || group.can_manage || group.is_member
+                                ? () => miniGo(meetupCreateView({ group_id: group.id }))
+                                : () => meetupJoin(group, load),
+                        }),
+                    () => miniGo(meetupEventsView({ group_id: group.id, group_name: group.name }))),
+                miniSection('From the wall',
+                    posts.length
+                        ? h('div', { class: 'meetup-stack' }, ...posts.slice(0, 3).map((post) => meetupPostCard(post, { groupId: group.id }, load)))
+                        : h('p', { class: 'mini-lead' }, 'No one has written anything yet.'),
+                    () => miniGo(meetupDiscussionView({ group_id: group.id })), 'Open the discussion'),
+                h('div', { class: 'mini-actions' },
+                    h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => openMeetupMembers(group, load) },
+                        svgIcon('users'), 'Members'),
+                    group.owner ? h('button', {
+                        class: 'btn btn-secondary', type: 'button', onclick: () => meetupMessageUser(group.owner),
+                    }, svgIcon('chat'), 'Message the owner') : null,
+                    group.can_manage ? h('button', {
+                        class: 'btn btn-secondary', type: 'button', onclick: () => openMeetupInvite(group, load),
+                    }, svgIcon('send'), 'Invite someone') : null,
+                    group.can_manage ? h('button', {
+                        class: 'btn btn-secondary', type: 'button', onclick: () => openMeetupGroupSheet(load, group),
+                    }, svgIcon('tune'), 'Group settings') : null,
+                    group.can_manage ? h('button', {
+                        class: 'btn btn-secondary', type: 'button', onclick: () => meetupArchiveGroup(group, load),
+                    }, svgIcon('close'), 'Archive group') : null),
+            );
+        };
+
+        await load();
+
+        return root;
+    }
+
+    function meetupGroupActions(group, reload) {
+        const wrap = h('div', { class: 'mini-actions' });
+        const button = (label, icon, kind, onclick, disabled = false) => h('button', {
+            class: `btn ${kind}`, type: 'button', onclick, disabled,
+        }, svgIcon(icon), label);
+
+        if (group.is_member) {
+            wrap.append(
+                button('Leave group', 'logout', 'btn-secondary', () => meetupLeaveGroup(group, reload)),
+                button('Discussion', 'chat', 'btn-secondary', () => miniGo(meetupDiscussionView({ group_id: group.id }))),
+            );
+            if (group.can_manage || group.can_post) {
+                wrap.append(button('Plan an event', 'calendar', 'btn-primary', () => miniGo(meetupCreateView({ group_id: group.id }))));
+            }
+        } else if (group.is_pending) {
+            wrap.append(
+                button('Request pending', 'clock', 'btn-secondary', null, true),
+                button('Cancel request', 'close', 'btn-secondary', () => meetupLeaveGroup(group, reload)),
+            );
+        } else if (group.is_banned) {
+            wrap.append(button('You cannot join this group', 'shield', 'btn-secondary', null, true));
+        } else if (group.join_policy === 'closed' || group.status !== 'active') {
+            wrap.append(button(group.status !== 'active' ? 'This group is archived' : 'Joining is closed', 'lock', 'btn-secondary', null, true));
+        } else {
+            wrap.append(
+                button(group.join_policy === 'approved' ? 'Request to join' : 'Join group', 'plus', 'btn-primary',
+                    () => meetupJoin(group, reload)),
+                button('Discussion', 'chat', 'btn-secondary', () => miniGo(meetupDiscussionView({ group_id: group.id }))),
+            );
+        }
+
+        return wrap.childElementCount ? wrap : null;
+    }
+
+    async function meetupJoin(group, reload) {
+        if (!state.token) { showAuth('phone'); return; }
+        const askMessage = group.join_policy === 'approved';
+
+        const send = async (message) => {
+            try {
+                const data = await api(`/meetup/groups/${group.id}/join`, { method: 'POST', body: message ? { message } : {} });
+                const status = data?.status;
+                toast(
+                    status === 'pending' ? 'Request sent — an organiser will review it.' : 'You are in. Say hello on the wall.',
+                    'success',
+                );
+                reload?.();
+            } catch (error) {
+                toast(error.message, 'error');
+            }
+        };
+
+        if (!askMessage) return send(null);
+
+        const field = h('textarea', { class: 'mini-input', rows: '3', maxlength: '300', placeholder: 'Tell them who you are and why you want in' });
+        const { close } = shortSheet('Request to join',
+            h('p', { class: 'mini-lead' }, 'This group reads the requests before letting anyone in.'),
+            field,
+            h('button', {
+                class: 'btn btn-primary', type: 'button',
+                onclick: () => { close(); send(field.value.trim() || null); },
+            }, 'Send request'));
+
+        return undefined;
+    }
+
+    async function meetupLeaveGroup(group, reload) {
+        if (!window.confirm(`Leave ${group.name}? Your seat on its events is given up.`)) return;
+        try {
+            await api(`/meetup/groups/${group.id}/leave`, { method: 'POST' });
+            toast('You left the group.', 'success');
+            reload?.();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    async function meetupArchiveGroup(group, reload) {
+        if (!window.confirm(`Archive ${group.name}? Upcoming events are called off and everyone is told.`)) return;
+        try {
+            await api(`/meetup/groups/${group.id}/archive`, { method: 'POST' });
+            toast('Group archived.', 'success');
+            reload?.();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    async function meetupMessageUser(person) {
+        if (!state.token) { showAuth('phone'); return; }
+        if (!person?.id) return;
+        try {
+            const data = await api(`/meetup/members/${person.id}/message`, { method: 'POST' });
+            if (data?.conversation_id) {
+                closeNotificationPanel();
+                await openNotificationConversation(data.conversation_id);
+            }
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    /* ------------------------------------------------------------------ *
+     * One event: the seat list and the thread.
+     * ------------------------------------------------------------------ */
+
+    async function buildMeetupEvent(view) {
+        const id = Number(view.params.id || view.params.event_id);
+        if (!id) return miniState({ icon: 'info', title: 'No event selected', body: 'Open one from the calendar.' });
+
+        const st = view.state || (view.state = { data: null, seq: 0 });
+        const root = h('div', { class: 'mini-wrap' });
+
+        const reload = async () => {
+            const seq = ++st.seq;
+            try {
+                const data = await api(`/meetup/events/${id}`);
+                if (seq !== st.seq) return;
+                st.data = data || null;
+                draw();
+            } catch (error) {
+                if (seq !== st.seq) return;
+                root.replaceChildren(miniError(error.message, reload));
+            }
+        };
+
+        const draw = () => {
+            const event = st.data?.event;
+            if (!event) return;
+            const posts = st.data?.posts || [];
+            const going = st.data?.going || [];
+            const waitlist = st.data?.waitlist || [];
+            const canManage = Boolean(st.data?.can_manage);
+
+            els.miniappsTitle.textContent = event.title || 'Event';
+            els.miniappsSubtitle.textContent = meetupWhen(event.starts_at, event.timezone);
+
+            const badges = [
+                pill(meetupDayLabel(event.starts_at, event.timezone), 'blue'),
+                pill(event.mode === 'online' ? 'Online' : 'In person', 'gray'),
+                event.status === 'cancelled' ? pill('Cancelled', 'red') : event.status === 'draft' ? pill('Draft — only you see this', 'orange') : null,
+                event.is_full ? pill('Full', 'orange') : event.capacity ? pill(`${event.spots_left} seats left`, 'green') : null,
+                event.my_response?.is_saved ? pill('Saved', 'purple') : null,
+            ];
+            const distance = meetupDistanceLabel(event.distance_km);
+
+            root.replaceChildren(
+                detailHero({
+                    image: event.cover_image,
+                    icon: meetupCategoryIcon(event.category),
+                    colors: meetupAccent(),
+                    eyebrow: event.group?.name || meetupCategoryName(event.category),
+                    title: event.title,
+                    subtitle: event.title_myanmar || meetupPlaceLine(event),
+                    badges,
+                    meta: event.group
+                        ? [h('button', { class: 'link-btn', type: 'button', onclick: () => meetupOpenGroup(event.group) }, `Hosted by ${event.group.name}`)]
+                        : [],
+                }),
+                event.status === 'cancelled'
+                    ? h('div', { class: 'mini-info' },
+                        h('p', { class: 'mini-text' }, event.cancellation_reason || 'This event is called off.'))
+                    : null,
+                meetupRsvpBar(event, () => { reload(); }),
+                h('section', { class: 'mini-info' },
+                    infoRow('calendar', meetupDayLabel(event.starts_at, event.timezone), `${meetupZoned(event.starts_at, event.timezone)?.clock ?? timeHM(event.starts_at)}${event.ends_at ? ` – ${meetupZoned(event.ends_at, event.timezone)?.clock ?? timeHM(event.ends_at)}` : ''}`),
+                    event.mode !== 'in_person' && event.online_url
+                        ? infoLinkRow('globe', 'Join link', event.online_url)
+                        : null,
+                    event.venue_name || event.venue_address
+                        ? infoRow('place', event.venue_name || 'Venue', event.venue_address || event.city || null,
+                            event.latitude != null ? () => window.open(osmLink({ latitude: event.latitude, longitude: event.longitude }), '_blank', 'noopener') : null)
+                        : null,
+                    event.city ? infoRow('pin', 'City', event.city) : null,
+                    distance ? infoRow('near', 'Distance', distance) : null,
+                    event.capacity ? infoRow('users', 'Seats', `${event.attendees_count} of ${event.capacity}`) : infoRow('users', 'Going', event.attendees_count),
+                    event.waitlist_count ? infoRow('clock', 'Waitlisted', event.waitlist_count) : null,
+                    event.interested_count ? infoRow('star', 'Interested', event.interested_count) : null,
+                    event.max_guests_per_member > 0 ? infoRow('users', 'Guests allowed', `up to ${event.max_guests_per_member} each`) : null,
+                    event.contact_note ? infoRow('phone', 'Contact note', event.contact_note) : null,
+                    event.organizer ? infoRow('user', 'Organiser', event.organizer.name, () => meetupMessageUser(event.organizer)) : null),
+                event.description
+                    ? miniSection('About this event', h('div', { class: 'mini-info' }, h('p', { class: 'mini-text' }, event.description)))
+                    : null,
+                going.length || event.attendees_count
+                    ? miniSection('Who is coming', h('div', { class: 'meetup-people' },
+                        ...going.slice(0, 20).map((row) => meetupPersonChip(row.person, row.guests)),
+                        event.attendees_count > going.length
+                            ? h('button', {
+                                class: 'meetup-people-more', type: 'button',
+                                onclick: () => meetupOpenAttendees(event),
+                            }, `+${event.attendees_count - going.length} more`)
+                            : null))
+                    : null,
+                waitlist.length
+                    ? miniSection('On the waitlist',
+                        h('div', { class: 'meetup-people' }, ...waitlist.slice(0, 12).map((row) => meetupPersonChip(row.person, row.guests))))
+                    : null,
+                canManage
+                    ? h('div', { class: 'mini-actions' },
+                        h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => openMeetupEventForm(() => reload(), event) },
+                            svgIcon('tune'), 'Change the plan'),
+                        event.status === 'draft'
+                            ? h('button', { class: 'btn btn-primary', type: 'button', onclick: () => meetupPublishEvent(event, reload) },
+                                svgIcon('send'), 'Announce it')
+                            : event.status === 'published'
+                                ? h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => meetupCancelEvent(event, reload) },
+                                    svgIcon('close'), 'Cancel event')
+                                : null,
+                        h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => meetupDeleteEvent(event, reload) },
+                            svgIcon('trash'), 'Delete'))
+                    : null,
+                miniSection('Thread', meetupWall({ eventId: event.id, posts, canPost: true, reload }),
+                    () => miniGo(meetupDiscussionView({ event_id: event.id })), 'Full discussion'),
+            );
+        };
+
+        root.append(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+        await reload();
+
+        return root;
+    }
+
+    function meetupPersonChip(person, guests = 0) {
+        if (!person) return null;
+
+        return h('button', { class: 'meetup-person', type: 'button', title: person.name || 'Atutu member', onclick: () => meetupMessageUser(person) },
+            avatar(person, 'sm'),
+            h('span', {}, person.name || person.username || 'Member'),
+            guests ? pill(`+${guests}`, 'gray') : null);
+    }
+
+    async function meetupOpenAttendees(event) {
+        try {
+            const data = await api(`/meetup/events/${event.id}/attendees`, { query: { status: 'going', limit: 200 } });
+            const people = data?.people || [];
+            shortSheet('Who is coming',
+                h('p', { class: 'mini-lead' },
+                    `${data?.counts?.going || 0} going · ${data?.counts?.interested || 0} interested · ${data?.counts?.waitlist || 0} waitlisted`),
+                h('div', { class: 'meetup-people' }, ...people.map((row) => meetupPersonChip(row.person, row.guests))),
+                people.length ? null : h('p', { class: 'mini-lead' }, 'No one has said yet.'));
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    function meetupRsvpBar(event, reload) {
+        const current = event.my_response?.status || '';
+        const saved = Boolean(event.my_response?.is_saved);
+        const wrap = h('div', { class: 'meetup-rsvp' });
+
+        if (!event.accepts_responses) {
+            wrap.append(h('p', { class: 'mini-lead' },
+                event.status === 'cancelled' ? 'This event is called off.' : 'Answers are closed for this event.'));
+            if (saved) wrap.append(h('button', {
+                class: 'btn btn-secondary', type: 'button', onclick: () => meetupToggleSave(event, reload),
+            }, svgIcon('bookmark'), 'Saved'));
+
+            return wrap.childElementCount ? wrap : null;
+        }
+
+        MEETUP_RESPONSES.forEach((option) => {
+            wrap.append(h('button', {
+                class: `btn ${current === option.value ? 'btn-primary' : 'btn-secondary'}`,
+                type: 'button',
+                onclick: () => {
+                    if (option.value !== 'going') { meetupRespond(event, option.value, {}, reload); return; }
+                    const max = Math.max(0, Number(event.max_guests_per_member) || 0);
+                    if (!max) { meetupRespond(event, 'going', {}, reload); return; }
+                    const guests = h('select', { class: 'mini-select' },
+                        ...Array.from({ length: max + 1 }, (_, n) => h('option', { value: String(n) }, n === 0 ? 'Just me' : `Me + ${n}`)));
+                    const note = h('input', { class: 'mini-input', maxlength: '300', placeholder: 'Anything the organiser should know?' });
+                    const { close } = shortSheet('Hold your seat',
+                        h('p', { class: 'mini-lead' }, event.capacity
+                            ? `${event.spots_left} of ${event.capacity} seats are free.`
+                            : `${event.attendees_count} people are coming.`),
+                        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Coming with'), guests),
+                        h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Note'), note),
+                        h('button', {
+                            class: 'btn btn-primary', type: 'button',
+                            onclick: () => { close(); meetupRespond(event, 'going', { guests: Number(guests.value), note: note.value.trim() || null }, reload); },
+                        }, 'I am in'));
+
+                    return undefined;
+                },
+            }, svgIcon(option.icon), option.label));
+        });
+
+        wrap.append(h('button', {
+            class: `btn btn-secondary${saved ? ' is-active' : ''}`,
+            type: 'button',
+            onclick: () => meetupToggleSave(event, reload),
+        }, svgIcon('bookmark'), saved ? 'Saved' : 'Save'));
+
+        if (event.online_url) {
+            wrap.append(h('a', { class: 'btn btn-primary', href: event.online_url, target: '_blank', rel: 'noopener noreferrer' },
+                svgIcon('globe'), 'Join online'));
+        }
+
+        return wrap;
+    }
+
+    async function meetupRespond(event, status, extra, done) {
+        if (!state.token) { showAuth('phone'); return; }
+        try {
+            const data = await api(`/meetup/events/${event.id}/respond`, { method: 'PUT', body: { status, ...extra } });
+            const answer = data?.response || {};
+
+            if (answer.waitlisted) toast('That filled the room — you are on the waitlist.', 'info');
+            else if (status === 'going') toast('Seat held. See you there.', 'success');
+            else if (status === 'interested') toast('Marked as interested.', 'success');
+            else toast('You said you cannot make it.', 'success');
+
+            done?.(data?.event || null);
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    async function meetupToggleSave(event, done) {
+        if (!state.token) { showAuth('phone'); return; }
+        const wanted = !event.my_response?.is_saved;
+        try {
+            const data = await api(`/meetup/events/${event.id}/save`, { method: wanted ? 'PUT' : 'DELETE' });
+            toast(wanted ? 'Saved — it waits in your saved list.' : 'Removed from saved.', 'success');
+            done?.(data?.event || null);
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    async function meetupCancelEvent(event, reload) {
+        const reason = window.prompt(`Cancel “${event.title}”? Everyone holding a seat is told.`, 'Change of plans');
+        if (reason === null) return;
+        try {
+            await api(`/meetup/events/${event.id}/cancel`, { method: 'POST', body: { reason: reason.trim() || null } });
+            toast('Cancelled — the seats have been told.', 'success');
+            reload?.();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    async function meetupDeleteEvent(event, reload) {
+        if (!window.confirm(`Delete “${event.title}”? People who said they were coming lose the record with it — cancelling tells them instead.`)) return;
+        try {
+            await api(`/meetup/events/${event.id}`, { method: 'DELETE' });
+            toast('Event deleted.', 'success');
+            miniBack();
+            reload?.();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    async function meetupPublishEvent(event, reload) {
+        try {
+            await api(`/meetup/events/${event.id}`, { method: 'PATCH', body: { status: 'published' } });
+            toast('Announced — the group has been told.', 'success');
+            reload?.();
+        } catch (error) {
+            toast(error.message, 'error');
+        }
+    }
+
+    /* ------------------------------------------------------------------ *
+     * The wall: group discussions and event threads, one component.
+     * ------------------------------------------------------------------ */
+
+    function meetupWall({ groupId = null, eventId = null, posts = [], canPost = true, reload }) {
+        const wrap = h('div', { class: 'meetup-wall' });
+        const ctx = { groupId, eventId };
+        const rows = h('div', { class: 'meetup-wall-rows' });
+        const draw = () => rows.replaceChildren(...(posts.length
+            ? posts.map((post) => meetupPostCard(post, ctx, reload))
+            : [h('p', { class: 'mini-lead' }, 'Nothing here yet — say the first thing.')]));
+
+        wrap.append(meetupComposer({
+            groupId,
+            eventId,
+            canPost,
+            // The create response carries the finished card, so a post shows without a refetch.
+            onPosted: (post) => {
+                if (!post) { reload?.(); return; }
+                posts.unshift(post);
+                draw();
+            },
+        }));
+        draw();
+        wrap.append(rows);
+
+        return wrap;
+    }
+
+    function meetupComposer({ groupId = null, eventId = null, canPost = true, onPosted }) {
+        const body = h('textarea', { class: 'mini-input', rows: '3', maxlength: '4000', placeholder: 'Share a photo, ask what time, or say hello' });
+        const picker = h('input', { type: 'file', accept: 'image/*', multiple: true, style: { display: 'none' } });
+        const strip = h('div', { class: 'meetup-attach' });
+        const paths = [];
+        let busy = false;
+
+        const draw = () => strip.replaceChildren(...paths.map((row, index) => h('span', { class: 'meetup-thumb' },
+            h('img', { src: row.url, alt: '' }),
+            h('button', {
+                class: 'meetup-thumb-x icon-btn', type: 'button', 'aria-label': 'Remove photo',
+                onclick: () => { paths.splice(index, 1); draw(); },
+            }, svgIcon('close')))));
+
+        if (!canPost) {
+            return h('p', { class: 'mini-lead' }, 'This wall is organisers-only. Event threads stay open to everyone who answered.');
+        }
+
+        picker.addEventListener('change', async () => {
+            const files = Array.from(picker.files || []).slice(0, 6 - paths.length);
+            picker.value = '';
+            for (const file of files) {
+                const form = new FormData();
+                form.append('photo', file);
+                try {
+                    const data = await api('/meetup/photos', { method: 'POST', body: form, timeoutMs: 120000 });
+                    if (data?.path) paths.push({ path: data.path, url: data.url });
+                    draw();
+                } catch (error) {
+                    toast(error.message, 'error');
+                }
+            }
+        });
+
+        const send = async () => {
+            const text = body.value.trim();
+            if ((!text && !paths.length) || busy) return;
+            busy = true;
+            submit.disabled = true;
+            try {
+                const data = await api('/meetup/posts', {
+                    method: 'POST',
+                    body: {
+                        ...(eventId ? { event_id: eventId } : { group_id: groupId }),
+                        body: text,
+                        ...(paths.length ? { media: paths.map((row) => row.path) } : {}),
+                    },
+                });
+                body.value = '';
+                paths.length = 0;
+                draw();
+                onPosted?.((data?.posts || [])[0] || null);
+            } catch (error) {
+                toast(error.message, 'error');
+            } finally {
+                busy = false;
+                submit.disabled = false;
+            }
+        };
+
+        const submit = h('button', { class: 'btn btn-primary', type: 'button', onclick: send }, svgIcon('send'), 'Post');
+
+        return h('div', { class: 'meetup-composer' },
+            h('div', { class: 'meetup-composer-row' },
+                body,
+                h('div', { class: 'meetup-composer-side' },
+                    h('button', { class: 'icon-btn', type: 'button', title: 'Add a photo', onclick: () => picker.click() }, svgIcon('image')),
+                    submit)),
+            strip,
+            picker);
+    }
+
+    function meetupPostCard(post, ctx, onChanged) {
+        const replies = post.replies || [];
+        const replyBox = h('input', { class: 'mini-input', maxlength: '4000', placeholder: 'Write a reply' });
+        const replyWrap = h('div', { class: 'meetup-reply-compose' }, replyBox, h('button', {
+            class: 'btn btn-secondary', type: 'button',
+            onclick: async () => {
+                const text = replyBox.value.trim();
+                if (!text) return;
+                try {
+                    await api('/meetup/posts', { method: 'POST', body: { parent_id: post.id, body: text } });
+                    replyBox.value = '';
+                    onChanged?.();
+                } catch (error) {
+                    toast(error.message, 'error');
+                }
+            },
+        }, svgIcon('send')));
+
+        const replyList = h('div', { class: 'meetup-replies' },
+            ...replies.map((reply) => meetupPostCard(reply, ctx, onChanged)));
+
+        const replyCount = Number(post.replies_count) || 0;
+        const toggleLabel = () => (replyCount
+            ? (replyWrap.classList.contains('open')
+                ? 'Hide replies'
+                : `${replyCount} ${replyCount === 1 ? 'reply' : 'replies'}`)
+            : 'Reply');
+        const replyToggle = h('button', {
+            class: 'link-btn', type: 'button',
+            onclick: () => {
+                // One switch for both: the count line is the only way to reach the reply box.
+                const open = replyWrap.classList.toggle('open');
+                replyList.classList.toggle('open', open || replyCount > 0);
+                replyToggle.textContent = toggleLabel();
+            },
+        }, toggleLabel());
+
+        const card = h('article', { class: `meetup-post svc-card${post.is_pinned ? ' is-pinned' : ''}${post.removed ? ' is-removed' : ''}` },
+            h('header', { class: 'meetup-post-head' },
+                post.author ? avatar(post.author, 'sm') : h('span', { class: 'avatar sm' }, '?'),
+                h('div', { class: 'meetup-post-who' },
+                    h('b', {}, post.removed ? 'Removed' : post.author?.name || 'Atutu member'),
+                    h('span', {}, relativeTime(post.created_at), post.is_pinned ? pill('Pinned', 'orange') : null)),
+                post.can_moderate
+                    ? h('div', { class: 'meetup-post-tools' },
+                        ctx.groupId != null && !post.event_id
+                            ? h('button', {
+                                class: 'icon-btn', type: 'button', title: post.is_pinned ? 'Unpin' : 'Pin to the top',
+                                onclick: async () => {
+                                    try {
+                                        await api(`/meetup/posts/${post.id}/pin`, { method: 'POST', body: { pinned: !post.is_pinned } });
+                                        onChanged?.();
+                                    } catch (error) {
+                                        toast(error.message, 'error');
+                                    }
+                                },
+                            }, svgIcon('pin'))
+                            : null,
+                        !post.removed
+                            ? h('button', {
+                                class: 'icon-btn', type: 'button', title: 'Remove',
+                                onclick: async () => {
+                                    if (!window.confirm('Remove this post? Its replies stay in the thread as removed.')) return;
+                                    try {
+                                        await api(`/meetup/posts/${post.id}`, { method: 'DELETE' });
+                                        onChanged?.();
+                                    } catch (error) {
+                                        toast(error.message, 'error');
+                                    }
+                                },
+                            }, svgIcon('trash'))
+                            : null)
+                    : null),
+            post.removed
+                ? h('p', { class: 'meetup-post-body muted' }, 'This post was removed.')
+                : h('div', { class: 'meetup-post-body' },
+                    post.body ? h('p', {}, post.body) : null,
+                    post.media?.length
+                        ? h('div', { class: 'meetup-post-media' }, ...post.media.map((url, index) => h('img', {
+                            src: resolveUrl(url), alt: '', loading: 'lazy',
+                            onclick: () => photoLightbox(post.media, index),
+                        })))
+                        : null),
+            !post.removed
+                ? h('footer', { class: 'meetup-post-foot' },
+                    ...MEETUP_REACTIONS.map((reaction) => {
+                        const count = Number(post.reactions?.[reaction.value]) || 0;
+                        const mine = (post.my_reactions || []).includes(reaction.value);
+
+                        return h('button', {
+                            class: `chip-btn meetup-react${mine ? ' active' : ''}`,
+                            type: 'button',
+                            onclick: async () => {
+                                try {
+                                    const data = await api(`/meetup/posts/${post.id}/react`, { method: 'POST', body: { reaction: reaction.value } });
+                                    if (post.reactions) post.reactions[reaction.value] = Number(data?.reactions?.[reaction.value]) || 0;
+                                    post.my_reactions = mine ? (post.my_reactions || []).filter((key) => key !== reaction.value) : [...(post.my_reactions || []), reaction.value];
+                                    onChanged?.();
+                                } catch (error) {
+                                    toast(error.message, 'error');
+                                }
+                            },
+                        }, svgIcon(reaction.icon), count ? String(count) : '');
+                    }),
+                    replyToggle)
+                : null,
+            post.removed ? null : replyList,
+            post.removed ? null : replyWrap,
+        );
+
+        return card;
+    }
+
+    async function buildMeetupDiscussion(view) {
+        const groupId = Number(view.params.group_id || view.params.group) || null;
+        const eventId = Number(view.params.event_id || view.params.id) || null;
+        if (!groupId && !eventId) {
+            return miniState({ icon: 'chat', title: 'Nothing to read here', body: 'Open a group or an event to see its discussion.' });
+        }
+
+        const st = view.state || (view.state = { data: null, group: null, seq: 0 });
+        const root = h('div', { class: 'mini-wrap' });
+
+        const load = async () => {
+            const seq = ++st.seq;
+            root.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            try {
+                const [wall, group] = await Promise.all([
+                    api('/meetup/posts', { query: { ...(groupId ? { group_id: groupId } : { event_id: eventId }), limit: 60 } }),
+                    groupId ? api(`/meetup/groups/${groupId}`).catch(() => null) : null,
+                ]);
+                if (seq !== st.seq) return;
+                st.data = wall || { posts: [], can_post: false };
+                st.group = group?.group || null;
+
+                if (st.group) {
+                    els.miniappsTitle.textContent = st.group.name;
+                    els.miniappsSubtitle.textContent = 'Wall';
+                }
+
+                root.replaceChildren(
+                    st.group
+                        ? moduleStrip({
+                            icon: meetupIcon(st.group.icon),
+                            colors: meetupColors(st.group),
+                            title: st.group.name,
+                            body: `${st.group.members_count} members · ${st.group.post_policy === 'organisers' ? 'organisers keep the wall' : 'everyone in the group can post'}`,
+                        })
+                        : null,
+                    meetupWall({
+                        groupId,
+                        eventId,
+                        posts: st.data.posts || [],
+                        canPost: st.data.can_post !== false,
+                        reload: load,
+                    }),
+                );
+            } catch (error) {
+                if (seq !== st.seq) return;
+                root.replaceChildren(miniError(error.message, load));
+            }
+        };
+
+        await load();
+
+        return root;
+    }
+
+    async function buildMeetupSaved(view) {
+        const st = view.state || (view.state = { saved: null, going: null, past: null, seq: 0 });
+        const root = h('div', { class: 'mini-wrap' });
+        const accent = meetupAccent();
+
+        const load = async () => {
+            const seq = ++st.seq;
+            root.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            try {
+                const [saved, going, past] = await Promise.all([
+                    api('/meetup/events', { query: { range: 'saved', limit: 60 } }),
+                    api('/meetup/events', { query: { range: 'going', limit: 60 } }),
+                    api('/meetup/events', { query: { range: 'past', sort: 'newest', limit: 20 } }),
+                ]);
+                if (seq !== st.seq) return;
+                st.saved = saved?.events || [];
+                st.going = going?.events || [];
+                st.past = past?.events || [];
+
+                root.replaceChildren(
+                    moduleStrip({ icon: 'bookmark', colors: accent, title: 'Saved and going', body: 'What you booked a seat for, and what you kept an eye on.' }),
+                    st.going.length
+                        ? miniSection('You are going', h('div', { class: 'meetup-stack' }, ...st.going.map((event) => meetupEventCard(event, load))))
+                        : miniState({
+                            icon: 'calendar',
+                            title: 'No seats held yet',
+                            body: 'Say you are coming to an event and it waits here, with the waitlist position if the room is full.',
+                            actionLabel: 'Find events',
+                            action: () => miniGo(meetupEventsView()),
+                        }),
+                    st.saved.length
+                        ? miniSection('Saved for later', h('div', { class: 'meetup-stack' }, ...st.saved.map((event) => meetupEventCard(event, load))))
+                        : null,
+                    st.past.length
+                        ? miniSection('Already happened', h('div', { class: 'meetup-stack' }, ...st.past.map((event) => meetupEventCard(event, load))))
+                        : null,
+                );
+            } catch (error) {
+                if (seq !== st.seq) return;
+                root.replaceChildren(miniError(error.message, load));
+            }
+        };
+
+        await load();
+
+        return root;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Forms: start a group, plan an event, invite, manage the roster.
+     * ------------------------------------------------------------------ */
+
+    function meetupLocalInput(date) {
+        const d = date instanceof Date ? date : dateOf(date) || new Date();
+        const shifted = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+        return `${shifted.getFullYear()}-${pad(shifted.getMonth() + 1)}-${pad(shifted.getDate())}T${pad(shifted.getHours())}:${pad(shifted.getMinutes())}`;
+    }
+
+    /** The zone `meetupLocalInput` just printed wall-clock numbers in. */
+    function meetupLocalZone() {
+        try {
+            return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        } catch {
+            return '';
+        }
+    }
+
+    function openMeetupGroupSheet(onCreated, existing = null) {
+        if (!state.token) { showAuth('phone'); return; }
+        const categories = MEETUP.categories || [];
+
+        const name = h('input', { class: 'mini-input', maxlength: '160', placeholder: 'Thursday Board Game Club' });
+        const nameMy = h('input', { class: 'mini-input', maxlength: '191', placeholder: 'အမည် (မြန်မာ)' });
+        const about = h('textarea', { class: 'mini-input', rows: '3', maxlength: '5000', placeholder: 'What you meet about, who it suits, how a newcomer arrives' });
+        const category = h('select', { class: 'mini-select' },
+            ...categories.map((row) => h('option', { value: row.key }, row.name)));
+        const city = h('input', { class: 'mini-input', maxlength: '120', placeholder: 'Yangon' });
+        const visibility = h('select', { class: 'mini-select' },
+            h('option', { value: 'public' }, 'Public — anyone can read it'),
+            h('option', { value: 'private' }, 'Private — members and invites only'));
+        const join = h('select', { class: 'mini-select' },
+            h('option', { value: 'open' }, 'Anyone can join'),
+            h('option', { value: 'approved' }, 'Requests need approval'),
+            h('option', { value: 'closed' }, 'Invitations only'));
+        const posting = h('select', { class: 'mini-select' },
+            h('option', { value: 'members' }, 'Every member can post'),
+            h('option', { value: 'organisers' }, 'Only organisers post'));
+        const cover = h('input', { class: 'mini-input', type: 'file', accept: 'image/*' });
+        const color = h('input', { class: 'mini-input meetup-color', type: 'color' });
+        const submit = h('button', { class: 'btn btn-primary', type: 'button' }, svgIcon('check'), existing ? 'Save changes' : 'Create group');
+
+        name.value = existing?.name || '';
+        nameMy.value = existing?.name_myanmar || '';
+        about.value = existing?.about || '';
+        city.value = existing?.city || '';
+        category.value = existing?.category || categories[0]?.key || 'community';
+        visibility.value = existing?.visibility || 'public';
+        join.value = existing?.join_policy || 'open';
+        posting.value = existing?.post_policy || 'members';
+        color.value = existing?.theme_color || '#e5484d';
+        meetupFillCategories(category, existing?.category || 'community');
+
+        const { close } = shortSheet(existing ? 'Group settings' : 'Start a group',
+            h('p', { class: 'mini-lead' }, existing
+                ? 'Everything here is what the members see when they arrive.'
+                : 'A group is the people who keep meeting. The first event is what gives them a date.'),
+            miniField('Name *', name),
+            miniField('Name (Myanmar)', nameMy),
+            miniField('Interest', category),
+            miniField('About', about),
+            miniField('City', city),
+            miniField('Who can see it', visibility),
+            miniField('Who can join', join),
+            miniField('Who can post', posting),
+            miniField('Accent colour', color),
+            miniField('Cover photo', cover),
+            submit);
+
+        submit.addEventListener('click', async () => {
+            if (!name.value.trim()) { toast('A group needs a name.', 'error'); return; }
+            if (!category.value) { toast('Pick what the group meets about.', 'error'); return; }
+            submit.disabled = true;
+            const form = new FormData();
+            form.append('name', name.value.trim());
+            // Sent even when blank: a settings sheet that cannot clear a field is half a sheet.
+            form.append('name_myanmar', nameMy.value.trim());
+            form.append('category', category.value);
+            form.append('about', about.value.trim());
+            form.append('city', city.value.trim());
+            form.append('visibility', visibility.value);
+            form.append('join_policy', join.value);
+            form.append('post_policy', posting.value);
+            form.append('theme_color', color.value);
+            if (cover.files?.[0]) form.append('cover', cover.files[0]);
+
+            try {
+                const data = existing
+                    ? await api(`/meetup/groups/${existing.id}`, { method: 'PATCH', body: form, timeoutMs: 120000 })
+                    : await api('/meetup/groups', { method: 'POST', body: form, timeoutMs: 120000 });
+                close();
+                toast(existing ? 'Group updated.' : 'Your group is live. Schedule the first event.', 'success');
+                if (existing) onCreated?.();
+                else if (data?.group) miniGo(meetupCreateView({ group_id: data.group.id }));
+            } catch (error) {
+                submit.disabled = false;
+                toast(error.message, 'error');
+            }
+        });
+    }
+
+    function openMeetupEventForm(onSaved, existing = null, groupId = null) {
+        if (!state.token) { showAuth('phone'); return; }
+        const categories = MEETUP.categories || [];
+
+        const title = h('input', { class: 'mini-input', maxlength: '200', placeholder: 'Sunday long run' });
+        const titleMy = h('input', { class: 'mini-input', maxlength: '255', placeholder: 'အစီအစဉ် (မြန်မာ)' });
+        const starts = h('input', { class: 'mini-input', type: 'datetime-local' });
+        const ends = h('input', { class: 'mini-input', type: 'datetime-local' });
+        const mode = h('select', { class: 'mini-select' },
+            h('option', { value: 'in_person' }, 'In person'),
+            h('option', { value: 'online' }, 'Online'),
+            h('option', { value: 'either' }, 'In person and online'));
+        const online = h('input', { class: 'mini-input', type: 'url', maxlength: '500', placeholder: 'https://meet.example/link' });
+        const venue = h('input', { class: 'mini-input', maxlength: '200', placeholder: 'Park gate, 5th floor, studio name' });
+        const address = h('input', { class: 'mini-input', maxlength: '255', placeholder: 'Street address' });
+        const city = h('input', { class: 'mini-input', maxlength: '120', placeholder: 'Yangon' });
+        const capacity = h('input', { class: 'mini-input', type: 'number', min: '1', max: '100000', placeholder: 'Blank means no limit' });
+        const guests = h('input', { class: 'mini-input', type: 'number', min: '0', max: '10', placeholder: '0 means come alone' });
+        const note = h('input', { class: 'mini-input', maxlength: '300', placeholder: 'Bring water, wear bright shoes…' });
+        const description = h('textarea', { class: 'mini-input', rows: '4', maxlength: '20000', placeholder: 'The plan, who it suits, what happens after' });
+        const category = h('select', { class: 'mini-select' },
+            h('option', { value: '' }, 'Same as the group'),
+            ...categories.map((row) => h('option', { value: row.key }, row.name)));
+        const cover = h('input', { class: 'mini-input', type: 'file', accept: 'image/*' });
+        const publish = h('select', { class: 'mini-select' },
+            h('option', { value: 'published' }, 'Publish it — the group hears about it now'),
+            h('option', { value: 'draft' }, 'Keep it a draft — only you see it'));
+        const submit = h('button', { class: 'btn btn-primary', type: 'button' }, svgIcon('check'), existing ? 'Save changes' : 'Schedule it');
+
+        if (existing) {
+            title.value = existing.title || '';
+            titleMy.value = existing.title_myanmar || '';
+            starts.value = meetupLocalInput(existing.starts_at);
+            ends.value = existing.ends_at ? meetupLocalInput(existing.ends_at) : '';
+            mode.value = existing.mode || 'in_person';
+            online.value = existing.online_url || '';
+            venue.value = existing.venue_name || '';
+            address.value = existing.venue_address || '';
+            city.value = existing.city || '';
+            capacity.value = existing.capacity || '';
+            guests.value = existing.max_guests_per_member || '';
+            note.value = existing.contact_note || '';
+            description.value = existing.description || '';
+            category.value = existing.category || '';
+        } else {
+            const soon = new Date(Date.now() + 7 * 86400000);
+            soon.setHours(18, 30, 0, 0);
+            starts.value = meetupLocalInput(soon);
+        }
+        meetupFillCategories(category, existing?.category || '', [h('option', { value: '' }, 'Same as the group')]);
+
+        const { close } = shortSheet(existing ? 'Change the plan' : 'Schedule an event',
+            miniField('Title *', title),
+            miniField('Title (Myanmar)', titleMy),
+            miniField('Starts *', starts),
+            miniField('Ends', ends),
+            miniField('Format', mode),
+            miniField('Join link', online),
+            miniField('Venue', venue),
+            miniField('Address', address),
+            miniField('City', city),
+            miniField('Interest', category),
+            miniField('Seats', capacity),
+            miniField('Guests per member', guests),
+            miniField('Description', description),
+            miniField('Note for attendees', note),
+            miniField('Cover photo', cover),
+            existing ? null : miniField('Who sees it', publish),
+            submit);
+
+        submit.addEventListener('click', async () => {
+            if (!title.value.trim() || !starts.value) { toast('A title and a start time are the minimum.', 'error'); return; }
+            if (!existing && !groupId) { toast('Pick the group that hosts this.', 'error'); return; }
+            submit.disabled = true;
+            const form = new FormData();
+            if (!existing) form.append('group_id', String(groupId));
+            form.append('title', title.value.trim());
+            // Blank values go up too, so the form can clear a field it once filled.
+            form.append('title_myanmar', titleMy.value.trim());
+            form.append('starts_at', starts.value);
+            form.append('ends_at', ends.value);
+            // The picker has no zone of its own, so say which clock those numbers came from —
+            // otherwise the server reads them as UTC and the event moves by the offset.
+            form.append('timezone', meetupLocalZone());
+            form.append('mode', mode.value);
+            form.append('online_url', online.value.trim());
+            form.append('venue_name', venue.value.trim());
+            form.append('venue_address', address.value.trim());
+            form.append('city', city.value.trim());
+            form.append('category', category.value);
+            form.append('capacity', capacity.value);
+            form.append('max_guests_per_member', guests.value);
+            form.append('contact_note', note.value.trim());
+            form.append('description', description.value.trim());
+            if (cover.files?.[0]) form.append('cover', cover.files[0]);
+            if (!existing) form.append('status', publish.value);
+
+            try {
+                const data = existing
+                    ? await api(`/meetup/events/${existing.id}`, { method: 'PATCH', body: form, timeoutMs: 120000 })
+                    : await api('/meetup/events', { method: 'POST', body: form, timeoutMs: 120000 });
+                close();
+                toast(existing ? 'Updated — people holding a seat have been told.' : 'On the calendar.', 'success');
+                onSaved?.(data?.event || null);
+            } catch (error) {
+                submit.disabled = false;
+                toast(error.message, 'error');
+            }
+        });
+    }
+
+    async function buildMeetupCreate(view) {
+        const root = h('div', { class: 'mini-wrap' });
+        let groups = [];
+
+        root.append(
+            moduleStrip({ icon: 'calendar', colors: meetupAccent(), title: 'Plan an event', body: 'Pick the group, set the date, and the members hear about it the moment you publish.' }),
+            h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })),
+        );
+
+        try {
+            const data = await api('/meetup/groups', { query: { mine: 1, limit: 60 } });
+            groups = data?.groups || [];
+        } catch {
+            groups = (MEETUP.feed?.my_groups || []);
+        }
+
+        if (view.params.group_id) {
+            const known = groups.find((group) => group.id === Number(view.params.group_id));
+            if (known) groups = [known, ...groups.filter((group) => group.id !== known.id)];
+        }
+
+        const picker = h('select', { class: 'mini-select' },
+            ...groups.map((group) => h('option', { value: String(group.id) }, `${group.name}${group.city ? ` · ${group.city}` : ''}`)));
+
+        if (!groups.length) {
+            root.lastChild.remove();
+            root.append(miniState({
+                icon: 'users',
+                title: 'You are not in a group yet',
+                body: 'An event belongs to a group — start one and you can put the first date on the calendar.',
+                actionLabel: 'Start a group',
+                action: () => openMeetupGroupSheet(() => renderMini()),
+            }));
+
+            return root;
+        }
+
+        const chosen = () => groups.find((group) => String(group.id) === picker.value) || groups[0];
+        const openForm = () => openMeetupEventForm((event) => {
+            if (event) meetupOpenEvent(event);
+            else renderMini();
+        }, null, chosen().id);
+        const hostValue = h('span', { class: 'ir-value' }, '');
+        const labelValue = h('span', { class: 'ir-value' }, '');
+        const setHost = () => {
+            const group = chosen();
+            hostValue.textContent = group.name;
+            labelValue.textContent = `“${group.name}”`;
+        };
+
+        root.lastChild.remove();
+        root.append(
+            h('div', { class: 'mini-info' },
+                h('div', { class: 'info-row' }, iconSpan('users'), h('span', {}, 'Group'), hostValue),
+                h('div', { class: 'info-row' }, iconSpan('calendar'), h('span', {}, 'Members see it as'), labelValue)),
+            miniField('Which group is hosting', picker),
+            h('div', { class: 'mini-actions' },
+                h('button', { class: 'btn btn-primary', type: 'button', onclick: openForm }, svgIcon('plus'), 'Set the details'),
+                h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => openMeetupGroupSheet(() => renderMini()) },
+                    svgIcon('users'), 'New group instead')),
+        );
+        setHost();
+        picker.addEventListener('change', setHost);
+
+        return root;
+    }
+
+    function openMeetupInvite(group, reload) {
+        const username = h('input', { class: 'mini-input', maxlength: '60', placeholder: 'username or phone number' });
+        const message = h('textarea', { class: 'mini-input', rows: '3', maxlength: '300', placeholder: 'Why this group, why now' });
+        const submit = h('button', { class: 'btn btn-primary', type: 'button' }, svgIcon('send'), 'Send invite');
+        const { close } = shortSheet('Invite someone',
+            h('p', { class: 'mini-lead' }, 'They get a notification and land in the same queue as the people who asked to join.'),
+            miniField('Atutu username', username),
+            miniField('Message', message),
+            submit);
+
+        submit.addEventListener('click', async () => {
+            if (!username.value.trim()) { toast('Who should we ask?', 'error'); return; }
+            submit.disabled = true;
+            try {
+                const data = await api(`/meetup/groups/${group.id}/invite`, {
+                    method: 'POST',
+                    body: { username: username.value.trim().replace(/^@/, ''), message: message.value.trim() || null },
+                });
+                close();
+                toast(data?.status === 'active' ? 'They were already a member.' : 'Invitation sent.', 'success');
+                reload?.();
+            } catch (error) {
+                submit.disabled = false;
+                toast(error.message, 'error');
+            }
+        });
+    }
+
+    function openMeetupMembers(group, reload) {
+        const st = { status: group.can_manage ? 'pending' : 'active', rows: [], seq: 0 };
+        const list = h('div', { class: 'meetup-stack' });
+        const tabs = h('div', { class: 'chip-row' });
+        const body = h('div', { class: 'meetup-member-body' });
+
+        const TABS = group.can_manage
+            ? [['pending', 'Requests'], ['active', 'Members'], ['declined', 'Declined'], ['banned', 'Banned']]
+            : [['active', 'Members']];
+
+        const drawTabs = () => {
+            tabs.replaceChildren(...TABS.map(([value, label]) => h('button', {
+                class: `chip-btn${st.status === value ? ' active' : ''}`, type: 'button',
+                onclick: () => { st.status = value; drawTabs(); load(); },
+            }, label)));
+        };
+
+        const load = async () => {
+            const seq = ++st.seq;
+            list.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+            try {
+                const data = await api(`/meetup/groups/${group.id}/members`, { query: { status: st.status, limit: 200 } });
+                if (seq !== st.seq) return;
+                st.rows = data?.members || [];
+                drawRows();
+            } catch (error) {
+                if (seq !== st.seq) return;
+                list.replaceChildren(h('p', { class: 'mini-lead' }, error.message));
+            }
+        };
+
+        const act = async (path, method, payload) => {
+            try {
+                await api(path, { method, body: payload });
+                load();
+                reload?.();
+            } catch (error) {
+                toast(error.message, 'error');
+            }
+        };
+
+        const drawRows = () => {
+            if (!st.rows.length) {
+                list.replaceChildren(h('p', { class: 'mini-lead' },
+                    st.status === 'pending' ? 'No one is waiting.' : 'No one here yet.'));
+                return;
+            }
+            list.replaceChildren(...st.rows.map((row) => {
+                // Every action addresses the membership row, which is what `id` is on the roster.
+                const decide = (decision) => act(`/meetup/groups/${group.id}/members/${row.id}/decide`, 'POST', { decision });
+                const ask = (question, then) => { if (window.confirm(question)) then(); };
+                const btn = (label, kind, onclick) => h('button', { class: `btn ${kind}`, type: 'button', onclick }, label);
+                const manage = group.can_manage && row.role !== 'owner';
+                const actions = manage
+                    ? h('div', { class: 'meetup-member-actions' },
+                        st.status === 'pending' ? btn('Approve', 'btn-primary', () => decide('approve')) : null,
+                        st.status === 'pending' ? btn('Decline', 'btn-secondary', () => decide('decline')) : null,
+                        // Approving a banned row is the only way back in, and only an owner may do it.
+                        st.status === 'banned' ? btn('Let back in', 'btn-primary', () => decide('approve')) : null,
+                        st.status === 'active'
+                            ? btn(row.role === 'organiser' ? 'Make member' : 'Make organiser', 'btn-secondary',
+                                () => act(`/meetup/groups/${group.id}/members/${row.id}/role`, 'PATCH',
+                                    { role: row.role === 'organiser' ? 'member' : 'organiser' }))
+                            : null,
+                        st.status === 'active'
+                            ? btn('Remove', 'btn-secondary', () => ask(
+                                `Remove ${row.person?.name || 'this member'}? They can ask to join again.`,
+                                () => act(`/meetup/groups/${group.id}/members/${row.id}`, 'DELETE', {}),
+                            ))
+                            : null,
+                        st.status === 'active'
+                            ? btn('Ban', 'btn-secondary', () => ask(
+                                `Ban ${row.person?.name || 'this member'}? Only an owner can undo that.`,
+                                () => act(`/meetup/groups/${group.id}/members/${row.id}`, 'DELETE', { ban: true }),
+                            ))
+                            : null)
+                    : null;
+
+                return h('div', { class: 'meetup-member svc-card' },
+                    row.person ? h('button', { class: 'meetup-member-main', type: 'button', onclick: () => meetupMessageUser(row.person) },
+                        avatar(row.person, 'sm'),
+                        h('span', {},
+                            h('b', {}, row.person.name || row.person.username),
+                            h('small', {}, row.message || (row.role !== 'member' ? humanLabel(row.role) : meetupDayLabel(row.joined_at) || 'member')))) : null,
+                    pill(row.status === 'active' ? humanLabel(row.role) : humanLabel(row.status),
+                        row.role === 'owner' ? 'purple' : row.status === 'pending' ? 'orange' : row.status === 'banned' ? 'red' : 'gray'),
+                    actions);
+            }));
+        };
+
+        body.append(tabs, list);
+        shortSheet(group.can_manage ? 'Group roster and requests' : 'Group members', body);
+        drawTabs();
+        load();
+    }
+
     async function buildLocations(view) {
         const st = view.state || (view.state = {
             areas: [],
@@ -28965,7 +40358,7 @@
             const data = await api('/areas');
             st.areas = data?.data || [];
             if (!st.areas.length) {
-                return h('div', { class: 'mini-wrap' },
+                return h('div', { class: 'mini-wrap nearby-page' },
                     moduleStrip({
                         icon: 'near',
                         colors: moduleColorsForSlug('nearby'),
@@ -28982,7 +40375,7 @@
             st.selectedId = st.selectedId || st.areas[0].id;
         }
 
-        const root = h('div', { class: 'mini-wrap' });
+        const root = h('div', { class: 'mini-wrap nearby-page' });
         const chipRow = h('div', { class: 'chip-row' });
         const catRow = h('div', { class: 'chip-row' });
         const hint = h('div', { class: 'nearby-hint' }, svgIcon('near'));
@@ -34385,7 +45778,13 @@
         shorts: '#DB2777',          // hot pink — shorts
         goldPos: '#8B6914',         // antique gold — the gold counter (suite app, distinct from public services)
         expo: '#C8102E',            // expo red — the fair floor
+        musicPlayer: '#6D28D9',     // deep violet — the player, a door below the Music storefront
+        voice: '#E8A317',           // amber — a recorder, not the warning amber of the shell
+        mate: '#FF3E8F',            // hot pink — one step from moments, strangers not friends
         docScanner: '#0EA5E9',      // sky — the scanner, a colour no other tile wears
+        meetup: '#E5484D',          // coral red — the gathering tile, not the rose of a deal
+        cloudStorage: '#155E75',    // deep cyan — the paid locker, a colour no other tile wears
+        vpn: '#0B6BCB',             // Shadowsocks blue — the tile the original client wears
     };
 
     const MODULE_SLUG_KEYS = {
@@ -34397,6 +45796,9 @@
         'lost-found': 'lostFound',
         'public-services': 'publicServices',
         'flight-radar': 'flightRadar',
+        'cloud-storage': 'cloudStorage',
+        'music-player': 'musicPlayer',
+        'doc-scanner': 'docScanner',
     };
 
     function moduleColorKey(slug) {
@@ -47163,6 +58565,8 @@
             addMapBasemap(state.map, host, {
                 url: mapConfig.tile_url,
                 attribution: mapConfig.tile_attribution,
+                fallback: mapConfig.tile_fallback_url,
+                fallbackAttribution: mapConfig.tile_fallback_attribution,
                 maxZoom: Number(mapConfig.max_zoom) || 19,
             });
 
@@ -48282,6 +59686,8 @@
                 addMapBasemap(state.map, mapHost, {
                     url: mapConfig.tile_url,
                     attribution: mapConfig.tile_attribution,
+                    fallback: mapConfig.tile_fallback_url,
+                    fallbackAttribution: mapConfig.tile_fallback_attribution,
                     maxZoom: Number(mapConfig.max_zoom) || 19,
                 }, () => {
                     mapNote.textContent = 'Map tiles are offline. Drag the pins or use a quick pick.';
@@ -49427,6 +60833,8 @@
                 addMapBasemap(mapState.map, mapHost, {
                     url: mapConfig.tile_url,
                     attribution: mapConfig.tile_attribution,
+                    fallback: mapConfig.tile_fallback_url,
+                    fallbackAttribution: mapConfig.tile_fallback_attribution,
                     maxZoom: Number(mapConfig.max_zoom) || 19,
                 });
 
@@ -60565,19 +71973,21 @@
             if (!map) return;
             const layer = basemaps.layers.find((item) => item.key === prefs.layer) || basemaps.layers[0];
 
-            if (tiles) map.removeLayer(tiles);
+            if (tiles) tiles.remove();
             if (tileOverlay) map.removeLayer(tileOverlay);
 
             tilesBroken = false;
             host.classList.remove('tiles-off');
-            tiles = window.L.tileLayer(layer.url, {
-                maxZoom: Number(layer.max_zoom) || basemaps.maxZoom,
+            // Through the shared helper rather than one L.tileLayer: a throttled
+            // host answers 200 with its own "Access blocked" artwork, so a plain
+            // tileerror count never fires and the whole radar fills with
+            // placeholder tiles that look like a broken map.
+            tiles = addMapBasemap(map, host, {
+                url: layer.url,
                 attribution: layer.attribution || '',
-            }).addTo(map);
-            tiles.on('tileerror', () => {
-                if (tilesBroken) return;
+                maxZoom: Number(layer.max_zoom) || basemaps.maxZoom,
+            }, () => {
                 tilesBroken = true;
-                host.classList.add('tiles-off');
                 drawTopbar();
             });
 
@@ -67380,7 +78790,7 @@
         const coupons = couponResult?.data || [];
         const cartChecked = Boolean(couponResult?.meta?.cart_checked);
         const discounts = discountResult?.data || [];
-        const wrap = h('div', { class: 'mini-wrap' });
+        const wrap = h('div', { class: 'mini-wrap coupons-page' });
 
         wrap.append(moduleHero({
             icon: 'ticket',
@@ -69304,19 +80714,28 @@
         const tiers = data.tiers || [];
         const tier = data.tier || {};
         const next = data.next_tier;
-        const currency = data.currency || walletCurrency();
+        const currency = data.currency || PRICE_CURRENCY;
         const points = Number(data.points_balance) || 0;
         const pointValue = Number(data.point_value) || 1;
+        const cityCash = Number(data.city_cash_balance) || 0;
+        const cityCurrency = data.city_cash_currency || currency;
+        const expiry = data.expiry || {};
+        const vouchers = data.vouchers || {};
         const transactions = (data.transactions || []).slice();
         const wrap = h('div', { class: 'mini-wrap' });
 
         wrap.append(moduleHero({
             icon: 'trophy',
             colors: MODULE_COLORS.rewards,
-            eyebrow: 'Atutu Rewards',
-            title: `${walletAmount(points)} points`,
+            eyebrow: 'City Rewards',
+            title: `${walletAmount(points)} City Points`,
             body: `Worth ${money(points * pointValue, currency)} at checkout · ${tier.name || 'Bronze'} member${data.membership_multiplier > 1 ? ` · ${data.membership_multiplier}× member boost` : ''}.`,
             actions: [
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo(rewardsCardView()),
+                }, svgIcon('card'), data.card?.has_card ? 'My card' : 'Get my card'),
                 h('button', {
                     class: 'btn btn-light btn-inline',
                     type: 'button',
@@ -69326,11 +80745,39 @@
         }));
 
         wrap.append(statStrip([
-            ['Balance', walletAmount(points)],
+            ['City Points', walletAmount(points)],
+            ['City Cash', money(cityCash, cityCurrency)],
+            ['Vouchers', `${Number(vouchers.available) || 0} ready`],
             ['Lifetime', walletAmount(data.lifetime_points)],
-            ['Lifetime spend', money(data.lifetime_spend, currency)],
-            ['Earn rate', `1 pt / ${money(data.earn_amount || 1000, currency)}`],
         ]));
+
+        if (Number(expiry.expiring_soon_points) > 0) {
+            wrap.append(h('div', { class: 'reward-expiry-note' },
+                h('span', { class: 'state-icon warn' }, svgIcon('clock')),
+                h('div', {},
+                    h('strong', {}, `${walletAmount(expiry.expiring_soon_points)} points lapse soon`),
+                    h('p', { class: 'muted small' }, expiry.rule || 'Points expire after a year, at the end of the equivalent month in which they were earned.'),
+                ),
+                h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo(rewardsExpiryView()),
+                }, 'See expiry'),
+            ));
+        }
+
+        wrap.append(miniSection('City Rewards', h('div', { class: 'reward-nav' },
+            ...REWARDS_SCREEN_INTENTS.map((intent) => h('button', {
+                class: 'reward-nav-item',
+                type: 'button',
+                onclick: () => miniGo(intent.view()),
+            },
+                h('span', { class: 'reward-nav-icon' }, svgIcon(intent.icon)),
+                h('strong', {}, intent.name),
+                h('span', { class: 'muted small' }, intent.subtitle),
+                intent.badge ? pill(intent.badge, intent.tone || 'gold') : null,
+            )),
+        )));
 
         wrap.append(detailSection('Your tier',
             h('div', { class: 'progress-head' },
@@ -69394,7 +80841,7 @@
                             const fresh = page?.data || [];
                             const known = new Set(transactions.map((item) => item.id));
                             transactions.push(...fresh.filter((item) => !known.has(item.id)));
-                            hasMore = Boolean(page?.next_before_id) && fresh.length > 0;
+                            hasMore = Boolean(page?.meta?.next_before_id) && fresh.length > 0;
                         } catch (error) {
                             toast(error.message, 'error');
                         } finally {
@@ -69414,6 +80861,978 @@
                 `Each point is worth ${money(pointValue, currency)} at checkout.`,
                 `You can use points for up to ${data.max_redeem_percent || 50}% of an order.`,
                 'Points are added after an order is paid and may be reversed if it is refunded.',
+                expiry.rule || 'Points expire after a year, at the end of the equivalent month in which they were earned.',
+                `Converting City Points moves them into City Cash at ${Number(data.city_cash_per_point) || 1} ${cityCurrency} a point.`,
+            ]),
+        ));
+
+        return wrap;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * City Rewards — merchants, outlets, the card, vouchers, City Gift,
+     * City Cash and airtime. Points are the primary balance and every screen
+     * reads from the same /rewards payload the tile badge uses.
+     * ------------------------------------------------------------------ */
+
+    function rewardsMerchantsView(params = {}) {
+        return {
+            name: 'rewards-merchants',
+            title: 'Merchants',
+            subtitle: 'Every brand that carries your City Points',
+            params,
+        };
+    }
+
+    function rewardsOutletsView(params = {}) {
+        return { name: 'rewards-outlets', title: 'Outlets', subtitle: 'Where to show your card', params };
+    }
+
+    function rewardsCardView() {
+        return { name: 'rewards-card', title: 'My City Rewards card', subtitle: 'Show it at the till' };
+    }
+
+    function rewardsVouchersView(params = {}) {
+        return { name: 'rewards-vouchers', title: 'Vouchers', subtitle: 'One-time codes with a date on them', params };
+    }
+
+    function rewardsCityGiftView(params = {}) {
+        return { name: 'rewards-city-gift', title: 'City Gift', subtitle: 'City Cash and gifts to give', params };
+    }
+
+    function rewardsTelcoView() {
+        return { name: 'rewards-telco', title: 'Telco top-up', subtitle: 'Airtime from your City Cash' };
+    }
+
+    function rewardsExpiryView() {
+        return { name: 'rewards-expiry', title: 'Point expiry', subtitle: 'Which earn lapses when' };
+    }
+
+    const REWARDS_SCREEN_INTENTS = [
+        { name: 'Merchants', subtitle: 'Earn at City Mart, Ocean, City Care and more', icon: 'storefront', view: rewardsMerchantsView },
+        { name: 'My card', subtitle: 'The number and QR the till reads', icon: 'card', view: rewardsCardView },
+        { name: 'Vouchers', subtitle: 'One-time use and expiry codes', icon: 'ticket', view: rewardsVouchersView },
+        { name: 'City Gift', subtitle: 'City Cash balance and gifts to give', icon: 'gift', view: rewardsCityGiftView },
+        { name: 'Telco top-up', subtitle: 'Airtime with City Cash', icon: 'phone', view: rewardsTelcoView },
+        { name: 'Point expiry', subtitle: 'Points lapse a year after the month earned', icon: 'clock', view: rewardsExpiryView },
+    ];
+
+    function rewardMerchantCard(merchant, onOpen, earnedNote = null) {
+        return svcCard({
+            thumb: svcThumb(merchant.logo_path, 'storefront', MODULE_COLORS.rewards),
+            title: merchant.name,
+            subtitle: merchant.name_my || humanLabel(merchant.kind),
+            badges: [
+                merchant.discount_percent > 0 ? pill(`${merchant.discount_percent}% off`, 'green') : null,
+                merchant.redeem_enabled ? pill('Points pay here', 'gold') : null,
+                earnedNote ? pill(earnedNote, 'green') : null,
+            ],
+            meta: [
+                merchant.rate_label,
+                `${merchant.outlets_count || 0} outlet${merchant.outlets_count === 1 ? '' : 's'}`,
+                merchant.summary,
+            ],
+            onclick: () => onOpen(merchant),
+        });
+    }
+
+    async function buildRewardsMerchants(view) {
+        const slug = view.params?.merchant;
+
+        if (slug) return buildRewardMerchant(String(slug));
+
+        const payload = await api('/rewards/merchants');
+        const merchants = payload?.data || [];
+        const earned = await api('/rewards/earned-by-merchant').catch(() => null);
+        const outstanding = new Map((earned?.data || [])
+            .filter((row) => row.merchant?.slug)
+            .map((row) => [row.merchant.slug, row]));
+
+        const wrap = h('div', { class: 'mini-wrap' });
+
+        wrap.append(moduleHero({
+            icon: 'storefront',
+            colors: MODULE_COLORS.rewards,
+            eyebrow: 'City Rewards',
+            title: 'All Merchants',
+            body: 'Present your card at any of these brands to earn City Points, member discounts and exclusive promotions.',
+        }));
+
+        if (!merchants.length) {
+            wrap.append(miniState({
+                icon: 'storefront',
+                title: 'No brands listed yet',
+                body: 'Participating merchants appear here once the programme catalogue is published.',
+            }));
+
+            return wrap;
+        }
+
+        wrap.append(miniSection('Earn and spend', h('div', { class: 'svc-list' },
+            ...merchants.map((merchant) => {
+                const row = outstanding.get(merchant.slug);
+
+                return rewardMerchantCard(
+                    merchant,
+                    () => miniGo(rewardsMerchantsView({ merchant: merchant.slug })),
+                    row ? `${walletAmount(row.points)} pts earned here` : null,
+                );
+            }),
+        )));
+
+        wrap.append(detailSection('Looking for a store?',
+            h('p', { class: 'muted small' }, 'Outlets are listed by city so you can find the counter nearest you.'),
+            h('button', {
+                class: 'btn btn-secondary btn-inline',
+                type: 'button',
+                onclick: () => miniGo(rewardsOutletsView()),
+            }, svgIcon('pin'), 'Browse outlets'),
+        ));
+
+        return wrap;
+    }
+
+    async function buildRewardMerchant(slug) {
+        const merchant = (await api(`/rewards/merchants/${encodeURIComponent(slug)}`))?.data || {};
+        const outlets = merchant.outlets || [];
+        const currency = PRICE_CURRENCY;
+
+        const wrap = h('div', { class: 'mini-wrap' });
+
+        wrap.append(moduleHero({
+            icon: 'storefront',
+            colors: MODULE_COLORS.rewards,
+            eyebrow: humanLabel(merchant.kind || 'other'),
+            title: merchant.name || 'Brand',
+            body: merchant.name_my || merchant.summary || null,
+            actions: [
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo(rewardsOutletsView({ merchant: slug })),
+                }, svgIcon('pin'), 'Outlets'),
+            ],
+        }));
+
+        wrap.append(statStrip([
+            ['Earn rate', merchant.rate_label || '—'],
+            ['Member discount', merchant.discount_percent > 0 ? `${merchant.discount_percent}%` : '—'],
+            ['Outlets', String(outlets.length)],
+            ['Pays with points', merchant.redeem_enabled ? 'Yes' : 'No'],
+        ]));
+
+        wrap.append(miniSection('Outlets', outlets.length
+            ? h('div', { class: 'svc-list' }, ...outlets.map(outletRow))
+            : miniState({
+                icon: 'pin',
+                title: 'No outlets listed',
+                body: 'This brand has not published a store list yet.',
+            })));
+
+        if (Number(merchant.discount_percent) > 0) {
+            wrap.append(detailSection('At the till',
+                detailList([
+                    `Show your City Rewards card for ${merchant.discount_percent}% off, then pay the balance with City Points where the brand allows it.`,
+                    `Points from a purchase here expire a year after the end of the month it was made in, at ${money(merchant.earn_amount, currency)} per point${merchant.points_per_amount > 1 ? ` × ${merchant.points_per_amount}` : ''}.`,
+                ]),
+            ));
+        }
+
+        return wrap;
+    }
+
+    function outletRow(outlet) {
+        return svcCard({
+            thumb: svcThumb(outlet.merchant?.logo_path, 'pin', MODULE_COLORS.rewards),
+            title: outlet.name,
+            subtitle: outlet.name_my || outlet.merchant?.name,
+            meta: [outlet.city, outlet.address, outlet.phone].filter(Boolean),
+        });
+    }
+
+    async function buildRewardsOutlets(view) {
+        const params = view.params || {};
+        const state = { merchant: params.merchant || '', city: params.city || '', q: params.q || '' };
+        const wrap = h('div', { class: 'mini-wrap' });
+        const list = h('div', { class: 'svc-list' });
+        const status = listStatus(miniState({ icon: 'pin', title: 'Loading outlets…' }));
+
+        const query = h('input', { class: 'mini-input', type: 'search', placeholder: 'Store, city or address', value: state.q });
+        const citySelect = selectOptions([], 'All cities', state.city);
+        const merchantSelect = selectOptions([], 'All brands', state.merchant);
+
+        async function load() {
+            status.replaceChildren(miniState({ icon: 'pin', title: 'Loading outlets…' }));
+
+            try {
+                const payload = await api('/rewards/outlets', {
+                    query: { merchant: state.merchant || undefined, city: state.city || undefined, q: state.q || undefined },
+                });
+                const outlets = payload?.data || [];
+                const meta = payload?.meta || {};
+
+                merchantSelect.replaceChildren(h('option', { value: '' }, 'All brands'),
+                    ...(meta.merchants || []).map((row) => h('option', { value: String(row.slug) }, row.name_my || row.name)),
+                );
+                merchantSelect.value = state.merchant;
+                citySelect.replaceChildren(h('option', { value: '' }, 'All cities'),
+                    ...(meta.cities || []).map((city) => h('option', { value: String(city) }, String(city))));
+                citySelect.value = state.city;
+
+                list.replaceChildren(...(outlets.length
+                    ? outlets.map(outletRow)
+                    : [miniState({
+                        icon: 'pin',
+                        title: 'Nothing matches',
+                        body: 'Try a different city, or clear the search to see every participating counter.',
+                    })]));
+                status.replaceChildren(h('p', { class: 'muted small' },
+                    `${meta.total || outlets.length} outlet${(meta.total || outlets.length) === 1 ? '' : 's'} in the programme`,
+                ));
+            } catch (error) {
+                status.replaceChildren(miniState({ icon: 'info', title: 'Could not load outlets', body: error.message }));
+            }
+        }
+
+        wrap.append(moduleHero({
+            icon: 'pin',
+            colors: MODULE_COLORS.rewards,
+            eyebrow: 'City Rewards',
+            title: 'All Outlets',
+            body: 'Every counter that reads your City Rewards card, filterable by brand and city.',
+        }));
+
+        wrap.append(h('div', { class: 'reward-filters' },
+            miniField('Search', query),
+            miniField('Brand', merchantSelect),
+            miniField('City', citySelect),
+        ));
+        wrap.append(list, status);
+
+        let timer = null;
+        const defer = () => {
+            clearTimeout(timer);
+            timer = setTimeout(load, 260);
+        };
+
+        query.addEventListener('input', () => { state.q = query.value.trim(); defer(); });
+        merchantSelect.addEventListener('change', () => { state.merchant = merchantSelect.value; load(); });
+        citySelect.addEventListener('change', () => { state.city = citySelect.value; load(); });
+
+        await load();
+
+        return wrap;
+    }
+
+    async function buildRewardsCard() {
+        const wrap = h('div', { class: 'mini-wrap' });
+        const body = h('div', {});
+
+        async function draw() {
+            body.replaceChildren(miniState({ icon: 'card', title: 'Loading your card…' }));
+
+            const card = (await api('/rewards/card'))?.data || {};
+
+            if (!card.has_card) {
+                body.replaceChildren(miniState({
+                    icon: 'card',
+                    title: 'No card yet',
+                    body: 'Issue a City Rewards number to earn points at the till, then show it or the QR on this screen.',
+                    actionLabel: 'Issue my card',
+                    action: async (button) => {
+                        button.disabled = true;
+                        try {
+                            await api('/rewards/card', { method: 'POST' });
+                            toast('Your City Rewards card is ready to show at the till.');
+                            await draw();
+                        } catch (error) {
+                            toast(error.message, 'error');
+                            button.disabled = false;
+                        }
+                    },
+                }));
+
+                return;
+            }
+
+            const suspended = card.status !== 'active';
+
+            body.replaceChildren(
+                h('div', { class: `reward-card-face${suspended ? ' is-suspended' : ''}` },
+                    h('span', { class: 'reward-card-brand' }, svgIcon('star'), 'City Rewards'),
+                    h('p', { class: 'reward-card-number' }, card.masked_number || '•••• •••• •••• ••••'),
+                    h('div', { class: 'reward-card-foot' },
+                        h('span', {}, card.issued_at ? `Issued ${shortDate(card.issued_at)}` : 'Member card'),
+                        pill(humanLabel(card.status || 'active'), suspended ? 'red' : 'green'),
+                    ),
+                ),
+                qrCodeNode(card.qr_payload)
+                    || h('div', { class: 'wallet-code' }, h('code', {}, card.card_number || '••••••••')),
+                h('div', { class: 'wallet-code-actions' },
+                    h('button', {
+                        class: 'btn btn-secondary btn-inline',
+                        type: 'button',
+                        onclick: () => copyText(card.card_number, 'Card number copied.'),
+                    }, svgIcon('copy'), 'Copy number'),
+                    !suspended
+                        ? h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: (event) => runCardAction(event.currentTarget, '/rewards/card/suspend', 'Card suspended until you replace it.'),
+                        }, svgIcon('lock'), 'Suspend')
+                        : null,
+                    h('button', {
+                        class: 'btn btn-primary btn-inline',
+                        type: 'button',
+                        onclick: (event) => runCardAction(event.currentTarget, '/rewards/card/replace', 'A new card number has been issued.'),
+                    }, svgIcon('refresh'), suspended ? 'Issue a new card' : 'Replace card'),
+                ),
+            );
+        }
+
+        async function runCardAction(button, path, message) {
+            button.disabled = true;
+            try {
+                await api(path, { method: 'POST' });
+                toast(message);
+                await draw();
+            } catch (error) {
+                toast(error.message, 'error');
+                button.disabled = false;
+            }
+        }
+
+        wrap.append(moduleHero({
+            icon: 'card',
+            colors: MODULE_COLORS.rewards,
+            eyebrow: 'City Rewards',
+            title: 'My card',
+            body: 'Present the physical card or this screen at a participating store to earn points and take the member discount.',
+        }));
+        wrap.append(body);
+        wrap.append(detailSection('Keeping the card safe',
+            detailList([
+                'Replacing retires the old number and links it forward, so a purchase recorded against the old card still finds you.',
+                'A suspended card cannot be used at the till until a replacement is issued.',
+                'Staff can look you up from the printed number or the QR, so either works if your phone is flat.',
+            ]),
+        ));
+
+        await draw();
+
+        return wrap;
+    }
+
+    const REWARD_VOUCHER_TABS = [
+        { value: 'all', label: 'All' },
+        { value: 'issued', label: 'Available' },
+        { value: 'redeemed', label: 'Used' },
+        { value: 'expired', label: 'Expired' },
+        { value: 'cancelled', label: 'Cancelled' },
+    ];
+
+    function rewardVoucherTile(voucher, onOpen) {
+        const expired = voucher.status === 'expired'
+            || (voucher.status === 'issued' && voucher.expires_at && new Date(voucher.expires_at).getTime() <= Date.now());
+        const tone = voucher.status === 'redeemed' ? 'blue' : expired ? 'gray' : voucher.status === 'cancelled' ? 'red' : 'green';
+        const value = Number(voucher.value_amount) > 0
+            ? money(voucher.value_amount)
+            : Number(voucher.value_points) > 0 ? `${walletAmount(voucher.value_points)} pts` : null;
+
+        return svcCard({
+            thumb: svcThumb(null, 'ticket', MODULE_COLORS.rewards),
+            title: voucher.title,
+            subtitle: voucher.title_my || voucher.merchant?.name || 'Any participating outlet',
+            badges: [
+                pill(humanLabel(expired ? 'expired' : voucher.status), tone),
+                voucher.one_time ? pill('One-time', 'gray') : null,
+            ],
+            price: value,
+            priceSub: value ? 'voucher value' : null,
+            meta: [
+                voucher.body,
+                Number(voucher.min_spend) > 0 ? `Needs ${money(voucher.min_spend)} spend` : null,
+                voucher.expires_at ? `${expired ? 'Lapsed' : 'Expires'} ${shortDate(voucher.expires_at)}` : 'No expiry date',
+                voucher.outlet?.name ? `At ${voucher.outlet.name}` : null,
+            ],
+            onclick: () => onOpen(voucher),
+        });
+    }
+
+    async function buildRewardsVouchers(view) {
+        const params = view.params || {};
+        const state = { status: params.status || 'all', items: [], next: null, loading: false };
+        const wrap = h('div', { class: 'mini-wrap' });
+        const list = h('div', { class: 'svc-list' });
+        const more = h('div', { class: 'mini-more' });
+        const tabs = h('div', {});
+
+        const codeInput = h('input', { class: 'mini-input', type: 'text', placeholder: 'CR-XXXXXXXXXX', maxlength: 32 });
+        const errorNode = formErrorNode();
+
+        function drawList() {
+            list.replaceChildren(...(state.items.length
+                ? state.items.map((voucher) => rewardVoucherTile(voucher, openVoucher))
+                : [miniState({
+                    icon: 'ticket',
+                    title: state.status === 'all' ? 'No vouchers yet' : `Nothing ${state.status}`,
+                    body: 'Vouchers arrive when a promotion runs, when you redeem points for a reward, or when a City Gift is bought.',
+                })]));
+            more.replaceChildren(state.next
+                ? h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: loadMore }, 'Load more')
+                : null);
+        }
+
+        async function load(reset = true) {
+            if (state.loading) return;
+            state.loading = true;
+
+            if (reset) {
+                state.items = [];
+                state.next = null;
+                list.replaceChildren(miniState({ icon: 'ticket', title: 'Loading vouchers…' }));
+            }
+
+            try {
+                const payload = await api('/rewards/vouchers', {
+                    query: { status: state.status, before_id: reset ? undefined : state.next, limit: 20 },
+                });
+                const fresh = payload?.data || [];
+                const known = new Set(state.items.map((item) => item.id));
+
+                state.items = reset ? fresh : state.items.concat(fresh.filter((item) => !known.has(item.id)));
+                state.next = payload?.meta?.next_before_id || null;
+                state.meta = payload?.meta || state.meta || {};
+                drawTabs();
+                drawList();
+                drawCounts();
+            } catch (error) {
+                list.replaceChildren(miniState({ icon: 'info', title: 'Could not load vouchers', body: error.message }));
+            } finally {
+                state.loading = false;
+            }
+        }
+
+        async function loadMore(event) {
+            event.currentTarget.disabled = true;
+            await load(false);
+        }
+
+        function drawTabs() {
+            tabs.replaceChildren(tabRow(REWARD_VOUCHER_TABS, state.status, (value) => {
+                state.status = value;
+                load(true);
+            }));
+        }
+
+        function openVoucher(voucher) {
+            miniGo(rewardsVouchersView({ code: voucher.code }));
+        }
+
+        async function redeem(button) {
+            const code = codeInput.value.trim();
+
+            if (!code) {
+                errorNode.textContent = 'Type or scan the voucher code first.';
+                return;
+            }
+
+            button.disabled = true;
+            errorNode.textContent = '';
+
+            try {
+                const result = await api('/rewards/vouchers/redeem', { method: 'POST', body: { code } });
+                toast(result?.message || 'Voucher redeemed.');
+                codeInput.value = '';
+                await load(true);
+            } catch (error) {
+                errorNode.textContent = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        // await binds looser than ?.data, so the call needs its own parentheses.
+        const issued = (await api('/rewards/vouchers', { query: { status: 'all', limit: 50 } }))?.data || [];
+        const focused = params.code
+            ? issued.find((voucher) => voucher.code === String(params.code))
+            : null;
+
+        wrap.append(moduleHero({
+            icon: 'ticket',
+            colors: MODULE_COLORS.rewards,
+            eyebrow: 'City Rewards',
+            title: 'Vouchers',
+            body: focused
+                ? `${focused.title}${focused.merchant ? ` at ${focused.merchant.name}` : ''}. Show this at the till before ${focused.expires_at ? shortDate(focused.expires_at) : 'it lapses'}.`
+                : 'One-time codes with an expiry date, issued by a brand, a promotion or a City Gift.',
+            actions: focused ? [pill(humanLabel(focused.status), 'gold')] : [],
+        }));
+
+        if (focused?.body) {
+            wrap.append(detailSection('This voucher', detailList([
+                focused.body,
+                Number(focused.min_spend) > 0 ? `Minimum spend ${money(focused.min_spend)} to use.` : 'No minimum spend.',
+                focused.value_amount ? `Worth ${money(focused.value_amount)}.` : null,
+                focused.value_points ? `Worth ${walletAmount(focused.value_points)} points.` : null,
+                focused.outlet?.name ? `Valid at ${focused.outlet.name}, ${focused.outlet.city || 'the listed outlet'}.` : null,
+            ].filter(Boolean))));
+        }
+
+        wrap.append(tabs);
+        wrap.append(miniSection('At the till', h('div', { class: 'reward-redeem' },
+            miniField('Redeem a code', h('div', { class: 'reward-redeem-row' },
+                codeInput,
+                h('button', {
+                    class: 'btn btn-primary',
+                    type: 'button',
+                    onclick: (event) => redeem(event.currentTarget),
+                }, svgIcon('check'), 'Redeem'),
+            )),
+            errorNode,
+        )));
+
+        const counts = h('div', {});
+
+        function drawCounts() {
+            const meta = state.meta || {};
+
+            counts.replaceChildren(Number(meta.available) > 0 || Number(meta.expiring_soon) > 0
+                ? statStrip([
+                    ['Available', String(Number(meta.available) || 0)],
+                    ['Expiring soon', String(Number(meta.expiring_soon) || 0)],
+                ])
+                : null);
+        }
+
+        wrap.append(counts);
+        wrap.append(miniSection('Your vouchers', h('div', {}, list, more)));
+
+        await load(true);
+
+        return wrap;
+    }
+
+    async function buildRewardsCityGift(view) {
+        const params = view.params || {};
+        const state = { tab: params.tab === 'cash' ? 'cash' : 'gifts', kind: '' };
+        const wrap = h('div', { class: 'mini-wrap' });
+        const body = h('div', {});
+        const tabs = h('div', {});
+
+        function drawTabs() {
+            tabs.replaceChildren(tabRow([
+                { value: 'gifts', label: 'City Gift', icon: 'gift' },
+                { value: 'cash', label: 'City Cash', icon: 'wallet' },
+            ], state.tab, (value) => {
+                state.tab = value;
+                drawTabs();
+                draw();
+            }));
+        }
+
+        async function draw() {
+            body.replaceChildren(miniState({ icon: 'gift', title: 'Loading City Gift…' }));
+
+            try {
+                body.replaceChildren(...(state.tab === 'cash' ? await cityCashPane() : await cityGiftPane()));
+            } catch (error) {
+                body.replaceChildren(miniState({ icon: 'info', title: 'Could not load this page', body: error.message }));
+            }
+        }
+
+        async function cityCashPane() {
+            const data = (await api('/rewards/city-cash'))?.data || {};
+            const currency = data.currency || PRICE_CURRENCY;
+            const errorNode = formErrorNode();
+            const pointsInput = h('input', {
+                class: 'mini-input', type: 'number', min: String(data.min_convert_points || 1),
+                placeholder: `At least ${data.min_convert_points || 100} points`,
+            });
+            const button = h('button', { class: 'btn btn-primary', type: 'button' }, svgIcon('refresh'), 'Convert');
+
+            button.onclick = async () => {
+                button.disabled = true;
+                errorNode.textContent = '';
+                try {
+                    const result = await api('/rewards/city-cash/convert', {
+                        method: 'POST',
+                        body: { points: Number(pointsInput.value) },
+                    });
+                    toast(result?.message || 'City Cash added.');
+                    pointsInput.value = '';
+                    await draw();
+                } catch (error) {
+                    errorNode.textContent = error.message;
+                    button.disabled = false;
+                }
+            };
+
+            const ledger = data.ledger || [];
+
+            return [
+                moduleHero({
+                    icon: 'wallet',
+                    colors: MODULE_COLORS.rewards,
+                    eyebrow: 'City Cash',
+                    title: money(data.balance, currency),
+                    body: `Kyat the rewards programme holds for you. ${Number(data.city_cash_per_point) || 1} ${currency} per City Point converted.`,
+                }),
+                statStrip([
+                    ['Balance', money(data.balance, currency)],
+                    ['Earned', money(data.lifetime_credit, currency)],
+                    ['Spent', money(data.lifetime_debit, currency)],
+                    ['City Points', walletAmount(data.points_balance)],
+                ]),
+                detailSection('Convert City Points',
+                    miniField('Points to convert', h('div', { class: 'reward-redeem-row' }, pointsInput, button)),
+                    h('p', { class: 'muted small' },
+                        `Minimum ${data.min_convert_points || 100} points. Conversion takes the batches that expire soonest first.`,
+                    ),
+                    errorNode,
+                ),
+                miniSection('City Cash ledger', ledger.length
+                    ? h('div', { class: 'wallet-txns' }, ...ledger.map(cityCashRow))
+                    : miniState({
+                        icon: 'wallet',
+                        title: 'No City Cash yet',
+                        body: 'Convert City Points or wait for a promo credit to see entries here.',
+                    })),
+                h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo(rewardsTelcoView()),
+                }, svgIcon('phone'), 'Spend it on airtime'),
+            ];
+        }
+
+        async function cityGiftPane() {
+            const slug = params.gift;
+
+            if (slug) return giftDetail(String(slug));
+
+            const payload = await api('/rewards/gifts', { query: { kind: state.kind || undefined } });
+            const gifts = payload?.data || [];
+            const meta = payload?.meta || {};
+
+            const kindRow = tabRow([
+                { value: '', label: 'Everything' },
+                { value: 'gift_card', label: 'Gift cards' },
+                { value: 'voucher', label: 'Vouchers' },
+                { value: 'airtime', label: 'Airtime' },
+                { value: 'donation', label: 'Donations' },
+            ], state.kind, (value) => {
+                state.kind = value;
+                draw();
+            });
+
+            return [
+                moduleHero({
+                    icon: 'gift',
+                    colors: MODULE_COLORS.rewards,
+                    eyebrow: 'City Gift',
+                    title: 'City Gift',
+                    body: `Give a gift or turn City Cash into something you can use. Balance ${money(meta.balance, meta.currency || PRICE_CURRENCY)}.`,
+                }),
+                statStrip([
+                    ['City Cash', money(meta.balance, meta.currency || PRICE_CURRENCY)],
+                    ['City Points', walletAmount(meta.points_balance)],
+                    ['On the shelf', String(gifts.length)],
+                ]),
+                kindRow,
+                gifts.length
+                    ? h('div', { class: 'svc-list' }, ...gifts.map((gift) => giftCard(gift, meta)))
+                    : miniState({
+                        icon: 'gift',
+                        title: 'Nothing on the shelf',
+                        body: 'Gifts appear here once the programme publishes them.',
+                    }),
+            ];
+        }
+
+        async function giftDetail(slug) {
+            const payload = await api('/rewards/gifts');
+            const gift = (payload?.data || []).find((row) => row.slug === slug);
+
+            if (!gift) {
+                return [miniState({ icon: 'gift', title: 'Gift not found', body: 'It may have left the shelf.' })];
+            }
+
+            return [giftHero(gift, payload?.meta || {}), giftBuyRow(gift, payload?.meta || {})];
+        }
+
+        function giftHero(gift, meta) {
+            return moduleHero({
+                icon: 'gift',
+                colors: MODULE_COLORS.rewards,
+                eyebrow: humanLabel(gift.kind || 'gift_card'),
+                title: gift.name,
+                body: gift.description || gift.name_my || null,
+                actions: [pill(`${walletAmount(meta.points_balance)} pts · ${money(meta.balance, meta.currency)}`, 'gold')],
+            });
+        }
+
+        function giftCard(gift, meta) {
+            const currency = gift.currency || meta.currency || PRICE_CURRENCY;
+            const cash = Number(gift.price_amount) || 0;
+            const points = Number(gift.price_points) || 0;
+
+            return svcCard({
+                thumb: svcThumb(null, 'gift', MODULE_COLORS.rewards),
+                title: gift.name,
+                subtitle: gift.name_my || humanLabel(gift.kind),
+                badges: [
+                    cash > 0 ? pill(`${money(cash, currency)}`, 'gold') : null,
+                    points > 0 ? pill(`${walletAmount(points)} pts`, 'green') : null,
+                ],
+                meta: [
+                    gift.description,
+                    gift.min_amount > 0 ? `Worth ${money(gift.min_amount, currency)}` : null,
+                ],
+                onclick: () => miniGo(rewardsCityGiftView({ gift: gift.slug })),
+            });
+        }
+
+        function giftBuyRow(gift, meta) {
+            const errorNode = formErrorNode();
+            const options = [];
+            if (Number(gift.price_amount) > 0) options.push({ value: 'city_cash', label: `City Cash · ${money(gift.price_amount, meta.currency)}` });
+            if (Number(gift.price_points) > 0) options.push({ value: 'points', label: `City Points · ${walletAmount(gift.price_points)}` });
+
+            if (!options.length) {
+                return detailSection('Price', h('p', { class: 'muted small' }, 'This gift has no price set yet.'));
+            }
+
+            let paidWith = options[0].value;
+            const picker = tabRow(options, paidWith, (value) => { paidWith = value; });
+            const button = h('button', { class: 'btn btn-primary', type: 'button' }, svgIcon('check'), 'Buy with this');
+
+            button.onclick = async () => {
+                button.disabled = true;
+                errorNode.textContent = '';
+                try {
+                    const result = await api(`/rewards/gifts/${encodeURIComponent(gift.slug)}/purchase`, {
+                        method: 'POST',
+                        body: { paid_with: paidWith },
+                    });
+                    toast(result?.message || 'Gift is in your rewards.');
+                    miniGo(rewardsVouchersView({ code: result?.data?.voucher?.code }));
+                } catch (error) {
+                    errorNode.textContent = error.message;
+                    button.disabled = false;
+                }
+            };
+
+            return detailSection('Take it', picker, h('div', { class: 'reward-redeem' }, button), errorNode);
+        }
+
+        function cityCashRow(entry) {
+            const positive = entry.direction === 'credit';
+            return h('div', { class: 'wallet-txn' },
+                h('div', {},
+                    h('strong', {}, humanLabel(entry.reason || 'adjustment')),
+                    h('span', { class: 'wallet-txn-sub' }, entry.note || listTime(entry.created_at)),
+                ),
+                h('span', { class: `wallet-txn-amount ${positive ? 'credit' : 'debit'}` },
+                    `${positive ? '+' : '−'}${money(Math.abs(Number(entry.amount) || 0), entry.currency || PRICE_CURRENCY)}`,
+                ),
+            );
+        }
+
+        wrap.append(tabs, body);
+
+        drawTabs();
+        await draw();
+
+        return wrap;
+    }
+
+    async function buildRewardsTelco() {
+        const wrap = h('div', { class: 'mini-wrap' });
+        const body = h('div', {});
+
+        async function draw() {
+            body.replaceChildren(miniState({ icon: 'phone', title: 'Loading operators…' }));
+
+            const [operators, topups] = await Promise.all([
+                api('/rewards/telco/operators'),
+                api('/rewards/telco/topups', { query: { limit: 10 } }).catch(() => null),
+            ]);
+
+            const rows = operators?.data || [];
+            const meta = operators?.meta || {};
+            const currency = meta.currency || PRICE_CURRENCY;
+            const errorNode = formErrorNode();
+            const phoneInput = h('input', { class: 'mini-input', type: 'tel', placeholder: '09xxxxxxxxx', inputmode: 'numeric', maxlength: 24 });
+            const operatorSelect = selectOptions(rows.map((row) => ({ value: row.slug, label: row.name })), 'Choose an operator', rows[0]?.slug || '');
+            const amountInput = h('input', {
+                class: 'mini-input', type: 'number', min: '100', max: String(meta.max_amount || 100000), step: '100',
+                placeholder: `Up to ${walletAmount(meta.max_amount || 100000)}`,
+            });
+            const button = h('button', { class: 'btn btn-primary', type: 'button' }, svgIcon('phone'), 'Send airtime');
+
+            const denominationRow = h('div', { class: 'chip-row' });
+
+            const syncDenominations = () => {
+                const operator = rows.find((row) => row.slug === operatorSelect.value);
+
+                denominationRow.replaceChildren(...(operator?.denominations || []).map((value) => h('button', {
+                    class: 'chip-btn',
+                    type: 'button',
+                    onclick: () => { amountInput.value = String(value); },
+                }, money(value, currency))));
+            };
+
+            operatorSelect.addEventListener('change', syncDenominations);
+            syncDenominations();
+
+            button.onclick = async () => {
+                button.disabled = true;
+                errorNode.textContent = '';
+                try {
+                    const result = await api('/rewards/telco/topups', {
+                        method: 'POST',
+                        body: {
+                            operator: operatorSelect.value,
+                            phone: phoneInput.value.trim(),
+                            amount: Number(amountInput.value),
+                        },
+                    });
+                    toast(result?.message || 'Top-up queued.');
+                    phoneInput.value = '';
+                    amountInput.value = '';
+                    await draw();
+                } catch (error) {
+                    errorNode.textContent = error.message;
+                    button.disabled = false;
+                }
+            };
+
+            const history = topups?.data || [];
+
+            body.replaceChildren(
+                statStrip([
+                    ['City Cash', money(meta.balance, currency)],
+                    ['Max top-up', money(meta.max_amount || 100000, currency)],
+                    ['Operators', String(rows.length)],
+                ]),
+                detailSection('Send airtime',
+                    miniField('Operator', operatorSelect),
+                    miniField('Phone number', phoneInput),
+                    miniField('Amount', amountInput),
+                    denominationRow,
+                    h('p', { class: 'muted small' },
+                        'Airtime is paid from City Cash and queued for the operator. Staff confirm it, and anything that fails comes back to your balance.',
+                    ),
+                    h('div', { class: 'reward-redeem' }, button),
+                    errorNode,
+                ),
+                miniSection('Recent top-ups', history.length
+                    ? h('div', { class: 'wallet-txns' }, ...history.map((topup) => h('div', { class: 'wallet-txn' },
+                        h('div', {},
+                            h('strong', {}, `${topup.operator?.name || 'Airtime'} · ${topup.phone}`),
+                            h('span', { class: 'wallet-txn-sub' }, listTime(topup.created_at)),
+                        ),
+                        h('span', { class: `wallet-txn-amount ${topup.status === 'failed' ? 'debit' : 'credit'}` },
+                            money(topup.amount, currency),
+                        ),
+                        pill(humanLabel(topup.status), topup.status === 'delivered' ? 'green' : topup.status === 'failed' ? 'red' : 'gold'),
+                    )))
+                    : miniState({
+                        icon: 'phone',
+                        title: 'No top-ups yet',
+                        body: 'Convert City Points to City Cash first, then send airtime to any number.',
+                    })),
+                detailSection('Want airtime paid from your wallet?',
+                    h('p', { class: 'muted small' }, 'Wallet-funded top-ups live in Mobile & Bills, so a bill you pay with a card stays separate from rewards money.'),
+                    h('button', {
+                        class: 'btn btn-secondary btn-inline',
+                        type: 'button',
+                        onclick: () => miniGo({ name: 'bills', title: 'Mobile & Bills', subtitle: 'Top-ups, data and bill payments' }),
+                    }, svgIcon('phone'), 'Open Mobile & Bills'),
+                ),
+            );
+        }
+
+        wrap.append(moduleHero({
+            icon: 'phone',
+            colors: MODULE_COLORS.rewards,
+            eyebrow: 'City Rewards',
+            title: 'Mobile Telco Top-ups',
+            body: 'Turn City Cash into airtime for any number, straight from the rewards balance.',
+        }));
+        wrap.append(body);
+
+        await draw();
+
+        return wrap;
+    }
+
+    async function buildRewardsExpiry(view) {
+        const warnDays = Number(view.params?.warn_days) || undefined;
+        const data = (await api('/rewards/expiry', { query: { warn_days: warnDays } }))?.data || {};
+        const batches = data.batches || [];
+        const recent = data.recently_expired || [];
+        const wrap = h('div', { class: 'mini-wrap' });
+
+        wrap.append(moduleHero({
+            icon: 'clock',
+            colors: MODULE_COLORS.rewards,
+            eyebrow: 'City Rewards',
+            title: `${walletAmount(data.open_points)} points outstanding`,
+            body: data.expiry_rule || 'Points expire after a year, at the end of the equivalent month in which they were earned.',
+            actions: Number(data.expiring_soon_points) > 0
+                ? [pill(`${walletAmount(data.expiring_soon_points)} lapse in ${data.warn_days} days`, 'red')]
+                : [],
+        }));
+
+        wrap.append(statStrip([
+            ['Balance', walletAmount(data.balance)],
+            ['Open', walletAmount(data.open_points)],
+            ['Batches', String(data.open_batches || 0)],
+            ['Next lapse', data.next_expiry_at ? shortDate(data.next_expiry_at) : '—'],
+        ]));
+
+        wrap.append(miniSection('Which earn expires when', batches.length
+            ? h('div', { class: 'reward-batches' }, ...batches.map((batch) => h('div', { class: 'reward-batch' },
+                h('div', { class: 'reward-batch-main' },
+                    h('strong', {}, batch.merchant?.name || humanLabel(batch.source || 'earning')),
+                    h('span', { class: 'muted small' }, `Earned ${shortDate(batch.earned_at)}${batch.merchant ? '' : ' · platform earn'}`),
+                ),
+                h('div', { class: 'reward-batch-points' },
+                    h('strong', {}, walletAmount(batch.points)),
+                    h('span', { class: 'muted small' }, batch.expires_at
+                        ? `${batch.days_remaining > 0 ? `${batch.days_remaining} days left` : 'Lapsing now'} · ${shortDate(batch.expires_at)}`
+                        : 'No expiry'),
+                ),
+            )))
+            : miniState({
+                icon: 'clock',
+                title: 'No open points',
+                body: 'Nothing is waiting to lapse. Points appear here after your next qualifying purchase.',
+            })));
+
+        if (recent.length) {
+            wrap.append(miniSection('Recently lapsed', h('div', { class: 'reward-batches' },
+                ...recent.map((batch) => h('div', { class: 'reward-batch is-expired' },
+                    h('div', {},
+                        h('strong', {}, batch.merchant?.name || humanLabel(batch.source || 'earning')),
+                        h('span', { class: 'muted small' }, `Lapsed ${batch.expires_at ? shortDate(batch.expires_at) : '—'}`),
+                    ),
+                    h('div', { class: 'reward-batch-points' },
+                        h('strong', {}, `−${walletAmount(batch.original_points)}`),
+                        pill('Expired', 'gray'),
+                    ),
+                )),
+            )));
+        }
+
+        wrap.append(detailSection('The rule',
+            detailList([
+                'Points expire after a year, at the end of the equivalent month in which they were earned.',
+                'A point earned on 19 December 2026 lapses on 31 December 2027, whatever day the purchase happened.',
+                'Spending takes the batches that lapse soonest, so nothing is lost while a later one is still open.',
+                'The close runs once a day, so a batch keeps its own date rather than a guess at it.',
             ]),
         ));
 
@@ -70773,6 +83192,15 @@
     const BOOKS_GRID_LIMIT = 12;
     const READER_ZOOMS = [75, 100, 125, 150, 200];
 
+    // Day and night reading, one of the store's promises. A hosted PDF cannot be restyled from the
+    // page around it, so the scheme is carried as a filter on the sheet; the keys are the values the
+    // reader-settings column stores, so the phone and the web reader agree on what "night" means.
+    const EBOOK_THEMES = [
+        { key: 'light', icon: 'sun', label: 'Day', filter: 'none' },
+        { key: 'sepia', icon: 'tune', label: 'Sepia', filter: 'sepia(0.42) saturate(0.9) brightness(1.04)' },
+        { key: 'night', icon: 'moon', label: 'Night', filter: 'invert(1) hue-rotate(180deg) brightness(0.94) contrast(0.92)' },
+    ];
+
     // A book keeps both languages in the one name column, Myanmar first, so a shelf
     // label needs no second table; the screens split it back apart to show English on
     // top and the original title underneath.
@@ -70970,12 +83398,39 @@
                         params: { type: 'music' },
                     }),
                 }, svgIcon('music_note'), 'Music'),
+                h('button', {
+                    class: 'btn btn-light btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'ebook-rental-plans', title: 'Borrowing rates', subtitle: 'Per day, per title' }),
+                }, svgIcon('bookmark'), 'Borrow'),
+                h('button', {
+                    class: 'btn btn-hero-ghost btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'ebook-series', title: 'Serials & magazines', subtitle: 'Daily chapters, new issues' }),
+                }, svgIcon('newspaper'), 'Serials'),
+                h('button', {
+                    class: 'btn btn-hero-ghost btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'ebook-offline', title: 'Saved offline', subtitle: 'Space and quota' }),
+                }, svgIcon('download'), 'Offline'),
                 priceShortcutButton({ label: 'Prices', context: { category: 'digital' }, variant: 'hero-ghost' }),
             ],
         }));
 
         const rails = h('div', { class: 'books-rails' });
         root.append(rails);
+
+        // The free-day shelf is an e-book promise rather than a Shop shelf, so it arrives on its
+        // own call and stays hidden when the schedule has nothing open for today.
+        api('/ebooks/free-day').then((day) => {
+            if (!day?.items?.length || !root.isConnected) return;
+            root.insertBefore(miniSection(
+                booksLabel(day.today ? `Free today · ${day.label}` : `Free every ${day.label}`, 'အခမဲ့ဖတ်နိုင်သည့်စာအုပ်များ'),
+                ebookRail(day.items),
+                () => miniGo({ name: 'ebook-shelf', title: 'My shelf', subtitle: 'Bought, borrowed, saved' }),
+                'My shelf',
+            ), rails.nextSibling);
+        }).catch(() => {});
 
         const drawRails = () => {
             const home = st.home || {};
@@ -71691,6 +84146,10 @@
             }, svgIcon('star'), 'Reviews and seller details'),
         ));
 
+        // Borrowing, the run this title belongs to, the paper copy and the Friday flag come
+        // from the e-book vertical, which knows things the Shop listing does not.
+        ebookTitleExtras(root, id);
+
         return root;
     }
 
@@ -71773,6 +84232,76 @@
         const bar = h('div', { class: 'reader-progress' }, progressBar(0));
         const fsButton = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Full screen' }, svgIcon('fullscreen'));
 
+        // Colours and kept pages belong to the e-book vertical and to a signed-in member, so a
+        // guest reading a free title keeps a plain working reader instead of an error toast.
+        let themeIndex = 0;
+        let marks = [];
+        const mode = () => EBOOK_THEMES[themeIndex] || EBOOK_THEMES[0];
+        const themeBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Change the reading colours', onclick: () => stepTheme() }, svgIcon('sun'));
+        const markBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Keep this page for later', onclick: () => toggleMark() }, svgIcon('bookmark'));
+        const markChips = h('div', { class: 'reader-mark-chips' });
+        const markHint = h('span', { class: 'muted small' });
+        const setupBtn = h('button', {
+            class: 'btn btn-ghost btn-inline',
+            type: 'button',
+            onclick: () => miniGo({
+                name: 'ebook-reader-settings',
+                title: 'Reading page',
+                subtitle: 'Colours, type and margins for this book',
+                params: { id, per_title: '1' },
+            }),
+        }, svgIcon('tune'), 'Reading setup');
+
+        const applyTheme = () => {
+            frame.style.filter = mode().filter;
+            themeBtn.replaceChildren(svgIcon(mode().icon));
+            themeBtn.title = `${mode().label} reading — tap for the next scheme`;
+        };
+
+        const stepTheme = () => {
+            themeIndex = (themeIndex + 1) % EBOOK_THEMES.length;
+            applyTheme();
+            if (!state.token) return;
+            api('/ebooks/reader/settings', { method: 'PUT', body: { theme: mode().key } }).catch(() => {});
+        };
+
+        const drawMarks = () => {
+            const pages = marks.filter((mark) => Number(mark.page) > 0);
+            const here = pages.find((mark) => Number(mark.page) === page);
+            markBtn.classList.toggle('is-on', Boolean(here));
+            markBtn.setAttribute('aria-label', here ? 'Drop this kept page' : 'Keep this page for later');
+            markChips.replaceChildren(...pages.map((mark) => h('button', {
+                class: `reader-mark${Number(mark.page) === page ? ' is-current' : ''}`,
+                type: 'button',
+                onclick: () => go(Number(mark.page)),
+            }, `p ${mark.page}`)));
+            markHint.textContent = pages.length
+                ? `${pages.length} kept${here ? ' — you are on one of them' : ''}`
+                : 'Nothing kept yet — the flag button holds a page so you can jump back to it.';
+        };
+
+        const loadMarks = () => api(`/ebooks/${id}/marks`).then((data) => {
+            marks = data?.bookmarks || [];
+            drawMarks();
+        }).catch(() => {});
+
+        const toggleMark = () => {
+            const here = marks.find((mark) => Number(mark.page) === page);
+            if (here) {
+                api(`/ebooks/marks/${here.id}`, { method: 'DELETE' }).then(() => {
+                    marks = marks.filter((mark) => mark.id !== here.id);
+                    drawMarks();
+                    toast('Kept page dropped.');
+                }).catch((error) => toast(error.message, 'error'));
+                return;
+            }
+            api(`/ebooks/${id}/marks`, { method: 'POST', body: { kind: 'bookmark', page } }).then((data) => {
+                if (data?.mark) marks = [...marks, data.mark];
+                drawMarks();
+                toast(`Page ${page} is kept — jump back to it below the sheet.`);
+            }).catch((error) => toast(error.message, 'error'));
+        };
+
         const zoom = () => READER_ZOOMS[zoomIndex] || 100;
 
         const syncChrome = () => {
@@ -71783,6 +84312,7 @@
             zoomLabel.textContent = `${zoom()}%`;
             bar.replaceChildren(progressBar(percentOf(page, total)));
             fsButton.replaceChildren(svgIcon(document.fullscreenElement ? 'fullscreen_exit' : 'fullscreen'));
+            if (state.token) drawMarks();
         };
 
         const paint = () => {
@@ -71895,6 +84425,8 @@
                     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Zoom out', onclick: () => stepZoom(-1) }, svgIcon('minus')),
                     zoomLabel,
                     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Zoom in', onclick: () => stepZoom(1) }, svgIcon('plus')),
+                    themeBtn,
+                    state.token ? markBtn : null,
                     fsButton,
                 ),
             ),
@@ -71917,6 +84449,17 @@
             ),
         ));
 
+        if (state.token) {
+            root.append(h('section', { class: 'reader-marks' },
+                h('div', { class: 'reader-marks-head' },
+                    h('strong', {}, booksLabel('Kept pages', 'စာမျက်နှာမှတ်ထားများ')),
+                    setupBtn,
+                ),
+                markChips,
+                markHint,
+            ));
+        }
+
         paint();
 
         // The listed extent is what a seller claims; the file is what a reader actually
@@ -71932,6 +84475,17 @@
                 }
                 syncChrome();
             });
+        }
+
+        applyTheme();
+        if (state.token) {
+            loadMarks();
+            api('/ebooks/reader/settings', { query: { product_id: id } }).then((data) => {
+                const saved = EBOOK_THEMES.findIndex((option) => option.key === data?.settings?.theme);
+                if (saved < 0) return;
+                themeIndex = saved;
+                applyTheme();
+            }).catch(() => {});
         }
 
         return root;
@@ -71960,6 +84514,1362 @@
     function percentOf(page, total) {
         if (!total || total <= 0) return 0;
         return Math.max(0, Math.min(100, Math.floor(Number(page) / total * 100)));
+    }
+
+    /* ------------------------------------------------------------------ *
+     * The e-book shelf: borrowing rates, the Friday titles, serial runs,
+     * the offline quota and the paper copy. This is the half of Books that
+     * answers on /ebooks instead of the Shop catalogue.
+     * ------------------------------------------------------------------ */
+
+    const EBOOK_RUNS = {
+        series: ['Chapter serials', 'အခန်းဆက်ဝတ္ထု'],
+        magazine: ['Magazines', 'ဂျာနယ်များ'],
+        comic: ['Cartoons', 'ကာတွန်း'],
+    };
+
+    function ebookDaysLeft(value) {
+        const date = dateOf(value);
+        return date ? Math.max(0, Math.ceil((date.getTime() - Date.now()) / 86400000)) : null;
+    }
+
+    function ebookDaysLabel(value) {
+        const left = ebookDaysLeft(value);
+        if (left === null) return '';
+        return `${left} day${left === 1 ? '' : 's'} left`;
+    }
+
+    // The shelf cards speak the API's shape ({ cover_url, author, price }); bookCard speaks
+    // the Shop product shape. One mapping keeps a single cover drawing everywhere.
+    function ebookShim(card) {
+        return {
+            id: card.id,
+            name: card.name,
+            author: card.author,
+            image_url: card.cover_url,
+            effective_price: card.price,
+            currency: card.currency,
+            pages: card.pages,
+            digital: { format: (card.formats || []).includes('epub') ? 'epub' : 'pdf' },
+        };
+    }
+
+    function ebookTags(card) {
+        const tags = [];
+        if (card.free_today) tags.push(pill('Free today', 'green'));
+        if (card.owned) tags.push(pill('In library', 'green'));
+        if (card.borrowed) tags.push(pill(ebookDaysLabel(card.ends_at) || 'Borrowed', 'blue'));
+        const formats = card.formats || (card.has_audio ? ['audio'] : []);
+        if (formats.includes('audio')) tags.push(pill('Audio', 'purple'));
+        if (formats.includes('epub')) tags.push(pill('EPUB', 'gray'));
+        return tags.filter(Boolean);
+    }
+
+    function ebookCard(card, options = {}) {
+        const node = bookCard(ebookShim(card), options);
+        const tags = ebookTags(card);
+        const body = node.querySelector('.product-body');
+        if (tags.length && body) {
+            body.insertBefore(h('span', { class: 'ebook-tags' }, ...tags), body.lastChild);
+        }
+        return node;
+    }
+
+    function ebookRail(cards, options = {}) {
+        return h('div', { class: 'mini-hscroll' }, ...cards.map((card) => {
+            const node = ebookCard(card, options);
+            node.style.flex = `0 0 ${options.size || '136px'}`;
+            return node;
+        }));
+    }
+
+    function ebookRunCard(run) {
+        const latest = run.latest || {};
+        return svcCard({
+            thumb: svcThumb(run.cover_url, 'menu_book', MODULE_COLORS.books),
+            title: run.name || 'Untitled run',
+            subtitle: run.author || (EBOOK_RUNS[run.kind] ? EBOOK_RUNS[run.kind][0] : 'Atutu Books'),
+            badges: [pill(humanLabel(run.cadence || 'daily'), 'blue'), run.unread ? pill(`${run.unread} new`, 'green') : null],
+            meta: [
+                `${Number(run.episode_count) || 0} parts`,
+                latest.number ? `Latest — ${latest.title || `#${latest.number}`}` : 'Nothing published yet',
+                run.next_update ? `Next ${relativeTime(run.next_update)}` : null,
+            ].filter(Boolean).map((line) => h('span', {}, line)),
+            onclick: () => miniGo({
+                name: 'ebook-series-detail',
+                title: run.name || 'Serial',
+                subtitle: run.author || '',
+                params: { id: run.id },
+            }),
+        });
+    }
+
+    function ebookLoanCard(row, onChange) {
+        const foot = h('div', { class: 'ebook-loan-actions' });
+        const act = async (button, run, label) => {
+            button.disabled = true;
+            try {
+                await run();
+                toast(label);
+                await onChange();
+            } catch (error) {
+                toast(error.message, 'error');
+                button.disabled = false;
+            }
+        };
+
+        foot.append(
+            h('button', {
+                class: 'btn btn-secondary btn-inline',
+                type: 'button',
+                onclick: (event) => act(event.currentTarget,
+                    () => api(`/ebooks/rentals/${row.id}/renew`, { method: 'POST' }),
+                    'Extended for another cycle.'),
+            }, svgIcon('refresh'), 'Renew'),
+            h('button', {
+                class: 'btn btn-ghost btn-inline',
+                type: 'button',
+                onclick: (event) => act(event.currentTarget,
+                    () => api(`/ebooks/rentals/${row.id}`, { method: 'DELETE', body: { reason: 'Returned from the shelf' } }),
+                    row.refund_amount > 0 ? `Returned. ${money(row.refund_amount, row.currency)} refunded.` : 'Returned.'),
+            }, svgIcon('bookmark'), 'Return early'),
+        );
+
+        return svcCard({
+            thumb: svcThumb(row.cover_url, 'menu_book', MODULE_COLORS.books),
+            title: row.name || 'Untitled',
+            subtitle: row.author || 'Atutu Books',
+            badges: [statusPill(row.status), row.open ? null : pill('Closed', 'gray'), row.auto_renew ? pill('Auto-renew', 'green') : null],
+            meta: [
+                `${money(row.daily_rate, row.currency)} a day · ${row.days_left === null ? ebookDaysLabel(row.ends_at) : `${row.days_left} day${Number(row.days_left) === 1 ? '' : 's'} left`}`,
+                row.next_bill_at ? `Collected ${shortDate(row.next_bill_at)}` : null,
+            ].filter(Boolean).map((line) => h('span', {}, line)),
+            price: money(row.amount_billed, row.currency),
+            priceSub: row.plan?.name || 'borrowed',
+            onclick: () => openBook(ebookShim({ id: row.product_id, name: row.name, author: row.author, cover_url: row.cover_url })),
+            footer: foot,
+        });
+    }
+
+    function ebookCycleStrip(cycle) {
+        if (!cycle || !cycle.titles) return null;
+        return statStrip([
+            ['In the window', `${cycle.titles}/${cycle.limit}`],
+            ['Rate', `${money(cycle.daily_rate, cycle.currency)} a day`],
+            ['Collected every', `${cycle.period_days} days`],
+            ['Due next', cycle.days_to_collection === null || cycle.days_to_collection === undefined
+                ? '—' : `${cycle.days_to_collection} d`],
+            ['Accrued', money(cycle.accrued, cycle.currency)],
+        ]);
+    }
+
+    function ebookPlanCard(plan, onPick = null, pickLabel = 'Borrow with this') {
+        return h('div', { class: 'ebook-plan' },
+            h('div', { class: 'ebook-plan-head' },
+                h('strong', {}, booksLabel(plan.name, plan.name_my)),
+                pill(plan.club ? `${plan.title_limit} titles in one window` : 'One title at a time', plan.club ? 'purple' : 'blue'),
+            ),
+            (plan.description || plan.description_my)
+                ? h('p', { class: 'muted small' }, plan.description_my || plan.description)
+                : null,
+            h('div', { class: 'ebook-plan-prices' },
+                h('div', { class: 'ebook-plan-rate' },
+                    h('strong', {}, money(plan.daily_rate, plan.currency)),
+                    h('span', {}, 'per title, per day'),
+                ),
+                h('div', { class: 'ebook-plan-cycle' },
+                    h('strong', {}, money(plan.cycle_price, plan.currency)),
+                    h('span', {}, plan.club
+                        ? `every ${plan.period_days} days, all ${plan.title_limit} titles`
+                        : `for ${plan.period_days} days`),
+                ),
+            ),
+            onPick ? h('button', {
+                class: 'btn btn-secondary btn-inline',
+                type: 'button',
+                onclick: () => onPick(plan),
+            }, svgIcon('menu_book'), 'Borrow with this') : null,
+        );
+    }
+
+    async function buildEBooksBorrow(view) {
+        const st = view.state || (view.state = {
+            loading: true, error: null, data: null, title: Number(view.params?.id) || 0,
+        });
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const body = h('div', {});
+        root.append(body);
+
+        const draw = () => {
+            const data = st.data || {};
+            const plans = data.plans || [];
+            const club = plans.find((plan) => plan.club);
+
+            const hero = moduleHero({
+                icon: 'menu_book',
+                colors: MODULE_COLORS.books,
+                eyebrow: 'Atutu Books',
+                title: 'Borrowing rates',
+                body: club
+                    ? `${money(club.daily_rate, club.currency)} per title a day — a club window holds ${club.title_limit} books and is collected every ${club.period_days} days.`
+                    : 'Rent a title by the day instead of buying it.',
+                tagline: club
+                    ? `တစ်ရက် ${Number(club.daily_rate) || 0} ကျပ်နှုန်းဖြင့် ငှားဖတ်နိုင်ပါသည်။`
+                    : 'စာအုပ်ကို ဝယ်ယူမနေဘဲ တစ်ရက်ချင်း ငှားဖတ်နိုင်ပါသည်။',
+                actions: [
+                    h('button', {
+                        class: 'btn btn-light btn-inline',
+                        type: 'button',
+                        onclick: () => miniGo({ name: 'ebook-rentals', title: 'Borrowed', subtitle: 'Your loans and cycles' }),
+                    }, svgIcon('bookmark'), 'My loans'),
+                    h('button', {
+                        class: 'btn btn-hero-ghost btn-inline',
+                        type: 'button',
+                        onclick: () => miniGo({ name: 'books-home', title: 'Books', subtitle: 'Read anywhere' }),
+                    }, svgIcon('menu_book'), 'Browse books'),
+                ],
+            });
+
+            if (st.loading && !plans.length) {
+                body.replaceChildren(hero, h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            if (st.error) {
+                body.replaceChildren(hero, miniState({
+                    icon: 'info',
+                    title: 'Could not read the rates',
+                    body: st.error,
+                    actionLabel: 'Retry',
+                    action: () => load(),
+                }));
+                return;
+            }
+
+            const rules = data.rules || {};
+            body.replaceChildren(
+                hero,
+                statStrip([
+                    ['Plans', plans.length],
+                    ['Shortest loan', `${rules.min_days || 1} day`],
+                    ['At once', `${rules.max_active || '—'} titles`],
+                    ['Grace', `${rules.grace_days || 0} days`],
+                ]),
+                h('div', { class: 'ebook-plans' }, ...plans.map((plan) => ebookPlanCard(
+                    plan,
+                    () => (st.title
+                        ? miniGo({
+                            name: 'ebook-rental-quote',
+                            title: 'Borrow this',
+                            subtitle: 'Pick the days',
+                            params: { id: st.title, plan: plan.id },
+                        })
+                        : miniGo({ name: 'books-home', title: 'Books', subtitle: 'Read anywhere' })),
+                    st.title ? 'Borrow with this' : 'Pick a title to borrow',
+                ))),
+                plans.length
+                    ? detailSection(booksLabel('How a loan is billed', 'ငှားရမ်းခ တွက်ချက်ပုံ'),
+                        detailList([
+                            club
+                                ? `A club window holds up to ${club.title_limit} titles at ${money(club.daily_rate, data.currency || 'MMK')} a title a day, collected ${club.period_days ? `every ${club.period_days} days` : 'on its cycle'} — not per book.`
+                                : `Each title is billed on its own at ${money(plans[0].daily_rate, data.currency || 'MMK')} a day.`,
+                            rules.refund_partial ? 'Returning early refunds the unused days.' : 'Early returns keep the days already billed.',
+                            'Borrowing is charged from your Atutu wallet balance.',
+                        ]))
+                    : miniState({
+                        icon: 'wallet',
+                        title: 'No borrowing rate is open yet',
+                        body: 'Titles are buy-only until the desk publishes a daily rate. A loan is charged from your Atutu wallet, so top it up before borrowing.',
+                    }),
+            );
+        };
+
+        const load = async () => {
+            st.loading = true;
+            st.error = null;
+            try {
+                const data = await api('/ebooks/rental-plans');
+                if (mini.stack[mini.stack.length - 1] !== view) return;
+                st.data = data;
+                st.loading = false;
+                draw();
+            } catch (error) {
+                st.loading = false;
+                st.error = error.message;
+                draw();
+            }
+        };
+
+        draw();
+        await load();
+        return root;
+    }
+
+    async function buildEBooksRentals(view) {
+        const st = view.state || (view.state = { loading: true, error: null, data: null });
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const body = h('div', {});
+        root.append(body);
+
+        const load = async () => {
+            st.loading = true;
+            try {
+                const data = await api('/ebooks/rentals');
+                if (mini.stack[mini.stack.length - 1] !== view) return;
+                st.data = data;
+                st.error = null;
+            } catch (error) {
+                st.error = error.message;
+            }
+            st.loading = false;
+            draw();
+        };
+
+        const draw = () => {
+            const data = st.data || {};
+            const live = data.data || [];
+            const history = data.history || [];
+            const wallet = data.wallet || null;
+
+            if (st.loading && !live.length) {
+                body.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            if (st.error) {
+                body.replaceChildren(miniState({
+                    icon: 'info',
+                    title: 'Could not open your loans',
+                    body: st.error,
+                    actionLabel: 'Retry',
+                    action: () => load(),
+                }));
+                return;
+            }
+
+            const nodes = [statStrip([
+                ['Borrowed now', live.length],
+                ['Collected', money(live.reduce((sum, row) => sum + (Number(row.amount_billed) || 0), 0), 'MMK')],
+                ['Wallet', wallet ? money(wallet.balance, wallet.currency) : '—'],
+            ])];
+
+            const cycle = ebookCycleStrip(data.cycle);
+            if (cycle) nodes.push(cycle);
+
+            nodes.push(live.length
+                ? h('div', { class: 'svc-list' }, ...live.map((row) => ebookLoanCard(row, load)))
+                : miniState({
+                    icon: 'menu_book',
+                    title: 'Nothing on loan',
+                    body: 'Borrowing is cheaper than buying when you read four books a fortnight.',
+                    actionLabel: 'See the rates',
+                    action: () => miniGo({ name: 'ebook-rental-plans', title: 'Borrowing rates', subtitle: 'Per day, per title' }),
+                }));
+
+            if (history.length) {
+                nodes.push(miniSection(booksLabel('Borrowing history', 'ငှားဖတ်ခဲ့ဖူးသည်များ'),
+                    h('div', { class: 'svc-list' }, ...history.map((row) => svcCard({
+                        thumb: svcThumb(row.cover_url, 'menu_book', MODULE_COLORS.books),
+                        title: row.name || 'Untitled',
+                        subtitle: row.author || '',
+                        badges: [statusPill(row.status)],
+                        meta: [`${row.days_billed} days · ${money(row.amount_billed, row.currency)}`,
+                            row.refund_amount ? `${money(row.refund_amount, row.currency)} refunded` : null,
+                            row.ends_at ? `Ended ${shortDate(row.ends_at)}` : null].filter(Boolean).map((line) => h('span', {}, line)),
+                    })))));
+            }
+
+            nodes.push(h('div', { class: 'mini-actions' },
+                h('button', {
+                    class: 'btn btn-secondary btn-inline',
+                    type: 'button',
+                    onclick: () => miniGo({ name: 'wallet', title: 'Wallet', subtitle: 'Balance and history' }),
+                }, svgIcon('wallet'), 'Top up the wallet')));
+
+            body.replaceChildren(...nodes);
+        };
+
+        draw();
+        await load();
+        return root;
+    }
+
+    async function buildEBookQuote(view) {
+        const st = view.state || (view.state = {
+            loading: true, error: null, quote: null, planId: Number(view.params?.plan) || 0, busy: false,
+        });
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const id = view.params?.id;
+
+        if (!id) {
+            root.append(miniState({ icon: 'menu_book', title: 'Which book?', body: 'Open a title first, then choose how long to keep it.' }));
+            return root;
+        }
+
+        const body = h('div', {});
+        root.append(body);
+
+        const load = async () => {
+            st.loading = true;
+            try {
+                const quote = await api(`/ebooks/${id}/rental-quote`, { query: st.planId ? { plan_id: st.planId } : null });
+                if (mini.stack[mini.stack.length - 1] !== view) return;
+                st.quote = quote;
+                st.error = null;
+            } catch (error) {
+                st.error = error.message;
+            }
+            st.loading = false;
+            draw();
+        };
+
+        const draw = () => {
+            if (st.loading && !st.quote) {
+                body.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            if (st.error) {
+                body.replaceChildren(miniState({ icon: 'info', title: 'Could not price this loan', body: st.error }));
+                return;
+            }
+
+            const quote = st.quote;
+            const plan = quote.plan || {};
+            const held = quote.held;
+
+            body.replaceChildren(
+                statStrip([
+                    ['Per day', money(quote.daily_rate, quote.currency)],
+                    ['Days', quote.days],
+                    ['Charged now', money(quote.amount, quote.currency)],
+                    ['Next collection', quote.club ? shortDate(quote.collects_at) : '—'],
+                ]),
+                detailSection(booksLabel('This loan', 'ငှားရမည့်စာအုပ်'),
+                    h('p', { class: 'muted small' }, quote.club
+                        ? `A club window: ${plan.title_limit} titles, collected every ${plan.period_days} days. Adding this one costs nothing today.`
+                        : `${money(quote.daily_rate, quote.currency)} a day for ${quote.days} days, taken from your wallet before the file opens.`),
+                    ebookPlanCard(plan),
+                ),
+                held
+                    ? detailSection(booksLabel('Already on your shelf', 'အခန်းထဲမှာ ရှိပြီး'),
+                        h('p', { class: 'muted small' }, `You hold this title until ${shortDate(held.ends_at)} · ${ebookDaysLabel(held.ends_at)}.`))
+                    : null,
+                h('div', { class: 'mini-actions' },
+                    quote.wallet ? h('span', { class: 'muted small' }, `Wallet ${money(quote.wallet.balance, quote.wallet.currency)}`) : null,
+                    h('button', {
+                        class: 'btn btn-primary btn-inline',
+                        type: 'button',
+                        disabled: Boolean(held) || st.busy,
+                        onclick: async (event) => {
+                            event.currentTarget.disabled = true;
+                            st.busy = true;
+                            try {
+                                const taken = await api(`/ebooks/${id}/rentals`, {
+                                    method: 'POST',
+                                    body: { plan_id: plan.id, days: quote.days, auto_renew: !plan.club },
+                                });
+                                toast(`Borrowed until ${shortDate(taken.rental.ends_at)}.`);
+                                miniGo({ name: 'book-reader', title: 'Reading', subtitle: 'Your book', params: { id } });
+                            } catch (error) {
+                                toast(error.message, 'error');
+                                st.busy = false;
+                                event.currentTarget.disabled = false;
+                            }
+                        },
+                    }, svgIcon('menu_book'), held ? 'Already borrowed' : `Borrow for ${money(quote.amount, quote.currency)}`),
+                    h('button', {
+                        class: 'btn btn-ghost btn-inline',
+                        type: 'button',
+                        onclick: () => miniGo({ name: 'book', title: 'Book', subtitle: 'Details', params: { id } }),
+                    }, svgIcon('chevron_left'), 'Back to the title'),
+                ),
+            );
+        };
+
+        draw();
+        await load();
+        return root;
+    }
+
+    async function buildEBooksSerials(view) {
+        const st = view.state || (view.state = {
+            kind: EBOOK_RUNS[view.params?.kind] ? view.params.kind : 'series',
+            items: [],
+            loading: true,
+            error: null,
+            offset: 0,
+            seq: 0,
+        });
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const tabs = h('div', { class: 'chip-row' });
+        const list = h('div', { class: 'svc-list' });
+        const more = h('div', { class: 'mini-more' });
+        root.append(h('div', { class: 'mini-toolbar' }, tabs), list, more);
+
+        const drawTabs = () => {
+            tabs.replaceChildren(...Object.entries(EBOOK_RUNS).map(([kind, labels]) => h('button', {
+                class: `chip-btn${st.kind === kind ? ' active' : ''}`,
+                type: 'button',
+                onclick: () => {
+                    if (st.kind === kind) return;
+                    st.kind = kind;
+                    st.offset = 0;
+                    st.items = [];
+                    drawTabs();
+                    load();
+                },
+            }, booksLabel(labels[0], labels[1]))));
+        };
+
+        const draw = () => {
+            if (st.loading && !st.items.length) {
+                list.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            if (st.error) {
+                list.replaceChildren(miniState({ icon: 'info', title: 'Could not load the runs', body: st.error, actionLabel: 'Retry', action: () => load() }));
+                return;
+            }
+            if (!st.items.length) {
+                list.replaceChildren(miniState({
+                    icon: 'newspaper',
+                    title: 'Nothing on this rack yet',
+                    body: 'Publishers start runs from their own desk; new chapters appear here as they ship.',
+                }));
+                more.replaceChildren();
+                return;
+            }
+            list.replaceChildren(...st.items.map(ebookRunCard));
+            more.replaceChildren(st.items.length > st.offset
+                ? h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: () => load(true) }, 'Load more')
+                : null);
+        };
+
+        const load = async (append) => {
+            const seq = ++st.seq;
+            st.loading = true;
+            try {
+                const page = await api('/ebooks/series', { query: { kind: st.kind, limit: 24, offset: append ? st.offset : 0 } });
+                if (seq !== st.seq || mini.stack[mini.stack.length - 1] !== view) return;
+                const fresh = page?.data || [];
+                st.items = append ? [...st.items, ...fresh] : fresh;
+                st.offset = st.items.length;
+                st.error = null;
+            } catch (error) {
+                if (seq !== st.seq) return;
+                st.error = error.message;
+            }
+            st.loading = false;
+            draw();
+        };
+
+        drawTabs();
+        draw();
+        await load(false);
+        return root;
+    }
+
+    async function buildEBookRun(view) {
+        const st = view.state || (view.state = { loading: true, error: null, run: null, busy: false });
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const body = h('div', {});
+        const id = view.params?.id;
+        root.append(body);
+
+        if (!id) {
+            body.append(miniState({ icon: 'newspaper', title: 'Which run?', body: 'Open a serial from the rack.' }));
+            return root;
+        }
+
+        const load = async () => {
+            st.loading = true;
+            try {
+                const run = await api(`/ebooks/series/${id}`);
+                if (mini.stack[mini.stack.length - 1] !== view) return;
+                st.run = run;
+                st.error = null;
+            } catch (error) {
+                st.error = error.message;
+            }
+            st.loading = false;
+            draw();
+        };
+
+        const episodeRow = (episode) => svcCard({
+            thumb: svcThumb(episode.cover_url, 'article', MODULE_COLORS.books),
+            title: `#${episode.number} ${episode.title || ''}`.trim(),
+            subtitle: episode.title_my || episode.issue_label || '',
+            badges: [episode.free ? pill('Free', 'green') : pill('Member', 'blue'), episode.has_file ? pill('File', 'gray') : null],
+            meta: [
+                episode.word_count ? `${episode.word_count} words` : null,
+                episode.published_at ? relativeTime(episode.published_at) : null,
+                Number(episode.view_count) ? `${episode.view_count} reads` : null,
+            ].filter(Boolean).map((line) => h('span', {}, line)),
+            onclick: () => miniGo({
+                name: 'ebook-episode',
+                title: episode.title || `Chapter ${episode.number}`,
+                subtitle: st.run?.name || 'Serial',
+                params: { id: episode.id },
+            }),
+        });
+
+        const draw = () => {
+            if (st.loading && !st.run) {
+                body.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            if (st.error) {
+                body.replaceChildren(miniState({ icon: 'info', title: 'Could not open this run', body: st.error }));
+                return;
+            }
+
+            const run = st.run;
+            const labels = EBOOK_RUNS[run.kind] || [humanLabel(run.kind || ''), ''];
+
+            body.replaceChildren(
+                detailHero({
+                    image: run.cover_url || null,
+                    icon: 'newspaper',
+                    colors: MODULE_COLORS.books,
+                    eyebrow: labels[0],
+                    title: run.name || 'Untitled run',
+                    subtitle: run.author || '',
+                    badges: [pill(humanLabel(run.cadence || 'daily'), 'blue'),
+                        run.unread ? pill(`${run.unread} new`, 'green') : null,
+                        Number(run.free_episodes) ? pill(`${run.free_episodes} free to start`, 'purple') : null],
+                    price: run.price ? money(run.price, run.currency) : null,
+                    meta: [
+                        `${Number(run.episode_count) || 0} published parts`,
+                        run.next_update ? `Next update ${relativeTime(run.next_update)}` : null,
+                        run.summary_my || run.summary || null,
+                    ].filter(Boolean).map((line) => h('span', {}, line)),
+                }),
+                h('div', { class: 'mini-actions' },
+                    h('button', {
+                        class: run.following ? 'btn btn-secondary btn-inline' : 'btn btn-primary btn-inline',
+                        type: 'button',
+                        disabled: st.busy,
+                        onclick: async (event) => {
+                            event.currentTarget.disabled = true;
+                            st.busy = true;
+                            try {
+                                const next = await api(`/ebooks/series/${run.id}/follow`, { method: run.following ? 'DELETE' : 'POST' });
+                                run.following = Boolean(next.following);
+                                toast(run.following ? 'Following this run.' : 'No longer following.');
+                            } catch (error) {
+                                toast(error.message, 'error');
+                            }
+                            st.busy = false;
+                            draw();
+                        },
+                    }, svgIcon(run.following ? 'check_circle' : 'bell'), run.following ? 'Following' : 'Follow'),
+                    h('button', {
+                        class: 'btn btn-ghost btn-inline',
+                        type: 'button',
+                        disabled: st.busy,
+                        onclick: async (event) => {
+                            event.currentTarget.disabled = true;
+                            try {
+                                const muted = await api(`/ebooks/series/${run.id}/mute`, { method: 'POST', body: { muted: !run.following ? true : true } });
+                                run.muted = Boolean(muted.muted);
+                                toast(run.muted ? 'Kept in your list, kept quiet.' : 'Updates will ping again.');
+                            } catch (error) {
+                                toast(error.message, 'error');
+                            }
+                            event.currentTarget.disabled = false;
+                        },
+                    }, svgIcon('volume_up'), 'Silence updates'),
+                    h('button', {
+                        class: 'btn btn-ghost btn-inline',
+                        type: 'button',
+                        onclick: () => miniGo({ name: 'product', title: run.name || 'Serial', subtitle: 'Listing', params: { id: run.product_id } }),
+                    }, svgIcon('star'), 'The book page'),
+                ),
+                miniSection(booksLabel('Parts', 'အခန်းများ'),
+                    (run.episodes || []).length
+                        ? h('div', { class: 'svc-list' }, ...run.episodes.map(episodeRow))
+                        : detailText('No part has shipped yet. Follow the run and it lands here.')),
+            );
+        };
+
+        draw();
+        await load();
+        return root;
+    }
+
+    async function buildEBookEpisode(view) {
+        const st = view.state || (view.state = { loading: true, error: null, chapter: null });
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const body = h('div', {});
+        const id = view.params?.id;
+        root.append(body);
+
+        if (!id) {
+            body.append(miniState({ icon: 'article', title: 'Which chapter?', body: 'Open it from a run.' }));
+            return root;
+        }
+
+        const open = (episode) => miniGo({
+            name: 'ebook-episode',
+            title: episode.title || `Chapter ${episode.number}`,
+            subtitle: st.chapter?.series?.name || 'Serial',
+            params: { id: episode.id },
+        });
+
+        const load = async () => {
+            st.loading = true;
+            try {
+                const chapter = await api(`/ebooks/episodes/${id}`);
+                if (mini.stack[mini.stack.length - 1] !== view) return;
+                st.chapter = chapter;
+                st.error = null;
+            } catch (error) {
+                st.error = error.message;
+            }
+            st.loading = false;
+            draw();
+        };
+
+        const draw = () => {
+            if (st.loading && !st.chapter) {
+                body.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            if (st.error) {
+                body.replaceChildren(miniState({
+                    icon: 'lock',
+                    title: 'This chapter is not open yet',
+                    body: st.error,
+                    actionLabel: 'Back to the run',
+                    action: () => miniBackTo({ name: 'ebook-series', title: 'Serials', subtitle: 'Chapter runs' }),
+                }));
+                return;
+            }
+
+            const chapter = st.chapter;
+            const nodes = [detailHero({
+                image: chapter.cover_url || null,
+                icon: 'article',
+                colors: MODULE_COLORS.books,
+                eyebrow: chapter.series_name || 'Serial',
+                title: chapter.title || `Chapter ${chapter.number}`,
+                subtitle: chapter.title_my || chapter.issue_label || '',
+                badges: [pill(`#${chapter.number}`, 'blue'), chapter.free ? pill('Free', 'green') : null],
+                meta: [
+                    chapter.word_count ? `${chapter.word_count} words` : null,
+                    chapter.published_at ? shortDate(chapter.published_at) : null,
+                ].filter(Boolean).map((line) => h('span', {}, line)),
+            })];
+
+            if (chapter.locked) {
+                nodes.push(detailSection(booksLabel('Waiting for you', 'စောင့်ဆိုင်းနေသည်'),
+                    detailText('Follow the run and this chapter opens on its day. Free chapters before it are readable now.'),
+                    h('div', { class: 'mini-actions' },
+                        h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: () => miniGo({ name: 'ebook-series-detail', title: chapter.series_name || 'Run', subtitle: '', params: { id: chapter.series_id } }),
+                        }, svgIcon('bookmark'), 'Open the run'))));
+            } else if (chapter.file_url) {
+                nodes.push(detailSection(booksLabel('This part', 'အခန်းဖိုင်'),
+                    h('iframe', { class: 'book-preview-frame', src: `${resolveUrl(chapter.file_url)}#navpanes=0`, title: chapter.title || 'Chapter file' })));
+            } else {
+                nodes.push(h('article', { class: 'ebook-chapter' }, ...String(chapter.body || '').split(/\n{2,}/).map((para) => h('p', {}, para))));
+            }
+
+            nodes.push(h('div', { class: 'mini-actions' },
+                chapter.prev ? h('button', { class: 'btn btn-ghost btn-inline', type: 'button', onclick: () => open(chapter.prev) }, svgIcon('chevron_left'), `#${chapter.prev.number}`) : null,
+                chapter.next ? h('button', { class: 'btn btn-secondary btn-inline', type: 'button', onclick: () => open(chapter.next) }, `#${chapter.next.number}`, svgIcon('chevron')) : null,
+                chapter.can_read ? h('button', {
+                    class: 'btn btn-ghost btn-inline',
+                    type: 'button',
+                    onclick: async () => {
+                        try {
+                            await api(`/ebooks/episodes/${id}/read`, { method: 'POST' });
+                            toast('Marked as read.');
+                        } catch (error) {
+                            toast(error.message, 'error');
+                        }
+                    },
+                }, svgIcon('check_circle'), 'Mark read') : null,
+            ));
+
+            body.replaceChildren(...nodes);
+
+            if (chapter.can_read) {
+                api(`/ebooks/episodes/${id}/read`, { method: 'POST' }).catch(() => {});
+            }
+        };
+
+        draw();
+        await load();
+        return root;
+    }
+
+    async function buildEBooksUpdates(view) {
+        const st = view.state || (view.state = { loading: true, error: null, rows: [] });
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const body = h('div', {});
+        root.append(body);
+
+        const draw = () => {
+            if (st.loading) {
+                body.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            if (st.error) {
+                body.replaceChildren(miniState({ icon: 'info', title: 'Could not check for chapters', body: st.error }));
+                return;
+            }
+            if (!st.rows.length) {
+                body.replaceChildren(miniState({
+                    icon: 'bell',
+                    title: 'Nothing new to read',
+                    body: 'Follow a serial or a magazine and its next chapter lands here.',
+                    actionLabel: 'Browse runs',
+                    action: () => miniGo({ name: 'ebook-series', title: 'Chapter serials', subtitle: 'Daily novels', params: { kind: 'series' } }),
+                }));
+                return;
+            }
+            body.replaceChildren(...st.rows.map((run) => miniSection(
+                booksLabel(run.name || 'Run', run.summary_my),
+                h('div', { class: 'svc-list' }, ...(run.episodes || []).map((episode) => svcCard({
+                    thumb: svcThumb(episode.cover_url, 'article', MODULE_COLORS.books),
+                    title: `#${episode.number} ${episode.title || ''}`.trim(),
+                    subtitle: episode.title_my || episode.issue_label || '',
+                    badges: [episode.free ? pill('Free', 'green') : pill('Member', 'blue')],
+                    meta: [episode.published_at ? relativeTime(episode.published_at) : null].filter(Boolean).map((line) => h('span', {}, line)),
+                    onclick: () => miniGo({
+                        name: 'ebook-episode',
+                        title: episode.title || `Chapter ${episode.number}`,
+                        subtitle: run.name || 'Serial',
+                        params: { id: episode.id },
+                    }),
+                }))),
+                () => miniGo({ name: 'ebook-series-detail', title: run.name || 'Serial', subtitle: '', params: { id: run.id } }),
+                'Open the run',
+            )));
+        };
+
+        draw();
+        try {
+            const data = await api('/ebooks/updates');
+            if (mini.stack[mini.stack.length - 1] === view) {
+                st.rows = data?.data || [];
+                st.loading = false;
+                draw();
+            }
+        } catch (error) {
+            if (mini.stack[mini.stack.length - 1] === view) {
+                st.error = error.message;
+                st.loading = false;
+                draw();
+            }
+        }
+        return root;
+    }
+
+    async function buildEBooksOffline(view) {
+        const st = view.state || (view.state = { loading: true, error: null, data: null });
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const body = h('div', {});
+        root.append(body);
+
+        const load = async () => {
+            st.loading = true;
+            try {
+                const data = await api('/ebooks/offline');
+                if (mini.stack[mini.stack.length - 1] !== view) return;
+                st.data = data;
+                st.error = null;
+            } catch (error) {
+                st.error = error.message;
+            }
+            st.loading = false;
+            draw();
+        };
+
+        const draw = () => {
+            if (st.loading && !st.data) {
+                body.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            if (st.error) {
+                body.replaceChildren(miniState({ icon: 'info', title: 'Could not read your device', body: st.error }));
+                return;
+            }
+
+            const data = st.data || {};
+            const quota = data.quota || {};
+            const items = data.items || [];
+            const audioLeft = Math.max(0, (Number(quota.audio_limit) || 0) - (Number(quota.audio_used) || 0));
+
+            body.replaceChildren(
+                statStrip([
+                    ['Saved', items.length],
+                    ['Audio', `${quota.audio_used || 0}/${quota.audio_limit || 0}`],
+                    ['Books', `${quota.text_used || 0}/${quota.text_limit || 0}`],
+                    ['Space', formatBytes(data.bytes || 0)],
+                ]),
+                detailText(`Your collection holds ${quota.audio_limit || 0} audio books — ${audioLeft} slot${audioLeft === 1 ? '' : 's'} free. Deleting one below makes room without losing your place.`),
+                items.length
+                    ? h('div', { class: 'svc-list' }, ...items.map((row) => svcCard({
+                        thumb: svcThumb(row.cover_url, row.kind === 'audio' ? 'headphones' : 'menu_book', MODULE_COLORS.books),
+                        title: row.name || 'Untitled',
+                        subtitle: row.author || '',
+                        badges: [pill(humanLabel(row.kind || 'file'), row.kind === 'audio' ? 'purple' : 'gray')],
+                        meta: [
+                            row.bytes ? formatBytes(row.bytes) : null,
+                            row.downloaded_at ? `Saved ${relativeTime(row.downloaded_at)}` : null,
+                            row.device_label,
+                        ].filter(Boolean).map((line) => h('span', {}, line)),
+                        onclick: () => openBook(ebookShim({ id: row.product_id, name: row.name, author: row.author, cover_url: row.cover_url })),
+                        footer: h('button', {
+                            class: 'btn btn-ghost btn-inline',
+                            type: 'button',
+                            onclick: async (event) => {
+                                event.currentTarget.disabled = true;
+                                try {
+                                    await api(`/ebooks/offline/${row.id}`, { method: 'DELETE' });
+                                    toast('Freed a slot on this device.');
+                                    await load();
+                                } catch (error) {
+                                    toast(error.message, 'error');
+                                    event.currentTarget.disabled = false;
+                                }
+                            },
+                        }, svgIcon('trash'), 'Delete copy'),
+                    })))
+                    : miniState({
+                        icon: 'download',
+                        title: 'Nothing saved yet',
+                        body: 'Keep a book or a narration on the phone and it opens on a bus with no signal.',
+                    }),
+            );
+        };
+
+        draw();
+        await load();
+        return root;
+    }
+
+    async function buildEBooksSetup(view) {
+        const st = view.state || (view.state = {
+            loading: true,
+            error: null,
+            productId: Number(view.params?.id) || 0,
+            perTitle: Boolean(view.params?.per_title),
+            settings: null,
+            busy: false,
+        });
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const body = h('div', {});
+        root.append(body);
+
+        const load = async () => {
+            st.loading = true;
+            try {
+                const data = await api('/ebooks/reader/settings', { query: st.perTitle && st.productId ? { product_id: st.productId } : null });
+                if (mini.stack[mini.stack.length - 1] !== view) return;
+                st.settings = data?.settings || null;
+                st.error = null;
+            } catch (error) {
+                st.error = error.message;
+            }
+            st.loading = false;
+            draw();
+        };
+
+        const save = async (patch, button) => {
+            if (button) button.disabled = true;
+            st.busy = true;
+            try {
+                const data = await api('/ebooks/reader/settings', {
+                    method: 'PUT',
+                    body: { ...patch, ...(st.perTitle && st.productId ? { product_id: st.productId } : {}) },
+                });
+                st.settings = data?.settings || st.settings;
+                toast('Reading page updated.');
+            } catch (error) {
+                toast(error.message, 'error');
+            }
+            st.busy = false;
+            if (button) button.disabled = false;
+            draw();
+        };
+
+        const draw = () => {
+            if (st.loading && !st.settings) {
+                body.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            if (st.error) {
+                body.replaceChildren(miniState({ icon: 'info', title: 'Could not read your page settings', body: st.error }));
+                return;
+            }
+
+            const settings = st.settings || {};
+            const pending = { ...settings };
+
+            const range = (label, key, min, max, step = 1) => {
+                const readout = h('span', { class: 'muted small' }, String(pending[key] ?? min));
+                const input = h('input', {
+                    class: 'mini-range', type: 'range', min: String(min), max: String(max), step: String(step),
+                    value: String(pending[key] ?? min),
+                });
+                input.addEventListener('input', () => {
+                    pending[key] = Number(input.value);
+                    readout.textContent = input.value;
+                });
+                return miniField(label, h('span', { class: 'ebook-range' }, input, readout));
+            };
+
+            const pick = (label, key, values, labels) => {
+                const select = h('select', { class: 'mini-select' }, ...values.map((value, index) => h('option', { value }, labels[index])));
+                select.value = String(pending[key] ?? values[0]);
+                select.addEventListener('change', () => { pending[key] = select.value; });
+                return miniField(label, select);
+            };
+
+            const toggle = (label, key) => {
+                const input = h('input', { type: 'checkbox', checked: pending[key] ? true : null });
+                input.addEventListener('change', () => { pending[key] = input.checked; });
+                return h('label', { class: 'field ebook-switch' }, h('span', { class: 'field-label' }, label), input);
+            };
+
+            body.replaceChildren(
+                detailSection(booksLabel('Page', 'စာမျက်နှာ'),
+                    h('div', { class: 'ebook-setup' },
+                        pick('Reading colours', 'theme', ['light', 'sepia', 'night', 'system'],
+                            ['Day', 'Sepia', 'Night', 'Follow the app']),
+                        pick('Typeface', 'font_family', ['myanmar', 'serif', 'sans', 'mono'],
+                            ['Myanmar (Pyidaungsu)', 'Serif', 'Sans', 'Monospace']),
+                        range('Text size', 'font_size', 12, 44),
+                        range('Line spacing', 'line_height', 100, 260, 5),
+                        range('Page margin', 'margin', 0, 64),
+                        pick('Turning a page', 'page_turn', ['tap', 'swipe'], ['Tap the edges', 'Swipe left and right']),
+                        toggle('Show page numbers', 'show_page_numbers'),
+                        toggle('Keep the screen awake', 'keep_awake'),
+                    )),
+                detailText(st.perTitle
+                    ? 'These settings apply to this book only. Leave them alone elsewhere and your default page is untouched.'
+                    : 'Your default page. A single book can still be set differently from inside the reader.'),
+                h('div', { class: 'mini-actions' },
+                    h('button', {
+                        class: 'btn btn-primary btn-inline',
+                        type: 'button',
+                        disabled: st.busy,
+                        onclick: (event) => save(pending, event.currentTarget),
+                    }, svgIcon('check_circle'), 'Save the page'),
+                    h('button', {
+                        class: 'btn btn-ghost btn-inline',
+                        type: 'button',
+                        onclick: () => save({ ...EBOOK_RUN_DEFAULTS }, null),
+                    }, svgIcon('refresh'), 'Back to defaults'),
+                    st.productId ? h('button', {
+                        class: 'btn btn-secondary btn-inline',
+                        type: 'button',
+                        onclick: () => miniGo({ name: 'book-reader', title: 'Reading', subtitle: '', params: { id: st.productId } }),
+                    }, svgIcon('menu_book'), 'Back to the book') : null,
+                ),
+            );
+        };
+
+        draw();
+        await load();
+        return root;
+    }
+
+    const EBOOK_RUN_DEFAULTS = {
+        theme: 'system',
+        font_family: 'myanmar',
+        font_size: 18,
+        line_height: 150,
+        margin: 16,
+        page_turn: 'tap',
+        show_page_numbers: true,
+        keep_awake: false,
+    };
+
+    async function buildEBooksPrint(view) {
+        const st = view.state || (view.state = { loading: true, error: null, data: null, busy: false });
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const body = h('div', {});
+        const id = view.params?.id;
+        root.append(body);
+
+        const load = async () => {
+            st.loading = true;
+            try {
+                const data = await api(`/ebooks/${id}/print`);
+                if (mini.stack[mini.stack.length - 1] !== view) return;
+                st.data = data;
+                st.error = null;
+            } catch (error) {
+                st.error = error.message;
+            }
+            st.loading = false;
+            draw();
+        };
+
+        const draw = () => {
+            if (!id) {
+                body.replaceChildren(miniState({ icon: 'local_shipping', title: 'Which book?', body: 'Open a title, then ask for the paper copy.' }));
+                return;
+            }
+            if (st.loading && !st.data) {
+                body.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            if (st.error) {
+                body.replaceChildren(miniState({ icon: 'info', title: 'Could not check the print desk', body: st.error }));
+                return;
+            }
+
+            const edition = st.data?.edition;
+
+            if (!edition || !edition.available) {
+                body.replaceChildren(miniState({
+                    icon: 'local_shipping',
+                    title: edition ? 'Not in print right now' : 'No paper copy of this title',
+                    body: edition
+                        ? 'The publisher withdrew the print run. The digital copy still reads the same.'
+                        : 'Some titles are printed to order. Others stay on screen only.',
+                    actionLabel: 'Browse Books',
+                    action: () => miniBackTo({ name: 'books-home', title: 'Books', subtitle: 'Read anywhere' }),
+                }));
+                return;
+            }
+
+            body.replaceChildren(
+                detailHero({
+                    image: edition.cover_url || null,
+                    icon: 'local_shipping',
+                    colors: MODULE_COLORS.books,
+                    eyebrow: 'Wun Zinn to Home',
+                    title: edition.name || 'The paper copy',
+                    subtitle: edition.note_my || edition.note || 'Ordered to your door',
+                    badges: [pill(edition.free_delivery ? 'Free delivery' : `Delivery ${money(edition.delivery_fee, edition.currency)}`, 'green'),
+                        edition.in_stock ? pill('In stock', 'blue') : pill('Printed to order', 'orange')],
+                    price: edition.price ? money(edition.price, edition.currency) : null,
+                    meta: [edition.orderable ? 'Ships from the Atutu store' : 'Not on sale at the moment'].map((line) => h('span', {}, line)),
+                }),
+                detailSection(booksLabel('What arrives', 'ရောက်လာမည့်အရာ'),
+                    detailList([
+                        edition.note || null,
+                        edition.note_my || null,
+                        edition.free_delivery ? 'No delivery charge to the door.' : `Delivery is ${money(edition.delivery_fee, edition.currency)}.`,
+                        'Added to the same cart as every other Atutu order, so your address and courier stay as they are.',
+                    ].filter(Boolean))),
+                h('div', { class: 'mini-actions' },
+                    h('button', {
+                        class: 'btn btn-primary btn-inline',
+                        type: 'button',
+                        disabled: st.busy || !edition.orderable,
+                        onclick: async (event) => {
+                            event.currentTarget.disabled = true;
+                            st.busy = true;
+                            try {
+                                const placed = await api(`/ebooks/${id}/print/order`, { method: 'POST', body: { quantity: 1 } });
+                                if (placed?.cart?.count) mini.cart = placed.cart;
+                                updateMiniCartBadge();
+                                toast(`${placed.added.name} is in your cart.`);
+                                miniGo({ name: 'cart', title: 'Cart', subtitle: 'Review and checkout' });
+                            } catch (error) {
+                                toast(error.message, 'error');
+                                st.busy = false;
+                                event.currentTarget.disabled = false;
+                            }
+                        },
+                    }, svgIcon('cart'), edition.orderable ? 'Add the paper copy' : 'Not orderable'),
+                    h('button', {
+                        class: 'btn btn-ghost btn-inline',
+                        type: 'button',
+                        onclick: () => miniGo({ name: 'book', title: 'Book', subtitle: 'Details', params: { id } }),
+                    }, svgIcon('chevron_left'), 'Back to the title'),
+                ),
+            );
+        };
+
+        draw();
+        await load();
+        return root;
+    }
+
+    async function buildEBooksShelf(view) {
+        const st = view.state || (view.state = { loading: true, error: null, data: null });
+        const root = h('div', { class: 'mini-wrap books-page' });
+        const body = h('div', {});
+        root.append(body);
+
+        const load = async () => {
+            st.loading = true;
+            try {
+                const data = await api('/ebooks/shelf');
+                if (mini.stack[mini.stack.length - 1] !== view) return;
+                st.data = data;
+                st.error = null;
+            } catch (error) {
+                st.error = error.message;
+            }
+            st.loading = false;
+            draw();
+        };
+
+        const draw = () => {
+            if (st.loading && !st.data) {
+                body.replaceChildren(h('div', { class: 'mini-status' }, h('span', { class: 'spinner' })));
+                return;
+            }
+            if (st.error) {
+                body.replaceChildren(miniState({
+                    icon: 'info',
+                    title: 'Could not open your shelf',
+                    body: st.error,
+                    actionLabel: 'Retry',
+                    action: () => load(),
+                }));
+                return;
+            }
+
+            const data = st.data || {};
+            const counts = data.counts || {};
+            const nodes = [statStrip([
+                ['Bought', counts.owned || 0],
+                ['Borrowed', counts.borrowed || 0],
+                ['Listening', counts.listening || 0],
+                ['On this device', counts.offline || 0],
+            ])];
+
+            const cycle = ebookCycleStrip(data.cycle);
+            if (cycle) nodes.push(cycle);
+
+            const resume = data.continue_reading || [];
+            nodes.push(resume.length
+                ? miniSection(booksLabel('Continue reading', 'ဆက်ဖတ်ရန်'),
+                    ebookRail(resume, { resume: true, onOpen: (card) => openBookReader(ebookShim(card), card.read?.page) }))
+                : detailSection(booksLabel('Continue reading', 'ဆက်ဖတ်ရန်'),
+                    detailText('Nothing is open part-way. A book you start shows up here with the page you stopped on.')));
+
+            if ((data.borrowed || []).length) {
+                nodes.push(miniSection(booksLabel('On loan', 'ငှားထားသည်များ'),
+                    h('div', { class: 'svc-list' }, ...data.borrowed.map((row) => ebookLoanCard(row, load))),
+                    () => miniGo({ name: 'ebook-rentals', title: 'Borrowed', subtitle: 'Loans and cycles' }),
+                    'All loans'));
+            }
+
+            if ((data.owned || []).length) {
+                nodes.push(miniSection(booksLabel('Bought', 'ဝယ်ပြီးစာအုပ်များ'), ebookRail(data.owned)));
+            }
+
+            if ((data.listening || []).length) {
+                nodes.push(miniSection(booksLabel('Listening', 'နာယူနေဆဲ'),
+                    h('div', { class: 'svc-list' }, ...data.listening.map((row) => svcCard({
+                        thumb: svcThumb(row.cover_url, 'headphones', MODULE_COLORS.books),
+                        title: row.name || 'Untitled',
+                        subtitle: row.author || '',
+                        meta: [`${Number(row.percent) || 0}% of the narration`].map((line) => h('span', {}, line)),
+                        onclick: () => openBook(ebookShim({ id: row.product_id, name: row.name, author: row.author, cover_url: row.cover_url })),
+                    })))));
+            }
+
+            if ((data.offline || []).length) {
+                nodes.push(miniSection(booksLabel('Saved on this device', 'အော့ဖ်လိုင်းသိမ်းထားသည်များ'),
+                    ebookRail(data.offline.map((row) => ebookShim({ ...row, formats: [row.kind] }))),
+                    () => miniGo({ name: 'ebook-offline', title: 'Saved offline', subtitle: 'Space and quota' }),
+                    'Manage'));
+            }
+
+            body.replaceChildren(...nodes);
+        };
+
+        draw();
+        await load();
+        return root;
+    }
+
+    /**
+     * The borrowing, serial, Friday and paper-copy rails on a title page. Written as one call
+     * to /ebooks/{id} so a book that the vertical does not know about simply draws nothing
+     * instead of leaving an empty section behind.
+     */
+    function ebookTitleExtras(root, id) {
+        api(`/ebooks/${id}`).then((data) => {
+            if (!data || mini.stack[mini.stack.length - 1]?.params?.id !== String(id)) return;
+
+            const price = data.price || {};
+            const rental = data.rental || {};
+            const plans = rental.plans || [];
+            const club = plans.find((plan) => plan.club) || plans[0];
+
+            if (price.free_today) {
+                root.append(detailSection(booksLabel('Free on this day', 'ယနေ့ အခမဲ့ဖတ်နိုင်'),
+                    detailText('The free-day shelf opens this title to anyone — read it before midnight and it costs nothing.')));
+            }
+
+            if (club) {
+                root.append(detailSection(booksLabel('Or borrow it', 'သို့မဟုတ် ငှားဖတ်ပါ'),
+                    h('p', { class: 'muted small' }, `${money(club.daily_rate, club.currency)} a day per title, collected every ${club.period_days} days.`),
+                    rental.open
+                        ? detailText(`You already hold this copy — ${ebookDaysLabel(rental.open.ends_at) || 'return it any time'}.`)
+                        : null,
+                    h('div', { class: 'mini-actions' },
+                        h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: () => miniGo({ name: 'ebook-rental-quote', title: 'Borrow this', subtitle: 'Pick the days', params: { id } }),
+                        }, svgIcon('menu_book'), rental.open ? 'See the loan' : `Borrow ${money(club.daily_rate, club.currency)} a day`),
+                        h('button', {
+                            class: 'btn btn-ghost btn-inline',
+                            type: 'button',
+                            onclick: () => miniGo({ name: 'ebook-rental-plans', title: 'Borrowing rates', subtitle: 'Per day, per title', params: { id } }),
+                        }, svgIcon('info'), 'How borrowing works')),
+                ));
+            }
+
+            if (data.series) {
+                const run = data.series;
+                root.append(miniSection(booksLabel('This run', 'အခန်းဆက်'),
+                    h('div', { class: 'svc-list' }, ...(run.episodes || []).slice(0, 8).map((episode) => svcCard({
+                        thumb: svcThumb(episode.cover_url, 'article', MODULE_COLORS.books),
+                        title: `#${episode.number} ${episode.title || ''}`.trim(),
+                        subtitle: episode.title_my || episode.issue_label || '',
+                        badges: [episode.free ? pill('Free', 'green') : null],
+                        onclick: () => miniGo({
+                            name: 'ebook-episode',
+                            title: episode.title || `Chapter ${episode.number}`,
+                            subtitle: run.name || 'Serial',
+                            params: { id: episode.id },
+                        }),
+                    }))),
+                    () => miniGo({ name: 'ebook-series-detail', title: run.name || 'Serial', subtitle: '', params: { id: run.id } }),
+                    'All parts'));
+            }
+
+            if (data.print) {
+                const edition = data.print;
+                root.append(detailSection(booksLabel('Also in print', 'ပုံနှိပ်တိုက်မှ'),
+                    h('p', { class: 'muted small' }, edition.free_delivery
+                        ? `${edition.name || 'The paper copy'} — ${edition.price ? money(edition.price, edition.currency) : ''} with no delivery charge.`
+                        : `${edition.name || 'The paper copy'} — ${edition.price ? money(edition.price, edition.currency) : ''}, delivery ${money(edition.delivery_fee, edition.currency)}.`),
+                    h('div', { class: 'mini-actions' },
+                        h('button', {
+                            class: 'btn btn-secondary btn-inline',
+                            type: 'button',
+                            onclick: () => miniGo({ name: 'ebook-print', title: 'Paper copy', subtitle: 'To your door', params: { id } }),
+                        }, svgIcon('local_shipping'), 'Order the paper copy'))));
+            }
+
+            const audio = (data.access?.files || []).filter((file) => file.kind === 'audio');
+            if (audio.length) {
+                root.append(detailSection(booksLabel('Narrated', 'အသံဖြင့်'),
+                    h('p', { class: 'muted small' }, `${audio.length} part${audio.length === 1 ? '' : 's'} narrated — keep them for the journey.`),
+                    h('button', {
+                        class: 'btn btn-ghost btn-inline',
+                        type: 'button',
+                        onclick: () => miniGo({ name: 'ebook-offline', title: 'Saved offline', subtitle: 'Space and quota' }),
+                    }, svgIcon('headphones'), 'Saved audio quota')));
+            }
+
+        }).catch(() => {});
     }
 
     /* ------------------------------------------------------------------ *
@@ -83338,6 +97248,11 @@
         services: 'handshake',
         rewards: 'gift',
         investment: 'bank',
+        savings: 'bank',
+        awards: 'trophy',
+        legal: 'gavel',
+        publishing: 'menu_book',
+        delivery: 'local_shipping',
     };
 
     const INCOME_TIER_TONES = {
@@ -83362,8 +97277,16 @@
         wellness: { label: 'Wellness', icon: 'sparkles', colors: MODULE_COLORS.wellness },
         artist: { label: 'Artist', icon: 'mic', colors: MODULE_COLORS.music },
         price: { label: 'Price', icon: 'tag', colors: MODULE_COLORS.prices },
+        gold_rate: { label: 'Gold rate', icon: 'star', colors: MODULE_COLORS.prices },
         word: { label: 'Word', icon: 'menu_book', colors: MODULE_COLORS.dictionary },
         bus_route: { label: 'Bus line', icon: 'bus', colors: MODULE_COLORS.busGuide },
+        dining: { label: 'Dining', icon: 'restaurant', colors: MODULE_COLORS.dining },
+        cinema: { label: 'Cinema', icon: 'movie', colors: MODULE_COLORS.cinema },
+        meetup: { label: 'Meetup', icon: 'users', colors: MODULE_COLORS.meetup },
+        ebook: { label: 'eBook', icon: 'menu_book', colors: MODULE_COLORS.books },
+        series: { label: 'Series', icon: 'menu_book', colors: MODULE_COLORS.books },
+        music: { label: 'Music', icon: 'music_note', colors: MODULE_COLORS.music },
+        trade_offer: { label: 'Trade offer', icon: 'handshake', colors: MODULE_COLORS.trade },
     };
 
     function incomeHomeView() {
@@ -83567,6 +97490,24 @@
             case 'rewards':
                 miniGo({ name: 'rewards', title: 'Rewards', subtitle: 'Points, tiers and redemption history' });
                 break;
+            case 'stays':
+                miniGo({ name: 'stays', title: 'Stays', subtitle: 'Hotels, resorts and homestays' });
+                break;
+            case 'savings':
+                openWallet();
+                break;
+            case 'awards':
+                miniGo(awardsView());
+                break;
+            case 'legal':
+                miniGo(legalView());
+                break;
+            case 'author-studio':
+                miniGo(authorStudioView());
+                break;
+            case 'delivery-partner':
+                miniGo({ name: 'delivery-partner', title: 'Courier partner', subtitle: 'Deliver parcels with your business' });
+                break;
             default:
                 openIncome();
         }
@@ -83619,6 +97560,11 @@
         'gig-board': () => miniGo(gigBoardView()),
         'gig-post': () => miniGo(gigPostView()),
         'gig-mine': () => miniGo(gigMineView()),
+        'taxi-driver': () => miniGo({ name: 'taxi-driver', title: 'Driver hub', subtitle: 'Earnings, ratings and offers' }),
+        'stays': () => miniGo({ name: 'stays', title: 'Stays', subtitle: 'Hotels, resorts and homestays' }),
+        'author-studio': () => miniGo(authorStudioView()),
+        'legal': () => miniGo(legalView()),
+        'events': () => miniGo({ name: 'events', title: 'Events', subtitle: 'Concerts, comedy and festivals' }),
         income: () => openIncome(),
     };
 

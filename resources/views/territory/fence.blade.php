@@ -69,6 +69,8 @@
                     url: config.tile,
                     maxZoom: config.maxZoom,
                     attribution: config.attribution,
+                    fallback: config.fallback,
+                    fallbackAttribution: config.fallbackAttribution,
                 });
 
                 const shapes = L.layerGroup().addTo(map);

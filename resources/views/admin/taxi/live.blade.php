@@ -237,6 +237,8 @@
             const config = {
                 tile: @json(config('atutu.taxi.map.tile_url')),
                 attribution: @json(config('atutu.taxi.map.tile_attribution')),
+                fallback: @json(config('atutu.taxi.map.tile_fallback_url', '')),
+                fallbackAttribution: @json(config('atutu.taxi.map.tile_fallback_attribution', '')),
                 maxZoom: {{ (int) config('atutu.taxi.map.max_zoom', 19) }},
                 lat: {{ (float) config('atutu.taxi.map.default_lat', 16.8409) }},
                 lng: {{ (float) config('atutu.taxi.map.default_lng', 96.1735) }},
@@ -255,6 +257,8 @@
                 url: config.tile,
                 maxZoom: config.maxZoom,
                 attribution: config.attribution,
+                fallback: config.fallback,
+                fallbackAttribution: config.fallbackAttribution,
             });
 
             const icon = (kind, label) => L.divIcon({

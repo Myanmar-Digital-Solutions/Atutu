@@ -8,8 +8,10 @@
  * well as from a domain root, so every prefix below is built from the script's
  * own URL rather than written as an absolute /api path.
  */
-const SHELL_CACHE = 'atutu-shell-v204';
+const SHELL_CACHE = 'atutu-shell-v214';
 const API_CACHE = 'atutu-api-v1';
+const MEDIA_CACHE = 'atutu-media-v1';
+const MEDIA_LIMIT = 300;
 
 // This script sits at <app>/web/sw.js, so peeling it back names the app root.
 const APP_BASE = self.location.pathname.replace(/\/web\/sw\.js$/, '');
@@ -24,15 +26,15 @@ const PUBLIC_API_PATHS = /^(v1\/)?(weather|public-services|markets|market|prices
 const SHELL_ASSETS = [
     './',
     './index.html',
-    './boot-guard.js?v=20261120-bootguard',
+    './boot-guard.js?v=20261219-apkprobe',
     './vendor/leaflet/leaflet.css?v=1.9.4',
     './vendor/leaflet/leaflet.js?v=1.9.4',
-    './styles.css?v=20261218-icononly',
+    './styles.css?v=20261219-tilechrome',
     './hire.css?v=20261107-earnings',
     './qrcode.js?v=20261107-moments',
     './vendor/jsqr/jsQR.min.js?v=1.4.0-atutu1',
-    './app.js?v=20261218-icononly',
-    './map-basemap.js?v=20261125-osm',
+    './app.js?v=20261219-navaccent',
+    './map-basemap.js?v=20261219-imgprobe',
     './icons/icon-192.png',
     './icons/icon-512.png',
     './icons/icon-maskable-192.png',
@@ -48,12 +50,28 @@ self.addEventListener('install', (event) => {
     );
 });
 
+/**
+ * Every release re-points the versioned assets, and the shell cache survives the
+ * bump because its name is the version key — so without this the retired 3.9 MB
+ * bundle stays on disk next to its replacement, release after release.
+ */
+async function dropRetiredShellAssets() {
+    const cache = await caches.open(SHELL_CACHE);
+    const wanted = new Set(SHELL_ASSETS.map((path) => new URL(path, self.location).href));
+    const stale = (await cache.keys()).filter((request) => (
+        /[?&]v=/.test(request.url) && !wanted.has(request.url)
+    ));
+
+    return Promise.all(stale.map((request) => cache.delete(request)));
+}
+
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys()
             .then((keys) => Promise.all(
-                keys.filter((key) => key !== SHELL_CACHE && key !== API_CACHE).map((key) => caches.delete(key)),
+                keys.filter((key) => key !== SHELL_CACHE && key !== API_CACHE && key !== MEDIA_CACHE).map((key) => caches.delete(key)),
             ))
+            .then(dropRetiredShellAssets)
             .then(() => self.clients.claim()),
     );
 });
@@ -147,6 +165,45 @@ function isPublicApiRequest(url) {
 }
 
 /**
+ * The shell builds artwork URLs as MEDIA_ORIGIN + BASE_PATH + '/storage/…', and
+ * BASE_PATH is the same peel of the script path used here, so public-disk images
+ * always sit under `${APP_BASE}/storage/`. Signed avatars and streamed moment
+ * media do not: they come back from the API paths above and are re-checked per
+ * request, so nothing member-visible can land in this cache.
+ */
+function isPublicMedia(url) {
+    return url.pathname.startsWith(`${APP_BASE}/storage/`);
+}
+
+/**
+ * A catalogue screen pulls one request per cover, and this box has been seen
+ * taking tens of seconds on API traffic, so artwork is served from cache and
+ * only refreshed when it has never been seen.
+ */
+async function cacheFirstMedia(request) {
+    const cache = await caches.open(MEDIA_CACHE);
+    const hit = await cache.match(request);
+    if (hit) return hit;
+
+    const response = await fetch(request);
+    if (response && response.ok && /^image\//i.test(response.headers.get('content-type') || '')) {
+        await cache.put(request, response.clone());
+        await trimMediaCache(cache);
+    }
+
+    return response;
+}
+
+// Bounded because the shell shares this origin's quota with the app shell, and
+// a long browse session would otherwise fill it with covers nobody opens again.
+async function trimMediaCache(cache) {
+    const entries = await cache.keys();
+    if (entries.length <= MEDIA_LIMIT) return;
+
+    await Promise.all(entries.slice(0, entries.length - MEDIA_LIMIT).map((entry) => cache.delete(entry)));
+}
+
+/**
  * Catalogue responses are ETag-validated server responses, so showing the
  * cached copy immediately and refreshing in the background keeps tabs fast
  * offline without risking stale member-only data (those paths are excluded).
@@ -209,6 +266,10 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     if (isApiRequest(url)) return;
+    if (isPublicMedia(url)) {
+        event.respondWith(cacheFirstMedia(request));
+        return;
+    }
     // Anything else outside the shell directory — a signed media URL, another
     // app on this Apache origin — must not be filed into the shell cache, which
     // is version-keyed and replayed offline. Let the browser handle it.

@@ -118,6 +118,8 @@
                     url: config.tile,
                     maxZoom: config.maxZoom,
                     attribution: config.attribution,
+                    fallback: config.fallback,
+                    fallbackAttribution: config.fallbackAttribution,
                 });
 
                 // [lng, lat] as stored, [lat, lng] as Leaflet wants it.
