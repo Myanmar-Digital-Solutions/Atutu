@@ -786,6 +786,7 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
     Route::post('conversations/{conversation}/calls', [CallController::class, 'store']);
     Route::get('calls', [CallController::class, 'index']);
     Route::get('calls/history', [CallController::class, 'index']);
+    Route::get('calls/ice-credentials', [CallController::class, 'iceCredentials'])->middleware('throttle:catalog-read');
     Route::get('calls/{call}', [CallController::class, 'show']);
     Route::post('calls/{call}/accept', [CallController::class, 'accept']);
     Route::post('calls/{call}/reject', [CallController::class, 'reject']);

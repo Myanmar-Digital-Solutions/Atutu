@@ -62,6 +62,19 @@ class SendPushOnCallStarted implements ShouldQueue
                     'call_id' => $call->id,
                     'conversation_id' => $call->conversation_id,
                     'call_type' => $call->type,
+                    'media' => $call->media,
+                    'caller_id' => (string) $call->caller_id,
+                ],
+                [
+                    // The ringing channel is what lets a phone raise this above a chat
+                    // banner; the collapse key keeps a retried ring from stacking into
+                    // three notifications for one call, and the ttl stops a ring that
+                    // nobody answered from appearing minutes after it ended.
+                    'channel_id' => 'calls',
+                    'tag' => 'call-'.$call->id,
+                    'collapse_key' => 'call-'.$call->id,
+                    'notification_priority' => 'max',
+                    'ttl' => max(10, (int) config('atutu.calls.ringing_timeout', 90)),
                 ],
             );
         } catch (\Throwable $exception) {

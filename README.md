@@ -576,6 +576,7 @@ matches entries to existing Atutu accounts.
 | `POST` | `/api/calls/{id}/reject` | – | Call |
 | `POST` | `/api/calls/{id}/signal` | `type` (`offer`/`answer`/`ice`/`path`), `payload`, `to_user_id`? | `204` |
 | `POST` | `/api/calls/{id}/end` | – | Call |
+| `GET` | `/api/calls/ice-credentials` | – | `{ice_servers, ice_transport_policy, expires_at, ttl}` |
 
 Calls work in direct and group chats. A group call is one call row plus a
 `call_participants` roster with `invited`/`joined`/`declined`/`left` statuses.
@@ -608,6 +609,38 @@ keyed digest of a /24 or /64. A `path` signal updates the label and is not
 relayed to the peer. Calls remain unbilled and this never changes how a call
 connects; the full rule, precedence and the client contract are in
 [`docs/calls-media-path.md`](docs/calls-media-path.md).
+
+### Crossing a network boundary (TURN)
+
+Signalling is only half of a call. Peers behind symmetric NAT — most mobile networks —
+need a relay, and a permanent relay password inside a shipped app bundle is a metered
+resource anyone with the APK can spend. So `GET /api/v1/calls/ice-credentials` mints a
+short-lived pair in the shape coturn accepts under `use-auth-secret`
+(`"<unix-expiry>:user-<id>"` plus `base64(HMAC-SHA1(realm_secret, username))`), while
+`GET /api/v1/app/config` keeps advertising STUN and a `relay_available` flag but hands an
+anonymous reader no credential. A relay configured with only `ATUTU_CALL_TURN_USERNAME` /
+`_PASSWORD` still works exactly as before, so existing deployments need no client change.
+
+`app/Modules/Calls/Support/TurnCredentials.php` owns the minting; `ATUTU_CALL_TURN_SECRET`
+(or Admin → Settings → Calls → WebRTC relays) switches a deployment to rotating
+credentials, and `ATUTU_CALL_TURN_TTL` (60–86400s, default 3600) sets the lifetime.
+`scripts/ops/turn-relay.sh` provisions the relay host itself — it has to be a machine with
+a public address, since its job is to be reachable from both phones. The runbook, the three
+configuration modes and what remains unverified are in
+[`docs/calls-relay.md`](docs/calls-relay.md).
+
+The web client is wired to it: `loadCallRelay()` in `public/web/app.js` fetches the pair once per
+call before media is requested, `callIceServers()` prefers it over the `app/config` bootstrap, and
+`keepCallRelayFresh()` re-mints inside the last two minutes of a credential's life and adds it to
+the live peers through `RTCPeerConnection.addIceServer()`. The Flutter client does the same:
+`CallConfig.relayAvailable` comes from `relay_available`, `AtutuApi.callRelayCredentials()` fetches
+the pair, and `call_controller.dart:_createPeerConnection()` awaits `_relayIce()` before it builds a
+peer, falling back to the bootstrap servers when there is no relay or the mint fails.
+
+The ring side of a call is served by `SendPushOnCallStarted`, which now asks FCM for the
+`calls` notification channel, a `call-<id>` collapse key so a retry does not stack three
+banners, and a `ttl` equal to the ringing timeout so an unanswered call cannot wake a phone
+minutes after it ended.
 
 ## Devices and install tracking
 

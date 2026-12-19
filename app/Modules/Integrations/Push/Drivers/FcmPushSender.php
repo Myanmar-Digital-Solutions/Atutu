@@ -4,6 +4,7 @@ namespace App\Modules\Integrations\Push\Drivers;
 
 use App\Modules\Integrations\Push\Contracts\PushSender;
 use App\Modules\Integrations\Push\Models\DeviceToken;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -15,7 +16,7 @@ class FcmPushSender implements PushSender
 
     private ?Carbon $accessTokenExpiresAt = null;
 
-    public function send(array $tokens, string $title, string $body, array $data = []): void
+    public function send(array $tokens, string $title, string $body, array $data = [], array $options = []): void
     {
         if ($tokens === []) {
             return;
@@ -35,13 +36,13 @@ class FcmPushSender implements PushSender
         }
 
         foreach ($tokens as $token) {
-            $response = $this->deliver($accessToken, $projectId, $token, $title, $body, $data);
+            $response = $this->deliver($accessToken, $projectId, $token, $title, $body, $data, $options);
 
             if ($response->status() === 401) {
                 $this->accessToken = null;
                 $this->accessTokenExpiresAt = null;
                 $accessToken = $this->accessToken($credentials);
-                $response = $this->deliver($accessToken, $projectId, $token, $title, $body, $data);
+                $response = $this->deliver($accessToken, $projectId, $token, $title, $body, $data, $options);
             }
 
             if ($response->successful()) {
@@ -89,6 +90,7 @@ class FcmPushSender implements PushSender
 
     /**
      * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $options
      */
     private function deliver(
         string $accessToken,
@@ -97,24 +99,80 @@ class FcmPushSender implements PushSender
         string $title,
         string $body,
         array $data,
-    ): \Illuminate\Http\Client\Response {
+        array $options = [],
+    ): Response {
         return Http::withToken($accessToken)
             ->timeout(10)
             ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", [
-                'message' => [
+                'message' => array_filter([
                     'token' => $token,
                     'notification' => ['title' => $title, 'body' => $body],
                     'data' => array_map(
                         static fn ($value) => (string) $value,
                         $data,
                     ),
-                    'android' => ['priority' => 'high'],
-                    'apns' => [
-                        'headers' => ['apns-priority' => '10'],
-                        'payload' => ['aps' => ['sound' => 'default']],
-                    ],
-                ],
+                    'android' => $this->android($options),
+                    'apns' => $this->apns($options),
+                ], static fn ($value) => $value !== null),
             ]);
+    }
+
+    /**
+     * A call ring is the one push that has to arrive on a locked, asleep phone, so it
+     * names the channel the app raises above the rest and dies when the ringing does.
+     *
+     * @param  array<string, mixed>  $options
+     * @return array<string, mixed>
+     */
+    private function android(array $options): array
+    {
+        $payload = [
+            'priority' => ($options['priority'] ?? 'high') === 'normal' ? 'normal' : 'high',
+        ];
+
+        $notification = array_filter([
+            'channel_id' => $options['channel_id'] ?? null,
+            'tag' => $options['tag'] ?? null,
+            'click_action' => $options['click_action'] ?? null,
+            'notification_priority' => $options['notification_priority'] ?? null,
+            'visibility' => $options['visibility'] ?? null,
+            'sound' => $options['sound'] ?? null,
+        ], static fn ($value) => $value !== null);
+
+        if ($notification !== []) {
+            $payload['notification'] = $notification;
+        }
+
+        if (isset($options['collapse_key'])) {
+            $payload['collapse_key'] = (string) $options['collapse_key'];
+        }
+
+        if (isset($options['ttl'])) {
+            $payload['ttl'] = max(1, (int) $options['ttl']).'s';
+        }
+
+        return $payload;
+    }
+
+    /**
+     * @param  array<string, mixed>  $options
+     * @return array<string, mixed>
+     */
+    private function apns(array $options): array
+    {
+        $headers = [
+            'apns-priority' => ($options['priority'] ?? 'high') === 'normal' ? '5' : '10',
+            'apns-push-type' => 'alert',
+        ];
+
+        if (isset($options['collapse_key'])) {
+            $headers['apns-collapse-id'] = (string) $options['collapse_key'];
+        }
+
+        return [
+            'headers' => $headers,
+            'payload' => ['aps' => ['sound' => 'default']],
+        ];
     }
 
     /**

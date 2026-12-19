@@ -2,8 +2,9 @@
 
 namespace App\Modules\Settings\Http\Controllers;
 
-use App\Modules\MiniApps\Support\MiniAppPalette;
+use App\Modules\Calls\Support\TurnCredentials;
 use App\Modules\Integrations\Push\VapidKeys;
+use App\Modules\MiniApps\Support\MiniAppPalette;
 use App\Modules\Shared\Http\Controllers\Controller;
 use App\Modules\Users\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -13,6 +14,8 @@ class ClientConfigController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
+        $relays = app(TurnCredentials::class);
+
         return response()->json([
             'auth' => $this->auth(),
             'realtime' => $this->realtime($request),
@@ -25,8 +28,11 @@ class ClientConfigController extends Controller
                 'recording_enabled' => (bool) config('atutu.calls.recording_enabled', false),
                 'ringing_timeout' => max(10, (int) config('atutu.calls.ringing_timeout', 90)),
                 'max_duration_minutes' => max(0, (int) config('atutu.calls.max_duration_minutes', 0)),
-                'ice_transport_policy' => config('atutu.calls.force_relay', false) ? 'relay' : 'all',
-                'ice_servers' => $this->iceServers(),
+                'ice_transport_policy' => $relays->transportPolicy(),
+                'ice_servers' => $relays->iceServers(),
+                // A relay is metered, so its credential is minted per member on request
+                // rather than advertised to whoever reads this public bootstrap.
+                'relay_available' => $relays->available(),
             ],
             'messaging' => [
                 'message_max_length' => (int) config('atutu.conversations.message_max_length', 4096),
@@ -159,45 +165,5 @@ class ClientConfigController extends Controller
         }
 
         return $scheme.'://'.$request->getHost().':'.$socketPort;
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function iceServers(): array
-    {
-        $servers = [];
-
-        $stun = $this->urlList(config('atutu.calls.stun_urls', []));
-        if ($stun !== []) {
-            $servers[] = ['urls' => $stun];
-        }
-
-        $turn = $this->urlList(config('atutu.calls.turn_url', ''));
-        if ($turn !== []) {
-            $turnUsername = trim((string) config('atutu.calls.turn_username', ''));
-            $turnPassword = (string) config('atutu.calls.turn_password', '');
-
-            $servers[] = array_filter([
-                'urls' => $turn,
-                'username' => $turnUsername !== '' ? $turnUsername : null,
-                'credential' => $turnPassword !== '' ? $turnPassword : null,
-            ], static fn ($value) => $value !== null);
-        }
-
-        return $servers;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function urlList(mixed $value): array
-    {
-        $entries = is_array($value) ? $value : (preg_split('/[\r\n,]+/', (string) $value) ?: []);
-
-        return array_values(array_filter(array_map(
-            static fn ($url) => trim((string) $url),
-            $entries,
-        ), static fn (string $url) => $url !== ''));
     }
 }

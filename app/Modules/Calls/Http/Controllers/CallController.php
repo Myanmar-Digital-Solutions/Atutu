@@ -12,6 +12,7 @@ use App\Modules\Calls\Http\Resources\CallResource;
 use App\Modules\Calls\Models\Call;
 use App\Modules\Calls\Services\CallExpiry;
 use App\Modules\Calls\Support\CallPath;
+use App\Modules\Calls\Support\TurnCredentials;
 use App\Modules\Chat\Models\Conversation;
 use App\Modules\Shared\Http\Concerns\BroadcastsSafely;
 use App\Modules\Shared\Http\Controllers\Controller;
@@ -52,6 +53,33 @@ class CallController extends Controller
             ->get();
 
         return CallResource::collection($calls);
+    }
+
+    /**
+     * The relay credential for this member's own peer connections.
+     *
+     * A static TURN password is good forever, so it never belongs in a distributed app
+     * bundle; when the realm secret is configured this hands back a pair that expires and
+     * the client re-reads it before a long call runs out.
+     */
+    public function iceCredentials(Request $request): JsonResponse
+    {
+        $relays = app(TurnCredentials::class);
+        $relay = $relays->relay($request->user()->id);
+
+        if ($relay === null) {
+            return response()->json([
+                'message' => 'No call relay is configured on this platform.',
+                'code' => 'relay_unavailable',
+            ], 503);
+        }
+
+        return response()->json([
+            'ice_servers' => $relays->iceServers($request->user()->id),
+            'ice_transport_policy' => $relays->transportPolicy(),
+            'expires_at' => $relay['expires_at'] ?? null,
+            'ttl' => isset($relay['expires_at']) ? max(1, $relay['expires_at'] - time()) : null,
+        ]);
     }
 
     public function store(

@@ -488,6 +488,12 @@ paths:
                               ice_transport_policy:
                                 type: string
                                 enum: [all, relay]
+                              relay_available:
+                                type: boolean
+                                description: >
+                                  True when a TURN relay is configured. Its credential is minted
+                                  per member at GET /calls/ice-credentials and is never carried in
+                                  this bootstrap payload.
                               ice_servers:
                                 type: array
                                 items:
@@ -1874,6 +1880,47 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Call' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /calls/ice-credentials:
+    get:
+      operationId: getCallsIceCredentials
+      tags: [Calls]
+      summary: Mint a TURN relay credential for the caller
+      description: |
+        The `iceServers` list a WebRTC client needs for a call. When the platform holds a
+        relay shared secret the TURN entry carries a credential that expires instead of a
+        permanent password, so a client re-reads this before a long call runs out. Without
+        a relay configured the call still connects peer-to-peer on the same network.
+      responses:
+        '200':
+          description: ICE servers, the transport policy and when the credential dies.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [ice_servers, ice_transport_policy]
+                    properties:
+                      ice_servers:
+                        type: array
+                        items:
+                          type: object
+                          required: [urls]
+                          properties:
+                            urls:
+                              type: array
+                              items: { type: string }
+                            username: { type: string }
+                            credential: { type: string }
+                      ice_transport_policy: { type: string, enum: [all, relay] }
+                      expires_at: { type: integer, nullable: true }
+                      ttl: { type: integer, nullable: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503':
+          description: No TURN relay is configured.
 
   /calls/{call}:
     get:

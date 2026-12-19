@@ -1307,6 +1307,10 @@
     const callCenter = {
         config: null,
         configAt: 0,
+        // Separate from config because app/config never reveals a relay credential;
+        // the member mints a short-lived one at GET /calls/ice-credentials.
+        relay: null,
+        relayAt: 0,
         session: null,
         starting: false,
         pendingSignals: [],
@@ -1341,9 +1345,57 @@
         return callCenter.config;
     }
 
+    // Only a platform with a rotating relay secret sets relay_available; the
+    // static-credential deployment already handed the pair over in app/config.
+    async function loadCallRelay({ force = false } = {}) {
+        if (!callSettings().relay_available) {
+            callCenter.relay = null;
+            return null;
+        }
+        const expiry = Number(callCenter.relay?.expires_at) * 1000;
+        if (!force && expiry && Date.now() < expiry - 60000) return callCenter.relay;
+        callCenter.relayAt = Date.now();
+        try {
+            const relay = await api('/calls/ice-credentials');
+            if (Array.isArray(relay?.ice_servers) && relay.ice_servers.length) {
+                callCenter.relay = relay;
+                return relay;
+            }
+            console.warn('[Atutu call] relay endpoint returned no server');
+        } catch (error) {
+            console.warn('[Atutu call] relay credential unavailable', error?.message || error);
+        }
+        // Without a relay the peers still try to reach each other directly.
+        callCenter.relay = null;
+        return null;
+    }
+
     function callIceServers() {
-        const servers = callSettings().ice_servers;
+        const servers = callCenter.relay?.ice_servers || callSettings().ice_servers;
         return Array.isArray(servers) && servers.length ? servers : DEFAULT_ICE_SERVERS;
+    }
+
+    function callIceTransportPolicy() {
+        const policy = callCenter.relay?.ice_transport_policy || callSettings().ice_transport_policy;
+        return policy === 'relay' ? 'relay' : 'all';
+    }
+
+    // A call can outlive the credential it started with, and a peer connection
+    // accepts another relay without tearing the media down.
+    async function keepCallRelayFresh() {
+        if (!callSettings().relay_available) return;
+        const expiry = Number(callCenter.relay?.expires_at) * 1000;
+        if (expiry && Date.now() < expiry - 120000) return;
+        if (!callCenter.relay && Date.now() - callCenter.relayAt < 30000) return;
+        if (await loadCallRelay({ force: true })) {
+            const turn = (callCenter.relay.ice_servers || []).find((server) => server?.username);
+            if (!turn) return;
+            callCenter.session?.peers?.forEach((peer) => {
+                try {
+                    peer.pc.addIceServer?.({ urls: turn.urls, username: turn.username, credential: turn.credential });
+                } catch {}
+            });
+        }
     }
 
     function callMediaError(error) {
@@ -1801,7 +1853,10 @@
 
     function startCallTimer(session) {
         clearInterval(session.timer);
-        session.timer = setInterval(() => updateCallStatus(session), 1000);
+        session.timer = setInterval(() => {
+            updateCallStatus(session);
+            keepCallRelayFresh();
+        }, 1000);
     }
 
     function attachLocalPreview(session) {
@@ -2104,10 +2159,9 @@
     }
 
     function createCallPeer(session, userId) {
-        const settings = callSettings();
         const pc = new RTCPeerConnection({
             iceServers: callIceServers(),
-            iceTransportPolicy: settings.ice_transport_policy === 'relay' ? 'relay' : 'all',
+            iceTransportPolicy: callIceTransportPolicy(),
         });
         const peer = {
             userId,
@@ -2341,6 +2395,10 @@
             return;
         }
 
+        // Before the media is asked for, so a denied relay never looks like a
+        // failed call.
+        await loadCallRelay({ force: true });
+
         let stream;
         try {
             stream = await acquireLocalMedia(media);
@@ -2410,6 +2468,7 @@
         session.preparing = true;
         clearTimeout(session.ringTimer);
         stopRingtone();
+        await loadCallRelay();
 
         let updated;
         try {

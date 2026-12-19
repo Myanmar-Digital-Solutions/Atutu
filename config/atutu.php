@@ -119,6 +119,13 @@ return [
         'turn_url' => env('ATUTU_CALL_TURN_URL'),
         'turn_username' => env('ATUTU_CALL_TURN_USERNAME'),
         'turn_password' => env('ATUTU_CALL_TURN_PASSWORD'),
+        /*
+         * The coturn `static-auth-secret` of the realm. When set, credentials are minted
+         * per member with a short lifetime instead of this secret reaching a phone, so
+         * `turn_username` / `turn_password` are only needed for a relay that cannot rotate.
+         */
+        'turn_secret' => env('ATUTU_CALL_TURN_SECRET'),
+        'turn_ttl' => (int) env('ATUTU_CALL_TURN_TTL', 3600),
         'force_relay' => (bool) env('ATUTU_CALL_FORCE_RELAY', false),
         'recording_enabled' => false,
     ],

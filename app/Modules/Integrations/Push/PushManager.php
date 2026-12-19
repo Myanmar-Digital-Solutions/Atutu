@@ -14,9 +14,9 @@ class PushManager implements PushSender
 
     public function __construct(private readonly string $driver) {}
 
-    public function send(array $tokens, string $title, string $body, array $data = []): void
+    public function send(array $tokens, string $title, string $body, array $data = [], array $options = []): void
     {
-        $this->sender()->send($tokens, $title, $body, $data);
+        $this->sender()->send($tokens, $title, $body, $data, $options);
     }
 
     public function driverName(): string

@@ -2098,6 +2098,22 @@ return [
                             'config' => 'atutu.calls.turn_password',
                             'help' => 'Stored encrypted. Leave blank to keep the current password.',
                         ],
+                        'turn_secret' => [
+                            'label' => 'TURN shared secret',
+                            'type' => 'password',
+                            'default' => '',
+                            'rules' => ['nullable', 'string', 'max:255'],
+                            'config' => 'atutu.calls.turn_secret',
+                            'help' => 'The coturn "use-auth-secret" of the realm. When set, phones get a credential that expires instead of a permanent password.',
+                        ],
+                        'turn_ttl' => [
+                            'label' => 'Relay credential lifetime (seconds)',
+                            'type' => 'number',
+                            'default' => 3600,
+                            'rules' => ['nullable', 'integer', 'min:60', 'max:86400'],
+                            'config' => 'atutu.calls.turn_ttl',
+                            'help' => 'How long a minted relay credential stays valid. Clients re-read it before a long call runs out.',
+                        ],
                         'force_relay' => [
                             'label' => 'Force relay',
                             'type' => 'boolean',
