@@ -36,16 +36,20 @@
     AddType application/manifest+json .webmanifest
 </IfModule>
 
-# The web app shell is ~3.9 MB of plain text (app.js 3.2 MB, styles.css 460 KB)
+# The web app shell is ~4.6 MB of plain text (app.js 4.6 MB, styles.css 613 KB)
 # and ships verbatim without this, which is what pushes a first load past the
-# boot timeout on a real connection. gzip takes that to roughly 0.75 MB.
-# Inert until LoadModule deflate_module is enabled in the server config.
+# boot timeout on a real connection. gzip takes that to roughly a tenth.
+# AddOutputFilterByType is a mod_filter directive, not a mod_deflate one: on a
+# host where deflate is loaded and filter is not, the bare directive is a hard
+# 500 for every file in this directory, so both guards have to be present.
 <IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE \
-        text/html text/css text/plain text/javascript \
-        application/javascript application/x-javascript application/ecmascript \
-        application/json application/manifest+json application/xml \
-        image/svg+xml font/ttf font/otf application/fontdata+json
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE \
+            text/html text/css text/plain text/javascript \
+            application/javascript application/x-javascript application/ecmascript \
+            application/json application/manifest+json application/xml \
+            image/svg+xml font/ttf font/otf application/fontdata+json
+    </IfModule>
 </IfModule>
 
 <IfModule mod_headers.c>
