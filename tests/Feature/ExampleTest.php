@@ -14,6 +14,17 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('http://localhost/');
 
-        $response->assertRedirect(rtrim((string) config('app.url'), '/').'/web/');
+        $response->assertRedirect('http://localhost/web/');
+    }
+
+    /**
+     * The redirect follows the host the visitor used instead of APP_URL, which is
+     * the difference between a phone that scanned a QR reaching the shell and
+     * being thrown at an address only the deployer can resolve.
+     */
+    public function test_the_root_redirect_follows_the_requested_host(): void
+    {
+        $this->get('http://10.93.239.82/')
+            ->assertRedirect('http://10.93.239.82/web/');
     }
 }

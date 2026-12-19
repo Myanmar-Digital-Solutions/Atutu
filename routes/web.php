@@ -100,9 +100,15 @@ use App\Modules\Suite\Http\Controllers\SuiteWebEntryController;
 use App\Modules\Taxi\Http\Controllers\TaxiInvoiceController as TaxiInvoiceShareController;
 use App\Modules\Territory\Http\Controllers\AgentConsoleController;
 use App\Modules\Voice\Http\Controllers\VoiceAudioController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect(rtrim((string) config('app.url'), '/').'/web/'));
+// The door a QR, a bookmark or a typed host name actually lands on. Deriving the
+// target from the request keeps the host, scheme and subdirectory the visitor
+// used, because APP_URL is one fixed address: pointing a phone at the box's LAN
+// address, then being thrown at whatever host the deployer last wrote in .env,
+// strands anyone who cannot reach that host.
+Route::get('/', fn (Request $request) => redirect(rtrim($request->root(), '/').'/web/'));
 
 // Shareable restaurant menu page (no login) used by share links and search.
 Route::get('r/{slug}', [PublicRestaurantController::class, 'show'])
