@@ -2038,6 +2038,248 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/Unprocessable' }
 
+  /calls/{call}/recordings:
+    parameters:
+      - $ref: '#/components/parameters/CallId'
+    get:
+      operationId: getCallsCallRecordings
+      tags: [Calls]
+      summary: Every capture taken on a call
+      description: >
+        Newest first, including captures whose audio has already aged out — a gap in
+        this list should read as "nothing was recorded", not "the recording is gone".
+        While the platform has recording switched off the whole surface answers `404`,
+        so a client can treat it as absent rather than forbidden.
+      responses:
+        '200':
+          description: The call's recordings.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/CallRecording' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      operationId: postCallsCallRecordings
+      tags: [Calls]
+      summary: Start recording a call the caller is joined to
+      description: >
+        Any participant who has joined may start a capture; no one's permission is
+        required, because a recording is a person's own copy of a conversation they
+        were in. What the others are owed is notice, and the platform gives it:
+        `call.recording.started` reaches every participant the moment the row commits,
+        named with who pressed the button. A call holds one live capture at a time.
+      responses:
+        '201':
+          description: The live recording.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CallRecording' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: >
+            `not_in_call` when the call has ended or this member never joined it;
+            `already_recording` when another participant is already capturing it.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, enum: [not_in_call, already_recording] }
+                  message: { type: string }
+
+  /call-recordings/meta:
+    get:
+      operationId: getCallRecordingsMeta
+      tags: [Calls]
+      summary: Whether recording exists and how large a capture may get
+      description: >
+        The one route on this surface that answers while the platform has recording
+        switched off, because a client needs to know to hide the control rather than
+        discover the `404` by pressing it. Only platform rules are returned — never a
+        recording, a call or a name.
+      responses:
+        '200':
+          description: The recording switch and the bounds a capture must respect.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, retention_days, upload_grace_minutes, max_bytes]
+                properties:
+                  enabled: { type: boolean }
+                  retention_days: { type: integer }
+                  upload_grace_minutes:
+                    type: integer
+                    description: >
+                      How long a stopped capture waits for its device to deliver the file,
+                      before the sweeper closes it as unavailable.
+                  max_bytes:
+                    type: integer
+                    description: >
+                      The upload limit a client must stay under, so it can stop and deliver
+                      the file before the platform would refuse it.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /call-recordings/owed:
+    get:
+      operationId: getCallRecordingsOwed
+      tags: [Calls]
+      summary: The captures this member's own devices still owe an upload for
+      description: >
+        Only rows the caller recorded, newest first — never another member's. A capture
+        finishes on a device that can reload, drop its connection or be killed before the
+        bytes arrive, and the audio never passes through the server, so a client coming
+        back needs this to know which ids it is still holding a file for. Rows still
+        `recording` are listed too: the device that owns them died mid-capture, and
+        stopping the notice it can no longer honour is the honest recovery. Not gated on
+        the platform switch, because opting out stops new captures rather than abandoning
+        ones already owed.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: How many unfinished captures to return.
+      responses:
+        '200':
+          description: This member's unfinished captures, newest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/CallRecording' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /call-recordings/{recording}/stop:
+    parameters:
+      - name: recording
+        in: path
+        required: true
+        schema: { type: integer }
+        description: The live recording to end.
+    post:
+      operationId: postCallRecordingsRecordingStop
+      tags: [Calls]
+      summary: End a recording
+      description: >
+        Deliberately open to every joined participant, not just the recorder: objecting
+        to being recorded has to be possible without the recorder's agreement. Stopping
+        ends the capture for the whole call, and `call.recording.stopped` tells them so.
+        The row then waits for the recording device to upload the audio, because Atutu
+        calls are peer-to-peer and the stream never passes through the server.
+      responses:
+        '200':
+          description: The recording, now awaiting its upload.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CallRecording' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /call-recordings/{recording}/file:
+    parameters:
+      - name: recording
+        in: path
+        required: true
+        schema: { type: integer }
+        description: The recording to attach a capture to, or to read back.
+    post:
+      operationId: postCallRecordingsRecordingFile
+      tags: [Calls]
+      summary: Upload the capture a recording device finished
+      description: >
+        Recorder only — the device that captured the audio is the only one that can
+        produce the file, which keeps a participant from planting a recording that
+        never happened. The stored object name is a hash the filesystem picks, never
+        the filename the device claimed.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                duration_seconds:
+                  type: integer
+                  description: Played length as the capturing device reports it.
+      responses:
+        '200':
+          description: The recording, now downloadable, with its retention deadline set.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CallRecording' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    get:
+      operationId: getCallRecordingsRecordingFile
+      tags: [Calls]
+      summary: Download a capture
+      description: >
+        Both people on the call can retrieve what they were part of, whether or not
+        they agreed to it — the notice and the stop button are the protection, not a
+        gate on reading. Served as an attachment. Still available after the platform
+        switches recording off: opting out stops new captures, it does not lock anyone
+        out of audio that already holds their voice.
+      responses:
+        '200':
+          description: The recorded bytes.
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /call-recordings/{recording}:
+    parameters:
+      - name: recording
+        in: path
+        required: true
+        schema: { type: integer }
+        description: The recording to delete.
+    delete:
+      operationId: deleteCallRecordingsRecording
+      tags: [Calls]
+      summary: Delete a recording and its audio
+      description: >
+        Recorder only, and it removes the bytes with the row. Retention does the same
+        thing on a clock, except that it keeps the row as `expired` — the audio is
+        allowed to age out, but the fact that a person was recorded is not.
+      responses:
+        '200':
+          description: Confirms the deletion.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /moments:
     get:
       operationId: getMoments
@@ -33645,6 +33887,66 @@ components:
         answered_at: { type: string, format: date-time, nullable: true }
         ended_at: { type: string, format: date-time, nullable: true }
         created_at: { type: string, format: date-time }
+    CallRecording:
+      type: object
+      description: >
+        One capture taken on a call. The audio lives on the recording device until it is
+        uploaded, so a row can exist with no file yet (`pending`) or with a file that has
+        since aged out (`expired`) — and an `expired` row keeps every date on purpose,
+        because deleting it would erase that a person was recorded.
+      required: [id, call_id, conversation_id, recorder_id, status, media, is_recording, has_file]
+      properties:
+        id: { type: integer }
+        call_id: { type: integer }
+        conversation_id: { type: integer }
+        recorder_id: { type: integer }
+        recorder_name:
+          type: string
+          nullable: true
+          description: Present only where the endpoint loaded the recorder, so clients can name who recorded.
+        status:
+          type: string
+          enum: [recording, pending, ready, unavailable, expired]
+          description: >
+            `recording` — a device is capturing now. `pending` — stopped, waiting for that
+            device to upload; every stop lands here, including one forced by the call ending,
+            because the capture outlives the call on the recorder's device. `ready` — bytes are
+            stored and downloadable. `unavailable` — the upload window closed with nothing
+            delivered, so there is no file. `expired` — past retention; the audio is deleted
+            and this row is what remains.
+        media: { type: string, enum: [audio, video] }
+        is_recording: { type: boolean }
+        has_file: { type: boolean }
+        size_bytes: { type: integer, nullable: true }
+        duration_seconds:
+          type: integer
+          nullable: true
+          description: Played length as the capturing device reported it, not measured by the server.
+        stop_reason:
+          type: string
+          nullable: true
+          enum: [recorder, participant, call_ended, never_uploaded]
+          description: >
+            `participant` means someone who did not start the recording ended it — the record
+            of an objection, which is why it is stored rather than inferred.
+        stopped_by:
+          type: integer
+          nullable: true
+          description: Who ended it. Null while the capture runs, and null for one that the call ending itself closed.
+        started_at: { type: string, format: date-time, nullable: true }
+        stopped_at: { type: string, format: date-time, nullable: true }
+        available_at: { type: string, format: date-time, nullable: true }
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the audio is deleted. Set at upload from the platform's retention window.
+        download_url:
+          type: string
+          nullable: true
+          description: >
+            Convenience only. The route re-authorises every request, so a member who has lost
+            access cannot use a URL they were given earlier.
     TaxiDriverApplication:
       type: object
       required: [vehicle_type_id, vehicle_make, vehicle_model, vehicle_color, plate_number, license_number]

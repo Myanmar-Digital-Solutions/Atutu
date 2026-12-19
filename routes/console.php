@@ -15,6 +15,11 @@ Schedule::command('health:heartbeat')->everyMinute()->withoutOverlapping();
 
 Schedule::command('calls:expire-stale')->everyMinute()->withoutOverlapping();
 
+// Runs whether or not recording is switched on: retention is a promise about captures
+// that already exist, so a platform opting out must not leave people's voice files
+// sitting past their window.
+Schedule::command('calls:prune-recordings')->hourly()->withoutOverlapping();
+
 Schedule::command('jobs:maintain')->dailyAt('07:30')->withoutOverlapping();
 
 Schedule::command('hire:expire')->everyMinute()->withoutOverlapping();

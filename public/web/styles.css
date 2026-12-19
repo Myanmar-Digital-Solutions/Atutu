@@ -7809,6 +7809,28 @@ button.m-main { cursor: pointer; }
 .call-btn.accept { background: #31c48d; color: #fff; }
 .call-btn.accept:hover { background: #3bd69b; }
 
+/* Both sides have to see that a capture is running, so the control reads as live
+   rather than as another toggled icon. */
+.call-btn.is-recording { background: #e5484d; color: #fff; }
+.call-btn.is-recording:hover { background: #f25a5f; }
+.call-btn.is-recording svg { animation: call-recording-pulse 1.6s ease-in-out infinite; }
+
+.call-recording {
+    width: fit-content;
+    margin-top: 6px;
+    padding: 3px 10px;
+    border: 1px solid rgba(229, 72, 77, 0.56);
+    border-radius: 999px;
+    background: rgba(229, 72, 77, 0.2);
+    font-size: 12px;
+    font-weight: 650;
+    color: #ffdcde;
+}
+
+@keyframes call-recording-pulse {
+    50% { opacity: 0.4; }
+}
+
 @media (max-width: 520px) {
     .call-videos { padding: 84px 8px 132px; gap: 8px; }
     .call-tile-avatar .avatar { width: 76px; height: 76px; font-size: 28px; }

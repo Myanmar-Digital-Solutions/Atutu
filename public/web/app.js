@@ -1719,6 +1719,12 @@
             localStream: null,
             muted: false,
             cameraOff: false,
+            // recording is the server row this device started (the notice everyone
+            // else sees), capture is the live MediaRecorder behind it, and notice is
+            // somebody else's capture that this device only has to display.
+            recording: null,
+            capture: null,
+            notice: null,
             activated: false,
             preparing: false,
             connected: false,
@@ -1855,6 +1861,7 @@
         clearInterval(session.timer);
         session.timer = setInterval(() => {
             updateCallStatus(session);
+            renderCallRecordingNotice(session);
             keepCallRelayFresh();
         }, 1000);
     }
@@ -2102,6 +2109,8 @@
                     onClick: toggleCallCamera,
                 }));
             }
+            const record = callRecordingButton(session);
+            if (record) buttons.push(record);
             buttons.push(callIconButton('phone', {
                 label: 'End call',
                 kind: 'danger end-icon',
@@ -2121,12 +2130,19 @@
         els.callLocal.classList.toggle('camera-off', session.cameraOff);
         renderCallTiles(session);
         renderCallControls(session);
+        renderCallRecordingNotice(session);
         updateCallStatus(session);
     }
 
     function showCallOverlay(session) {
         if (session.media === 'video') els.callLocal.hidden = true;
         renderCallUI(session);
+        // Whether the record button exists is the platform's answer rather than this
+        // file's, and a capture left undelivered by an earlier call is retried here.
+        callRecordingMeta().then(() => {
+            if (callCenter.session === session && !session.closed) renderCallControls(session);
+        });
+        flushCallCaptures();
     }
 
     function toggleCallMute() {
@@ -2185,6 +2201,9 @@
             const user = (session.call.participants || []).find((item) => item.id === Number(userId))
                 || { id: Number(userId), name: 'Participant' };
             attachPeerStream(ensureCallTile(session, user), stream);
+            // A capture that is already running has to hear this participant too, or the
+            // recording is silent for whoever joined after the button was pressed.
+            pipeCallAudioToCapture(session, stream);
             session.connected = true;
             updateCallStatus(session);
         };
@@ -2336,6 +2355,428 @@
         renderCallUI(session);
     }
 
+    /* ------------------------------------------------------------------ *
+     * Call recording
+     *
+     * Atutu calls are peer to peer, so no server ever holds the stream: this device
+     * mixes what it can hear — its own microphone plus every remote track that has
+     * arrived — into one file and hands it over afterwards. The row on the server is
+     * the notice everybody else acts on, so nothing is captured until that row exists,
+     * and a capture this side could not deliver is kept locally and retried.
+     * ------------------------------------------------------------------ */
+
+    const callRecording = { meta: null, probing: null, flushing: false };
+    const CALL_CAPTURE_DB = 'atutu-call-captures';
+
+    function callCaptureProblem() {
+        if (!window.isSecureContext) return 'Call recording needs a secure (https) address.';
+        if (typeof MediaRecorder === 'undefined') return 'This browser cannot record audio.';
+        if (!window.AudioContext && !window.webkitAudioContext) return 'This browser cannot mix the call for recording.';
+        return null;
+    }
+
+    function callRecordingMeta() {
+        if (callRecording.probing) return callRecording.probing;
+        callRecording.probing = api('/call-recordings/meta')
+            .then((meta) => {
+                callRecording.meta = meta && typeof meta.enabled === 'boolean' ? meta : null;
+                return callRecording.meta;
+            })
+            .catch(() => {
+                callRecording.meta = null;
+                return null;
+            });
+        return callRecording.probing;
+    }
+
+    function callCaptureSource(ctx, dest, stream) {
+        if (!stream?.getAudioTracks?.().length) return null;
+        try {
+            const node = ctx.createMediaStreamSource(stream);
+            node.connect(dest);
+            return node;
+        } catch {
+            return null;
+        }
+    }
+
+    function pipeCallAudioToCapture(session, stream) {
+        const capture = session?.capture;
+        if (!capture || capture.closing) return;
+        const node = callCaptureSource(capture.ctx, capture.dest, stream);
+        if (node) capture.nodes.push(node);
+    }
+
+    function callCaptureMime() {
+        const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+        return candidates.find((mime) => MediaRecorder.isTypeSupported?.(mime)) || '';
+    }
+
+    function openCallCapture(session) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const dest = ctx.createMediaStreamDestination();
+        const capture = {
+            ctx,
+            dest,
+            nodes: [],
+            chunks: [],
+            bytes: 0,
+            startedAt: Date.now(),
+            recorder: null,
+            timer: null,
+            closing: false,
+        };
+
+        const local = callCaptureSource(ctx, dest, session.localStream);
+        if (local) capture.nodes.push(local);
+        session.peers.forEach((peer) => {
+            const node = callCaptureSource(ctx, dest, peer.stream);
+            if (node) capture.nodes.push(node);
+        });
+
+        const mime = callCaptureMime();
+        const recorder = mime ? new MediaRecorder(dest.stream, { mimeType: mime }) : new MediaRecorder(dest.stream);
+        capture.recorder = recorder;
+
+        recorder.ondataavailable = (event) => {
+            if (!event.data || !event.data.size) return;
+            capture.chunks.push(event.data);
+            capture.bytes += event.data.size;
+            const ceiling = (callRecording.meta?.max_bytes || 0) * 0.92;
+            // Delivering at the ceiling beats discovering it at the end of a long call,
+            // where the platform refuses the file and the capture is simply gone.
+            if (ceiling && capture.bytes >= ceiling) finishCallRecording('size');
+        };
+        recorder.onerror = () => {
+            if (!capture.closing) finishCallRecording('error');
+        };
+
+        // A locked phone screen suspends the audio context, and a silent recorder under a
+        // live notice is worse than no recorder at all, so this side keeps it running.
+        capture.timer = setInterval(() => {
+            if (capture.ctx.state === 'suspended') capture.ctx.resume().catch(() => {});
+        }, 5000);
+
+        recorder.start(1000);
+        ctx.resume().catch(() => {});
+        return capture;
+    }
+
+    function cleanupCallCapture(capture) {
+        clearInterval(capture.timer);
+        capture.nodes.forEach((node) => {
+            try { node.disconnect(); } catch {}
+        });
+        capture.nodes = [];
+        try { capture.ctx.close(); } catch {}
+    }
+
+    function collectCallCapture(capture) {
+        return new Promise((resolve) => {
+            const recorder = capture.recorder;
+            if (!recorder || recorder.state === 'inactive') {
+                cleanupCallCapture(capture);
+                resolve(null);
+                return;
+            }
+            recorder.onstop = () => {
+                const blob = new Blob(capture.chunks, { type: recorder.mimeType || 'audio/webm' });
+                const seconds = Math.max(1, Math.round((Date.now() - capture.startedAt) / 1000));
+                cleanupCallCapture(capture);
+                resolve(blob.size ? { blob, seconds } : null);
+            };
+            try {
+                recorder.stop();
+            } catch {
+                cleanupCallCapture(capture);
+                resolve(null);
+            }
+        });
+    }
+
+    function callRecordingButton(session) {
+        if (session.recording) {
+            return callIconButton('record_stop', {
+                label: 'Stop recording',
+                kind: 'is-recording',
+                onClick: () => stopCallRecording(session),
+            });
+        }
+        if (session.notice?.id) {
+            // The veto: objecting does not need the recorder's agreement.
+            return callIconButton('record_stop', {
+                label: 'Stop their recording',
+                kind: 'is-recording',
+                onClick: () => stopNoticedRecording(session),
+            });
+        }
+        if (!callRecording.meta?.enabled || callCaptureProblem()) return null;
+        return callIconButton('record', {
+            label: 'Record this call',
+            onClick: () => startCallRecording(session),
+        });
+    }
+
+    function renderCallRecordingNotice(session) {
+        const flag = els.callRecording;
+        if (!flag) return;
+        const notice = session?.notice || (session?.recording ? { name: 'You' } : null);
+        if (!notice || session.closed) {
+            flag.hidden = true;
+            flag.textContent = '';
+            return;
+        }
+        const seconds = session.capture
+            ? Math.floor((Date.now() - session.capture.startedAt) / 1000)
+            : null;
+        flag.hidden = false;
+        flag.textContent = `Recording · ${notice.name}${seconds !== null ? ` · ${formatCallDuration(seconds)}` : ''}`;
+    }
+
+    async function startCallRecording(session) {
+        if (session.recording || session.capture) return;
+        const problem = callCaptureProblem();
+        if (problem) return toast(problem, 'error');
+        try {
+            const row = await api(`/calls/${session.call.id}/recordings`, { method: 'POST' });
+            const started = row?.id ? row : row?.data;
+            if (!started?.id) throw new ApiError('The server did not open a recording.', 0);
+            session.recording = { id: started.id, call_id: started.call_id || session.call.id };
+            session.notice = { id: started.id, name: 'You' };
+            renderCallUI(session);
+            session.capture = openCallCapture(session);
+        } catch (error) {
+            session.recording = null;
+            session.notice = null;
+            if (error?.status === 404) callRecording.meta = null;
+            renderCallUI(session);
+            toast(error?.message || 'Could not start recording.', 'error');
+        }
+    }
+
+    async function stopCallRecording(session) {
+        const row = session.recording;
+        if (!row) return;
+        try {
+            await api(`/call-recordings/${row.id}/stop`, { method: 'POST' });
+        } catch (error) {
+            // Staying live after the server moved on would leave a recording nobody can
+            // see the end of, so the capture closes either way and the row lapses alone.
+            toast(error?.message || 'Could not tell the others the recording stopped.', 'error');
+        }
+        closeCallCapture(session);
+    }
+
+    function finishCallRecording(reason) {
+        const session = callCenter.session;
+        if (!session?.capture || session.capture.closing) return;
+        if (reason === 'size') toast('This recording reached its size limit, so it is being saved.');
+        stopCallRecording(session);
+    }
+
+    function closeCallCapture(session) {
+        const capture = session.capture;
+        const row = session.recording;
+        session.capture = null;
+        session.recording = null;
+        session.notice = null;
+        renderCallUI(session);
+        if (!capture || !row) return;
+        capture.closing = true;
+        collectCallCapture(capture).then((finished) => {
+            if (finished) deliverCallCapture(row, finished);
+        });
+    }
+
+    /**
+     * Called from the teardown path, where the call is already over: the recorder has to
+     * be closed while the tracks exist, and the file it produces is delivered after.
+     */
+    function releaseCallCapture(session) {
+        const capture = session.capture;
+        const row = session.recording;
+        session.capture = null;
+        session.recording = null;
+        session.notice = null;
+        if (!capture) return;
+        capture.closing = true;
+        collectCallCapture(capture).then((finished) => {
+            if (finished && row) deliverCallCapture(row, finished);
+        });
+    }
+
+    async function stopNoticedRecording(session) {
+        const notice = session.notice;
+        if (!notice?.id) return;
+        try {
+            await api(`/call-recordings/${notice.id}/stop`, { method: 'POST' });
+            // The reply every participant gets, including this one, is the broadcast, so
+            // nothing is said here — and the recorder's device still holds the audio.
+        } catch (error) {
+            toast(error?.message || 'Could not stop the recording.', 'error');
+        }
+    }
+
+    async function deliverCallCapture(row, finished) {
+        const form = new FormData();
+        form.append('file', finished.blob, `call-${row.call_id || row.id}-${Date.now()}.webm`);
+        form.append('duration_seconds', String(finished.seconds));
+        try {
+            await api(`/call-recordings/${row.id}/file`, { method: 'POST', body: form, timeoutMs: 600000 });
+            toast('Recording saved.');
+        } catch (error) {
+            if (error?.status === 422 || error?.status === 403 || error?.status === 404) {
+                toast('That recording could not be saved.', 'error');
+                return;
+            }
+            await stashCallCapture(row.id, finished);
+            toast('Could not send the recording. Atutu will retry when you next open it.', 'error');
+        }
+    }
+
+    function idbRequest(request) {
+        return new Promise((resolve) => {
+            if (!request) {
+                resolve(null);
+                return;
+            }
+            request.onsuccess = () => resolve(request.result ?? null);
+            request.onerror = () => resolve(null);
+        });
+    }
+
+    function callCaptureDb() {
+        if (!window.indexedDB) return Promise.resolve(null);
+        if (!callCaptureDb.handle) {
+            callCaptureDb.handle = new Promise((resolve) => {
+                let opening = null;
+                try {
+                    opening = indexedDB.open(CALL_CAPTURE_DB, 1);
+                } catch {
+                    resolve(null);
+                    return;
+                }
+                opening.onupgradeneeded = () => {
+                    if (!opening.result.objectStoreNames.contains('captures')) opening.result.createObjectStore('captures');
+                };
+                opening.onsuccess = () => resolve(opening.result);
+                opening.onerror = () => resolve(null);
+            });
+        }
+        return callCaptureDb.handle;
+    }
+
+    async function stashCallCapture(id, finished) {
+        const db = await callCaptureDb();
+        if (!db) return false;
+        try {
+            await idbRequest(db.transaction('captures', 'readwrite').objectStore('captures')
+                .put({ id, blob: finished.blob, seconds: finished.seconds }, String(id)));
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    async function dropCallCapture(id) {
+        const db = await callCaptureDb();
+        if (!db) return;
+        try {
+            db.transaction('captures', 'readwrite').objectStore('captures').delete(String(id));
+        } catch {}
+    }
+
+    async function listCallCaptures() {
+        const db = await callCaptureDb();
+        if (!db) return [];
+        try {
+            return (await idbRequest(db.transaction('captures', 'readonly').objectStore('captures').getAll())) || [];
+        } catch {
+            return [];
+        }
+    }
+
+    /**
+     * Finish what a previous session could not deliver. The server keeps a stopped
+     * capture open for its upload window and lists the ones this member owns, so a
+     * reload or a dropped connection costs a retry rather than the recording.
+     */
+    async function flushCallCaptures() {
+        if (callRecording.flushing) return;
+        callRecording.flushing = true;
+        try {
+            const owed = await api('/call-recordings/owed').catch(() => null);
+            if (!owed) return;
+            const wanted = new Set((owed.data || []).map((row) => Number(row.id)));
+            for (const item of await listCallCaptures()) {
+                const id = Number(item?.id);
+                if (!id) continue;
+                if (!item.blob) {
+                    await dropCallCapture(id);
+                    continue;
+                }
+                // Not on the list means the row is delivered, deleted or aged out, and
+                // bytes nobody is waiting for should not sit on this device.
+                if (!wanted.has(id)) {
+                    await dropCallCapture(id);
+                    continue;
+                }
+                const form = new FormData();
+                form.append('file', item.blob, `call-${id}-retry.webm`);
+                form.append('duration_seconds', String(item.seconds || 0));
+                try {
+                    await api(`/call-recordings/${id}/file`, { method: 'POST', body: form, timeoutMs: 600000 });
+                    await dropCallCapture(id);
+                    toast('A recording you could not send earlier has now been saved.');
+                } catch (error) {
+                    if (error?.status === 422 || error?.status === 403 || error?.status === 404) await dropCallCapture(id);
+                }
+            }
+        } finally {
+            callRecording.flushing = false;
+        }
+    }
+
+    function handleCallRecordingStarted(payload) {
+        const session = callCenter.session;
+        if (!session || session.closed || Number(payload.call_id) !== Number(session.call.id)) return;
+        const row = payload.recording || {};
+        if (Number(row.recorder_id) === Number(state.me?.id)) {
+            session.recording = session.recording || { id: row.id, call_id: payload.call_id };
+            session.notice = session.notice || { id: row.id, name: 'You' };
+            renderCallUI(session);
+            return;
+        }
+        session.notice = { id: row.id, name: row.recorder_name || 'A participant' };
+        renderCallUI(session);
+        toast(`${session.notice.name} started recording this call.`);
+    }
+
+    function callUserName(session, userId) {
+        const user = (session.call?.participants || []).find((item) => Number(item.id) === Number(userId));
+        return user ? displayName(user) : null;
+    }
+
+    function handleCallRecordingStopped(payload) {
+        const session = callCenter.session;
+        if (!session || session.closed || Number(payload.call_id) !== Number(session.call.id)) return;
+        const row = payload.recording || {};
+        if (Number(session.recording?.id) === Number(row.id)) return;
+        if (Number(session.notice?.id) !== Number(row.id)) return;
+        const by = Number(row.stopped_by);
+        const who = by === Number(state.me?.id)
+            ? 'You'
+            : callUserName(session, by) || session.notice.name || 'A participant';
+        const reason = row.stop_reason;
+        session.notice = null;
+        renderCallUI(session);
+        if (reason === 'call_ended') return;
+        toast(reason === 'never_uploaded'
+            ? 'The recording was not delivered and has expired.'
+            : `${who} stopped the recording.`);
+    }
+
     function finishCallUi(session, message) {
         if (!session) return;
         session.closed = true;
@@ -2346,6 +2787,9 @@
             try { peer.pc.close(); } catch {}
         });
         session.peers.clear();
+        // The capture has to be closed while the tracks still exist; the finished file
+        // is delivered after the call is gone, which is why it does not wait for it.
+        releaseCallCapture(session);
         stopStream(session.localStream);
         session.localStream = null;
         if (callCenter.session === session) callCenter.session = null;
@@ -6481,6 +6925,14 @@
         }
         if (event === 'call.participant' && payload?.call) {
             handleCallParticipant(payload);
+            return;
+        }
+        if (event === 'call.recording.started' && payload?.recording) {
+            handleCallRecordingStarted(payload);
+            return;
+        }
+        if (event === 'call.recording.stopped' && payload?.recording) {
+            handleCallRecordingStopped(payload);
             return;
         }
         if (event === 'call.ended' && payload?.call) {
@@ -79236,6 +79688,7 @@
         els.callName = $('#call-name');
         els.callStatus = $('#call-status');
         els.callPath = $('#call-path');
+        els.callRecording = $('#call-recording');
         els.callLocal = $('#call-local');
         els.callLocalVideo = $('#call-local-video');
         els.callControls = $('#call-controls');
