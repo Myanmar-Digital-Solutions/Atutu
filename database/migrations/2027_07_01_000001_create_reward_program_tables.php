@@ -127,7 +127,10 @@ return new class extends Migration
             // cannot mint points twice.
             $table->string('source_reference', 60);
             $table->string('note', 255)->nullable();
-            $table->timestamp('earned_at');
+            // `useCurrent()` for the same reason as the batch table: left implicit, the
+            // first TIMESTAMP carries `ON UPDATE CURRENT_TIMESTAMP` and a later status
+            // change on the row would rewrite when the points were earned.
+            $table->timestamp('earned_at')->useCurrent();
             $table->timestamps();
 
             $table->unique(['user_id', 'source_reference']);
@@ -142,9 +145,15 @@ return new class extends Migration
             $table->string('source', 30);
             $table->unsignedInteger('original_points');
             $table->unsignedInteger('points');
-            $table->timestamp('earned_at');
+            // MariaDB hands the first TIMESTAMP column an implicit
+            // `ON UPDATE CURRENT_TIMESTAMP`, which would slide `earned_at` forward on
+            // every spend drawn against the batch.
+            $table->timestamp('earned_at')->useCurrent();
             // End of the month one year after `earned_at`; the programme's expiry rule.
-            $table->timestamp('expires_at');
+            // Stated explicitly because a second NOT NULL TIMESTAMP would otherwise take
+            // an implicit `0000-00-00 00:00:00`, which strict mode rejects with 1067 —
+            // the reason this table refused to build on MariaDB while SQLite accepted it.
+            $table->timestamp('expires_at')->useCurrent();
             // open | exhausted | expired | written_off
             $table->string('status', 12)->default('open');
             $table->timestamp('consumed_at')->nullable();
