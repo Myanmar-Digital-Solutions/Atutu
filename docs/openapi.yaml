@@ -113,6 +113,7 @@ tags:
   - name: Cloud
   - name: Mate
   - name: Vpn
+  - name: Music Player
 paths:
   /:
     get:
@@ -2875,6 +2876,67 @@ paths:
         - { name: comment, in: path, required: true, schema: { type: integer } }
       responses:
         '204': { $ref: '#/components/responses/NoContent' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /moments/{moment}/view:
+    post:
+      operationId: postMomentsMomentView
+      tags: [Moments]
+      summary: Record that the caller opened this moment
+      description: >
+        Reopening refreshes the existing row instead of adding one, so the counter counts
+        people rather than reads, and the author opening their own post leaves the figure
+        alone. The response is the new tally, so the reader paints it without a second request.
+      parameters:
+        - $ref: '#/components/parameters/MomentId'
+      responses:
+        '200':
+          description: '`views_count` is the audience so far, not the number of opens.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  views_count: { type: integer }
+                  viewed_by_me: { type: boolean, enum: [true] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /moments/{moment}/viewers:
+    get:
+      operationId: getMomentsMomentViewers
+      tags: [Moments]
+      summary: Who has seen a moment, newest first
+      description: >
+        The list belongs to the author alone, which is why the sheet only ever appears on the
+        member's own posts — a stranger reading it would be the leak the feature avoids.
+        `total` is the whole audience even when `limit` truncates `data`, and `user` is null
+        for a viewer whose account has since gone.
+      parameters:
+        - $ref: '#/components/parameters/MomentId'
+        - $ref: '#/components/parameters/Limit100'
+      responses:
+        '200':
+          description: 'One row per viewer.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        viewed_at: { type: string, format: date-time }
+                        user:
+                          nullable: true
+                          allOf:
+                            - $ref: '#/components/schemas/User'
+                  total: { type: integer }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
@@ -39358,6 +39420,479 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { description: 'Mate is switched off for this installation.' }
 
+  /music-player/playlists:
+    get:
+      operationId: listMusicPlaylists
+      tags: [Music Player]
+      summary: List playlists, own shelf or published
+      description: >
+        `scope=mine` (the default) is the member's own lists in the order they arranged
+        them; `scope=public` browses what other members published. The two are never
+        merged into one response, because a shelf that mixes a stranger's list beside the
+        member's own leaves no way to tell which rows are safe to edit. `q` matches the
+        name and the description.
+      parameters:
+        - name: scope
+          in: query
+          required: false
+          schema: { type: string, enum: [mine, public], default: mine }
+        - name: q
+          in: query
+          required: false
+          schema: { type: string }
+        - name: page
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: per_page
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200':
+          description: '`scope` echoes which shelf was read; `total` counts the whole shelf, not the page.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/MusicPlaylist' }
+                  scope: { type: string, enum: [mine, public] }
+                  page: { type: integer }
+                  total: { type: integer }
+                  has_more: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: createMusicPlaylist
+      tags: [Music Player]
+      summary: Create a list, rows included when there are any
+      description: >
+        A member is usually restoring a library built on another handset, so the list and
+        its rows arrive in one request. A separate append call that failed afterwards would
+        leave an empty shell the player then shows as a broken list. `tracks` here is the
+        whole desired content and the response returns only the rows that were accepted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 120 }
+                description: { type: string, nullable: true, maxLength: 500 }
+                cover_color: { type: string, nullable: true, pattern: '^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$' }
+                kind: { type: string, nullable: true, enum: [manual, smart, restored] }
+                is_public: { type: boolean, nullable: true }
+                tracks:
+                  type: array
+                  nullable: true
+                  minItems: 1
+                  maxItems: 200
+                  items: { $ref: '#/components/schemas/MusicPlaylistTrackInput' }
+      responses:
+        '201':
+          description: '`data.tracks` is present, in the order stored.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/MusicPlaylist' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /music-player/playlists/{playlist}:
+    get:
+      operationId: getMusicPlaylist
+      tags: [Music Player]
+      summary: Read one list with its rows and stats
+      description: >
+        The read that opens a list: the rows arrive in `tracks` already carrying the play
+        stats the screen prints beside each title. Someone else's public list is readable
+        here, but comes back without an `owner_id` and refuses every write below.
+      parameters:
+        - $ref: '#/components/parameters/PlaylistId'
+      responses:
+        '200':
+          description: '`data.tracks` is the list in play order.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/MusicPlaylist' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: updateMusicPlaylist
+      tags: [Music Player]
+      summary: Rename or republish a list
+      description: >
+        Covers the fields on the edit sheet only. Row changes go through the tracks
+        endpoint, because a client that resends the whole shelf to change a name would
+        rewrite positions the member dragged by hand.
+      parameters:
+        - $ref: '#/components/parameters/PlaylistId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 1, maxLength: 120 }
+                description: { type: string, nullable: true, maxLength: 500 }
+                cover_color: { type: string, nullable: true, pattern: '^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$' }
+                kind: { type: string, nullable: true, enum: [manual, smart, restored] }
+                is_public: { type: boolean, nullable: true }
+      responses:
+        '200':
+          description: 'The saved row.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/MusicPlaylist' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    delete:
+      operationId: deleteMusicPlaylist
+      tags: [Music Player]
+      summary: Delete a list and keep its listening history
+      description: >
+        The plays are detached rather than removed: a member tidying away a list they made
+        years ago must not lose the history that says what they listened to. `tracks` go
+        with the list, since a row with no list cannot be shown anywhere.
+      parameters:
+        - $ref: '#/components/parameters/PlaylistId'
+      responses:
+        '200':
+          description: 'Confirms the id that went away, so a retried delete can be told from a real one.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id: { type: integer }
+                      deleted: { type: boolean, enum: [true] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /music-player/playlists/{playlist}/tracks:
+    post:
+      operationId: addMusicPlaylistTracks
+      tags: [Music Player]
+      summary: Append or insert rows into a list
+      description: >
+        A row whose `file_key` is already listed is dropped rather than duplicated, which is
+        what makes a resend safe. `capped` says the list hit its track ceiling before
+        everything sent could fit, so the client can say so instead of showing a shorter
+        list the member assumes is a bug.
+      parameters:
+        - $ref: '#/components/parameters/PlaylistId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tracks]
+              properties:
+                tracks:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  items: { $ref: '#/components/schemas/MusicPlaylistTrackInput' }
+                position:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  maximum: 2000
+                  description: '1-based slot to insert at; omitted appends at the end.'
+      responses:
+        '200':
+          description: 'What the call changed, plus the refreshed list so the shelf needs no second read.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      added: { type: integer }
+                      skipped: { type: integer }
+                      capped: { type: boolean }
+                      tracks:
+                        type: array
+                        items: { $ref: '#/components/schemas/MusicPlaylistTrack' }
+                      playlist: { $ref: '#/components/schemas/MusicPlaylist' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    delete:
+      operationId: removeMusicPlaylistTracks
+      tags: [Music Player]
+      summary: Take rows out of a list
+      description: >
+        Removal is by the stored row id, not by file key, because the same file may sit in a
+        list twice at different positions and the member means one of them. Nothing matched
+        is a validation failure rather than a silent success — the row was probably deleted
+        from another device.
+      parameters:
+        - $ref: '#/components/parameters/PlaylistId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                track_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  items: { type: integer, minimum: 1 }
+                track_id: { type: integer, minimum: 1, nullable: true }
+      responses:
+        '200':
+          description: '`removed` counts the rows that actually went.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      removed: { type: integer }
+                      playlist: { $ref: '#/components/schemas/MusicPlaylist' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /music-player/playlists/{playlist}/order:
+    patch:
+      operationId: reorderMusicPlaylist
+      tags: [Music Player]
+      summary: Save a dragged order
+      description: >
+        The body is the whole shelf in its new sequence: every row named exactly once. A partial
+        order would leave the rows it omits wherever they happened to sit, so it is refused rather
+        than guessed at, and a repeated id or two rows aimed at the same slot are rejected here
+        instead of being resolved by whichever write reached the database first. Positions are
+        1-based and capped at the list's own ceiling.
+      parameters:
+        - $ref: '#/components/parameters/PlaylistId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tracks]
+              properties:
+                tracks:
+                  type: array
+                  minItems: 1
+                  maxItems: 2000
+                  items:
+                    type: object
+                    required: [id, position]
+                    properties:
+                      id: { type: integer, minimum: 1 }
+                      position: { type: integer, minimum: 1, maximum: 2000 }
+      responses:
+        '200':
+          description: 'The list with its counts recalculated.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/MusicPlaylist' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /music-player/history:
+    get:
+      operationId: getMusicHistory
+      tags: [Music Player]
+      summary: The listening ledger under day headings
+      description: >
+        Grouped by day because an undifferentiated run of timestamps cannot be read as
+        "what I listened to on Tuesday". Newest first; `source` narrows the ledger to the
+        member's own files or to Shop purchases.
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: per_page
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 60 }
+        - name: source
+          in: query
+          required: false
+          schema: { type: string, enum: [device, shop] }
+      responses:
+        '200':
+          description: '`total` counts plays, not days, so paging continues past a short last day.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        day: { type: string, description: 'The grouping key the rows were gathered under.' }
+                        date: { type: string, format: date, nullable: true }
+                        plays:
+                          type: array
+                          items: { $ref: '#/components/schemas/MusicPlay' }
+                  page: { type: integer }
+                  total: { type: integer }
+                  has_more: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /music-player/plays:
+    post:
+      operationId: recordMusicPlay
+      tags: [Music Player]
+      summary: Record one listen
+      description: >
+        `played_ms` is clamped to the track's own length on the way in, because a handset
+        that counts its buffer would otherwise inflate every total the member reads back.
+        A play is never updated in place — the ledger is what makes the history honest.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, minLength: 1, maxLength: 200 }
+                artist: { type: string, nullable: true, maxLength: 200 }
+                album: { type: string, nullable: true, maxLength: 200 }
+                file_key: { type: string, nullable: true, maxLength: 64 }
+                duration_ms: { type: integer, nullable: true, minimum: 0, maximum: 86400000 }
+                played_ms: { type: integer, nullable: true, minimum: 0, maximum: 86400000 }
+                completed: { type: boolean, nullable: true }
+                source: { type: string, nullable: true, enum: [device, shop] }
+                device_id: { type: string, nullable: true, maxLength: 64 }
+                playlist_id: { type: integer, nullable: true, minimum: 1 }
+                played_at: { type: string, format: date-time, nullable: true }
+      responses:
+        '201':
+          description: 'The stored row, including the progress the server worked out.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/MusicPlay' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /music-player/prefs:
+    get:
+      operationId: getMusicPrefs
+      tags: [Music Player]
+      summary: The member's playback settings
+      description: >
+        Options that were never saved come back as nulls rather than as defaults, so a fresh
+        account learns the server holds nothing instead of being handed a volume it never chose.
+      responses:
+        '200':
+          description: '`data` is the settings blob.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/MusicPrefs' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      operationId: putMusicPrefs
+      tags: [Music Player]
+      summary: Save playback settings
+      description: >
+        Only the keys actually sent are written, so a screen that saves the moment the repeat
+        button changes cannot clear the member's equalizer curve by leaving it out of the
+        payload. `volume` is the client's own 0..1 double and is stored in thousandths.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                repeat_mode: { type: string, nullable: true, enum: [off, all, one] }
+                shuffle: { type: boolean, nullable: true }
+                volume: { type: number, nullable: true, minimum: 0, maximum: 1 }
+                sleep_minutes: { type: integer, nullable: true, minimum: 1, maximum: 600 }
+                crossfade_seconds: { type: integer, nullable: true, minimum: 0, maximum: 30 }
+                equalizer: { $ref: '#/components/schemas/MusicEqualizer' }
+      responses:
+        '200':
+          description: 'The whole saved set, so the client can re-read the curve it just sent.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/MusicPrefs' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /music-player/purchases:
+    get:
+      operationId: getMusicPurchases
+      tags: [Music Player]
+      summary: The tracks this member bought on the Shop
+      description: >
+        The shelf the player can stream, drawn from Shop access rather than from a table of
+        its own, so buying or revoking a music product needs no second write to make the
+        player correct. `stream_url` is signed and expires; `expires_at` is sent with it for
+        that reason, since a cached address goes dead.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
+      responses:
+        '200':
+          description: '`data` holds only music products; `total` counts what the page returned.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/OwnedMusicTrack' }
+                  total: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /vpn/servers:
     get:
       operationId: listVpnServers
@@ -40683,6 +41218,12 @@ components:
       schema: { type: integer }
     MessageId:
       name: message
+      in: path
+      required: true
+      schema: { type: integer }
+
+    PlaylistId:
+      name: playlist
       in: path
       required: true
       schema: { type: integer }
@@ -42142,6 +42683,193 @@ components:
           items: { type: string, maxLength: 64 }
           description: 'CIDR ranges routed directly.'
           example: ['192.168.0.0/16']
+
+    MusicPlaylist:
+      type: object
+      description: >-
+        A playlist as the player reads it. The audio never touches this server, so a row is the
+        order and the labels rather than the sound: `uri` is whatever the handset used locally and
+        is only meaningful back on that device. `owner_id` is sent to the owner alone, and `tracks`
+        is null unless the read loaded them — a shelf listing and an opened list differ in exactly
+        that key.
+      required: [id, server_id, name, is_public, kind, track_count, duration_ms, duration_label, summary, play_count, created_at, updated_at]
+      properties:
+        id: { type: integer }
+        server_id: { type: integer, description: 'Same value as `id`, named the way the client model expects it.' }
+        name: { type: string, maxLength: 120 }
+        description: { type: string, nullable: true, maxLength: 500 }
+        is_public: { type: boolean, description: 'Only a public list appears under scope=public to anybody else.' }
+        kind: { type: string, enum: [manual, smart, restored] }
+        cover_color: { type: string, nullable: true, example: '#6D28D9' }
+        track_count: { type: integer, maximum: 2000 }
+        duration_ms: { type: integer, description: 'Sum of the stored row lengths, so an offline row with no duration adds nothing.' }
+        duration_label: { type: string, example: '42 min' }
+        summary: { type: string, description: 'The one-line caption under the title, built from the counts.' }
+        play_count: { type: integer }
+        tracks:
+          type: array
+          nullable: true
+          items: { $ref: '#/components/schemas/MusicPlaylistTrack' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        owner_id: { type: integer, nullable: true, description: 'Null for every reader who does not own the list.' }
+
+    MusicPlaylistTrackInput:
+      type: object
+      description: >
+        What a handset sends for one row. `file_key` is the identity the server deduplicates on,
+        which is why a resend of the same batch cannot double a list; an empty key is the one case
+        a repeat is let through, since nothing can recognise it.
+      required: [file_key, title]
+      properties:
+        file_key: { type: string, minLength: 1, maxLength: 64 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        artist: { type: string, nullable: true, maxLength: 200 }
+        album: { type: string, nullable: true, maxLength: 200 }
+        uri: { type: string, nullable: true, maxLength: 2048 }
+        duration_ms: { type: integer, nullable: true, minimum: 0, maximum: 86400000 }
+        source: { type: string, nullable: true, enum: [device, shop] }
+        meta: { type: object, nullable: true, description: 'Whatever else the scanner knew; shown nowhere, kept for the next client.' }
+
+    MusicPlaylistTrack:
+      type: object
+      description: >-
+        One row in a list, with the play stats merged in beside it. `path`, `folder` and
+        `folder_name` are always null: they belong to a filesystem this server has never seen, and
+        the client model carries the keys anyway so a restored library and a local one parse alike.
+      required: [id, position, title, duration_ms, source]
+      properties:
+        id: { type: integer }
+        position: { type: integer, minimum: 1, maximum: 2000 }
+        file_key: { type: string, nullable: true, maxLength: 64 }
+        title: { type: string, maxLength: 200 }
+        artist: { type: string, nullable: true }
+        album: { type: string, nullable: true }
+        album_artist: { type: string, nullable: true }
+        genre: { type: string, nullable: true }
+        display_name: { type: string, nullable: true, description: 'The filename the handset reported.' }
+        uri: { type: string, nullable: true }
+        path: { type: string, nullable: true }
+        folder: { type: string, nullable: true }
+        folder_name: { type: string, nullable: true }
+        duration_ms: { type: integer, minimum: 0, maximum: 86400000 }
+        bitrate: { type: integer, nullable: true }
+        year: { type: integer, nullable: true }
+        track_number: { type: integer, nullable: true }
+        source: { type: string, enum: [device, shop] }
+        last_played_at: { type: string, format: date-time, nullable: true }
+        play_count: { type: integer, nullable: true }
+        added_at: { type: string, format: date-time, nullable: true }
+
+    MusicPlay:
+      type: object
+      description: >-
+        One listen in the ledger. `day` is a heading for the history screen, not a date — it reads
+        "today", "yesterday", a weekday inside the last week, and a day-and-month after that, so the
+        grouping is stable across a page of rows whatever timezone the phone is in.
+      required: [id, title, duration_ms, played_ms, progress, completed, source]
+      properties:
+        id: { type: integer }
+        title: { type: string, maxLength: 200 }
+        artist: { type: string, nullable: true }
+        album: { type: string, nullable: true }
+        file_key: { type: string, nullable: true, maxLength: 64 }
+        duration_ms: { type: integer, minimum: 0, maximum: 86400000 }
+        played_ms: { type: integer, minimum: 0, maximum: 86400000, description: 'Clamped to duration_ms on the way in.' }
+        progress: { type: number, format: float, minimum: 0, maximum: 1 }
+        completed: { type: boolean }
+        source: { type: string, enum: [device, shop] }
+        playlist_id: { type: integer, nullable: true, description: 'Nulled when the list was deleted; the listen is kept.' }
+        device_id: { type: string, nullable: true, maxLength: 64 }
+        played_at: { type: string, format: date-time }
+        day: { type: string, nullable: true, example: yesterday }
+
+    MusicPrefs:
+      type: object
+      description: >-
+        The playback state kept for the member's next handset. A preference nobody chose is null
+        rather than a default, so the second device can tell "the member set this" from "this is
+        what a fresh install does" and does not overwrite the first case with the second.
+      properties:
+        repeat_mode: { type: string, nullable: true, enum: [off, all, one] }
+        shuffle: { type: boolean }
+        volume: { type: number, format: float, nullable: true, minimum: 0, maximum: 1, description: 'Sent and received as the double the handset uses; stored in thousandths.' }
+        sleep_minutes: { type: integer, nullable: true, minimum: 1, maximum: 600 }
+        crossfade_seconds: { type: integer, nullable: true, minimum: 0, maximum: 30 }
+        equalizer: { $ref: '#/components/schemas/MusicEqualizer' }
+        updated_at: { type: string, format: date-time, nullable: true }
+
+    MusicEqualizer:
+      type: object
+      description: >-
+        The curve as the Android audio-effect unit describes it, which is why gains arrive in
+        millibel — a curve sent as decibels would be accepted but wrong by a factor of a thousand.
+        At most ten bands.
+      properties:
+        id: { type: string, nullable: true, maxLength: 60 }
+        name: { type: string, nullable: true, maxLength: 120 }
+        enabled: { type: boolean, nullable: true }
+        preselect: { type: integer, nullable: true, minimum: -1 }
+        bass_boost: { type: integer, nullable: true, minimum: 0, maximum: 1000 }
+        virtualizer: { type: integer, nullable: true, minimum: 0, maximum: 1000 }
+        gains_db:
+          type: array
+          nullable: true
+          minItems: 1
+          maxItems: 10
+          items: { type: number, format: float, minimum: -20, maximum: 20 }
+        bands:
+          type: array
+          nullable: true
+          minItems: 1
+          maxItems: 10
+          items:
+            type: object
+            required: [gain_millibel]
+            properties:
+              frequency_hz: { type: integer, nullable: true, minimum: 20, maximum: 24000 }
+              gain_millibel: { type: integer, description: 'Within the range the unit advertises for its band.' }
+
+    OwnedMusicTrack:
+      type: object
+      description: >-
+        A music product this member may play, shaped like a playlist row so the player opens it
+        with the same code it uses for a local file. `stream_url` is signed and dies; `expires_at`
+        travels with it because a shelf that caches the address has to know when to ask again.
+      required: [file_key, title, source, product_id, owned, can_stream, can_download]
+      properties:
+        file_key: { type: string, description: 'Derived from the product id, so the shelf and a list that cites it agree.' }
+        title: { type: string }
+        artist: { type: string, nullable: true, description: 'The vendor name, falling back to the product byline, never to a guess.' }
+        album: { type: string, nullable: true }
+        album_artist: { type: string, nullable: true }
+        genre: { type: string, nullable: true }
+        display_name: { type: string, nullable: true }
+        uri: { type: string, nullable: true, description: 'The same signed stream address, in the position a local row keeps its uri.' }
+        path: { type: string, nullable: true }
+        folder: { type: string, nullable: true }
+        folder_name: { type: string, nullable: true }
+        duration_ms: { type: integer, nullable: true }
+        bitrate: { type: integer, nullable: true }
+        year: { type: integer, nullable: true }
+        track_number: { type: integer, nullable: true }
+        source: { type: string, enum: [shop] }
+        last_played_at: { type: string, format: date-time, nullable: true }
+        play_count: { type: integer, nullable: true }
+        product_id: { type: integer }
+        slug: { type: string }
+        cover_url: { type: string, nullable: true }
+        format: { type: string, nullable: true }
+        mime: { type: string, nullable: true }
+        size_bytes: { type: integer, nullable: true }
+        owned: { type: boolean }
+        granted: { type: boolean, description: 'Access given by hand rather than bought.' }
+        can_stream: { type: boolean }
+        can_download: { type: boolean }
+        stream_url: { type: string, nullable: true }
+        download_url: { type: string, nullable: true }
+        expires_at: { type: string, format: date-time, nullable: true }
+        acquired_at: { type: string, format: date-time, nullable: true }
 
     VpnServer:
       type: object
