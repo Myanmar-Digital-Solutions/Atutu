@@ -1,6 +1,6 @@
 # Atutu — Vision & Product Strategy
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 ## 0. The one line
 
@@ -13,6 +13,20 @@ Last updated: 2026-12-18
 
 This is the founding idea, stated by the founder on 2026-12-18. Everything below
 expands it; nothing below may contradict it.
+
+**The universe framing (founder, 2026-12-19):**
+
+> **Atutu — the world's only Universe Digital Eco-System. Everybody can join,
+> do anything — earn, do business, and more — together.**
+>
+> *Atutu — ကမ္ဘာပေါ်ရှိ တစ်ခုတည်းသော Universe Digital Eco-System။ လူတိုင်း
+> ပါဝင်နိုင်ပြီး အရာရာကို လုပ်ဆောင်နိုင်သည် — ဝင်ငွေရှာခြင်း၊
+> စီးပွားရေးလုပ်ခြင်းနှင့် အခြားအရာအားလုံး — အတူတကွ။*
+
+Where the founding line says *why* Atutu exists (nobody works alone), the
+universe framing says *what* it is: one open digital eco-system anybody can
+join, where a member can do anything the platform covers — earn, learn, find
+work, run a business — and do it together.
 
 Two parts carry the meaning:
 
@@ -102,14 +116,19 @@ they found, discussed, delivered and were reviewed for — inside Atutu.*
 
 | Pillar | Promise | Modules in this repo |
 | --- | --- | --- |
-| **Talk** | Find anyone, discuss anything | `Chat`, `Calls`, `Contacts` |
-| **Work** | Get hired for your trade | `Jobs`, `HireMe` |
-| **Team up** | Work a job with your crew | `Jobs` teams + share/referral (this release) |
-| **Get paid** | Money that settles and reconciles | `Wallet`, `Payments`, `Rewards` |
-| **Prove it** | Certificates, reviews, history | `Learning`, `HireMe` reviews, job application timeline |
-| **Serve customers** | Run a business on Atutu | `BusinessAccounts`, `Marketplace`, `Shop`, `Mingalarpar` |
-| **Live nearby** | Daily life in one app | `Taxi`, `Delivery`, `Bills`, `Moments`, `Donations` |
-| **Practise the trade** | Each profession does its own work and keeps its own record | `Legal`, `Wellness`, `Learning`, `Dining`, `Tours`, `Bookings`, `Trade`, `Savings`, `MarketPrices`, `Donations` |
+| **Talk** | Find anyone, discuss anything | `Chat`, `Calls`, `Contacts`, `Notifications`, `Mate` |
+| **Work** | Get hired for your trade | `Jobs`, `HireMe`, `Delivery`, `Taxi`, `Attendance`, `GuestRequests` |
+| **Team up** | Work a job with your crew | `Jobs` teams + share/referral (this release), `Meetup`, `Expo` |
+| **Get paid** | Money that settles and reconciles | `Wallet`, `Payments`, `Rewards`, `Savings`, `Trade`, `PointBid`, `Invoices`, `Bills`, `GoldPos` |
+| **Prove it** | Certificates, reviews, history | `Learning`, `HireMe` reviews, job application timeline, `Legal`, `Awards` |
+| **Serve customers** | Run a business on Atutu | `BusinessAccounts`, `Marketplace`, `Shop` (Books/Music/Resell/Coupons), `Mingalarpar`, `Suite` (Crm/Desk/Accounting/Workflow/Organization), `Dining`, `Cloud`, `EBooks` |
+| **Live nearby** | Daily life in one app | `Taxi`, `Delivery`, `Bills`, `Moments`, `Donations`, `Weather`, `PublicServices`, `LostFound`, `Markets`, `MarketPrices`, `Dictionary`, `Calendar`, `Wellness`, `Mindfulness`, `Games`, `Vpn`, `TripAlerts`, `FlightRadar` |
+| **Create & share** | Publish and be paid | `Moments`, `Shorts`, `Live`, `MusicPlayer`, `Voice`, `DocScan`, `EBooks`, `Ads`, `Donation` |
+| **Practise the trade** | Each profession does its own work and keeps its own record | `Legal`, `Wellness`, `Learning`, `Dining`, `Tours`, `Bookings`, `Trade`, `Savings`, `MarketPrices`, `Donations`, `GoldPos`, `DocScan`, `Voice` |
+
+> Module map refreshed 2026-12-19 against the 84 directories in `app/Modules`.
+> The full per-module inventory (routes, launcher tile, test depth) is the
+> appendix of `docs/vision/UNIVERSE_ENHANCEMENT_BACKLOG.md`.
 
 ### 6.1 The profession floor
 

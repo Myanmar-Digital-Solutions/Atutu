@@ -6,6 +6,10 @@ signalling over Laravel Reverb, install/device tracking, payments and wallet,
 shop with cart and orders, moments, in-app notifications, reports and an
 admin analytics console.
 
+The same API also runs with no upstream at all: PIN sign-in instead of SMS,
+staff attendance, a guest/service request board, and calls that connect on host
+candidates inside one subnet. That deployment path is [docs/lan/README.md](docs/lan/README.md).
+
 ## Vision
 
 > လူသားတွေအားလုံးဟာ သူဟာသူအလုပ်လုပ် ပြီး ပိုက်ဆံရှာ...
@@ -14,6 +18,13 @@ admin analytics console.
 
 Everyone else works alone and earns alone. In Atutu, with no exception,
 everyone works together — to earn, to learn, to find work, and more.
+
+> **Atutu — the world's only Universe Digital Eco-System. Everybody can join,
+> do anything — earn, do business, and more — together.**
+>
+> *Atutu — ကမ္ဘာပေါ်ရှိ တစ်ခုတည်းသော Universe Digital Eco-System။ လူတိုင်း
+> ပါဝင်နိုင်ပြီး အရာရာကို လုပ်ဆောင်နိုင်သည် — ဝင်ငွေရှာခြင်း၊
+> စီးပွားရေးလုပ်ခြင်းနှင့် အခြားအရာအားလုံး — အတူတကွ။*
 
 Every module here exists to close one of those loops *between people*, not to
 hand a single person a better tool. Full strategy, personas and roadmap:
@@ -122,6 +133,14 @@ live.
 | `ATUTU_LOYALTY_EARN_AMOUNT` | `1000` | Spend required to earn points |
 | `ATUTU_LOYALTY_POINTS_PER_AMOUNT` | `1` | Points awarded per earn block |
 | `ATUTU_LOYALTY_MAX_REDEEM_PERCENT` | `50` | Max share of an order payable with points |
+| `ATUTU_REWARDS_CURRENCY` | `MMK` | Currency City Cash is denominated in |
+| `ATUTU_REWARDS_CITY_CASH_PER_POINT` | `1` | Kyat of City Cash one point is worth when redeemed |
+| `ATUTU_REWARDS_MIN_CONVERT_POINTS` | `100` | Smallest point batch a member may convert at once |
+| `ATUTU_REWARDS_TELCO_MAX_AMOUNT` | `100000` | Ceiling on one City Cash airtime top-up |
+| `ATUTU_REWARDS_EXPIRY_WARN_DAYS` | `30` | How far ahead the expiry screen warns about lapsing points |
+| `ATUTU_REWARDS_CARD_DIGITS` | `12` | Digits in a generated City Rewards card number |
+| `ATUTU_REWARDS_OUTLET_PAGE_SIZE` | `50` | Outlets returned per page when no limit is given |
+| `ATUTU_REWARDS_VOUCHER_TTL_DAYS` | `90` | Horizon a voucher lapses on when it is issued without a date |
 | `ATUTU_DONATION_MIN` | `500` | Minimum one-off donation amount |
 | `ATUTU_DONATION_MAX` | `5000000` | Maximum one-off donation amount |
 | `ATUTU_DONATION_LIST_LIMIT` | `20` | Campaigns returned per page |
@@ -159,6 +178,20 @@ live.
 | `ATUTU_MOMENT_BODY_MAX` | `2000` | Maximum characters in a moment caption |
 | `ATUTU_MOMENT_COMMENT_MAX` | `1000` | Maximum characters in a comment |
 | `ATUTU_MOMENT_MAX_IMAGES` | `9` | Photos allowed per moment |
+| `ATUTU_MATE_ENABLED` | `true` | Mount the Mate vertical — soul deck, voice dates, party rooms, feed, avatars |
+| `ATUTU_MATE_DISK` / `ATUTU_MATE_URL_TTL` | `local` / `900` | Private disk for Mate media and the lifetime of its signed URLs |
+| `ATUTU_MATE_DAILY_SWIPES` | `100` | Deck decisions a member may make per day |
+| `ATUTU_MATE_VOICE_PER_HOUR` | `12` | Voice dates a member may queue per hour |
+| `ATUTU_MATE_ROOMS_PER_DAY` | `5` | Party rooms a member may open per day; only one stays open unless they are VIP |
+| `ATUTU_MATE_POSTS_PER_HOUR` | `10` | Feed posts a member may publish per hour |
+| `ATUTU_MATE_ROOM_MESSAGES_PER_MINUTE` | `12` | Chat lines a member may send per minute, counted across the rooms they sit in |
+| `ATUTU_MATE_VOICE_SECONDS` | `120` | Length ceiling for one voice date |
+| `ATUTU_MATE_VOICE_INTRO_SECONDS` / `ATUTU_MATE_VOICE_NOTE_SECONDS` | `15` / `60` | What an intro is clamped to when it is saved, and a feed voice note when it is published (never below `5`) |
+| `ATUTU_MATE_QUEUE_TTL_MINUTES` | `5` | How long a queued date waits for a peer before `mate:expire-queue` retires it |
+| `ATUTU_MATE_ROOM_CAPACITY_MAX` | `12` | Microphone seats a room may be created with |
+| `ATUTU_MATE_DAILY_DIAMONDS` | `5` | Free diamonds a member may claim once per day |
+| `ATUTU_MATE_VIP_DIAMONDS_PER_DAY` | `30` | Price of one VIP day in diamonds — a cost, not a grant |
+| `ATUTU_MATE_BLOCKED_WORDS` | – | Comma-separated words rejected in bios, captions, comments, room topics, chat and gift notes |
 | `ATUTU_DEVICE_EVENT_BATCH` | `100` | Max events per tracking batch |
 | `PUSH_DRIVER` | `log` | Push driver (`log` or `fcm`) |
 | `FCM_CREDENTIALS_PATH` | – | Service-account JSON path for FCM HTTP v1 |
@@ -175,8 +208,21 @@ live.
 | `ATUTU_AI_LAYOUT_QUEUE_PER_TARGET` | `10` | Subjects discovered per target per run |
 | `WEBHOOK_ENDPOINTS` | `[]` | JSON array of outbound webhooks (`url`, `secret`, `events?`) |
 | `CORS_ALLOWED_ORIGINS` | `*` | Comma-separated browser origins |
+| `ATUTU_PIN_LOGIN_PER_IP` | `5` | PIN sign-in attempts per source address |
+| `ATUTU_PIN_LOGIN_IP_WINDOW_MINUTES` | `1` | Window for the per-address PIN limit |
+| `ATUTU_PIN_LOGIN_PER_WINDOW` | `5` | Failed PIN sign-ins per account before the limiter rejects and the account locks |
+| `ATUTU_PIN_LOGIN_WINDOW_MINUTES` | `15` | Window for the per-account PIN limit, and how long `pin_locked_until` holds |
 
 Never reuse the example Reverb secret or enable `APP_DEBUG` in production.
+
+### Running with no internet
+
+[docs/lan/README.md](docs/lan/README.md) is the kit for a private LAN — a hotel,
+factory or office whose WAN link is missing or untrusted. It uses
+[`.env.lan.example`](.env.lan.example) and covers TLS and CA trust for phones,
+PIN sign-in without SMS, LAN-only ICE, the attendance and guest-request boards,
+and what stops working without an upstream. [docs/lan/p2p-design.md](docs/lan/p2p-design.md)
+is the unbuilt design for server-less phone-to-phone mode.
 
 ## Tests
 
@@ -195,7 +241,8 @@ notifications, reports/moderation, offline sync and delivery receipts, push
 preferences and FCM token pruning, health readiness, webhook retry, job sharing
 and referral rewards, work teams, awards editions through to a sealed reveal, the
 live sports hub and its per-viewer playback door, the shorts feed and its
-audience-checked media route, and every admin console page.
+audience-checked media route, e-book borrowing windows through to a fortnight's
+single collection, and every admin console page.
 
 ## Conventions
 
@@ -300,12 +347,45 @@ payload is wrapped as `{ "success": true, "data": <payload> }`.
 
 Revokes the current bearer token.
 
+### `POST /api/auth/pin/login`
+
+Offline sign-in for a pre-provisioned account: the member set a PIN earlier, so
+no SMS is involved. Same session payload as `otp/verify`, with `is_new` always
+false.
+
+```json
+{ "phone": "09 555 000 111", "pin": "246810" }
+```
+
+```json
+{
+  "token": "1|...",
+  "refresh_token": "2|...",
+  "expires_in": 43200,
+  "user": { "id": 11, "caller_identity": "full", "has_pin": true },
+  "is_new": false
+}
+```
+
+`401` for an unknown phone, an account with no PIN, or a wrong PIN — the body is
+identical in all three cases so the endpoint cannot be used to probe who has a
+PIN. `403` for a banned or deactivated account, `429` once either throttle or
+the account lockout is tripped. Phone is normalized through `Phone::normalize`,
+so local formats work. See [the PIN notes in docs/lan/README.md](docs/lan/README.md)
+for why a PIN still needs the server running.
+
+### `POST /api/auth/pin` / `DELETE /api/auth/pin`
+
+`{ "pin": "246810" }` sets or replaces the sign-in PIN (4–8 digits) and clears
+any lockout; `DELETE` removes it. Both return `{ "ok": true }` and are written to
+`audit_logs` as `auth.pin_set` / `auth.pin_removed`.
+
 ## Profile and discovery
 
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
 | `GET` | `/api/me` | – | User (with private settings) |
-| `PATCH` | `/api/me` | `name?`, `username?`, `about?`, `date_of_birth?`, `gender?`, `location?`, `website?`, `discoverable?`, `message_privacy?`, `call_privacy?`, `last_seen_visibility?`, `profile_photo_visibility?`, `read_receipts?`, `push_notifications?`, `push_previews?` | User |
+| `PATCH` | `/api/me` | `name?`, `username?`, `about?`, `date_of_birth?`, `gender?`, `location?`, `website?`, `discoverable?`, `message_privacy?`, `call_privacy?`, `caller_identity?`, `last_seen_visibility?`, `profile_photo_visibility?`, `read_receipts?`, `push_notifications?`, `push_previews?` | User |
 | `GET` | `/api/users/search?q=` | – | User or `404` |
 | `GET` | `/api/users/{id}` | – | User plus `is_blocked`, `is_blocked_by`, `can_message`, `can_call` |
 
@@ -323,6 +403,15 @@ Profile fields:
   `contacts`, or `nobody`. `message_privacy` and `call_privacy` use the same
   values to gate new conversations and calls.
 - `read_receipts` – boolean; only returned to the owner.
+- `caller_identity` – `full`, `name` or `hidden`; how this member is labelled in
+  call events for people who are not their contact (`name` drops the username,
+  `hidden` renders "Private caller"). Default `full`, owner-only in the payload.
+  The value is applied to the
+  *subject* of the event, not the viewer, because one `CallResource` is resolved
+  and broadcast to every participant — a per-viewer rule would leak. The numeric
+  `id` is always present; WebRTC signalling routes on it.
+- `has_pin` – whether a sign-in PIN exists. Owner-only, and it drives the
+  "Offline PIN login" row in the mobile Privacy screen.
 - `push_notifications` – master push switch; `push_previews` controls whether
   message text appears in notifications. Both are owner-only and default to on.
 
@@ -335,6 +424,48 @@ field to clear it. Sending an empty string also clears it.
 Admins can grant a verified badge, force logout, ban/unban, and export a user's
 data from the Blade admin panel (`/admin/users/{id}`); every action is written to
 `audit_logs`.
+
+## Staff attendance and guest requests
+
+Two small modules exist for the no-internet case — a hotel front desk or a site
+office that runs the box itself. They are ordinary API routes inside the
+`auth:sanctum` + `token.ability:mobile` group (`throttle:user-api`), so they work
+online too; "staff" means `users.is_admin = true` (Admin → People), and there is
+no per-department role yet.
+
+| Method | Path | Body / query | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/attendance/today` | – | `{record}` or `{record: null}` |
+| `POST` | `/api/attendance/check-in` | `note?` (≤200) | `201 {record}`; `409 Already checked in today.` |
+| `POST` | `/api/attendance/check-out` | `note?` | `{record}`; `409 Check in first.` / `Already checked out today.` |
+| `GET` | `/api/attendance/history?from&to` | dates; last 30 days by default, 366 max | `{records, summary:{days_present, days_checked_out, total_minutes}}` |
+| `GET` | `/api/attendance/team?date` | – | `{date, records}` with a `user` per row (admin only) |
+
+One row per person per work date (`unique(user_id, work_date)`), so a second
+punch-in is a `409` rather than a new record; `work_date` and the range filters
+are compared with `whereDate`, never an exact cast match.
+
+| Method | Path | Body / query | Response |
+| --- | --- | --- | --- |
+| `POST` | `/api/guest-requests` | `title` (≤120), `details?` (≤1000), `category?` (≤40) | `201 {request}` |
+| `GET` | `/api/guest-requests` | `status?` | `{requests}` — the caller's own, newest first, capped at 100 |
+| `GET` | `/api/guest-requests/board` | `status?`, `category?`, `limit?` (≤200) | `{requests}` with `requester` and `assignee` (admin only) |
+| `PATCH` | `/api/guest-requests/{id}` | `status?`, `assigned_to?` | `{request}` |
+
+A non-admin may only withdraw **their own** request: the patch must not carry
+`assigned_to` and `status` must be `cancelled`, anything else is `403`. Staff
+assign themselves (that is what "Start" does in the mobile board, so the sheet
+always says who is at the counter), and `done` / `cancelled` stamp `handled_at`.
+
+Both mobile screens call these endpoints live; unlike chat there is no outbox, so
+a punch-in that cannot reach the server is reported as a failure and is not
+retried.
+
+Mobile screens: attendance and guest board pages plus the PIN sign-in page under
+`Mobile/lib/features/{attendance,guestrequests,auth}/`. Bring-up, the ICE
+behaviour with no upstream, and the account-without-SMS flow are in
+[docs/lan/README.md](docs/lan/README.md); phone-to-phone with the server switched
+off is design only and is written up in [docs/lan/p2p-design.md](docs/lan/p2p-design.md).
 
 ## Notifications
 
@@ -385,6 +516,10 @@ JSON so tapping a system notification opens the right screen.
   write is audit-logged and notifies the affected member or merchant.
 - **Shop** – product and category CRUD, order search, status updates and
   cancellation (stock release + wallet refund), and payment refunds.
+- **EBooks** – `/admin/ebooks` runs the reading half of that catalogue: borrowing plans, live
+  and overdue loans with a manual settle pass and a hand-close, the free-day shelf, serials with
+  their chapters (draft, scheduled, publish-now), the file table behind a title, and the paper
+  editions a reader can order from the reading page. See *eBooks* below.
 - **Promotions & membership** – coupon and automatic discount CRUD (scope,
   limits, date windows), membership plan CRUD with pause/activate, duplicate,
   display-order moves and bulk updates, subscriber search, cancellation, comped
@@ -392,6 +527,15 @@ JSON so tapping a system notification opens the right screen.
   toggles, a renewal queue (7/14/30/60-day windows with value at risk), revenue
   by plan and billing cycle, growth/churn reports, and manual loyalty point
   adjustments with an audit trail.
+- **Cloud storage** – `/admin/cloud` runs the paid locker: an overview of bytes held,
+  paying members, monthly recurring value and the over-quota queue; `cloud/plans` for
+  tier packs (each shown against the linear per-gigabyte rate, with pause, edit and a
+  delete that refuses a pack with purchases on it); `cloud/members` with search, an
+  over-allowance filter, sortable usage, CSV export and a comped grant; `cloud/windows`
+  where staff extend a window without charging, stop renewing, close it now, refund the
+  unused part to the wallet or toggle auto-renew; `cloud/revenue` split by pack versus
+  per-gigabyte; and `cloud/settings`, a read-only display of every value the running app
+  is using. The numbers themselves are edited in the **Cloud Storage** settings group.
 - **Wallets** – balances, ledger entries, and manual credit/debit adjustments
   with an audit trail and user notification.
 - **Bills** – mobile top-ups, data packages and utility bills (`BillProvider`,
@@ -1093,7 +1237,7 @@ and the admin console.
 | `GET` | `/api/discover` | One search across every marketplace (`q`, `group`, `types`, `limit`) |
 | `GET` | `/api/go/overview` | The on-the-go cockpit: money today, work waiting on the member, doors to earn |
 
-Seven income streams are derived from the ledger (reversal debits are
+Nine income streams are derived from the ledger (reversal debits are
 subtracted so refunded payouts do not inflate income):
 
 | Stream | Ledger reasons |
@@ -1101,10 +1245,18 @@ subtracted so refunded payouts do not inflate income):
 | `work` – Work & HireMe | HireMe settlements |
 | `crew` – Crew payouts | Crew settlements and their reversals |
 | `business` – Business sales | Shop sales, reseller commissions, trade escrow releases, PointBid private sales |
-| `creator` – Creator income | Royalties, music royalties/tips, course earnings |
+| `creator` – Creator income | Royalties, eBook rental earnings (and reversals), music royalties/tips, course earnings, short tips and bonuses |
 | `services` – Services & gigs | Stays, tickets, dining, cinema, tours, wellness, taxi and found-and-lost rewards |
 | `rewards` – Rewards & referrals | Job referral rewards |
 | `investment` – Savings & interest | Savings interest |
+| `awards` – Awards & prizes | Award organizer payouts (system-account award revenue carries no member and is excluded) |
+| `legal` – Legal practice | Legal fees released to lawyers when a client matter closes |
+
+`GET /api/income/opportunities` lists fourteen earning doors — work, day gigs,
+professional services, crews, a shop, reselling, creating, rewards, hosting and
+services, savings, award editions, legal practice, publishing and delivery —
+each with its setup state (`open`, `pending`, `setup`, `active`) and last-30-day
+earnings and payouts. Every door opens the module screen that already runs it.
 
 `GET /api/income/summary` returns `{currency, balance, profile, totals,
 categories, monthly, recent}`. `totals` carries `lifetime`, `this_month`,
@@ -1130,17 +1282,19 @@ catalog, rejects negative goals and unknown currencies.
 
 ### Universal discovery
 
-`GET /api/discover` searches twelve ecosystem types in one request and returns
-them grouped, plus a catalog of the groups for building filter chips. An empty
-`q` returns the catalog only, which the PWA preloads for its idle suggestions.
+`GET /api/discover` searches twenty-three ecosystem types in one request and
+returns them grouped, plus a catalog of the groups for building filter chips. An
+empty `q` returns the catalog only, which the PWA preloads for its idle
+suggestions.
 
 | Group | Types |
 | --- | --- |
 | `work` – Work & people | `job`, `crew`, `professional` |
-| `business` – Business & shopping | `business`, `product`, `listing` |
+| `business` – Business & shopping | `business`, `product`, `listing`, `trade_offer` |
 | `learn` – Learning | `course` |
-| `places` – Places & experiences | `event`, `stay`, `tour`, `wellness` |
-| `creator` – Creators | `artist` |
+| `places` – Places & experiences | `event`, `stay`, `tour`, `wellness`, `dining`, `cinema`, `meetup` |
+| `reference` – Prices, routes & words | `price`, `gold_rate`, `bus_route`, `word` |
+| `creator` – Creators | `artist`, `music`, `ebook`, `series` |
 
 `types` accepts a comma-separated list and wins over `group`; unknown types are
 ignored and fall back to every type. `limit` is 1–10 per type
@@ -1167,11 +1321,11 @@ screen that already handles it.
 
 | Block | Where it comes from | What it holds |
 | --- | --- | --- |
-| `roles` | `GoService::roles()` | seller / professional / employer / trader / courier hats, each from the row that grants it |
+| `roles` | `GoService::roles()` | seller / professional / employer / trader / gig_poster / courier / driver / host / author / lawyer / organizer hats, each from the row that grants it |
 | `money` | `IncomeService::categoryTotals()` + wallet | today, this month, pending payout and withdrawals waiting on admin |
-| `actions` | HireMe, Shop, Delivery, Marketplace, Jobs | work waiting on the member, priority first, with `screen` and `params` to open it |
-| `quick` | the member's missing hats | doors that set up an earning app (sell, sell for a cut, offer a service, post work, cash out) |
-| `streams` | `IncomeService::opportunities()` | the same seven ways to earn the income hub shows |
+| `actions` | HireMe, Shop, Jobs, Delivery, Marketplace, Taxi, Stays, Legal, Events, Shop books | work waiting on the member, priority first, with `screen` and `params` to open it |
+| `quick` | the member's missing hats | doors that set up an earning app (sell, sell for a cut, offer a service, post work, cash out, drive, host, publish, legal, organize) |
+| `streams` | `IncomeService::opportunities()` | the same fourteen ways to earn the income hub shows |
 
 The tile line uses the two light queries `queue()` (rows waiting now, shown as a
 count badge) and `monthEarned()` (this month's net), so a launcher render never
@@ -1560,8 +1714,8 @@ pushes cover `pointbid.auction_outbid`, `pointbid.auction_won`,
 | `POST` | `/api/membership/cancel` | – | Subscription with cancellation scheduled |
 | `POST` | `/api/membership/auto-renew` | `auto_renew` (bool) | Subscription with auto-renew switched on/off |
 | `GET` | `/api/loyalty` | – | Balance, lifetime points and recent ledger (alias of `/api/rewards`) |
-| `GET` | `/api/rewards` | – | Balance, tier progress, earning rules per service and recent ledger |
-| `GET` | `/api/rewards/history` | `before_id?`, `limit?`, `reason?` | Paginated point activity |
+| `GET` | `/api/rewards` | – | Balance, tier progress, earning rules per service, City Cash, card, expiry forecast and voucher counts; see [City Rewards](#city-rewards-points-city-cash-vouchers-and-airtime) |
+| `GET` | `/api/rewards/history` | `before_id?`, `limit?`, `reason?` | Paginated point activity, `expired` included |
 
 Checkout prices the cart in a fixed order: automatic discounts (by `priority`,
 allocated proportionally and capped at each line's value), the member
@@ -1627,6 +1781,306 @@ defaults, so a service can be tuned or switched off without code changes. The
 tier and membership multipliers apply on top. Staff manage plans, coupons,
 discounts, subscribers and point adjustments under `/admin`.
 
+## City Rewards: points, City Cash, vouchers and airtime
+
+`app/Modules/Rewards` is the programme behind the `rewards` tile: the brand family a
+member earns at (City Mart Supermarkets, Marketplace by City Mart, Ocean
+Supercenters, City Care Health & Beauty, Seasons Bakery & Café, City Books & Music,
+Safari Bookstores, City Baby Club and any other participating outlet), the card they
+present at the till, the points those purchases open, and everything the points can
+be spent on. `database/migrations/2027_07_01_000001_create_reward_program_tables.php`
+creates the eleven tables it runs on.
+
+**City Points are the primary balance.** `GET /api/rewards` leads with
+`points_balance`, then City Cash, then the card, then the expiry forecast, then the
+voucher counts. Earning happens only through staff: `POST /api/admin/rewards/earnings`
+records an in-store purchase against a member's card number or user id, and
+`reward_earnings` holds a receipt reference that is unique per
+`(user_id, source_reference)`, so a retried or double-submitted form cannot mint
+points twice. The credit is written through `LoyaltyService::creditWithSource` on the
+`(reward_earn, earning_id)` pair for the same reason, and the earn opens a
+`reward_point_batches` row carrying its own expiry.
+
+**Expiry** is the rule the programme publishes: points lapse after a year, at the end
+of the equivalent month in which they were earned. An earn on 19 December 2026
+expires on 31 December 2027, and a leap-year earn lands on 29 February rather than
+the 28th. `PointExpiry::for()` is the only place that date is computed; spending
+consumes the batches that expire soonest first, and `rewards:expire-points` closes
+what has passed, clamping the debit to the live balance so points already spent
+through another lane are never taken twice.
+
+**City Cash** is kyat the programme holds for a member and is deliberately not the
+ATT wallet: no wallet reason code, `MoneyBridge` route or settlement purpose is
+involved. Points convert into it at `ATUTU_REWARDS_CITY_CASH_PER_POINT`, every
+movement writes a `reward_city_cash_ledgers` row carrying the balance after it, and
+it pays for City Gifts, airtime and voucher purchases. A member cannot record their
+own earning, and every City Cash adjustment an admin makes is audited.
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/loyalty`, `/api/rewards` | – | Balance, tier progress, earning rules, ledger, City Cash, card, expiry forecast and voucher counts |
+| `GET` | `/api/rewards/history` | `before_id?`, `limit?`, `reason?` (`earned`, `redeemed`, `refunded`, `reversed`, `adjustment`, `expired`) | Point activity, each earn carrying its `expires_at` |
+| `GET` | `/api/rewards/expiry` | `warn_days?` | Open batches, soonest lapse, recently closed batches, the balance and the rule |
+| `GET` | `/api/rewards/card` | – | The current card with its masked number and QR payload |
+| `POST` | `/api/rewards/card` | – | Issue the card once; calling it again returns the same usable card |
+| `POST` | `/api/rewards/card/suspend` | – | Suspend the usable card |
+| `POST` | `/api/rewards/card/replace` | – | Retire the current number, suspended or active, to `replaced` and issue a new one |
+| `GET` | `/api/rewards/merchants` | `all?` | Brands with outlet counts and their earn-rate label |
+| `GET` | `/api/rewards/merchants/{slug}` | – | One brand with its outlets |
+| `GET` | `/api/rewards/outlets` | `merchant?`, `city?`, `q?`, `limit?` | Outlets, with the cities and brands in the answer |
+| `GET` | `/api/rewards/earned-by-merchant` | – | Open points grouped by brand with the next lapse |
+| `GET` | `/api/rewards/vouchers` | `status?`, `limit?`, `before_id?` | The member's vouchers with available and expiring-soon counts |
+| `POST` | `/api/rewards/vouchers/redeem` | `code`, `outlet_id?`, `order_id?`, `spend_amount?` | Redeem at the till; refuses another member's, already-redeemed, cancelled, expired, wrong-brand and below-minimum-spend codes |
+| `GET` | `/api/rewards/offset-quote` | `amount` | What City Cash and points cover of a purchase, inside `max_redeem_percent`, and the cash left to pay |
+| `GET` | `/api/rewards/city-cash` | `limit?`, `before_id?` | Balance, lifetime credit and debit, and the ledger page |
+| `POST` | `/api/rewards/city-cash/convert` | `points` | Points to City Cash at the programme rate, at least `ATUTU_REWARDS_MIN_CONVERT_POINTS` |
+| `GET` | `/api/rewards/gifts` | `kind?` | The City Gift shelf with the City Cash balance |
+| `POST` | `/api/rewards/gifts/{slug}/purchase` | `paid_with` (`city_cash` or `points`) | Issues the voucher the gift promises and takes the money in one transaction |
+| `GET` | `/api/rewards/telco/operators` | – | Operators and denominations with the City Cash balance |
+| `GET` | `/api/rewards/telco/topups` | `limit?`, `before_id?` | The member's top-up history |
+| `POST` | `/api/rewards/telco/topups` | `operator`, `phone`, `amount` | Debits City Cash and queues the top-up as `pending`; no operator gateway is wired, so staff settle it |
+
+Airtime bought here is paid from City Cash. The wallet-funded airtime lane stays in
+the `bills` mini app, and the two are linked rather than merged.
+
+Staff endpoints live under `/api/admin/rewards` behind `admin.api`:
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| `GET` | `summary` | – | Points, earnings, vouchers by status, City Cash liability, top-ups and catalogue counts |
+| `GET` | `earnings` | `merchant?`, `limit?`, `before_id?` | Recorded in-store purchases |
+| `POST` | `earnings` | `user_id?` or `card_number?`, `amount`, `merchant`, `outlet_id?`, `reference`, `note?`, `earned_at?` | Record a purchase and open its batch |
+| `GET`/`POST`/`PATCH` | `merchants`, `outlets`, `gifts` | catalogue fields | The brand family (including a brand's own earn rate and member discount), its outlets and the City Gift shelf |
+| `GET`/`POST` | `vouchers` | `user_id?`, `merchant?`, `outlet_id?`, `kind?`, `title`, `value_amount?`, `value_points?`, `points_cost?`, `min_spend?`, `expires_at?`, `one_time?` | Issue a voucher to a member or to the whole network |
+| `POST` | `vouchers/{id}/cancel` | – | Cancel an issued voucher |
+| `POST` | `city-cash/adjust` | `user_id?` or `card_number?`, `amount`, `direction` (`credit` or `debit`), `note?` | Grant or deduct City Cash, audited |
+| `GET` | `topups` | – | Queued and settled top-ups |
+| `POST` | `topups/{id}/deliver`, `topups/{id}/fail` | – | Settle a top-up; failing one refunds the City Cash |
+| `POST` | `expire` | – | Run the point and voucher expiry close now |
+
+`rewards:expire-points` (`--points-only`, `--vouchers-only`) is scheduled daily at
+01:20 in `routes/console.php`, and `RewardsProgramSeeder` seeds the eight brands,
+fourteen outlets, four telco operators and five City Gift items. Earn rates are left
+null in the seeder so every brand inherits `ATUTU_LOYALTY_EARN_AMOUNT` and
+`ATUTU_LOYALTY_POINTS_PER_AMOUNT`; a brand that pays differently gets its own
+override in the admin.
+
+## Cloud storage
+
+`app/Modules/Cloud` is the paid locker: **1 GB free for every member**
+(`ATUTU_CLOUD_FREE_GB`) and **6,000 ATT per gigabyte per month**
+(`ATUTU_CLOUD_GB_MONTHLY`), charged to the wallet on the same double-entry rails every
+other paid platform product uses. What a member saves with the Atutu app then outlives
+the handset — files they upload themselves, plus copies they keep of things the
+platform already holds: a chat photo, a Moment, a DocScan export, a GrabIT delivery, a
+voice recording.
+
+`app/Providers/CloudServiceProvider.php` loads `routes/cloud.php` under both `/api` and
+`/api/v1`, so the whole money-and-bytes surface is one reviewable, throttleable,
+switchable file and `routes/api.php` carries no exception for it. Paths below are the
+flat `/api` form; each is also served enveloped under `/api/v1`.
+
+- **Space is a period, not a permanent purchase.** A member's allowance is the free
+  tier plus the gigabytes of every window still in period, and windows stack instead of
+  replacing: 1 GB bought today and 4 GB tomorrow is 5 GB. `cloud_subscriptions` carries
+  `starts_at` / `ends_at` / `grace_ends_at`, and a renewal extends from `ends_at` rather
+  than from today, so renewing a week early does not bill a week of disk twice.
+- **Which bytes count is a switch, and it is disclosed.** The locker is always counted.
+  DocScan, GrabIT, chat, Moments and voice each have their own toggle
+  (`ATUTU_CLOUD_METER_*`), all off by default — a member who has been chatting since
+  launch would otherwise open the storage screen to find they are already full, and a
+  message history is not what they bought a locker for. `GET /api/cloud` returns the
+  per-source breakdown with a counted / not-counted flag on each, so a figure can be
+  read before money is spent against it.
+- **Three lapse policies, staff's choice.** `ATUTU_CLOUD_OVER_QUOTA` is `lock` (block
+  writes and mark the overage), `grace` (the same marks until
+  `ATUTU_CLOUD_OVER_QUOTA_GRACE_DAYS` elapses, then trim — the default) or `trim` (purge
+  the overage on the next pass). A mark is `status = locked`: the row stays readable and
+  downloadable, so a member sees which files would go first before they go rather than
+  after. Marks are laid in `ATUTU_CLOUD_TRIM_ORDER`, favourites are exempt while
+  `ATUTU_CLOUD_PROTECT_FAVORITES` is on, and one pass touches at most
+  `ATUTU_CLOUD_ENFORCE_BATCH` rows — the difference between a policy and a data-loss
+  incident. A purchase, a renewal, a staff grant and a refund each re-run the policy for
+  that member, so buying space clears the marks the moment the locker fits again.
+- **Nothing disappears quietly.** A delete moves the row to `trashed` and those bytes
+  still occupy rent for `ATUTU_CLOUD_TRASH_DAYS`, the way a phone's recently-deleted
+  folder does. Purged rows survive as `status = purged` with `purged_at`, so a support
+  question has an answer, and a read of one is a `410` rather than a silent empty body.
+  A row is marked `purged` only once its bytes are gone: a delete the disk refuses leaves
+  the file counted and readable, answers `503` and lets the member try again, and the same
+  rule holds in the trim pass, the trash sweep and the reclaim pass — a file the storage
+  service will not release is named as `stuck` rather than reported as freed.
+  The one locker that does empty is a deleted account's, and only on an operator's
+  say-so: no policy pass reaches a member who is gone and no one can empty that trash, so
+  `cloud:reclaim` reports what they still hold and deletes it only under `--purge`.
+- **Prices are never invented.** A yearly buy is twelve monthly rates until an operator
+  sets `ATUTU_CLOUD_YEARLY_DISCOUNT_PCT`, which defaults to zero because a discount is a
+  commercial decision. A tier pack is priced by its own `cloud_plans` row, and the admin
+  console prints the pack's difference against the linear rate rather than hiding a bad
+  deal.
+- **A path never leaves the server.** Files are addressed by row id, the row is checked
+  against the requester on every call, and a guessed id is a `404`. Upload sizes come
+  from what the disk reports, not what the client claimed, which is why an
+  over-allowance write is refused before any byte lands — and every refusal names the
+  numbers it worked from: megabytes left, the allowance, what the shortfall costs per
+  month, the per-file ceiling, or the row count. A preview redirects to the disk's own
+  signed URL when the driver can sign, so a video stays seekable without holding a PHP
+  worker, and streams through the app otherwise; a download streams as
+  `Content-Disposition: attachment` and a preview as `inline`, both under the member's own
+  file name — an ASCII `filename` beside `filename*`, because a name in another script is
+  not bytes a header may hold raw.
+
+| Method | Path | Body / query | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/cloud` | `refresh=1` | `{data: overview + locker}` — allowance, used, free, over, per-source `sources`, `meter_complete`, purchased GB, file counts and ceilings, `policy`, `grace_days_left`, up to 8 `subscriptions` (each carrying `ends_at`, `grace_ends_at`, `cancelled_at`, `renewed_at`, `renewal_count`), `plans`, plus locker totals and kind mix |
+| `GET` | `/api/cloud/plans` | – | `{currency, free_gb, rate_per_gb_monthly, min_gb, max_gb, yearly_discount_pct, cycles, packs[]}` |
+| `POST` | `/api/cloud/quote` | `gigabytes?`, `billing_cycle?`, `cloud_plan_id?` | `{gb, cycle, months, base_price, price, discount, currency, per_gb_monthly}` |
+| `POST` | `/api/cloud/purchase` | `gigabytes` (or `cloud_plan_id`), `billing_cycle?`, `auto_renew?` | Subscription `201` + `allowance_bytes`; wallet debit and a `cloud.activated` notice |
+| `POST` | `/api/cloud/renew` | `cloud_subscription_id` | Subscription; a pack that no longer sells that cycle is refused |
+| `POST` | `/api/cloud/cancel` | `cloud_subscription_id` | Subscription with `auto_renew` off and `cancelled_at` set — the paid days survive |
+| `POST` | `/api/cloud/auto-renew` | `cloud_subscription_id`, `auto_renew` | Subscription |
+| `GET` | `/api/cloud/files` | `status` (`active`/`trash`/`locked`/`purged`/`all`), `folder_id` (`root`, `null`, `0` or empty for top level), `kind`, `source`, `is_favorite`, `q`, `sort` (`newest`/`oldest`/`name`/`largest`/`smallest`/`recent`), `limit` | `{data: CloudFile[], meta, quota, folders}` — the folder tree and the live allowance travel with the page |
+| `POST` | `/api/cloud/files` | multipart `file`, `name?`, `folder_id?` | File `201`; a name clash inside a folder gets a counter, not an error |
+| `POST` | `/api/cloud/files/save` | `type` (`message`/`moment_media`/`docscan_export`/`grabit_grab`/`voice_recording`), `subject_id`, `name?`, `folder_id?` | File `201`, or `200` with `already_saved: true` — one row per (member, source, id), so a repeated save never doubles the rent |
+| `GET` | `/api/cloud/files/{file}` | – | File row |
+| `PATCH` | `/api/cloud/files/{file}` | `name?`, `folder_id?`, `is_favorite?` | File row |
+| `POST` | `/api/cloud/files/{file}/trash` · `/restore` | – | File row; restoring a purged file is a validation error that says to save it again |
+| `DELETE` | `/api/cloud/files/{file}` | – | `{deleted, freed_bytes} + quota` — the one member action that returns space immediately; `503` when the disk would not release the bytes, which deletes nothing |
+| `DELETE` | `/api/cloud/trash` | – | `{purged, freed, stuck} + quota` |
+| `GET` | `/api/cloud/files/{file}/download` | – | Streamed attachment, `410` once the bytes are gone |
+| `GET` | `/api/cloud/files/{file}/preview` | – | `302` to a signed disk URL, or the bytes inline so a player can seek |
+| `GET`/`POST` | `/api/cloud/folders` | `name`, `parent_id?` | Folder tree / folder `201` — a create and a rename answer `{id, name, parent_id, files, bytes, created_at}`, the tree's five fields plus the date, so a screen never renders a folder it just made as empty until the next refresh |
+| `PATCH`/`DELETE` | `/api/cloud/folders/{folder}` | `name?`, `parent_id?` | Folder / `{deleted, files, folders} + quota` — a delete removes the label and moves its files up a level |
+
+Money endpoints run the `payments` throttle — uploads included, because a large body is
+the expensive request — reads share `catalog-read`, `cloud/quote` among them, and every
+call goes through the same stack as the rest of the member API (`auth:sanctum`,
+`token.ability:mobile`, banned rejection, last-seen). Six of them would cost twice if a
+handset retried a call it had already made — purchase, renew, cancel, an upload, a save and
+a folder create — so they also carry the platform's `idempotent` middleware: an
+`Idempotency-Key` header (`8-128` characters of letters, digits, `.`, `_`, `:` or `-`)
+replays the stored answer with `Idempotency-Replayed: true` rather than billing a second
+window or storing a second copy of the bytes, a second use of one key against a different
+body is a `422`, and a key still in flight is a `409`. The rest are idempotent in their own
+right: trashing a trashed file returns the same row, and a rename or a favourite is a value
+written, not work done. Turning the product off (`ATUTU_CLOUD_ENABLED=false`, or the
+switch in Settings) answers purchases and writes with `423`.
+
+Six commands keep it running (`routes/console.php`):
+
+| Command | Runs | What it does |
+| --- | --- | --- |
+| `cloud:renew` | hourly at :20 | Debits an auto-renew window that reached its renewal date and extends it from `ends_at`; a failed charge counts `renewal_failures` and opens the grace window instead of closing the row |
+| `cloud:expire` | hourly at :40 | Closes windows whose grace ran out, then applies each member's over-quota policy |
+| `cloud:remind` | daily at 08:20 | 7/3/1-day expiry notices, and one over-allowance notice per member rather than one per pass |
+| `cloud:enforce --limit=300` | hourly at :55 | Locks, trims and purges for members over allowance and empties expired trash, bounded per pass |
+| `cloud:reconcile --limit=2000` | daily at 03:10 | Re-counts every member's bytes from the file rows, correcting a cached reading |
+| `cloud:reclaim` | weekly Monday 04:10 | Reports the bytes still held by accounts deleted at least `--days=30` ago and names the windows still paying for them. Reporting is the scheduled form; `--purge` is the only thing that deletes, `--user=` reaches one member past the wait, a file the disk refuses to release keeps its row for the next pass rather than being reported as freed, and neither touches money — a refund stays a named admin's decision in the console |
+
+Staff get the console under `/admin/cloud`: an overview (bytes held, paying members,
+monthly recurring value, the over-quota queue, kind and source breakdowns, windows
+ending soon), `cloud/plans` for tier packs against the linear rate, `cloud/members` with
+search, an over-allowance filter, sortable usage, CSV export and a grant form,
+`cloud/windows` for every purchase with extend-without-charging, stop renewing, close
+now, refund the unused part and auto-renew toggles, `cloud/revenue` split by pack versus
+per-gigabyte, and `cloud/settings` as a read-only display of every live value. The 30
+numbers behind the product are editable in the **Cloud Storage** settings group
+(`/admin/settings/cloud`) without a deploy — a saved value is pushed onto `atutu.cloud.*`
+at boot, so the readout page shows what the running app is using. Grants, extensions,
+refunds and force-expiries are audit-logged against the admin who took them, and a pack
+with purchases on it cannot be deleted.
+
+**The launcher tile.** `app/Modules/Cloud/Support/Manifests/CloudStorageManifest.php`
+publishes `cloud-storage` at position 55 with icon `cloud` and accent `#155E75`, pinned in
+`MiniAppPalette::COLORS` and mirrored by `MODULE_PALETTE.cloudStorage` (aliased through
+`MODULE_SLUG_KEYS`) in `public/web/app.js`. Its line under the tile is the one number a
+member can act on before opening anything — the allowance reading, not a badge: `X of Y
+used`, `20.0 MB over allowance` once they are past it, `No locker yet` when the product is
+switched on but they hold nothing. `files` and `trash` are the same screen on another tab,
+`buy` is the purchase screen, and every `cloud.*` notice lands on the tile's own home. The
+row is only in the catalog after `php artisan mini-apps:discover --sync`; until then the
+manifest exists and the tile does not.
+
+**The client.** `Mobile/lib/features/cloudstorage` (7 Dart files, `test/cloud_storage_test.dart`
+— 16 tests) is the locker screen and the till. `CloudStoragePage` reads `GET /api/cloud` once for
+the gauge, the lapse-policy line, the paid windows and the per-source meter with its counted /
+not-counted flags, then serves Files and Trash as tabs over the paged list: folder, kind, source,
+search and sort ride the query, a later page is appended to the list it arrived with and dropped
+the moment that query changes, and a blocked locker shows no upload button — a write the server
+must refuse is not a choice to offer. Upload takes a photo or a video from the handset; rename,
+star, move, trash, restore, empty-trash and delete-forever all go through one controller that
+refetches the allowance after the write, and a purchase refetches the wallet too, because the
+subscription response names the new allowance and nothing about the balance. A row opens through
+`CloudFileOpener`: the disk's signed URL where the driver can sign one, otherwise the authenticated
+download endpoint streamed into a temp file and handed to the OS viewer — a local-disk install
+returns `direct_url: null`, so an app that trusted that field could not open its own locker, and a
+handset with no viewer for the mime type is told so rather than shown a spinner that never ends.
+`CloudBuyPage` is pushed as a route rather than a sheet because money moves. It sells a pack or the
+linear rate, monthly or yearly, at the server's quote — the interim figure is built with the same
+arithmetic `CloudQuotaService::quote()` uses so the number does not change when the answer lands —
+a cycle a pack does not sell reads as unavailable instead of being charged the monthly price for
+twelve months, and the buy button stays dead while a quote is outstanding or the wallet cannot
+cover it. `formatBytes` mirrors `CloudBytes::format` down to the thousands separator, so a
+`1,000.00 GB` locker prints the same in PHP and Flutter. Settings → Data & storage links the
+locker, and the tile rides the app's own catalog at client id `-217` for a handset whose
+`mini-apps:discover --sync` has not run yet.
+
+**The web client.** `public/web/app.js` carries the same locker in two screens — `cloud-storage`
+and `cloud-buy` — dispatched at `app.js:9128` and `app.js:9131`, opened from the tile by
+`openMiniApp` (`app.js:23679`) and by `notificationTargetView` (`app.js:7570`), which passes
+`params.tab` so a trash notice lands on the trash tab. Both names sit in `MINI_NAV_PARAMLESS`
+(`app.js:8648`), so `?mini=cloud-storage` and `?mini=cloud-buy` cold-load straight onto the screen,
+and the tile's Myanmar search keywords are in the service map. The locker reads `GET /api/cloud`
+for the whole meter and `GET /api/cloud/files` for the page; the list response carries only a slice
+of the meter and a slice cannot say whether the product is on, so the quota card stays empty until
+the full one lands rather than claiming the locker is switched off. Files and Trash are tabs over a
+paged list, folders ride `GET /api/cloud/folders`, and folder, kind, source, search and sort ride
+the query. Upload posts one `FormData` at a time to `POST /api/cloud/files` with a ten-minute
+timeout, skips anything over `max_file_bytes` before it leaves the browser, and refetches the meter
+after the batch. A row opens through `GET /api/cloud/files/{id}/download` carrying the bearer
+header, because an `<img src>` cannot carry one; `direct_url` is used where the disk signs it and is
+never cached. Image, video and audio preview inline in a `dialog`, anything else is told it will not
+show and offered a download. Rename, star and move are `PATCH /api/cloud/files/{id}`, trash and
+restore are `POST /api/cloud/files/{id}/trash` and `/restore`, delete-forever is `DELETE` on the
+row, emptying the trash is `DELETE /api/cloud/trash`, and folders are created and deleted through
+`/api/cloud/folders`. `cloud-buy` quotes before it charges — `POST /api/cloud/quote`, then
+`POST /api/cloud/purchase` — over `GET /api/cloud/plans` and `GET /api/cloud/wallet`, sells a pack
+or the linear rate monthly or yearly, keeps the buy button dead while a quote is outstanding or has
+failed, and manages a window with `POST /api/cloud/renew`, `/cancel` and `/auto-renew`. Its chrome
+is the `.cloud-*` block in `public/web/styles.css`, tinted only with the tile's own `#155E75` and
+`#0f4454`.
+
+Environment (defaults in `config/atutu.php`, all also editable in Settings):
+
+| Key | Default | Notes |
+| --- | --- | --- |
+| `ATUTU_CLOUD_ENABLED` | `true` | Switches purchases and writes off (`423`); reads still work |
+| `ATUTU_CLOUD_DISK` | `uploads.disk` | Any `filesystems.php` name — local private disk or an object bucket |
+| `ATUTU_CLOUD_PREFIX` | `cloud` | Folder inside that disk |
+| `ATUTU_CLOUD_CURRENCY` | `ATUTU_CURRENCY` | Ledger and display currency |
+| `ATUTU_CLOUD_FREE_GB` | `1` | Every member's standing allowance |
+| `ATUTU_CLOUD_GB_MONTHLY` | `6000` | Price of one gigabyte for one month |
+| `ATUTU_CLOUD_YEARLY_DISCOUNT_PCT` | `0` | Clamped to 90; zero means a year is twelve months |
+| `ATUTU_CLOUD_MIN_GB` / `ATUTU_CLOUD_MAX_GB` | `1` / `100` | Bounds on one by-the-gigabyte purchase |
+| `ATUTU_CLOUD_MAX_FILE_BYTES` | `268435456` | One file, 256 MB |
+| `ATUTU_CLOUD_MAX_FILES` | `20000` | Rows per member across counted statuses |
+| `ATUTU_CLOUD_PAGE_LIMIT` | `30` | Files per page, clamped to 100 |
+| `ATUTU_CLOUD_URL_MINUTES` | `20` | Life of a signed disk URL in a file payload |
+| `ATUTU_CLOUD_AUTO_RENEW` | `true` | Default for a new window |
+| `ATUTU_CLOUD_PERIOD_DAYS` | `30` | Monthly window length |
+| `ATUTU_CLOUD_YEARLY_PERIOD_DAYS` | `365` | Yearly window length |
+| `ATUTU_CLOUD_RENEWAL_AHEAD_DAYS` | `3` | How early auto-renew charges |
+| `ATUTU_CLOUD_RENEWAL_GRACE_DAYS` | `3` | Days a failed charge keeps space alive |
+| `ATUTU_CLOUD_MAX_RENEWAL_FAILURES` | `3` | Failures before auto-renew switches itself off |
+| `ATUTU_CLOUD_OVER_QUOTA` | `grace` | `lock` / `grace` / `trim` |
+| `ATUTU_CLOUD_OVER_QUOTA_GRACE_DAYS` | `30` | Grace before a `grace` policy trims |
+| `ATUTU_CLOUD_TRIM_ORDER` | `oldest` | `oldest` / `newest` / `largest` |
+| `ATUTU_CLOUD_PROTECT_FAVORITES` | `true` | A favourite is never a trim candidate |
+| `ATUTU_CLOUD_ENFORCE_BATCH` | `200` | Members examined per enforce pass |
+| `ATUTU_CLOUD_TRASH_DAYS` | `30` | How long trashed bytes hold space |
+| `ATUTU_CLOUD_METER_DOCSCAN` / `_GRABIT` / `_CHAT` / `_MOMENTS` / `_VOICE` | `false` | Count each app byte store against the allowance |
+| `ATUTU_CLOUD_METER_TTL` | `300` | Seconds a metered reading is reused |
+
 ## Mingalarpar marketplace
 
 The digital membership marketplace (`app/Modules/Mingalarpar`) sits on top of the
@@ -1685,6 +2139,8 @@ a limit.
 
 | Method | Path | Notes |
 | --- | --- | --- |
+| `GET` | `/api/mingalarpar/market/merchant/status` | Application status (`applied`, `status`, `approved`, `can_apply`, `review_note`, `merchant`) |
+| `POST` | `/api/mingalarpar/market/merchant/apply` | Self-apply (`name` required); creates a pending merchant row or resubmits a rejected one |
 | `GET`/`PUT` | `/api/mingalarpar/market/merchant/profile` | Merchant profile (owner/staff only) |
 | `GET`/`POST` | `/api/mingalarpar/market/merchant/locations` | Branches |
 | `PATCH`/`DELETE` | `/api/mingalarpar/market/merchant/locations/{id}` | – |
@@ -1707,6 +2163,15 @@ coupon to `active` with the admin's reason, so the merchant can submit a
 corrected amount. `validate` and `complete` are rate limited
 (`mingalarpar-validate`) and idempotent. A merchant staff member cannot touch
 another merchant's redemption (`403`).
+
+Members walk into the merchant programme themselves: `GET .../merchant/status`
+reports `applied`, `status`, `approved`, `can_apply` and `review_note`;
+`POST .../merchant/apply` creates a pending `MarketMerchant` owned by the
+member (or resubmits the same row after a rejection, clearing the previous
+note). Both audit `mingalarpar.merchant_applied`. Pending applicants can
+already read and update `.../merchant/profile`, while offering stays gated
+until an admin approves the row through the existing
+`/api/mingalarpar/admin/market/merchants/{id}/approve|reject` desk.
 
 ### Admin
 
@@ -1767,11 +2232,701 @@ to a real Yangon place from the business directory, and any link left by an olde
 run is cleared on the next seed. Feature coverage lives in
 `tests/Feature/MingalarparMarketTest.php`.
 
+## Voice Recorder
+
+`app/Modules/Voice` is a member's own library of captures — record, mark the
+moments, tag, trim, play. The audio never leaves the member's disk quota: every
+query starts from the authenticated user, so an id that is not yours answers 404
+rather than 403, and the manifest declares **no** `searches()` entry because
+`CrossAppSearchService::search()` runs its catalogues without a viewer (a private
+library stays out of a global index until that kernel learns who is asking).
+
+- **Presets are server-side truth.** `VoicePresets` owns the five modes
+  (`standard`, `meeting`, `lecture`, `interview`, `music`), the formats
+  (`webm`, `ogg`, `wav`, `mp4`), and the sample-rate/bit-rate grids. A request
+  naming an off-grid rate is snapped rather than refused, so a cached client still
+  saves something sane; `bit_rate` is kbps and is cleared for WAV, which has none.
+- **Two ceilings.** `ATUTU_VOICE_MAX_KB` caps one upload, `ATUTU_VOICE_LIBRARY_MB`
+  caps the member's total holdings (original **plus** trim — `held_bytes`). The
+  remaining space ships with every list page as `meta.quota.remaining_bytes` so the
+  recorder can warn before a take is thrown away.
+- **Playback is authenticated.** A browser will not let an `<audio>` element send an
+  `Authorization` header, so files are served through the signed web route
+  `voice.audio` (`GET /voice/recordings/{recording}/audio`) with a
+  `ATUTU_VOICE_URL_TTL`-second expiry, on the same pattern as delivery proofs: a
+  pre-signed disk URL when the driver can sign one, a signed application route when
+  it cannot. `Response::file()` answers with a `BinaryFileResponse`, so Range
+  requests seek without downloading the whole take.
+- **Trim is non-destructive.** `PUT .../trim` stores a second file as the
+  derivative (`edit_path`/`edit_mime`/`edit_bytes`/`edit_duration_ms` + the kept
+  window) and never touches the capture, so widening a cut later is still possible.
+  Replacing a trim deletes the superseded derivative. DocScan's original/processed
+  split, applied to audio.
+- **Marks are milliseconds, not `mm:ss`.** `voice_marks.position_ms` aligns directly
+  to `audio.currentTime`, which is what a client seeks by. Positions past the end of
+  the file are dropped, and the list is capped at `ATUTU_VOICE_MARK_LIMIT`.
+- **Tags are per member.** `voice_tags` is unique on `(user_id, name)`, so one
+  person's `lecture` never merges with another's, and the vocabulary cap
+  (`ATUTU_VOICE_TAG_LIMIT`) keeps a library filable.
+- **What the web recorder cannot do, and does not pretend to.** A browser page
+  cannot read the phone's own audio (internal/system recording), keep capturing with
+  the screen off, write to an SD card, set a ringtone, back up to Google Drive, or
+  hear the telephony stack to auto-pause on an incoming call; and no browser encodes
+  MP3. The PWA uses the closest real equivalents — the cloud library *is* the backup,
+  `navigator.wakeLock` stands in for screen-off capture, Web Share Level 2 for the
+  share sheet, and a `track ended` / `devicechange` watch pauses the take the moment
+  another app reclaims the microphone (which is loss of the device, not knowledge of
+  the telephony stack) — and `GET /api/v1/voice/preferences` returns a `capabilities`
+  map so a client never renders a control that can do nothing.
+
+The Flutter client closes what a page cannot: `Mobile/lib/features/voice/` (launcher
+tile `voice` → `VoiceShell`) records from the microphone the member picks with echo
+cancellation, noise suppression and auto-gain, marks and tags a take, pauses when the
+platform reclaims the microphone, cuts a wav on-device without re-encoding, and files
+every take here — so the library *is* the backup. It still cannot read another app's
+audio, keep capturing in the background or with the screen off (the voice module starts
+no foreground service of its own — the app's `mediaPlayback` one belongs to the music
+player), write to an SD card, set a ringtone, copy to Google Drive, or hear the
+telephony stack; and no MP3, because `record`'s encoder list has no MP3 to offer. What a
+phone writes is `wav` (PCM), `ogg` (opus) or `mp4` (AAC), and a `webm` request is
+answered with `mp4` rather than filed under a container it does not carry.
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/voice/recordings` | `q?`, `mode?`, `tag?`, `favorite?`, `sort?`, `per_page?` | Page of recordings + `meta` (quota, tags, catalogue, next_title) |
+| `POST` | `/api/v1/voice/recordings` | `file`, `title?`, `mode?`, `format?`, `mime?`, `codec?`, `sample_rate?`, `bit_rate?`, `channels?`, `duration_ms?`, `peaks?`, `marks?`, `tags?`, `note?`, `source?`, `device?` | The stored row (`201`), `throttle:media` |
+| `GET` | `/api/v1/voice/recordings/{recording}` | – | One recording with marks, tags and signed URLs |
+| `PATCH` | `/api/v1/voice/recordings/{recording}` | `title?`, `mode?`, `note?`, `is_favorite?`, `tags?`, `marks?` | The recording after metadata edits |
+| `DELETE` | `/api/v1/voice/recordings/{recording}` | – | Soft-deletes the row, removes both files |
+| `PUT` | `/api/v1/voice/recordings/{recording}/trim` | `file`, `start_ms`, `end_ms`, `duration_ms?`, `mime?`, `format?` | The recording with an `edit` block, `throttle:media` |
+| `GET` | `/api/v1/voice/preferences` | – | Last-used settings, catalogue, limits, capabilities |
+| `PUT` | `/api/v1/voice/preferences` | any of `mode`, `format`, `sample_rate`, `bit_rate`, `channels`, `device_id`, `echo_cancellation`, `noise_suppression`, `auto_gain_control`, `auto_backup` | Settings as they will be applied |
+| `GET` | `/voice/recordings/{recording}/audio` | signed query, `v=original`, `download=1` | Audio stream (web route, `->middleware('signed')`) |
+
+`config/atutu.php` → `voice`, all overridable in `.env`:
+
+```dotenv
+ATUTU_VOICE_ENABLED=true
+ATUTU_VOICE_DISK=local
+ATUTU_VOICE_PREFIX=voice
+ATUTU_VOICE_MAX_KB=204800
+ATUTU_VOICE_LIBRARY_MB=2048
+ATUTU_VOICE_URL_TTL=900
+ATUTU_VOICE_PEAKS=160
+ATUTU_VOICE_PAGE_SIZE=50
+ATUTU_VOICE_MARK_LIMIT=64
+ATUTU_VOICE_TAG_LIMIT=40
+```
+
+## Music Player
+
+`app/Modules/MusicPlayer` keeps the only parts of a music player a phone cannot keep for
+itself: the playlists and the listening ledger that survive changing handset, the equalizer
+curve that follows the member to a tablet, and the shelf of tracks bought on Music. **No
+audio is uploaded, stored or served here** — the library is read off the device, and the
+five-band EQ runs on the phone's own `android.media.audiofx` units. The thirteen routes live
+in the member block (`routes/api.php:2580`), so every one of them sits behind
+`auth:sanctum`, `token.ability:mobile`, `RejectBannedUsers`, `TouchLastSeen` and
+`throttle:user-api`, and answers on both `/api/music-player/…` and `/api/v1/music-player/…`
+because `bootstrap/app.php` mounts `routes/api.php` under both prefixes.
+
+- **Two kinds of stranger, two answers.** A list nobody published that is not yours is
+  **404** — confirming the id is real would describe somebody else's library. A list that
+  *is* published and is not yours is refused **403** by name, because pretending it is gone
+  is a claim the caller can disprove by opening it. `writeGuard()` repeats that decision on
+  every write. Nothing is gated on membership or payment: a playlist is the member's own
+  arrangement of files they already hold, and charging for the shelf that remembers it would
+  be charging for the server's memory.
+- **The shelf and the square never mix.** `GET …/playlists` answers `scope=mine` (the
+  member's own, `inLibraryOrder()` — newest touched first) or `scope=public`, `q` matches
+  name and description, `per_page` is capped at 100 (default 50), and the payload carries
+  `scope`, `page`, `total`, `has_more`. `GET …/playlists/{id}` returns the list **and its
+  rows in one call**, with per-file play stats, so a restore over a bad connection cannot
+  leave an empty shell behind.
+- **Sync is idempotent; positions belong to the server.** A batch add (200 tracks per call,
+  2,000 per list) skips a `file_key` already in the list and reports `added` / `skipped` /
+  `capped`, so a retry whose first attempt landed changes nothing. An insert at `position`
+  shifts what was already there, a removal closes the gap it leaves, a removal that matched
+  nothing is refused, and `PATCH …/order` requires an order naming every row with distinct
+  positions. `play_count`, `track_count` and `duration_ms` are recomputed by
+  `MusicPlaylistSync` and never taken from the caller. `uri` is a hint for the phone that
+  wrote the row and authorises nothing on another one.
+- **Deleting a list keeps the listening it witnessed.** `destroy()` points the ledger rows at
+  nothing (`playlist_id → null`) before the soft delete, because Eloquent's `SoftDeletes`
+  never reaches the database where `nullOnDelete` lives; the track rows themselves are
+  removed. `GET …/history` then still reads the plays under day headings, newest first
+  (`per_page` ≤ 200, default 60), filtered by `source` — `device` or `shop`.
+- **A play is corrected on the way in.** `POST …/plays` clamps `played_ms` to the duration the
+  track reports, folds a `played_at` that ran ahead of the clock back onto today, and records
+  a play aimed at somebody else's `playlist_id` as unlisted rather than dropping it. `device_id`
+  lets a late offline batch read as a backfill instead of a second listen today.
+- **Prefs say nothing until the member says something.** `GET …/prefs` creates the row empty
+  so a GET and a PUT cannot disagree; `PUT` writes only the keys the screen sent. Bounds are
+  the effect unit's own: `repeat_mode` `off`/`all`/`one`, `shuffle`, `volume` 0..1 kept as
+  thousandths so the round-trip is exact, `sleep_minutes` 1..600, `crossfade_seconds` 0..30, and the
+  `equalizer` object (`id`, `name`, `enabled`, `preselect ≥ -1`, `bass_boost` and `virtualizer`
+  0..1000, up to 10 bands — `gains_db` within ±20 dB or `bands[].gain_millibel` within ±1500
+  with `frequency_hz` 20..24000). A gain the hardware cannot apply is **refused, not clamped**,
+  so a stored curve is the curve that will be heard.
+- **Bought music is the Shop's answer, not a second join.** `GET …/purchases` reads
+  `ProductAccessService::library()` (limit ≤ 200, default 100) so refunds and revocations
+  resolve exactly as the storefront already resolves them.
+- **What other apps may ask.** `music-player.playlists` (`user_id?`, `scope?`, `limit` ≤ 20 —
+  another member's library comes back as their *published* lists only) and
+  `music-player.now_playing` (`within_seconds` 60..3600, default `MusicPlay::RECENT_WINDOW_SECONDS`
+  = 600, so a chip never claims a listen that has gone stale). Events
+  `music-player.playlist.shared` and `music-player.track.played`; one notification route
+  `music-playlist-shared`; one search catalogue, scoped to `is_public`, because
+  `CrossAppSearchService` runs without a viewer.
+- **The tile.** Slug `music-player`, position 51 (after Trade Expo Desk, before Voice
+  Recorder), icon `tune`, accent `#6D28D9` — pinned in `MiniAppPalette::COLORS` and mirrored
+  by `MODULE_PALETTE.musicPlayer` in `public/web/app.js`. `delivery` is the manifest default
+  `BundleTier::NATIVE`, so there is no bundle to download: the screens are compiled into the
+  Flutter app. The status line counts the member's lists and returns `null` for an empty
+  library, so the launcher draws a bare tile instead of a zero, and carries no badge because
+  nothing in a player is ever overdue.
+- **Environment.** No new keys. The module holds no files, so there is no quota, driver or
+  secret to set; the `ATUTU_MUSIC_*` knobs in `config/atutu.php` belong to the Music
+  storefront, not to this module.
+
+| Method | Path | Body / query | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/music-player/playlists` | `scope?` (`mine`\|`public`), `q?`, `page?`, `per_page?` | rows + `scope`, `page`, `total`, `has_more` |
+| `POST` | `/api/v1/music-player/playlists` | `name`, `description?`, `cover_color?`, `kind?`, `is_public?`, `tracks?[]` | `201` with the list and its rows |
+| `GET` | `/api/v1/music-player/playlists/{playlist}` | — | the list with `tracks` inline + play stats |
+| `PATCH` | `/api/v1/music-player/playlists/{playlist}` | any subset of the store fields | the list; unsent fields are untouched |
+| `DELETE` | `/api/v1/music-player/playlists/{playlist}` | — | `{id, deleted: true}`, history detached |
+| `POST` | `/api/v1/music-player/playlists/{playlist}/tracks` | `tracks[]` (`file_key`, `title`, `artist?`, `album?`, `uri?`, `duration_ms?`, `source?`, `meta?`), `position?` | `added`, `skipped`, `capped`, `tracks`, `playlist` |
+| `DELETE` | `/api/v1/music-player/playlists/{playlist}/tracks` | `track_id` **or** `track_ids[]` (≤ 200) | `removed` + the refreshed `playlist` |
+| `PATCH` | `/api/v1/music-player/playlists/{playlist}/order` | `tracks[]` of `{id, position}` naming every row | the playlist in the drawn order |
+| `POST` | `/api/v1/music-player/plays` | `title`, `artist?`, `album?`, `file_key?`, `duration_ms?`, `played_ms?`, `completed?`, `source?`, `device_id?`, `playlist_id?`, `played_at?` | the recorded play |
+| `GET` | `/api/v1/music-player/history` | `source?`, `page?`, `per_page?` | day groups, newest first + `total` |
+| `GET` | `/api/v1/music-player/prefs` | — | the member's curve and transport state (nulls until written) |
+| `PUT` | `/api/v1/music-player/prefs` | any subset of the keys above | the stored row |
+| `GET` | `/api/v1/music-player/purchases` | `limit?` | owned tracks, from the Shop's entitlement read |
+
+`tests/Feature/MusicPlayerTest.php` holds the contract: 32 tests / 409 assertions covering
+auth on every route, the 404-vs-403 rule, batch idempotence, position shifting and closing,
+whole-order reorders, the day-grouped history, the clamps above, the partial prefs write and
+both capability handlers.
+
+The client is `Mobile/lib/features/musicplayer` (38 Dart files, `test/musicplayer` covering
+the ID3 frames, the local database, the repository, the sync, `RepeatMode` and the shake
+detector — 119 tests). It launches from the `music-player` tile through `MusicPlayerShell`
+(`presentation/music_player_shell.dart`) and keeps the device's own library in SQLite while
+this API holds the copy that survives a new phone. Shake-to-skip is a switch on the module's
+Settings page, off by default and stored in the handset's own settings row rather than in the
+synced prefs, because how a phone is carried is a property of the phone; the switch is also
+what powers the accelerometer, so nothing is sampled while it is off. Where the phone
+cannot do something the store listing promises, the app says so instead of faking it: iOS,
+web and desktop have no
+MediaStore and no `audiofx` (so the equalizer screen reports itself unavailable there), the
+genre columns are gone from MediaStore on Android 13+, tag and artwork writes on
+MediaStore-owned files need permission the platform does not grant silently above API 29, and
+"edit mp3" here means frame-level Dart work — there is no ffmpeg in the build.
+
+## PDF Reader
+
+`Mobile/lib/features/pdf` is the document app the store listing describes, and it runs entirely
+on the handset: **no module directory, no endpoint, no upload, no quota**. Nothing about a
+member's files reaches the server because nothing leaves the phone. It is one of the
+client-injected tiles — `MiniAppEntry` id `-216`, slug `pdf-reader` (aliases `pdf_reader`,
+`pdfreader`, `pdf`) in `_clientApps` in
+`Mobile/lib/features/miniapps/presentation/pages/mini_apps_page.dart` — with its accent `#DC2626`
+pinned beside the server palette in `module_palette.dart`, its icon
+`Icons.picture_as_pdf_rounded` in `miniapps_widgets.dart`, and its screen `PdfReaderShell`: two
+tabs, library and tools, over one shared open-document controller, so walking off to run a batch
+job does not throw away the marks waiting to be saved. 15 Dart files, ~12.5k lines.
+
+- **Scan, not catalogue.** `data/pdf_files.dart` walks `/storage/emulated/0` and the app's own
+  external directory for thirteen extensions (`pdf doc docx rtf odt xls xlsx csv ods ppt pptx odp
+  txt`), 4000 files deep-7 at most, in a worker isolate; the last sweep is stamped in
+  `pdf.scanned.v1` so a reopen paints the shelves before the next walk finishes.
+- **PDFium, reached through the binary that already ships.** `pdfrx` draws the pages;
+  `pdfium_dart` is a direct dependency only to reach the same library's editing symbols, and
+  `image` does the raster work. The `pdf` and `printing` packages are unusable in this app — they
+  pin `archive` below the version the rest of the build needs — which is why composing a document
+  is done against the native library instead.
+- **Edits are a plan, not a callback.** `domain/pdf_plan.dart` names the vocabulary — rotate,
+  delete, keep (which is also an extraction and a single split output), move, insert-blank,
+  merge-from, stamp, remove-objects, flatten, poster — and plans run in order, so a stamp laid
+  after a delete refers to the page numbers that delete produced. `pdfParsePageSpec` turns typed
+  `1-3, 7, 12-` into zero-based pages and refuses anything that lands empty rather than doing
+  nothing quietly, and `pdfPlanResultPages` lets the UI show a page count, and reject an empty
+  result, before native code runs.
+- **Coordinates know about rotation.** Marks are kept normalised 0..1 from the top-left of the
+  *displayed* page and converted to PDF user space — bottom-left of the *unrotated* page — in both
+  directions, so a highlight restored on a 90° sheet lands where it was drawn, and a brush weight
+  stored as a fraction of page width keeps its thickness at any size.
+- **Protected files open; they cannot be made.** Passwords are asked for and honoured, and every
+  engine failure arrives as one of `corrupt locked pageRange emptyResult missing native` with a
+  `needsPassword` flag. PDFium as shipped here has no `FPDF_Encrypt`, so *add a password* answers
+  `pdf.addPasswordMissing` — remove a password works, the reverse is reported as impossible rather
+  than faked. The vault is likewise the app's own: `pdf.locked.v1` plus a salted code in
+  `pdf.lockcode.v1` hides paths behind a prompt; it is a pocket, not crypto.
+- **Print goes through the system dialog.** Channel `atutu/pdf-print` (Kotlin
+  `android/app/src/main/kotlin/com/mds/atutu/PdfPrintChannel.kt`, Dart `data/pdf_print.dart`)
+  streams the file into the descriptor the framework supplies instead of rewriting it, so an
+  encrypted document stays encrypted and a large one stays out of memory; the same dialog carries
+  "Save as PDF", which is why there is no second exporter. Its page count comes from
+  `android.graphics.pdf.PdfRenderer` on purpose — reopening a locked file through the app's own
+  engine is how it asks for its password twice.
+- **What the listing promises that this build cannot do.** Office and text files are found, named,
+  filed, starred and shared, but rendered by whatever on the device reads them (`open_filex`), so
+  **Word→PDF and PDF↔Word/Excel are not claimed**; Reflow needs a typesetting engine, and what
+  ships instead is a reading mode that flows the extracted text and says so; **PDF form fields are
+  read, not filled**; a font the build does not carry is saved as a picture of the words rather
+  than silently dropped; and the recycle bin is `pdf.trash.v1`, which restores what *this module*
+  deleted and knows nothing of what a file manager did. `MANAGE_EXTERNAL_STORAGE` is declared in
+  the manifest for the Android 11+ whole-volume scan, alongside the capped legacy read/write
+  permissions.
+
+| Key | Holds | Cap |
+| --- | --- | --- |
+| `pdf.library.v1` | The scanned shelf, so a reopen is instant | 2000 entries |
+| `pdf.scanned.v1` | When the last sweep ran | – |
+| `pdf.recents.v1` | Recently opened files, newest first, one row each | 40 |
+| `pdf.positions.v1` | Reading position per document | – |
+| `pdf.starred.v1` | Favourites | – |
+| `pdf.bookmarks.v1` | Pinned pages, with a label when the member gives one | – |
+| `pdf.folders.v1` | The member's own folder tree, multi-level | – |
+| `pdf.trash.v1` | Deleted-file records for one-tap restore | – |
+| `pdf.locked.v1` / `pdf.lockcode.v1` | The vault list, and a salted hash of its code | – |
+| `pdf.signatures.v1` | Captured signatures as normalised strokes | – |
+| `pdf.reader.prefs.v1` | Scroll mode, axis, light/dark/sepia tone, zoom-fit, text-flow reading, position memory | – |
+
+`Mobile/test/pdf` holds 91 tests: 55 over the plan parser, the coordinate maths and the store's
+JSON round-trips, 30 that drive the real PDFium library through the same FFI the app uses —
+compose, render, search, edit — and 6 widget smoke tests that pump each screen the way the
+launcher opens it. Those last six are how the module was found to set a Riverpod state inside
+`build()` before the provider existed, which threw on every real open. Chrome is localised
+through 279 `pdf.*` keys, identical in EN and MY.
+
+## eBooks
+
+`app/Modules/EBooks` is the reading half of the book business. The catalogue stays where it
+already was: an e-book is a row in Shop's `products` with `product_type = ebook`, priced,
+shelved and searchable like anything else the shop sells, and Shop's own
+`EbookLibraryController` (12 member routes under `/api/books`) plus the `library`, `book` and
+`book-reader` screens carry the storefront. What this module adds is what a product column
+cannot hold — a borrow that runs on a calendar, chapters that arrive on a schedule, a reader
+that remembers, an audio shelf with a published cap, and a paper copy ordered from the reading
+page. One launcher tile reaches both halves: **Books**
+(`app/Modules/Shop/Support/Manifests/BooksManifest.php`, slug `books`, `#92400E`, 23 declared
+links), because reading a book and buying one are the same errand to a member.
+
+- **Four doors into a title, one answer.** `EBookAccessService::resolve()` checks *bought →
+  borrowed → always free → free today*, in that order, and returns `can_read` with the `source`
+  that opened it — so the door a member used matches the line in their wallet history. A title
+  nobody has paid for still answers with its `formats`, its file list and a `sample_url`; the
+  sample is the one file handed out whatever the access state is, and the file the reader is
+  offered is ranked EPUB → PDF → audio → sample unless the desk marks a primary.
+- **The free shelf is a schedule, not a price edit.** `ebook_promotions` (`kind = free_day`,
+  optional `weekday`, live window) opens a title to anyone; `EBookPromotion::openTo()` matches
+  today's weekday and `ATUTU_EBOOKS_FREE_DAY_ENABLED` switches the whole shelf off. Claiming a
+  free copy writes an ordinary Shop grant, so the seller's listing price is never touched and
+  the Friday number is not a discount someone forgot to remove.
+- **Two billing shapes, because the store sells both.** `per_title` is paid forward: the days are
+  charged when the borrow starts and returning early refunds the days that were not read
+  (`ATUTU_EBOOKS_RENTAL_REFUND_PARTIAL`, floor `ATUTU_EBOOKS_RENTAL_MIN_DAYS` so borrow-and-return
+  inside an hour cannot compute to a free copy). `club` is paid backward: titles are taken freely
+  and everything held when the window closes is collected in one line. That is the published
+  mechanism — **37.50 kyats a book a day, four titles inside one fortnight** — and 37.50 × 14 =
+  525 exactly is why `daily_rate` is a `decimal(8,2)` rate while every charge that reaches the
+  wallet is a whole kyat. A club joiner anchors to the group's existing `ends_at`, so the fourth
+  book does not start a second fortnight.
+- **No second ledger.** Borrowing debits and refunds the member's wallet with the shop's existing
+  `purchase` / `refund` reasons and a `purpose=ebook_rental` metadata bag, so the money lands in
+  the same clearing account a sale does and stays separable in the ledger without new accounts to
+  reconcile. Every collected charge is split the way a sale is: `ATUTU_EBOOKS_RENTAL_AUTHOR_SHARE_BPS`
+  (default `7000`, i.e. 70%) of the charge goes to the title's royalty credits through
+  `ebook_rental_earning`, with the seller taking the unclaimed remainder (a contributor-only title
+  pays its contributor the whole pool), and the rest is booked as platform revenue; a refund on an
+  early return reverses each recipient proportionally through `ebook_rental_reversal` and returns
+  the matching platform fee, so clearing comes back to zero. Each recipient's cut is recorded per
+  charge in `ebook_rental_earnings` and counts under the Income hub's `creator` stream. A short
+  wallet refuses the borrow before anything is written; a failed *renewal* turns auto-renew off
+  rather than leaving a debt against an open book.
+- **The fortnight runs itself.** `php artisan ebooks:settle-rentals` (`--limit` 60, `--chapters`
+  100, `--no-chapters`) reminds `ATUTU_EBOOKS_RENTAL_REMIND_HOURS` before a cycle, collects due
+  cycles, closes loans unpaid after `ATUTU_EBOOKS_RENTAL_GRACE_DAYS`, and releases scheduled
+  chapters. It is scheduled as
+  `Schedule::command('ebooks:settle-rentals --limit=120')->everyTenMinutes()->withoutOverlapping()`
+  in `routes/console.php`:186 — one job for both promises, and the same command backs the desk's
+  "settle now" button.
+- **A book's bytes never sit at a URL that outlives the right to read it.** PDFs, EPUBs and
+  narration parts go on Shop's private digital disk (`atutu.shop.digital_disk`), and
+  `GET /api/ebooks/{product}/open` hands out a link good for `ATUTU_EBOOKS_FILE_TTL` seconds — a
+  session, not a library. Covers stay on the public disk because a cover exists to be seen before
+  the purchase, and every upload is queued to the same media scan the rest of the platform uses
+  (`ScansMedia`).
+- **Titles older than the module still read.** `ebook_files` is the multi-format table (a title
+  carries EPUB, PDF, a sample and one row per audio part, where `products.digital_path` could
+  only ever hold one); when it has no rows the access service dresses `digital_path` as an
+  `EBookFile` in memory and never persists it — two columns pointing at one PDF is how a delete
+  later misses a file.
+- **Serials, magazines and cartoons are one shape.** `ebook_series` carries `kind`
+  (`series`/`magazine`/`comic`), `cadence` (`daily`/`weekly`/`monthly`/`irregular`) and a
+  `free_episodes` prefix, with `ebook_episodes` unique on `(series_id, number)` and moving
+  `draft → scheduled → published`.
+  A chapter is readable three ways — the publisher opened it, it is inside the free prefix, or the
+  member holds the *run* — and an unpaid chapter comes back with its number and title and no body,
+  because a serial shelf that leaks text has no reason to exist. `ebook_series_follows` keeps
+  `last_episode_id` and `muted`, which is what `GET /api/ebooks/updates` reads.
+- **Author names sort the way a Myanmar reader reads them.** `MyanmarAlphabet` files a name by its
+  first pronounced letter — invisible joiners, quotes and stacking marks stripped — across 39
+  native letters in recitation order, then Latin, then `#`. Database collation puts the Myanmar
+  block after Latin by codepoint, which is alphabetically correct and useless on a shelf. The same
+  folding (`normalize()`) is what lets a Myanmar query match a title whose vowel marks were typed
+  differently.
+- **Offline saving is a ledger with two caps.** `POST /api/ebooks/{product}/offline` records what a
+  device kept; the collection holds `ATUTU_EBOOKS_AUDIO_QUOTA` (10 — the published limit) audio
+  titles and `ATUTU_EBOOKS_TEXT_QUOTA` (50) others, and `GET /api/ebooks/offline` returns the
+  quota beside the rows so a client can say "one more" before a download fails.
+- **Wun Zinn to Home, without a second till.** `ebook_print_editions` points a digital title at the
+  physical product that ships (`product_id` is unique: one paper edition per title), carries its own
+  `delivery_fee`/`free_delivery` (default free, per the listing) and orders through Shop's cart.
+  `POST /api/ebooks/{product}/print/order` is idempotency-keyed, so a double tap cannot put two
+  paper copies in the cart, and delivery stays an ordinary Shop order this module can read but
+  does not own.
+- **The web shell's half.** Thirteen `ebook-*` screens (`ebook-shelf`, `-rentals`,
+  `-rental-plans`, `-rental-quote`, `-series`, `-series-detail`, `-episode`, `-updates`, `-audio`,
+  `-offline`, `-reader`, `-reader-settings`, `-print`) sit beside the storefront's `book` and
+  `book-reader`. The reader carries day / sepia / night as a CSS filter on the hosted sheet — a
+  PDF cannot be restyled from around it — kept-page chips, and a Reading setup sheet that writes the
+  same `ebook_reader_settings` row the phone reads, all behind `state.token`, so a member browsing a
+  free title gets a plain working reader instead of four failed requests. EPUB is not faked in the
+  browser: the card says it opens in your own reader app and hands over the file. Deep links follow
+  the manifest contract — `?mini=ebook-series-detail&id=…`, and `book`/`book-reader`/`ebook-print`/
+  `ebook-series-detail`/`ebook-episode`/`ebook-rental-quote` take `id` (the reader also takes `page`)
+  through `MINI_NAV_LINKED`.
+
+### Member API
+
+41 routes; every one passes `EnsureEBooksEnabled`, catalogue reads run
+`throttle:catalog-read` with `ResolveOptionalViewer` (a guest sees the shelf, not a member's
+copy), and member routes add Sanctum, `EnsureTokenAbility:mobile` and `user-api` throttling. The
+four routes that move money or a cart line — start a borrow, renew one, close one, order the paper
+copy — also carry `HandleIdempotencyKey`, so a retried tap cannot charge twice. Each is mirrored
+verbatim under `/api/v1/ebooks`.
+
+| Method | Path | Body / query | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/ebooks/home` | – | Stats, the free-day block, continue-reading, listening, borrowed, new/popular/cheap, audio, EPUB, the three serial rails, updates, plans and the author index |
+| `GET` | `/api/ebooks/search` | `q?`, `author?`, `language?`, `category?`, `format?`, `sort?`, `max_price?`, `free?`, `page?`, `limit?` | Card page (`limit` ≤ 60, default `ATUTU_EBOOKS_SEARCH_LIMIT`) |
+| `GET` | `/api/ebooks/authors` | `limit?`, `offset?`, `fresh?` | Author groups in Myanmar order |
+| `GET` | `/api/ebooks/authors/{author}` | `limit?`, `offset?` | One author, their titles and their counts |
+| `GET` | `/api/ebooks/{product}` | – | Card + detail + `access` + a quote per plan + price + reader state + its run + the paper edition + more from this author |
+| `GET` | `/api/ebooks/{product}/open` | – | Page one in one call: the primary file with a signed URL, `access`, settings, position, listening and marks |
+| `GET` | `/api/ebooks/{product}/series` | – | The run a title belongs to, if any |
+| `GET` | `/api/ebooks/rental-plans` | – | Active plans + the billing rules (`min_days`, `max_active`, `grace_days`, `refund_partial`) |
+| `GET` | `/api/ebooks/{product}/rental-quote` | `plan_id?`, `days?` (1–120) | Rate, days, amount, cycle price, collection date — before anyone is charged |
+| `POST` | `/api/ebooks/{product}/rentals` | `plan_id?`, `days?`, `auto_renew?` | The rental, `access.can_read`, and the wallet after the charge (`201`) |
+| `GET` | `/api/ebooks/rentals` | – | Live loans with days left, the cycle state, plans and a wallet summary |
+| `POST` | `/api/ebooks/rentals/{rental}/renew` | – | The rental for another window |
+| `DELETE` | `/api/ebooks/rentals/{rental}` | `reason?` | The closed rental, the refund, and the wallet after it |
+| `GET` | `/api/ebooks/shelf` | – | Everything held: bought, borrowed, free claims |
+| `GET` | `/api/ebooks/free-day` | `limit?` | The titles open for nothing today |
+| `GET` | `/api/ebooks/series` | `kind?`, `limit?`, `offset?` | Serials, magazines or cartoons |
+| `GET` | `/api/ebooks/series/{series}` | `limit?` | The run plus its published episodes |
+| `GET` | `/api/ebooks/series/{series}/episodes` | `limit?` | The same payload, addressed as a list |
+| `GET` | `/api/ebooks/episodes/{episode}` | – | One chapter; body withheld unless it is readable |
+| `POST` | `/api/ebooks/episodes/{episode}/read` | – | Advances `last_episode_id` and counts the read |
+| `POST`/`DELETE` | `/api/ebooks/series/{series}/follow` | – | Following on / off |
+| `POST` | `/api/ebooks/series/{series}/mute` | `muted?` | The follow with its mute flag — `updates` carries the flag rather than dropping the run |
+| `GET` | `/api/ebooks/updates` | `limit?` | Followed runs that moved since the member last looked |
+| `GET`/`PUT` | `/api/ebooks/reader/settings` | `product_id?`; PUT any of `theme`, `font_family`, `font_size`, `line_height`, `margin`, `page_turn`, `show_page_numbers`, `keep_awake` | The settings as they will be applied — clamped, never refused |
+| `GET`/`POST` | `/api/ebooks/{product}/marks` | POST `kind?`, `page?`, `episode_id?`, `locator?`, `quote?`, `content?`, `color?` | Kept pages, highlights and notes (`201` for one mark) |
+| `PATCH`/`DELETE` | `/api/ebooks/marks/{annotation}` | same fields, or nothing | The moved mark / `deleted` |
+| `GET`/`PUT` | `/api/ebooks/{product}/progress` | PUT `page`, `page_count?`, `percent?` | Where the reader left off (page position stays in Shop's `book_progress`) |
+| `GET`/`PUT` | `/api/ebooks/{product}/listening` | PUT `position_seconds`, `file_id?`, `duration_seconds?`, `percent?`, `completed?` | Audio seconds plus the percent the widget draws |
+| `GET` | `/api/ebooks/offline` | – | The saved ledger with the quota beside it |
+| `POST` | `/api/ebooks/{product}/offline` | `file_id?`, `kind?`, `bytes?`, `device_label?` | The saved row (`201`) |
+| `DELETE` | `/api/ebooks/offline/{download}` | – | Forgets one saved copy |
+| `GET` | `/api/ebooks/print` | – | The paper rail |
+| `GET` | `/api/ebooks/{product}/print` | – | The edition, its price and its delivery terms |
+| `POST` | `/api/ebooks/{product}/print/order` | `quantity?` (1–10) | The cart line the shop checkout will take |
+| `GET` | `/api/ebooks/cart/print` | – | Paper lines already in the cart |
+
+Three notifications come out of the billing cycle: `books.rented`, `books.rental_due` (with a
+dedupe key per rental and billing instant, so a retried pass cannot nag twice) and
+`books.rental_billed`.
+
+### Admin desk
+
+`/admin/ebooks` is 31 routes over 8 Blade views (`resources/views/admin/ebooks/`), behind
+`middleware('admin')`, with `dedupe` on every write and 23 `admin.ebook_*` audit actions. The
+index prints the catalogue as this module sees it (titles, live titles, distinct authors, audio
+hours held, megabytes on the private disk, file counts per kind), then the money and the calendar:
+open loans, loans due, loans overdue, what was billed today, active plans and runs, chapters
+scheduled versus drafted, live promotions, orderable paper editions, the ten loans closest to
+their next collection and the ten chapters waiting to be released.
+
+| Group | Paths | Notes |
+| --- | --- | --- |
+| Borrowing | `GET /admin/ebooks/plans`, `POST`, `PUT /{plan}`, `DELETE /{plan}`, `POST /{plan}/toggle` | `per_title` and `club` plans: name in EN and MY, `daily_rate`, `period_days`, `title_limit`, and a `price` of 0 that derives from the rate |
+| Loans | `GET /admin/ebooks/rentals`, `POST /rentals/settle`, `POST /{rental}/close` | The settle button runs the same pass as the scheduler; closing a loan by hand records the reason and the refund |
+| Free shelf | `GET /admin/ebooks/promotions`, `POST`, `PUT /{promotion}`, `DELETE /{promotion}`, `POST /{promotion}/toggle` | `free_day` or `price`, with weekday or an explicit window |
+| Serials | `GET /admin/ebooks/series`, `POST`, `POST /{series}/toggle`, `GET /{series}`, `POST /{series}/episodes`, `PUT`/`DELETE /admin/ebooks/episodes/{episode}`, `POST /episodes/{episode}/publish` | One desk for the novel, the magazine and the cartoon run; an episode ships text or its own file |
+| Files | `GET /admin/ebooks/files`, `POST`, `DELETE /{file}`, `POST /{file}/primary` | Per-kind uploads — 1 GiB for narration, 256 MiB for the rest — and one primary per kind |
+| Paper | `GET /admin/ebooks/print`, `POST`, `PUT /{edition}`, `DELETE /{edition}`, `POST /{edition}/toggle` | Links a digital title to the physical product and sets its delivery fee |
+
+Shop keeps its own `GET /admin/shop/ebooks` screen for the catalogue side; the desk above only
+owns the reading half.
+
+`config/atutu.php` → `ebooks`, all overridable in `.env`:
+
+```dotenv
+ATUTU_EBOOKS_ENABLED=true
+ATUTU_EBOOKS_CURRENCY=MMK
+ATUTU_EBOOKS_FILE_TTL=3600
+ATUTU_EBOOKS_RENTAL_RATE=37.5
+ATUTU_EBOOKS_RENTAL_PERIOD_DAYS=14
+ATUTU_EBOOKS_RENTAL_CLUB_TITLES=4
+ATUTU_EBOOKS_RENTAL_MIN_DAYS=1
+ATUTU_EBOOKS_RENTAL_MAX_ACTIVE=12
+ATUTU_EBOOKS_RENTAL_REMIND_HOURS=48
+ATUTU_EBOOKS_RENTAL_GRACE_DAYS=3
+ATUTU_EBOOKS_RENTAL_REFUND_PARTIAL=true
+ATUTU_EBOOKS_AUDIO_QUOTA=10
+ATUTU_EBOOKS_TEXT_QUOTA=50
+ATUTU_EBOOKS_FREE_DAY_ENABLED=true
+ATUTU_EBOOKS_FREE_DAY_WEEKDAY=5
+ATUTU_EBOOKS_EPISODES_PER_PAGE=30
+ATUTU_EBOOKS_PRINT_ENABLED=true
+ATUTU_EBOOKS_PRINT_FREE_DELIVERY=true
+ATUTU_EBOOKS_SEARCH_LIMIT=20
+```
+
+**Numbers the listing claims and this build cannot honour.** "7,000+ books, 600+ authors, 600+
+audio books" is Wun Zinn's own catalogue, not Atutu's: every rail counts what sellers have
+listed and the hero prints that number, so a box holding 38 titles says 38. On this machine
+`BooksLibrarySeeder` and `EBooksSeeder` have both run, so the shelf answers with the published
+plans (2), 73 files, 3 runs with 18 episodes, the Friday schedule (8 titles + 2 price rules) and
+3 paper editions. Before the second seeder ran, borrowing answered `{"plans": []}` and the serial
+rails came back empty — the rates existed as config but not as rows the shelf could sell, and the
+shell said so in words instead of inventing a price. The web reader opens PDFs and the sample;
+reflowing an EPUB is the Android reader's job. A day/night mode on a hosted PDF is a filter, not a
+re-render, so the page keeps its own colours under "Day" and inverts under "Night".
+
+**Flutter client.** `Mobile/lib/features/books` is 14 Dart files and 7,426 lines, mounted as
+`BooksShell` at `Mobile/lib/features/miniapps/presentation/pages/mini_apps_page.dart:195` and
+routed by `presentation/books_routes.dart` through eight screens — home, search, authors, serials,
+shelf, updates, rentals, the rate card — plus the title page, the serial detail page and the
+print-order dialog. `data/ebooks_repository.dart` calls all 41 member routes, so nothing in the
+vertical is web-only, and `Mobile/test/ebooks_test.dart` (24 tests, fixtures trimmed from bodies
+the local API actually answered) fails the moment one of those shapes drifts. Reading happens in
+`Mobile/lib/features/miniapps/presentation/pages/ebook_reader_page.dart`: the file is fetched with
+`downloadDigitalFile`, a PDF opens inline at `PdfViewer.file` (`:202`) and an EPUB is handed to the
+device reader with `OpenFilex.open` (`:80`) — the same split the shell makes. Reader chrome
+round-trips the published values (`light`/`sepia`/`night`/`system`, `myanmar`/`serif`/`sans`/`mono`,
+tap or swipe, keep-awake, page numbers, and `perTitle` for a book that should remember its own page
+only), and `providers.dart` pushes the last page (`saveProgress`, `:266`) and the audio position
+(`saveListening`, `:292`) to the server, so a book opened on the phone continues on the web. All
+159 `ebooks.*` strings exist in both `_en` (`Mobile/lib/core/l10n/l10n.dart:47`) and `_my`
+(`:6761`); `ebooks.format.pdf` is the only value identical in both languages. `flutter analyze`
+reports no error and no warning on any books file — only the `material.dart` deprecation infos
+every screen in the app carries — and the client suite is 874 tests green.
+
+**Coverage.** `tests/Feature/EBooksShelfTest.php` (25), `tests/Feature/AdminEBooksDeskTest.php`
+(11) and `tests/Unit/MyanmarAlphabetTest.php` (8) — 44 tests, 473 assertions — over sqlite;
+they cover the four doors, a retried borrow charging once, a short wallet refusing the borrow,
+four club titles billed as one line, the early-return refund, clamped reader settings, one member
+not touching another's marks or downloads, the ten-title audio cap, an unpaid chapter arriving
+without its text, the dawn release, the paper copy landing in the cart, and the whole vertical
+disappearing when the switch is off.
+
+**Seeders.** `BooksLibrarySeeder` (wired at `database/seeders/DatabaseSeeder.php:72`) puts the
+original demo titles on the shelf with real bytes behind them — `DemoBookPdf` and `DemoBookEpub`
+build the book and its two-page sample, `DemoBookCover` the SVG — and `EBooksSeeder` (`:73`) rides
+on those rows and adds what a title cannot show without them: the published plans (37.50 / 14 days
+/ 4 titles), the file lists, the free-day schedule, the serials with their episodes and the print
+editions. Both are idempotent — `EBooksSeeder` was run twice here and reported the same
+`plans 2, files 70, audio 3, friday 8, prices 2, series 18, print 3` both times. It does not
+invent books to sell, but it does create the three runs it needs to hang episodes on
+(`Atutu Books Desk`, tagged `serial` and `demo`) and one physical product per paper edition, which
+is why the shelf counts 38 titles where the library alone had 35. Both have been run on the shared
+local database, so the rates, runs and paper editions are rows there, not just config.
+
+## VPN: bring your own Shadowsocks
+
+`app/Modules/Vpn` is the server library the Play feature list calls "multiple server profile
+management", and it holds one design decision that everything else follows from: **Atutu is not an
+exit node**. A member pastes or scans the `ss://` links they already own, the platform stores them
+encrypted, and the phone is what connects. Nothing here opens a socket to an address a caller
+typed, so there is no reachability or latency endpoint — an endpoint that does that is an SSRF
+against whoever runs this server, and the delay test a member actually wants belongs on the device,
+inside the tunnel.
+
+- **Ten routes, one of them secret.** `GET/POST /api/v1/vpn/servers`, `POST /vpn/preview`,
+  `POST /vpn/order`, `GET/PATCH/DELETE /vpn/servers/{server}`, `GET /vpn/servers/{server}/link`,
+  `POST /vpn/servers/{server}/default`, `POST /vpn/servers/{server}/connected`. Every query starts
+  from the authenticated user, so someone else's profile id answers 404 rather than 403. All ten are
+  documented under the `Vpn` tag in `docs/openapi.yaml` and gated by `ApiDocsTest`.
+- **The password travels one road.** `VpnProfileVault` is the only place a link is assembled: it
+  parses *before* it writes, so the decoded `host`, `port`, `cipher`, `transport` and
+  `password_length` columns and the `enc:v1:` ciphertext land in the same statement — a row cannot
+  exist that no client can read. Read paths return `masked_link` (`ss://aes-256-gcm:••••@host:port`)
+  and `decryptable`; only `GET …/link` returns the whole thing, and only that route carries a tight
+  `throttle:20,1` because it is the one answer worth stealing. `POST /vpn/preview` is
+  `throttle:30,1`.
+- **Refused by name, not by code.** A link that does not decode, a SIP003 `plugin=` parameter
+  (`obfs-local`, `v2ray-plugin` — this build does not run them, and stripping one quietly would
+  connect the member to something they did not choose), a package name that is not a package name,
+  a CIDR that is not a CIDR, and an incomplete reorder list each answer 422 with the sentence a
+  member acts on, under `error.details.<field>`. Reorder refuses missing ids rather than appending
+  them, so two devices editing one library cannot silently drop a server.
+- **The web console manages and diagnoses; it does not tunnel.** `buildVpn` in
+  `public/web/app.js` (≈430 lines, `app.js:29833`) and the `.vpn-*` block in `public/web/styles.css`
+  (`styles.css:17166`, 54 rules) put the whole library on one screen — a server is a card, not a
+  page, because the reason to open a second one is to compare it with the first: paste box, live
+  preview notes, add, QR **scan** through `startCodeScanner` with a still-image fallback and a
+  graceful no-camera state, QR **share** as a real integer-sized inline SVG, per-profile name,
+  `vpn`/`proxy` mode, the two switches, `blocked_apps` and `bypass_subnets`, "Add my home ranges"
+  from `meta.local_cidrs`, exclusive *open this first*, up/down over the full id list, delete behind
+  `window.confirm`. The screen says in as many words that this browser does not carry your traffic,
+  and that Atutu holds the key that decrypts what it stores. All three screens are reachable from a
+  cold URL too: `vpn-add` sits in `MINI_NAV_PARAMLESS` and `vpn-server` in `MINI_NAV_LINKED`, so
+  `?mini=vpn-add` opens the paste box and `?mini=vpn-server&id=7` opens that profile — the gate at
+  `app.js:8605` drops any `?mini=` name that is in neither list, which is how a declared link ends up
+  silently unsharable. A cold URL only ever forwards `id`, and `buildVpn` reads
+  `params.server || params.id` (`app.js:30259`), so that one key is enough for both.
+- **What the browser half was proven with.** Driven in a real page against Apache on this box: the
+  CRUD lifecycle, order and default surviving a reload, the credential appearing exactly once in the
+  DOM and only inside the reveal panel, named refusals for a bad package name and a plugin link, and
+  teardown to `vpn rows: 0` with the minted tokens revoked. No screenshot was available — the
+  harness could not deliver pointer events, so clicks were dispatched in-page and the result read
+  from the DOM and the network log. Visual polish is therefore unverified by eye. The two URL names
+  were added later and checked against the source only — this session could not get a page past the
+  phone-OTP login, so `?mini=vpn-add` is proven by the gate's own sets, not by a rendered screen.
+- **An operator holds the kill cord.** `config/settings.php` group `vpn` renders
+  `/admin/vpn/settings` through `AdminModuleSettingsController`; `SettingsConfigurator` maps the
+  stored values onto `atutu.vpn.enabled`, `.max_servers`, `.max_bypass_apps`,
+  `.max_bypass_subnets`, and `GET /vpn/servers` answers with the same `meta.limits` the writer
+  enforces, so a form states the ceiling it will refuse at. Switching the module off is a 404 on
+  every route — the rows stay encrypted on the database, so switching it back returns the library.
+- **The phone is where the tunnel lives.** `Mobile/lib/features/vpn` is now the whole vertical, on
+  the same ten routes: `domain/vpn_models.dart` (mirrors `VpnServerResource`, and no class in the
+  file can hold a password except `VpnSecret`), `data/vpn_repository.dart`, `data/vpn_cache.dart`
+  (the offline copy, in `flutter_secure_storage`, written only from list rows — so a cached library
+  contains `••••` and never a secret; a keystore that hangs is given up on after 3 s rather than
+  leaving the screen on a spinner), `data/{vpn_engine,flutter_vless_engine}.dart`,
+  `presentation/vpn_providers.dart` (`VpnLibraryController` plus a non-disposed `VpnSession`, because
+  the tunnel outlives the screen that started it — but not the account that opened it: `forgetSession()`
+  disconnects a live tunnel and wipes the cached vault ahead of the token store, since a route left up
+  carries the next member through a stranger's server) and the widgets: status card with live traffic,
+  per-profile card, an editor sheet with inline QR **scan**, a check-before-save preview and a
+  reveal-behind-a-warning share sheet. The editor's link field is one scrolling line with a visibility
+  toggle: Flutter refuses to obscure a field that wraps (`!obscureText || maxLines == 1`), and the
+  sheet had `minLines: 2` beside `obscureText: true`, so it threw on build and no member could save a
+  server from the phone until that was fixed. Reached from all three manifest links on both shells —
+  the phone's `switch (app.slug)` and the web `switch (view.name)` now route `vpn`, `vpn-add` (which
+  opens the editor as soon as the library answers, once, so the intent cannot re-fire under a later
+  rebuild) and `vpn-server` — and from Settings → Server, in EN and MY (73 keys each). The two shells
+  differ on `vpn-server` because the phone's launcher builds every `ModuleRequest` with
+  `params: const {}` (`mini_apps_page.dart:392`) and `MiniAppEntry` has no params field to carry a
+  server id, so there it lands on the library rather than inventing which card the member meant; the
+  web `buildVpn` does read `params.server` and opens that profile's editor.
+  Accent is Shadowsocks blue `#0B6BCB` on all six surfaces — manifest, `MiniAppPalette`,
+  `MODULE_PALETTE`, the `.vpn-*` CSS, `maModulePalette` and the tile icon — chosen because emerald
+  `#047857` put the tunnel in Income's green family on a launcher where every other tile is meant to
+  read as its own door. The manifest is not the last word: the launcher paints from the projected
+  `mini_apps` row, and that row still carried the rejected emerald until
+  `php artisan mini-apps:discover --sync` overwrote it from the manifests. `--json` reporting
+  `drift: []` is what makes the two agree, so a recolour that skips the sync is a recolour nobody sees.
+- **The core is a vendored Android runtime, and that decides three things.** `flutter_vless ^1.1.8+1`
+  (`pubspec.yaml:92`) pulls `flutter_vless_android` — Kotlin under `com.github.tfox.flutter_vless`,
+  Gson 2.10.1 — which depends on `dev.tfox.fluttervless:xray-android:26.11.9-protect1`: an ~80 MB AAR
+  whose twenty entries are thirteen `jni/*.so` (~187 MB unpacked) plus `assets/geoip.dat` and
+  `assets/geosite.dat`, over a `classes.jar` with *nothing in it*. Xray does its work in a separate
+  `:RunSoLibXrayDaemon` process. So: the tunnel config is assembled on the phone from
+  `FlutterVless.parse(link).getFullConfiguration()` — the server never sees a config and is never handed
+  an address to probe; AGP's default of storing `.so` files uncompressed needs `extractNativeLibs=false`,
+  which needs API 23, hence `minSdk = maxOf(23, flutter.minSdkVersion)` and
+  `packaging.jniLibs.useLegacyPackaging = true` in `android/app/build.gradle.kts`; and R8 has to be told
+  to keep the plugin's DTOs, because `AuthorizedProfileStore` reads the config back out of Gson **by
+  field name** — obfuscating them is not a build failure, it is a tunnel that quietly ignores every
+  setting the member chose. All three are asserted by `test/vpn/vpn_wiring_test.dart`, and the keep rule
+  lives in `android/app/proguard-rules.pro` because the AAR ships no consumer rules of its own.
+- **What the mobile half was proven with.** 61 Dart tests under
+  `Mobile/test/vpn`, six files: the link parser (12), the tunnel arguments handed to the engine (12),
+  the wire contract replayed through a fake `HttpClientAdapter` (17 — paths, verbs, payload keys, the
+  `order` key, the reused `Idempotency-Key` across a create retry, and that only `/link` ever yields a
+  password), the cache bytes (8), the screen itself (7 — including that merely opening the library
+  never spends the throttled reveal door, and that the add intent opens the sheet once rather than
+  under every rebuild) and the wiring (5). That add-intent case is what pins the crash above: with a
+  wrapping obscured field the sheet threw on build, so asserting `Check link` is on screen fails loudly
+  instead of skipping quietly. The wiring file is source-asserting for the claims no device can check:
+  that every screen the manifest names has a launcher arm placed before the placeholder fall-through,
+  that `forgetSession()` tears the tunnel down before it wipes the token, that the release build keeps
+  `com.github.tfox.flutter_vless` from R8 and holds `minSdk` at 23, and that `start()` no longer hands
+  the adapter a bypass list at all.
+  `flutter test` is 901 green across 64 suites and `flutter analyze` reports no error in any VPN file.
+  The server half was checked live over loopback with a token that was revoked the same minute:
+  `GET /vpn/servers` answered 200 with the flattened `meta.limits`/`modes`/`ciphers` the Dart parser
+  depends on, and `POST /vpn/preview` on a TEST-NET link answered 200 with the password already masked
+  (`ss://aes-256-gmm:••••@203.0.113.9:8388`) plus a warn diagnostic naming the unrecognised cipher — and
+  wrote no row, which is the whole point of that route.
+- **Then it ran on an Android device, and the device disagreed.** A signed release APK on an Android 14
+  (API 34) x86_64 emulator — the real `VpnService` stack, not a stub — got through tile → page → editor
+  sheet → `POST /vpn/preview` → save → masked card (`1 of 24 servers saved`, no credential on screen) →
+  Connect → consent → **CONNECTED**, and back to `DISCONNECTED` with the counters zeroed. The three
+  release-build gates above were proven the only way they can be: `com.mds.atutu:RunSoLibXrayDaemon`
+  started with a child `libxray.so`, and the card read its core version *out of the core* —
+  `Xray 26.11.9 (Xray, Penetrates Everything.) v26.11.9 (go1.27.3 android/amd64)`, `native`.
+  Proxy-only connected on the first try; **VPN mode never could**, refusing with
+  `INVALID_CONFIG: VPN configuration or local inbound policy is incompatible [stage prepare]`, and
+  switching "look up names through the tunnel" off changed nothing. The reason is a plugin argument
+  that is not what its name says: across the whole `flutter_vless_android` package, `BYPASS_SUBNETS`
+  reaches exactly one function — `AndroidTunnelDnsPolicy.allowsRouteExclusions`, which refuses to build
+  the protected DNS adapter if any entry covers the resolver the core reserves at `10.0.85.53`. There is
+  no `addExcludeRoute` anywhere. The app's default local set opens with `10.0.0.0/8`, which covers it,
+  and `validateConfiguration` runs that check only under `if (!config.PROXY_ONLY)` — so the switch that
+  promises to keep the printer reachable was the only thing standing between a member and a tunnel, and
+  it did so in exactly the mode where a tunnel is possible. Fixed in `tunnelConfiguration()`,
+  `Mobile/lib/features/vpn/data/flutter_vless_engine.dart`: the bypass list is written into the config as
+  a Core routing rule to the generated `direct` outbound, and no `bypass_subnets` is sent. The native
+  preparer puts its `10.0.85.53/32:53 → relay` guard *ahead* of every caller rule in both DNS branches, so
+  name lookups still leave through the tunnel; and the caller SOCKS inbound stays in the document,
+  because proxy-only mode reads the member's port out of it — stripping `inbounds` to dodge the veto
+  would have broken the half that already worked. After the fix, with the bypass defaults left on:
+  `tun0` up with `26.26.26.1/30` and `fd26:26:26::1/126`, a VPN network agent in `dumpsys connectivity`
+  carrying `DnsAddresses: [/10.0.85.53]`, default routes `0.0.0.0/0` and `::/0` through `tun0`,
+  `Uids: <{0-99999}>` and `UnderlyingNetworks: [wifi]`, and byte counters that move
+  (`1.5 KB ↓ · 12.0 KB ↑`) rather than a status pill that only says the word.
+  What the emulator still cannot claim: the link was a TEST-NET address, so no packet reached a real
+  Shadowsocks server — a member's own host, real cellular data, a physical camera reading a QR, and any
+  iOS build remain unproven here. `flutter_vless` is Android-only besides:
+  `FlutterVlessEngine.isSupported` is `defaultTargetPlatform == android`, so iOS reports an
+  unsupported engine and a plain message rather than a tunnel that cannot exist. Still absent by choice:
+  a Quick Settings tile (the plugin's `VlessTileService` is deliberately not in the manifest), per-app
+  proxy selection UI, and the `mds.atutu/vpn` native channel for installed-app enumeration.
+
+| Key | Holds | Notes |
+| --- | --- | --- |
+| `vpn_servers.link_cipher` | The whole `ss://` link | `enc:v1:` envelope via `EncryptedValue`; deleted with the row |
+| `vpn_servers.{host,port,cipher,transport,is_ipv6,password_length}` | The parsed columns | Written in the same statement as the ciphertext, for display and diagnostics without decrypting |
+| `vpn_servers.{mode,bypass_local_networks,dns_through_tunnel,blocked_apps,bypass_subnets}` | The tunnel shape | `blocked_apps` are Android package names; `bypass_subnets` are CIDRs |
+| `vpn_servers.{is_default,sort_order}` | One default, one order | The default flag moves in one transaction and survives a delete by promotion |
+| `vpn_servers.{connect_count,last_connected_at}` | A counted connect | Written by the device through `POST …/connected`. No bytes, no addresses, no destinations |
+| `settings.vpn.{enabled,max_servers,max_bypass_apps,max_bypass_subnets}` | Operator ceilings | Fall back to `ATUTU_VPN_*` in `.env.example` |
+
+**What this build does not claim**, against the nine bullets of the app it is modelled on: no SIP003
+plugin support (refused, not stripped); no NAT mode; no traffic statistics *in the web console*,
+because a browser that cannot hold a tunnel cannot count bytes through one — the device reports a
+connect and the server keeps a count, which is the whole of what Atutu knows; and the smart DNS
+claim is the `dns_through_tunnel` switch plus the core's own routing, not a resolver this platform
+operates. `flutter_vless` as bundled generates an ss:// server block with no `dns` section, so the
+switch is honoured by the config the mobile layer writes around it — `Mobile/test/vpn/tunnel_options_test.dart`
+proves which policy and tags the engine is handed, that the bypass reaches Core as a `direct` routing
+rule, and that a plugin link is refused before any config reaches the core. What that file cannot see is
+what the bundled core *does* with them; that half was settled on a device instead, in the bullet above.
+
 ## Document scanner
 
 `app/Modules/DocScan` plus `Mobile/lib/features/docscan` are CamScanner's job description on Atutu's
 own rails: photograph paper, get a clean page, sign it, annotate it, read the words out of it, lock
-it, hand it to a colleague. The tile is **native** (`doc-scanner`, launcher position 51, sky
+it, hand it to a colleague. The tile is **native** (`doc-scanner`, launcher position 56, sky
 `#0EA5E9`) because the work is camera-bound — edge detection, perspective warp and ink drawn with a
 finger happen on the device, and a downloadable bundle cannot hold a shutter.
 
@@ -1836,22 +2991,23 @@ finger happen on the device, and a downloadable bundle cannot hold a shutter.
   paper from a borrowed one.
 - **The switch, and what is not behind it.** `ATUTU_DOCSCAN_ENABLED=false` answers every door with
   503 *"The document scanner is switched off on this server right now."* — a scanner that half-works
-   photographs paper it then loses. **There is no `/admin` settings group for it yet**, so the
-   ceilings above are `config/atutu.php` keys read from the environment: changing them is a deploy
-   rather than a form. There is also no `public/web` half — no `buildDocScan`, no Blade screen; the
-   tile does appear on the web launcher (`MODULE_PALETTE.docScanner`, and `doc-scanner` in the
-   search synonym list), but the view dispatcher in `public/web/app.js` matches `view.name`, has no
-   case for it and falls through to `buildMiniHome()`, so on a browser the tile returns the member
-   to the mini-app home instead of pretending to scan. `MiniAppResource` does ship
-   `delivery: native`, which is the field a future gate can read. Nothing here is worth doing
-   without a camera.
+  photographs paper it then loses. Unlike VPN, **there is no `/admin` settings group for it yet**:
+  the ceilings above are `config/atutu.php` keys read from the environment, so changing them is a
+  deploy rather than a form, and `config/settings.php` only mentions DocScan as a Cloud metering
+  lane (`atutu.cloud.meter.docscan`). There is also no `public/web` half — no `buildDocScan`, no
+  Blade screen; the tile does appear on the web launcher (`MODULE_PALETTE.docScanner`, and
+  `doc-scanner` in the search synonym list), but the view dispatcher at `public/web/app.js:9062`
+  matches `view.name`, has no case for it, and `app.js:10181` falls through to `buildMiniHome()` —
+  so on a browser the tile returns the member to the mini-app home instead of pretending to scan.
+  `MiniAppResource` does ship `delivery: native`, which is the field a future gate can read.
+  Nothing here is worth doing without a camera.
 - **What was wrong when it was found, and is now proven.** The filmstrip asked for full-size pixels
   because `thumb=1` was never sent; a photographed signature was stored with a `.png` extension it had
   not earned; the watermark ignored `opacity` and `angle` and faded a tile that was already faded; and
   the whole `/api/v1` mobile half was reading `_map(body)['data']` on bodies the envelope had already
   unwrapped — every single-row read decoded to an empty object, which looks like an empty shelf rather
-   than a bug. `docScanRow()` is that module's single copy of the tolerance, so a payload the
-   envelope already unwrapped still decodes instead of reading as an empty shelf.
+  than a bug. `docScanRow()` is that module's one copy of the tolerance (the platform's precedent is
+  `payloadOf()` in `Mobile/lib/features/vpn/domain/vpn_models.dart:308`).
 - **How much of it is actually tested.** `vendor/bin/phpunit --filter DocScan` is **42 methods / 506
   assertions** (`DocScanModuleTest` 20 for services and bytes, `DocScanHttpTest` 16 for the 50 doors
   including the envelope shape, `DocScanManifestTest` 6), and `Mobile/test/docscan/docscan_contract_test.dart`
@@ -1863,8 +3019,8 @@ finger happen on the device, and a downloadable bundle cannot hold a shutter.
 **What this build does not claim**, against the Play listing it is modelled on: **no fax** to 30+
 countries and no internet-fax sending — that needs a paid carrier (Telnyx/eFax) whose credentials this
 deployment does not have, so there is no fax endpoint to test and none is advertised; **no
- Box/Google Drive/Dropbox/OneDrive/Evernote sync**, for the same reason — cloud sync here would
- mean Atutu’s own private disk, and a tile that said "connected to Drive" without an OAuth
+Box/Google Drive/Dropbox/OneDrive/Evernote sync**, for the same reason — cloud sync here means Atutu's
+own private disk plus the Cloud locker, and a tile that said "connected to Drive" without an OAuth
 app installed would be a lie in the UI; **no AirPrint or printer discovery** beyond the OS share sheet
 the platform sheet already offers; no OCR accuracy percentage, because accuracy is the provider's and
 the module's own rule is that a missing reading is reported as missing; no on-device capture-quality
@@ -1876,9 +3032,9 @@ camera preview and the warp's look on real paper have not been judged on hardwar
 ## Mini app accents
 
 Every mini app owns exactly one accent colour, and that colour is pinned to the
-module. `App\Modules\MiniApps\Support\MiniAppPalette::COLORS` maps all 53 module
-slugs to 53 unique hex values (all 49 launcher tiles among them) and is the only
-source of truth.
+module. `App\Modules\MiniApps\Support\MiniAppPalette::COLORS` maps 62 module
+slugs to hex values — 58 of them launcher tiles, the other four Business Suite
+desks — and is the only source of truth.
 
 - **Server.** `AbstractMiniAppModule::color()` resolves through the palette, so a
   manifest cannot drift onto another module's colour and `ManifestSyncer` writes
@@ -1895,7 +3051,19 @@ source of truth.
   user-picked meditation themes are content, not module identity, and stay as they
   are.
 - **Web client.** `MODULE_PALETTE` and `MODULE_SLUG_KEYS` in `public/web/app.js`
-  mirror the server map, and `MiniAppAccentTest` fails if either side drifts.
+  mirror the server map, and `MiniAppAccentTest` fails if either side drifts. Shared
+  navigation chrome — `.chip-btn:hover/.active`, `.chip-btn.is-tab.active`,
+  `.mini-tab.is-active` and `.desk-nav-item.active` — reads `var(--nav-accent, var(--accent))`
+  and `var(--nav-accent-soft, var(--accent-soft))`, so a screen paints its own tile colour once
+  its root declares it. `public/web/styles.css` declares it for `.books-page` (`#92400E`),
+  `.restaurant-list-page` / `.restaurant-page` / `.kitchen-board` (`#EA580C`), `.nearby-page`
+  (`#0D9488`) and `.coupons-page` (`#DB2777`), each with a lighter dark-theme value so the
+  colour stays readable on a panel. A screen that declares nothing keeps the shell accent.
+  The coupon card chrome is the same hue rather than the four foreign ones it used to mix
+  (`#DB2777` rail, `#9e1c56` ink on `rgba(219, 39, 119, 0.1)`, `#ff74b4` after dark); an
+  automatic discount is told apart by a neutral value chip and a softened rail instead of a
+  second brand colour, and removing an applied code from the cart reads `--danger-soft`,
+  because taking something away is not a success state.
 
 ## Mini apps: Nearby, Businesses and Locations
 
@@ -1946,6 +3114,17 @@ dedicated
 **Reviews** screen: rating breakdown bars, `my_review` prefill, star picker plus
 comment, pagination via `before_id`, and update/delete for the member's own
 review. All review writes stay on the existing endpoints.
+
+Businesses are no longer admin-only rows: a member claims an unclaimed,
+active business with `POST /api/businesses/{id}/claim` (idempotent for the
+same owner, `422` once another member owns it, audit `business.claimed`) and
+then maintains the profile through `PATCH /api/businesses/{id}`. Only the
+claimed owner may PATCH (`403` otherwise); the whitelist accepts the member
+fields (name, description, contact links, address, area, coordinates, taxonomy,
+prices, opening hours, policies, amenities, payment methods, photos and tags)
+and ignores admin-owned fields such as `is_featured`, `is_active`, `rating`,
+`slug`, `owner_user_id`, `source_url` and `last_verified_at`. The resource
+adds `is_claimed` and `claimed_at`.
 
 Detail pages surface the extended taxonomy (`subcategory`, `business_type`,
 `tags`, `services`, `payment_methods`, `established_year`, `price_range_*`,
@@ -2077,13 +3256,24 @@ slug is mapped to at least one intent (guarded by `tests/Feature/MiniAppWiringTe
 
 Each tile also carries a live status line from `GET /api/mini-apps/status`. The map is
 keyed by slug and each entry has a short `label`, a `tone` (`neutral`, `info`, `active`,
-`positive`, `warning`) and an optional count badge. `MiniAppStatusService` reads the same
+`positive`, `warning`) and an optional count badge. The Business Suite front door also
+exposes its catalogue without a workspace seat at `GET /api/v1/suite/apps` — the same
+seven shelves, app tiles and `built` flags that `GET /api/v1/suite` carries, sharing one
+`WorkspaceService::cataloguePayload()` payload. `MiniAppStatusService` reads the same
 records as the module screens — wallet balance, rewards points, cart and open orders,
 active taxi and delivery jobs, upcoming stays, tickets, tables, tours and appointments,
 trade and marketplace inquiries, HireMe offers, courses, today's Padee beads, recent
 moments, trip alerts and catalogue counts for discovery apps. Apps with nothing to report
 are simply absent, so the tile renders its normal name and icon; if the status request
 fails the grid still loads.
+
+A provider that cannot answer is dropped the same way but does not stay quiet:
+`MiniAppStatusService::forSlug()` catches the throw and logs
+`Mini app status provider failed` at `warning` with the `slug` and the underlying
+error, because a blank tile caused by missing tables is otherwise indistinguishable
+from a member who has nothing to act on. `tests/Feature/MiniAppStatusTest.php` locks
+both halves — a throwing provider leaves that trace, an unregistered slug writes
+none.
 
 Every mini-module search bar — the services home, shop, bills, dictionary, market
 prices and the content modules (places, restaurants, menus, areas, bus, jobs,
@@ -2539,6 +3729,14 @@ pricing and earnings surfaces of mainstream ride-hailing apps:
   only lists completed trips, so an in-flight ride stays a fare estimate; the
   ride screen switches from **Estimated fare** to a single **Invoice** when the
   trip completes.
+- **Member invoice registry.** `GET /api/invoices` aggregates 17 read-only
+  adapters (taxi, tickets, shop orders, bill payments, memberships, HireMe and
+  more) into one `InvoiceDocument` list. The `InvoiceAdapter` contract is
+  intentionally read-only: adapters only project records their own module
+  already settled, and never create a charge, take payment or change state —
+  checkout, payment and settlement stay in each owning module's endpoints.
+  `POST /api/invoices/{service}/{id}/email` mails a rendered copy and is the
+  sole non-read action on this surface.
 - **Issues.** Riders and drivers can report lost items, safety, fare and route
   problems on a ride (`GET /taxi/issues`, `POST /taxi/rides/{ride}/issues`),
   capped by `ATUTU_TAXI_MAX_OPEN_ISSUES`; admins triage them through
@@ -3080,6 +4278,16 @@ request a service-account access token, retry once on `401`, record
 `last_error_at`. Tokens rejected as `404`, `UNREGISTERED`, or
 `SENDER_ID_MISMATCH` are deleted automatically.
 
+Deleting a conversation for its last member hard-deletes its messages and calls,
+but the `user_notifications` rows written for them are never touched, so they stay
+behind as taps that open an empty screen. `notifications:prune-dangling` runs
+nightly at 04:30 (`routes/console.php`) and removes any notification whose
+`data.message_id`, `data.call_id` or `data.conversation_id` no longer resolves to a
+row. It only deletes what it can prove has no target: a message deleted for one side
+is still a row, so its notification stays, and payloads that point at other entities
+(`bid_id`, `wallet_id`, …) are never considered. `--dry-run` reports the counts per
+key without writing anything.
+
 ## Observability and webhooks
 
 `GET /api/health` reports `status` (`ok`/`degraded`), active drivers, and
@@ -3250,6 +4458,293 @@ never mix.
 | `GET` | `/api/v1/market` | Resolved context for the current request |
 | `GET` | `/api/v1/currencies/rates?base=THB` | Latest direct rate per quote currency |
 
+## Mini app: Mate
+
+The `mate` tile — `heart`, `#FF3E8F`, position 54 — is the social vertical: meet people you have
+never met. Five surfaces sit behind it and one rule holds them together. A stranger in Mate is a
+handle and a generated face, never an account: `MateProfile::toStrangerCard()` leaves `user_id` and
+`avatar_url` out, and only a match — two yeses — turns a handle back into a person somebody could
+call, message or report. For the same reason `MateSoul::deck()` is built per request rather than
+dealt from a queue: a member who hides themselves disappears from the next card, not the one after.
+
+Handles come from a 16-word list plus the member's id in base 36 (`sunny-4b`), validated by
+`^[a-z]+-[a-z0-9]+$`; `MateProfile::reserveHandle()` retries with a random suffix when the first
+choice is taken, so nobody waits on a collision loop. `MateIdentity::forget()` is the other half of
+the promise: `DELETE /api/v1/mate/me` removes the profile, swipes, matches, voice sessions, seats,
+posts, likes, comments, gifts, diamond ledger and wardrobe, closes the rooms the member hosted, and
+leaves the `users` row alone — a member leaves the dating app, not Atutu.
+
+### The five surfaces
+
+- **Soul Game** — `GET /api/v1/mate/deck` deals anonymous cards ordered by recency then likes
+  received, limited to members who are discoverable, not already judged on that deck, not blocked,
+  and — when the member has interests — share at least one. `POST /api/v1/mate/deck` records one
+  decision as `text`, `like`, `super` or `pass`; only the first yes counts a like, and a reciprocal
+  yes opens a `mate_matches` row plus the platform's own direct thread, with its report button and
+  block behaviour intact. Turning a pass into a like still scores, which is honest: the other
+  member's tally grew by one real decision.
+- **Voice Game** — `POST /api/v1/mate/voice` stands a member in line for a timed date in `speed` or
+  `open` mode and is idempotent, so a retry on a dropped connection returns the same session rather
+  than spending the hour's last date twice. Reading the screen is a `GET` for that reason: a member
+  who peeks and backs out must not burn an allowance. Both hear the other's recorded intro, the
+  budget ends the date (`timer`, `hang_up`, `left`, `no_answer`, `partner_left`, `moderated`,
+  `error`), and both are then asked to keep the person or let them go — two yeses make a match.
+  `mate:expire-queue` runs `everyTwoMinutes` and retires a queued date once
+  `ATUTU_MATE_QUEUE_TTL_MINUTES` passes with no peer claiming it.
+- **Party Chat** — a room is seats, not a queue: one `mate_room_members` row per person carrying a
+  `left_at`, so leaving is a timestamp rather than a delete and "who was here when that happened"
+  stays a query. Roles ladder `owner → host → speaker → listener`; a host raises or lowers a seat,
+  a full room refuses a `speaker` request by name instead of seating the member without saying so,
+  and an owner who walks out closes the room rather than leaving an empty stage.
+  `GET …/ping?since=` walks the scroll by row id — the same lines the `private-mate.room.{id}`
+  channel pushes as `mate.room`, so a client that missed a push still catches up.
+- **Feed** — a post is `public`, `matches` or `self` and only, with `MatePost::isVisibleTo()` as the
+  one place that decision lives: a stranger sees only public posts, an author sees their own
+  timeline without the notes they wrote for other people, and a match makes a `matches` post
+  visible. Posts carry likes, threaded comments, and a hidden/removed state for moderation.
+- **Avatar** — seven layers (`background, face, hair, eyes, outfit, aura, frame`) drawn from the
+  seeded wardrobe. Equipping replaces the layer a member already wears rather than unioning two
+  codes, `''` clears it, and `POST …/avatar/restyle` reseeds the generated face.
+
+### Allowances, diamonds and prices
+
+| Limit | Default | Window |
+| --- | --- | --- |
+| Deck decisions | `100` | day |
+| Voice dates queued | `12` | hour |
+| Rooms opened | `5` | day |
+| Feed posts | `10` | hour |
+| Room chat lines | `12` | minute |
+
+`MateAccess::reserve()` owns them, and every screen quotes the same numbers back to its member
+before they hit them — which is why `GET /api/v1/mate` answers with `terms`. Diamonds only ever
+arrive: five free a day, or bought with ATT (`starter` 100, `small` 550 → 600, `popular` 1,100 →
+1,300, `large` 2,800 → 3,500, `max` 5,600 → 7,500) and recorded as `mate_diamonds`, which
+`WalletService` books to platform revenue. There is deliberately no `mate_diamonds_out` beside it:
+a social currency that could be withdrawn would turn every party room into a money market. A gift
+costs diamonds and pays the receiver `MateGifts::RECEIVER_SHARE` (80%) of its face value. VIP is
+bought in days at `ATUTU_MATE_VIP_DIAMONDS_PER_DAY` — a price, not a grant — and buys vip-only
+gifts and wardrobe plus more than one open room at a time.
+
+### Media, notifications and the shell
+
+Voice intros, notes and feed pictures land on `ATUTU_MATE_DISK` under a path prefixed with the
+member's id, and are served through `GET mate/file/{path}` (route `mate.media`, `signed` plus
+`throttle:media`), which re-checks that prefix so a signature minted for another module's file
+cannot be walked into this vertical. Four notifications leave the module — `mate.matched`,
+`mate.gift`, `mate.post_liked` and `mate.post_comment` — each deep-linked into the Mate rail it
+belongs to, and `MateMatched` broadcasts on the two members' own user channels rather than a
+channel named after the pair. In `public/web/` the desk is one `mate` screen plus seven rails —
+`mate-soul`, `mate-voice`, `mate-party`, `mate-feed`, `mate-avatar`, `mate-wallet`, `mate-gifts` —
+every one of them `MINI_NAV_PARAMLESS`, so a pasted `?mini=` link lands on the right surface.
+
+**The phone.** `Mobile/lib/features/mate` is 15 Dart files and 6,711 lines, mounted as `MateShell`
+(`Mobile/lib/features/miniapps/presentation/pages/mini_apps_page.dart:351`) over a five-rail
+`MiniAppTabScaffold` — Soul, Voice, Party, Feed, Avatar — with the matches, likes, room, post, wallet
+and the member's own profile pushed on top of it from `presentation/pages/mate_routes.dart`. Its tile
+carries the same accent and glyph as the web desk: `mate` → `#FF3E8F`
+(`widgets/module_palette.dart:83`) and `Icons.favorite_rounded`
+(`widgets/miniapps_widgets.dart:148`, because the catalog row stores the unmappable `heart`).
+`data/mate_repository.dart` makes 45 calls against the 45 routes the group registers, matched one to
+one by verb and path, and every mutating one is sent `idempotent` — standing in the voice queue twice
+is a different story than standing in line once. `Mobile/lib/shared/models/mate.dart` (1,124 lines) is
+written against the payloads the live API answers with rather than the migration columns, which is why
+`MateBalance` parses `packs` as an object keyed by pack code (`MateDiamonds::packs()` is an
+`array_map` over config, and `array_map` keeps its keys) and why `buyItem` returns `{owned, cost,
+balance}` instead of a spend receipt. Money is quoted the way the web desk quotes it: a bundle tile
+shows the ATT and diamonds the server priced, a VIP purchase names only the days it asked for, and no
+screen invents a per-day price. A room follows `GET …/ping?since=` on a ten-second timer and merges
+its lines append-only, because the compiled client subscribes to no `private-mate.room.{id}` channel —
+`pusher_client.dart` is driven only by Chat's `private-conversation.{id}`. The voice screen keeps the
+same gap the server has: it pairs, times and keeps, and says plainly that the audio rides on the
+platform call once a thread exists. A Mate notice also knows where it lands: `isMate`
+(`Mobile/lib/shared/models/notification.dart:81`) gives the `mate.*` types the getter `isMeetup` already
+had, `openNotificationTarget` hands the tap to `openMateTarget`
+(`Mobile/lib/core/notifications/notification_navigation.dart:99`) — the thread a match opened (whose id
+rides in the manifest's params rather than beside the notice, which the `conversationId` field never
+reads), the post a like or a reply landed on, or the vertical itself on the tab the manifest's `rail`
+names — and the detail sheet offers "Open" for the notices with no record behind them
+(`notification_detail_sheet.dart:244`). `flutter analyze` reports no error and no
+warning on any Mate file beyond the `material.dart` deprecation infos every screen in the app carries,
+and the client suite is 874 tests green — four of them pinning what a Mate notice carries
+(`Mobile/test/mate_notifications_test.dart`).
+
+Coverage lives in `tests/Feature/Mate/MateTest.php`: nine tests walking the anonymous deck payload,
+the read-never-writes voice screen, the seat ledger and ping cursor, post visibility, the wardrobe
+layer rule, the closed diamond loop and the erase — all over the module's own HTTP doors.
+
+## Meetup: interest groups, their gatherings and the wall between
+
+The `meetup` tile — `users`, `#E5484D`, position 53 — is the vertical for a Thursday class rather
+than a feed: someone's running club, language exchange, photography walk, and the wall where the
+people who go arrange it. One manifest (`app/Modules/Meetup/Support/Manifests/MeetupManifest.php`),
+six tables, and 39 doors under one prefix — each of which also answers without the `v1`, the way
+every versioned group on the platform does. The module consumes `chat.share` and publishes
+`meetup.event.published` and `meetup.member.joined`; its related apps are `events`, `nearby` and
+`moments`; `meetup_group`, `meetup_event` and `meetup_post` are all reportable through the platform's
+`ReportController`, which resolves the owning group so a moderator lands on the community the object
+hangs in; and `NotificationCategory` maps every `meetup.` type to the *social* inbox. The tile's own
+badge is the member's commitment — `Next: Sat`, else the join queue an organiser has not answered,
+else the bookmark count — so the tile never advertises a number the member cannot act on.
+
+**A group belongs to its members.** `meetup_groups` stores `owner_user_id` plus three dials, and the
+phone shows each as a sentence rather than a word: `visibility` (`public`, or `private` — which
+answers 403 through `MeetupAccess::assertCanRead` and is reachable by link only), `join_policy`
+(`open` admits on the spot, `approved` writes a `pending` row and answers `202`, `closed` refuses
+everyone except an invite), and `post_policy` (`members` or `organisers`, i.e. an announcement board).
+Membership is one row per `(group_id, user_id)` whose `status` is `pending`, `active`, `declined` or
+`banned` (`MeetupGroupMember::STATUSES`); leaving deletes the row instead of marking it, so a decline
+and a block are the only answers that outlive the member. Roles ladder `owner → organiser → member`,
+and the last owner out of a group either hands the crown to a successor the model picks or retires the
+group itself. `MeetupCounters` recomputes `members_count` and `events_count` from the rows rather than
+trusting an increment; `views_count` is a plain bump on the group page. An operator can `feature` a
+group or retire it, and retiring keeps the roster while cancelling every still-booked gathering one at
+a time — so each seat holder gets the notice, and nobody keeps a seat in a group that no longer exists.
+
+### The schedule and the two clocks
+
+`starts_at`/`ends_at` are stored as UTC instants, and `MeetupPayload` answers every row twice: the
+instant and the wall clock in the event's own zone (`starts_at_local`, `ends_at_local`). Dart has no
+zone database, so a screen paints the wall clock and re-derives nothing, and a write sends back
+`picked.toUtc().toIso8601String()` — an offset-bearing instant — and **never a zone name**, because the
+server validates `timezone` with Laravel's IANA rule and inherits it from the group
+(`MeetupEvent::INHERITABLE` is `timezone, mode, status, max_guests_per_member`; a group inherits
+`visibility, join_policy, post_policy, timezone, theme_color`). `MeetupEventController::assertTimes`
+refuses an `ends_at` that is not after `starts_at`, and on create a start earlier than
+`ATUTU_MEETUP_BACKFILL_HOURS` (24) ago — far enough to record the run that already happened, no
+further. A row is `draft` (organisers only), `published`, or `cancelled` with a `cancellation_reason`
+that reaches everyone holding a seat. Online gatherings are first class: `mode` is
+`in_person|online|either`, and an online event needs a link rather than a place. A paid gathering
+points at the ticketing catalogue through `ticket_event_id` → `booking_events` instead of keeping its
+own order book, exactly as the expo vertical does.
+
+### Seats, and what a bookmark is not
+
+`meetup_event_responses` holds one row per member per event carrying `status`, `guests`, `note` and
+`is_saved` — the bookmark and the commitment are the same relationship, which is why "Saved" and
+"Going" cannot disagree. A seat is `1 + guests`; `guests` is capped first by
+`max_guests_per_member` and then by whatever the door has left, so an answer never books two people
+into one space. `going` at a full door is stored as `waitlist` and the response says so
+(`waitlisted: true`) rather than letting a member believe they are in. Freeing a seat promotes the
+next row in `responded_at` order inside the same transaction that wrote the exit (`MeetupRsvps`), so a
+full class empties its own waitlist without an organiser. `respond` answers to both `PUT` and `POST`
+because an answer is a statement about a member, not a create.
+
+### One wall, two surfaces
+
+`meetup_posts` hangs off either a group or one event (`group_id`, `event_id`, exactly one set), so
+moderation is one table and one set of flags. `parent_id` is one level deep — an answer to a reply is
+written against the root, which keeps a thread renderable on a phone. A moderator removes a post by
+setting `removed_at`/`removed_by` and blanking its body, leaving the row so the answers under it still
+have a parent and the removal stays auditable. Reactions are unique per `(post_id, user_id, reaction)`
+and count into `reactions_count`; `is_pinned` floats an announcement. The right to write is
+`MeetupPostController::canPost`: `MeetupAccess::canPost()` for the group, or anyone who answered
+going/interested/waitlist on a *published* event — and the event page mirrors exactly that rule
+(`_mayPost`, `Mobile/lib/features/meetup/presentation/pages/meetup_event_page.dart`) instead of letting
+a composer open on a wall the server will refuse.
+
+**An absent key means "leave it alone".** `MeetupDefaults::withoutBlanks()` on the server and
+`_prune()` in the client strip nulls, blank strings and empty lists before the write, so neither side
+can be tricked by a `''` into clearing a value — and neither can a client clear a group's pin or cover
+by sending a sentinel. Both phones and the web desk therefore offer only *add or move* for a place,
+and *replace* for a cover, and say so on screen rather than promising a delete the API has no door for.
+
+| Method | Path | Body / query | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/meetup/feed` | `lat?`, `lng?`, `city?` | `categories`, `interests`, `centre`, `city`, `events`, `nearby_groups`, `my_groups`, `my_next` |
+| `GET` | `/api/v1/meetup/categories` | – | the 15 fixed interests, with Burmese names and icons |
+| `GET` | `/api/v1/meetup/events` | `range?` (`upcoming`/`past`/`saved`/`going`), `category?`, `q?`, `city?`, `mode?`, `group_id?`, `sort?`, `lat?`, `lng?`, `radius_km?`, `limit?` | `events`, `total` (rows answered) |
+| `GET` | `/api/v1/meetup/groups` | `category?`, `q?`, `city?`, `sort?` (`members`/`distance`/`newest`/`events`), `mine?`, `lat?`, `lng?`, `radius_km?`, `limit?` | `groups`, `total` — each row already carries its `distance_km` |
+| `GET` | `/api/v1/meetup/places` | `lat?`, `lng?`, `radius_km?` (≤200), `category?`, `q?` | `events`, `groups`, `centre`, `radius_km`, `truncated` |
+| `POST` | `/api/v1/meetup/photos` | `photo` (multipart, ≤`ATUTU_MEETUP_MAX_PHOTO_KB`) | `path`, `url` (`201`, `throttle:media`, idempotent) |
+| `POST` | `/api/v1/meetup/groups` | `name`, `name_myanmar?`, `about?`, `category`, `tags?`, `city?`, `latitude?`, `longitude?`, `visibility?`, `join_policy?`, `post_policy?`, `theme_color?`, `cover_image?`, `cover` | `group` (`201`, idempotent) |
+| `GET` | `/api/v1/meetup/groups/{group}` | – | `group`, `events`, `posts`, `past_events` |
+| `PATCH` | `/api/v1/meetup/groups/{group}` | any subset of the create fields | `group` |
+| `POST` | `/api/v1/meetup/groups/{group}/archive` | – | archived `group` |
+| `POST` | `/api/v1/meetup/groups/{group}/join` | `message?` | `status` and `group` (`202` when approval is needed) |
+| `POST` | `/api/v1/meetup/groups/{group}/leave` | – | `left` and `group` |
+| `GET` | `/api/v1/meetup/groups/{group}/members` | `status?`, `limit?` | `members`, `visibility` |
+| `POST` | `/api/v1/meetup/groups/{group}/invite` | `user_id` or `username`, `message?` | `invited`, `status` (`202` for a new row, `200` when already inside) |
+| `POST` | `/api/v1/meetup/groups/{group}/members/{member}/decide` | `decision` (`approve`/`decline`) | `member` and the refreshed `group` |
+| `PATCH` | `/api/v1/meetup/groups/{group}/members/{member}/role` | `role` | `member` |
+| `DELETE` | `/api/v1/meetup/groups/{group}/members/{member}` | `ban?` | `removed`, `status` |
+| `POST` | `/api/v1/meetup/members/{user}/message` | – | the platform `conversation_id` and its `target` — one DM, not a second inbox |
+| `POST` | `/api/v1/meetup/events` | `group_id`, `title`, `title_myanmar?`, `description?`, `starts_at`, `ends_at?`, `mode?`, `online_url?`, `venue_name?`, `venue_address?`, `city?`, `latitude?`, `longitude?`, `capacity?`, `max_guests_per_member?`, `contact_note?`, `category?`, `ticket_event_id?`, `status?`, `cover` | `event` (`201`, idempotent) |
+| `GET` | `/api/v1/meetup/events/{event}` | – | `event`, `posts`, `going`, `waitlist`, `can_manage` |
+| `PATCH` | `/api/v1/meetup/events/{event}` | any create field except `group_id` (prohibited) | `event` |
+| `DELETE` | `/api/v1/meetup/events/{event}` | – | `deleted` (a mistake; only an organiser's, and the row soft-deletes) |
+| `POST` | `/api/v1/meetup/events/{event}/cancel` | `reason?` | `event`, and every seat-holder is told |
+| `PUT`/`POST` | `/api/v1/meetup/events/{event}/respond` | `status`, `guests?`, `note?` | `response` (`status`, `guests`, `is_saved`, `waitlisted`) and `event` (idempotent) |
+| `PUT`/`DELETE` | `/api/v1/meetup/events/{event}/save` | – | `saved` and `event` — a bookmark claims no seat |
+| `GET` | `/api/v1/meetup/events/{event}/attendees` | `status?`, `limit?` | `status`, `people`, `counts` (going / interested / waitlist) |
+| `GET` | `/api/v1/meetup/posts` | `group_id` or `event_id`, `limit?` | `posts`, `can_post` |
+| `POST` | `/api/v1/meetup/posts` | `group_id` or `event_id`, `parent_id?`, `body`, `media?` (≤6 paths) | `posts` (`201`, idempotent) |
+| `POST` | `/api/v1/meetup/posts/{post}/react` | `reaction`, `clear?` | `active`, `reactions` |
+| `POST` | `/api/v1/meetup/posts/{post}/pin` | `pinned?` | `posts` |
+| `DELETE` | `/api/v1/meetup/posts/{post}` | – | `removed` (author or organiser; the row and its answers stay) |
+
+`ATUTU_MEETUP_ENABLED=false` runs the whole vertical out: `EnsureMeetupEnabled` answers 404 on every
+door above and the tile leaves the launcher. Six further doors under `/api/v1/meetup/admin` sit behind
+`admin.api` — `overview`, `groups`, `events`, and the three writes (`feature`, `retire`,
+`posts/{post}/remove`) — an operator surface the API exposes that no admin screen has taken up yet; each
+write goes to the platform's `AuditLogger` (`App\Modules\Security\Services\AuditLogger`) rather than a
+ledger of the module's own.
+
+| Key | Default | What it guards |
+| --- | --- | --- |
+| `ATUTU_MEETUP_ENABLED` | `true` | the whole vertical (404 + hidden tile when off) |
+| `ATUTU_MEETUP_PHOTO_DISK` | `public` | where covers and wall photos land; the disk must answer `url()` |
+| `ATUTU_MEETUP_MAX_PHOTO_KB` | `8192` | one uploaded image |
+| `ATUTU_MEETUP_FEED_LIMIT` | `12` | cards the discover feed leads with |
+| `ATUTU_MEETUP_DISCOVER_RADIUS_KM` | `30` | the radius a browse searches when none is stated |
+| `ATUTU_MEETUP_MEMBERS_MAY_SCHEDULE` | `true` | whether any active member may publish, or only organisers |
+| `ATUTU_MEETUP_BACKFILL_HOURS` | `24` | how far back a gathering may be dated |
+
+**The web shell.** Meetup is `BundleTier::NATIVE`, so it has no Blade page and no downloadable bundle:
+the desk is 8 screens in `public/web/app.js` — `meetup` (home), `meetup-events`, `meetup-groups`,
+`meetup-group`, `meetup-event`, `meetup-discussion`, `meetup-saved`, `meetup-create` — four of which (`meetup`, `meetup-groups`,
+`meetup-events`, `meetup-saved`) are `MINI_NAV_PARAMLESS`, so a pasted `?mini=` link opens them without
+an id, and it shares the tile's `#E5484D` through `moduleColorsForSlug('meetup')`. `meetupZoned()` is the shell's answer to the same problem the
+phone has: it projects the instant onto the row's own zone by name, because the server already sent
+`starts_at_local` for anything a browser cannot resolve either.
+
+**The phone.** `Mobile/lib/features/meetup` is 14 Dart files and 6,401 lines, mounted as `MeetupShell`
+(`presentation/pages/meetup_shell.dart`) over a four-tab `MiniAppTabScaffold` — Discover, Groups, Your
+events (with the saved bookmark list one launcher tap away, via `calendarRange: 'saved'`), Map — plus
+the group, event, members, and the two write pages pushed from `presentation/pages/meetup_routes.dart`.
+`mini_apps_page.dart:310-316` routes the tile and its three shortcuts, and because the tile's catalog
+icon (`users`) is not one `miniAppIcon` can map, the glyph is pinned where the other tiles are:
+`'meetup' => Icons.groups_rounded` (`widgets/miniapps_widgets.dart:158`), accent `maMeetup`
+(`widgets/mini_app_kit.dart:113`) and `module_palette.dart:67`. `data/meetup_repository.dart` makes 33
+calls — the member-facing doors, since the six admin ones belong to the operator desk — and every write
+that could be replayed by a phone that lost its signal is sent `idempotent`, so joining twice holds one
+seat and posting once writes one post. `shared/models/meetup.dart` (896 lines) is written against the
+live payloads, which is why `MeetupEvents`/`MeetupGroups` are named after their bodies (the screens own
+the `…Page` names), why `_tally()` accepts the `[]` PHP sends for an unreacted post, and why
+`MeetupEvent.wallStart` prefers the server's wall clock and falls back to a device-local projection.
+The map is `flutter_map` with the platform's tile source and no new key to publish; a pin opens
+`https://www.google.com/maps/search/?api=1&query=lat,lng` through the same allow-listed
+`openExternalLink` the rest of the app uses, and `dart:ui`'s `Path` is reached as `ui.Path` because
+flutter_map exports a generic `Path` of its own. Seven notification types route into it, and a tap
+follows the server's `target` (`AppNotification.targetScreen`/`param()`,
+`Mobile/lib/shared/models/notification.dart:79-92`) rather than a client-side table
+(`core/notifications/notification_navigation.dart:80`).
+
+Coverage lives in `tests/Feature/MeetupTest.php` (21 tests over the module's own HTTP doors: the tile
+and its pinned colour, ownership and honest counters, the approval queue, a ban that outlives leaving,
+the private-group 403, the waitlist that promotes in order, the guest cap, a bookmark that claims no
+seat, wall threading and reacting, one shared DM, distance ordering and the map's centre, the organiser
+rule on a schedule change, the wall-clock booking, a blank choice that keeps the schedule it was written
+with, drafts staying private, the kill switch, reporting, a retired group calling off its events, and an
+idempotent join replaying) and in `Mobile/test/meetup_test.dart` (35 tests: the two clocks, an empty
+payload reading as no limit rather than zero seats, a PHP `[]` reaction tally, half a pin being no pin,
+and every wire shape — that `mine` is `1`/`0`/absent, that a create carries no `timezone`, that a
+`PATCH` omits what was not answered, and that a cover rides under the field named `cover`). Both lanes
+were green on 2026-12-19 — 21 PHP tests over 273 assertions, and 874 Dart tests across the client's 63
+suites — and `flutter analyze --no-pub lib` finds no error-level issue in the tree; the only findings on
+a Meetup file are the project-wide `material.dart` and `Radio` deprecations every other screen carries
+too.
+
 ## Data model
 
 - `users` – phone (unique), name, username (unique, lowercase), avatar, bio,
@@ -3370,8 +4865,91 @@ never mix.
   round/member/nominee/source/`vote_day`, which is the free allowance expressed as
   an index, plus a per-member idempotency key), jury weights, and the sealed result
   rows a ceremony reveals one category at a time.
+- `cloud_files` – one row per locker object: `disk` + `path` (never serialised to a
+  client), `bytes`, `kind`, `mime`, `sha256`, and the origin triple
+  (`source`/`source_type`/`source_id`) that makes a saved copy idempotent. `status` is
+  `active` → `trashed` (member threw it away, restorable) → `locked` (over allowance
+  after a lapsed window: readable, not growable) → `purged` (bytes gone, row kept so the
+  loss is visible), with `is_favorite`, `access_count` and the three timestamps.
+- `cloud_folders` – a name, not a permission: the locker belongs to one member, so
+  there is nothing to grant per directory. `(user_id, parent_id, name)` is unique.
+- `cloud_plans` – the optional tier shape of the same product (`slug`, `gigabytes`,
+  `price_monthly`, nullable `price_yearly`, `badge`, `position`, active/public flags).
+  A linear buy leaves `cloud_plan_id` null and prices itself from the rate, so both
+  shapes share one subscription table and one renewal path.
+- `cloud_subscriptions` – a window of gigabytes: `starts_at`/`ends_at`/`grace_ends_at`,
+  `price_paid`/`base_price`/`discount_amount`, `auto_renew`, `is_comped`,
+  `renewal_count`/`renewal_failures`/`expiry_reminder_stage`, and the who-did-it columns
+  a support case needs (`granted_by_id`, `refunded_by_id`, `refunded_at`,
+  `cancelled_at`). A refund is a cancelled row carrying `refunded_at`, not a deleted one.
+- `cloud_usage` – one cached reading per member: per-source byte columns,
+  `metered_bytes`, `quota_bytes`, `over_since` (what a grace policy measures from, since
+  an admin lowering the free tier gives an overage no expiry date would explain),
+  `enforced_at`, `is_complete` and `counted_at`.
+- `ebook_files` – the formats one title ships (`pdf`, `epub`, `audio`, `sample`) with
+  `pages`, `duration_seconds`, `size_kb`, `language`, `position` and one `is_primary` per kind,
+  because `products.digital_path` can only point at one file and a book is rarely one file. The
+  path is private-disk only; a member gets a signed URL, never this column.
+- `ebook_rental_plans` – the published borrowing shapes: `kind` (`per_title` prepaid, `club`
+  billed at cycle close), a `decimal(8,2)` `daily_rate` that keeps its half-kyat, `period_days`,
+  `title_limit`, and a `price` of 0 meaning "derive it from the rate". EN and MY name and
+  description columns, since the rate is marketing copy as much as arithmetic.
+- `ebook_rentals` – the borrow, not the sale: `daily_rate` recorded as an integer, plus
+  `days_billed`, `amount_billed`, `refund_amount`, and the four clocks (`started_at`, `ends_at`,
+  `next_bill_at`, `reminded_at`, `last_billed_at`, `cancelled_at`) the scheduler walks. Rate and
+  window are copied onto the row so a refund prorates from the loan even after the plan is
+  repriced, and `product_grants` is not touched — a grant is forever, which is exactly what an
+  expired borrow is not.
+- `ebook_series` / `ebook_episodes` – one shape for the daily novel, the monthly magazine and the
+  cartoon run (`kind` + `cadence` + `free_episodes`), with numbered parts unique on
+  `(series_id, number)` that carry either body text or their own file. `status` is
+  `draft`/`scheduled`/`published`, and the scheduled ones are what the ten-minute pass releases.
+- `ebook_series_follows` – `(user_id, series_id)` unique, holding `last_episode_id` (what makes
+  an update "new") and `muted`.
+- `ebook_annotations` – the reader's marks: `bookmark`, `highlight`, `note`, addressed by `page`,
+  by an EPUB `locator`, or by `episode_id`, with the quoted text kept so a note still means
+  something after a reflow.
+- `ebook_reader_settings` – `(user_id, product_id)` unique with a null `product_id` row as the
+  member's default: theme, font family/size, line height, margin, page-turn, page numbers,
+  keep-awake. Per title beats global, so one book can be read at a size nothing else uses.
+- `ebook_listen_progress` – audio position in `position_seconds` plus `percent` and
+  `completed_at`, unique per member and title. Page position stays in Shop's `book_progress`;
+  a "page" of 3,540 seconds is a lie the continue-reading rail would render as a percentage.
+- `ebook_downloads` – the saved-for-offline ledger (`kind`, `bytes`, `device_label`,
+  `downloaded_at`), which is what the ten-audio cap is counted against.
+- `ebook_promotions` – the free-day shelf and any promotional price: `kind`, the optional
+  `weekday`, an optional window, `position`, and an active flag. Listing prices are never edited
+  here, so a forgotten promotion cannot change what a seller charges.
+- `ebook_print_editions` – the paper copy behind a digital title: `product_id` is unique (one
+  edition per title), `physical_product_id` points at the Shop product that actually ships, and
+  `delivery_fee`/`free_delivery` decide whether the door-step promise costs anything.
 - `reports` – polymorphic reports with status, reviewer and resolution note.
 - `personal_access_tokens` – Sanctum tokens.
+
+## Web shell and media caching
+
+The shell is versioned by query string: every asset listed in `public/web/index.html`
+carries `?v=<stamp>` and `public/web/sw.js` mirrors those paths in `SHELL_ASSETS`, so the
+two are always bumped together (`SHELL_CACHE`'s suffix is the version key, so the number
+itself is what invalidates an old shell). On `activate` the worker deletes every Cache
+Storage bucket it no longer names and drops `?v=` entries that left `SHELL_ASSETS`
+(`dropRetiredShellAssets()`) — without that a retired bundle stays on disk next to its
+replacement, release after release.
+
+Inside the worker scope, artwork is cache-first into `atutu-media-v1`
+(`cacheFirstMedia()`, trimmed to `MEDIA_LIMIT = 300` entries) and ETag-validated
+catalogue reads are served stale-while-revalidated from `atutu-api-v1`
+(`staleWhileRevalidate()`); member-only paths stay out of that bucket.
+
+Covers behind the `public/storage` symlink sit outside that scope, so Apache caches them
+instead: `public/.htaccess` flags those URIs with `SetEnvIf Request_URI` (extension list
+`png|jpe?g|gif|webp|avif|svg|mp4|webm|woff2?`) and applies
+`Header set Cache-Control "public, max-age=3600" env=atutu-art`. One hour is deliberate —
+an admin upload overwrites the same path, so a stale cover must expire while the editor is
+still watching. The path test cannot live in an `expr` instead: Apache 2.4's expression
+lexer refuses a literal `/` inside a regex and `.htaccess` then 500s the whole site, which
+`httpd -t` does not detect — verify against a live URL. Avatars and moment media stream
+through the API and keep their own no-store behaviour.
 
 ## Production checklist
 
@@ -3406,8 +4984,27 @@ files under `app/Modules/<Module>/{Models,Http/Controllers,Console/Commands}`, `
 counts `php artisan route:list` entries whose controller lives in that module (with the
 `/api/v1` subset), `Tests` counts references to the `App\Modules\<Module>` namespace
 inside `tests/`, `Mini-app` means a `Support/Manifests/*.php` exists, and `config` means a
-top-level `config/atutu.php` key exists. The `Calls` row is the exception: it was derived
-on 2026-12-19 from this tree, so it counts the recording vertical the totals below do not.
+top-level `config/atutu.php` key exists. `Cloud`, `MusicPlayer`, `Attendance`, `GuestRequests`, `Vpn`, `EBooks`, `Mate`, `Meetup` and `DocScan` are the exception: they
+were derived on 2026-12-19 from the working tree, and the totals below still
+describe the 2026-12-18 snapshot, so they do not include those modules.
+
+¹ `Attendance` and `GuestRequests` show test **methods** rather than the namespace
+count: their feature tests drive the HTTP routes and import only
+`App\Modules\Users\Models\User`, so the metric above would report 0 for both.
+`Vpn` shows methods for the same reason in reverse — `tests/Feature/VpnProfilesTest.php`
+imports the module twice but asserts 18 methods over all ten routes. `DocScan`
+shows methods (20 + 16 + 6) for that reason too: only `DocScanModuleTest.php` and
+`DocScanManifestTest.php` name the namespace, while `DocScanHttpTest.php` drives the
+50 doors through HTTP and imports `App\Modules\Users\Models\User` alone, so the
+namespace count reads 15 while 42 methods run 506 assertions against it.
+Their `Routes` figures come from the `api/attendance*` and `api/guest-requests*`
+prefixes, because `route:list` returns no controller string for those entries.
+
+² `EBooks` has no manifest of its own: the **Books** tile is
+`app/Modules/Shop/Support/Manifests/BooksManifest.php` (slug `books`, module `Shop`), which
+declares 23 links — 8 for Shop's storefront half and 15 into this module's 13 `ebook-*`
+screens. Its 113 entries are 41 member routes, the same 41 mirrored under `/api/v1`, and the
+31 `admin/ebooks*` desk routes; `admin/shop/ebooks` is counted against Shop, not here.
 
 Repo totals: **73 modules · 469 models · 319 module controllers · 76 console commands ·
 4,397 routes (1,713 `/api/v1`, 870 `admin/*`, 3,485 module-owned) · 283 migrations ·
@@ -3420,6 +5017,7 @@ Repo totals: **73 modules · 469 models · 319 module controllers · 76 console 
 | Analytics | 0 | 0 | 0 | 0 (0 api) | 1 | - | yes |
 | Applications | 4 | 0 | 0 | 0 (0 api) | 9 | - | yes |
 | Assistant | 2 | 2 | 0 | 7 (2 api) | 13 | - | - |
+| Attendance | 1 | 1 | 0 | 10 (5 api) | 4 tests¹ | - | - |
 | Auth | 2 | 2 | 0 | 22 (7 api) | 25 | - | yes |
 | Authorization | 6 | 0 | 0 | 0 (0 api) | 15 | - | - |
 | Awards | 13 | 4 | 0 | 58 (29 api) | 63 | yes | yes |
@@ -3429,6 +5027,7 @@ Repo totals: **73 modules · 469 models · 319 module controllers · 76 console 
 | Calls | 2 | 2 | 2 | 34 (17 api) | 23 | yes | yes |
 | Chat | 5 | 6 | 1 | 74 (37 api) | 67 | yes | - |
 | Cinema | 8 | 5 | 1 | 58 (29 api) | 21 | yes | yes |
+| Cloud | 5 | 3 | 5 | 44 (22 api) | 11 | yes | yes |
 | Contacts | 1 | 1 | 0 | 8 (4 api) | 6 | - | - |
 | Crm | 12 | 12 | 0 | 130 (65 api) | 22 | - | - |
 | Delivery | 7 | 5 | 0 | 65 (32 api) | 14 | yes | yes |
@@ -3439,11 +5038,13 @@ Repo totals: **73 modules · 469 models · 319 module controllers · 76 console 
 | DocScan | 8 | 9 | 1 | 100 (50 api) | 42 | yes | yes |
 | Donations | 4 | 4 | 1 | 48 (24 api) | 22 | yes | yes |
 | Economy | 1 | 3 | 0 | 14 (7 api) | 10 | yes | yes |
+| EBooks | 12 | 5 | 1 | 113 (41 api) | 18 | -² | yes |
 | Expo | 8 | 3 | 0 | 21 (10 api) | 7 | yes | yes |
 | FlightRadar | 0 | 1 | 0 | 4 (2 api) | 1 | yes | - |
 | Games | 3 | 1 | 0 | 12 (6 api) | 9 | yes | yes |
 | GoldPos | 8 | 9 | 0 | 66 (33 api) | 10 | - | - |
 | GrabIT | 3 | 7 | 2 | 36 (18 api) | 11 | yes | yes |
+| GuestRequests | 1 | 1 | 0 | 8 (4 api) | 4 tests¹ | - | - |
 | Harvest | 2 | 0 | 2 | 0 (0 api) | 7 | - | - |
 | HelpCenter | 2 | 5 | 0 | 40 (20 api) | 3 | - | - |
 | HireMe | 10 | 9 | 6 | 124 (62 api) | 56 | yes | - |
@@ -3457,11 +5058,14 @@ Repo totals: **73 modules · 469 models · 319 module controllers · 76 console 
 | MarketPrices | 4 | 4 | 0 | 22 (11 api) | 24 | yes | - |
 | Marketplace | 4 | 2 | 1 | 34 (17 api) | 13 | yes | yes |
 | Markets | 0 | 1 | 0 | 4 (2 api) | 0 | - | - |
+| Mate | 16 | 9 | 1 | 91 (45 api) | 11 | yes | yes |
+| Meetup | 6 | 5 | 0 | 78 (39 api) | 6 | yes | yes |
 | Memberships | 4 | 1 | 3 | 10 (5 api) | 55 | yes | yes |
 | Mindfulness | 8 | 8 | 0 | 58 (29 api) | 12 | yes | yes |
 | Mingalarpar | 20 | 11 | 2 | 148 (74 api) | 49 | yes | - |
 | MiniApps | 12 | 10 | 6 | 74 (37 api) | 86 | yes | - |
 | Moments | 4 | 2 | 1 | 38 (19 api) | 11 | yes | yes |
+| MusicPlayer | 4 | 2 | 0 | 26 (13 api) | 7 | yes | - |
 | Notifications | 4 | 2 | 0 | 26 (7 api) | 44 | yes | yes |
 | Organization | 6 | 0 | 0 | 0 (0 api) | 7 | - | - |
 | Payments | 3 | 5 | 1 | 30 (15 api) | 25 | - | yes |
@@ -3485,6 +5089,7 @@ Repo totals: **73 modules · 469 models · 319 module controllers · 76 console 
 | Trade | 45 | 28 | 6 | 330 (165 api) | 96 | yes | - |
 | TripAlerts | 1 | 1 | 1 | 8 (4 api) | 6 | yes | - |
 | Users | 3 | 8 | 0 | 38 (19 api) | 287 | - | - |
+| Vpn | 1 | 1 | 0 | 20 (10 api) | 18 tests¹ | yes | yes |
 | Wallet | 10 | 5 | 4 | 86 (43 api) | 190 | yes | yes |
 | Weather | 1 | 1 | 1 | 2 (1 api) | 8 | yes | - |
 | Wellness | 3 | 2 | 0 | 24 (12 api) | 6 | yes | yes |
@@ -3506,10 +5111,14 @@ How to read the zeros — none of them is an orphan:
 
 ## Mini apps
 
-45 of the 73 modules ship a `Support/Manifests/*Manifest.php`; the registry holds 51
-`mini_apps` rows. A manifest is what makes a module launchable from the member home: it
-declares the tile (name, icon, accent), the screens, and the tier — `web` for a page the
-shell renders, `bundle` for a downloadable offline package signed by `BundleSigner`.
+A manifest is what makes a module launchable from the member home: it declares the tile
+(name, icon, accent), the screens, and the tier — `web` for a page the shell renders,
+`bundle` for a downloadable offline package signed by `BundleSigner`. 64 of the 84 modules
+ship one; 58 declare a launcher tile and the remaining 6 set `protected bool $tile = false`
+because they open from inside another surface (calls, chat, notifications, pointbid,
+reports, vendor). The table holds 58 active rows — the projection command under *Setup*
+closes any gap. A tile is only as honest as its provider: a `statusFor()` that throws is
+logged by `MiniAppStatusService` instead of silently reading as "nothing to do".
 
 | Piece | Where | What it guarantees |
 |---|---|---|
@@ -3520,14 +5129,14 @@ shell renders, `bundle` for a downloadable offline package signed by `BundleSign
 | Recents | server-side, `feat(mini-apps)` | the member's recent apps survive an install, kept per account |
 
 Before adding or renaming a tile, `MiniAppManifestTest`, `MiniAppPlatformTest`,
-`MiniAppWiringTest`, `MiniAppPaletteTest` and `MiniAppAccentTest` are the guards that
-fail first. Two of them pin the same number twice — `assertCount()` over
-`ManifestRegistry::all()` and `assertJsonCount()` on `GET /api/v1/mini-apps/manifest` —
-so a new tile must move both or the endpoint gate reads as a routing bug.
+`MiniAppWiringTest`, `MiniAppPaletteTest`, `MiniAppAccentTest` and `MiniAppStatusTest` are the guards that
+fail first. Two of them pin the same number twice — `assertCount()` over `ManifestRegistry::all()`
+and `assertJsonCount()` on `GET /api/v1/mini-apps/manifest` — so a new tile must move both or the
+endpoint gate reads as a routing bug.
 
 ## Flows that are wrong today
 
-Six flows that a reader would assume work, drawn as the code actually behaves. Endpoint
+Seven flows that a reader would assume work, drawn as the code actually behaves. Endpoint
 path parameters are spelled out in words to keep the diagrams renderable.
 
 ### 1. A floor manager flipping a booth status is unprotected
@@ -3645,6 +5254,29 @@ flowchart LR
 Either give the broadcast-only events consumers, or delete them so a future reader does not
 assume a reaction exists.
 
+### 7. A Mate voice date pairs two strangers but carries no audio
+
+`MateVoice::begin()` flips the session to `live` and `MateVoice::present()` then reveals
+`peer_user_id` (`app/Modules/Mate/Support/MateVoice.php:124-137`, `:329`) — and nothing in the
+module creates a `calls` row. The platform's call stack is anchored to a direct conversation
+(`app/Modules/Calls/Http/Controllers/CallController.php:118-131` refuses anything else), and Mate
+opens its thread only when a date is kept (`MateVoice.php:213`). So two people on a "live" date
+hear each other's recorded intro and the countdown, not each other; the word "call" in the store
+copy is a pairing, not a conversation.
+
+```mermaid
+flowchart LR
+  A["POST mate/voice"] --> B["mate_voice_sessions: waiting"]
+  B --> C["POST …/begin — status live, peer id revealed"]
+  C --> D{"a conversation exists?"}
+  D -->|no — only a keep opens one| E["no Call row, no ring, no audio path"]
+  D -->|yes, after keep| F["platform call door works from Chat"]
+```
+
+Fixing it honestly means choosing one: ring a `mate_voice_session` without a conversation (the call
+stack grows a second anchor), or open an anonymous thread at `begin` — which would put a stranger's
+name in the very payload the deck promises to hide. Neither is a one-line change.
+
 ## Backlog reconciliation, 2026-12-18
 
 Verified against the live database and the test suite rather than from `STATE.md`:
@@ -3659,7 +5291,7 @@ Verified against the live database and the test suite rather than from `STATE.md
   migrations and **0** code references. They were never "tables with no writer"; the honest
   gap is that banners, ad slots, an Incoterm catalogue and per-market settings are
   unimplemented features.
-- **Still open.** The six flows above, plus: no `REASON_EXPO*` or `ACCOUNT_EXPO*` entry in
+- **Still open.** The seven flows above, plus: no `REASON_EXPO*` or `ACCOUNT_EXPO*` entry in
   `WalletService` (`grep` count 0), so a paid booth has no ledger reason and a USD rent
   would be rejected by `assertSameCurrency` — borrow `Trade\Support\TradeMoney::exponent()`
   and register the reason before wiring payment; `ExpoPublicController` still publishes

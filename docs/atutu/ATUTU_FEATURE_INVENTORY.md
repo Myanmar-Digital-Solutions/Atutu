@@ -5,6 +5,12 @@
 primary path was verified. Routes/tables alone are not enough.
 **Status codes:** WORKING · INCOMPLETE · ENHANCE · PARTIAL · DESIGN-ONLY · PLANNED · EXTERNAL
 
+> **Update 2026-12-19.** `app/Modules` now holds **84 directories** (70 manifests — 58 launcher
+> tiles and 12 nested entry points, 5,004 routes). The 36-module table below is kept as the 2026-11-06 baseline and has not
+> been re-audited row by row. For the current per-module inventory (routes, tile, test depth)
+> see the appendix of `docs/vision/UNIVERSE_ENHANCEMENT_BACKLOG.md`, which also lists the
+> open gaps against the Universe Digital Eco-System vision.
+
 ---
 
 ## 1. Module inventory (36 modules)

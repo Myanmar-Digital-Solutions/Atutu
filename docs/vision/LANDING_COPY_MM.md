@@ -1,12 +1,21 @@
 # Atutu — မြန်မာဘာသာ Landing & Onboarding Copy
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 > Tone of voice: တိုတိုရှင်းရှင်း၊ လုပ်ငန်းခွင်ဘာသာစကား၊ ကတိမပိုပေးဘူး။
 > "သင်" ကို အသုံးပြုမယ်။ နည်းပညာစကားလုံး (Wallet, Chat, OTP, Review) ကို
 > အင်္ဂလိပ်လို ထားမယ် — အသုံးပြုသူတွေ နေ့စဉ်သုံးနေကျ ဖြစ်လို့။
 
 ## 1. Brand line
+
+**Universe line (အင်္ဂလိပ် — splash / auth / PWA):**
+Atutu — the world's only Universe Digital Eco-System. Everybody can join, do
+anything — earn, do business, and more — together.
+
+**Universe line (မြန်မာ):**
+Atutu — ကမ္ဘာပေါ်ရှိ တစ်ခုတည်းသော Universe Digital Eco-System။ လူတိုင်း
+ပါဝင်နိုင်ပြီး အရာရာကို လုပ်ဆောင်နိုင်သည် — ဝင်ငွေရှာခြင်း၊
+စီးပွားရေးလုပ်ခြင်းနှင့် အခြားအရာအားလုံး — အတူတကွ။
 
 **Vision line (ပင်မ ရည်ရွယ်ချက် — တည်ထောင်သူ၏ စကား):**
 လူသားတွေအားလုံးဟာ သူဟာသူအလုပ်လုပ် ပြီး ပိုက်ဆံရှာ...
