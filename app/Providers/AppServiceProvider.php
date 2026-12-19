@@ -316,6 +316,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('moments', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.moments', 30)))
             ->by('moments:'.($request->user()?->id ?? $request->ip())));
 
+        RateLimiter::for('moment-taps', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.moment_taps', 120)))
+            ->by('moment-taps:'.($request->user()?->id ?? $request->ip())));
+
         RateLimiter::for('reviews', fn (Request $request) => Limit::perMinute(max(1, (int) config('atutu.limits.reviews', 15)))
             ->by('reviews:'.($request->user()?->id ?? $request->ip())));
 

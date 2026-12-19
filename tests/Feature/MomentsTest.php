@@ -220,6 +220,30 @@ class MomentsTest extends TestCase
         $this->assertContains($old['id'], $this->feedIds());
     }
 
+    public function test_moment_taps_answer_with_their_own_rate_limit_bucket(): void
+    {
+        $owner = User::factory()->create();
+        Sanctum::actingAs($owner);
+        $moment = $this->postMoment(['body' => 'Counting taps']);
+
+        // A feed scroll emits a view beacon per card, so taps are bounded by the
+        // dedicated 120/min bucket rather than the shared 240/min API one — and
+        // not by the 30/min publishing bucket, which scrolling would empty.
+        $limit = (string) config('atutu.limits.moment_taps');
+
+        $this->postJson('/api/moments/'.$moment['id'].'/view')
+            ->assertOk()
+            ->assertHeader('X-RateLimit-Limit', $limit);
+
+        $this->postJson('/api/moments/'.$moment['id'].'/like')
+            ->assertOk()
+            ->assertHeader('X-RateLimit-Limit', $limit);
+
+        $this->postJson('/api/moments/'.$moment['id'].'/pin')
+            ->assertOk()
+            ->assertHeader('X-RateLimit-Limit', $limit);
+    }
+
     public function test_likes_and_comments_are_only_shown_to_mutual_friends(): void
     {
         $owner = User::factory()->create();

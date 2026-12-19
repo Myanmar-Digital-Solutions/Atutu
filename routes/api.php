@@ -3178,16 +3178,22 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
         ->middleware('throttle:moments');
     Route::delete('moments/{moment}', [MomentController::class, 'destroy']);
     Route::delete('moments/{moment}/media/{media}', [MomentController::class, 'destroyMedia']);
-    Route::post('moments/{moment}/like', [MomentInteractionController::class, 'like']);
-    Route::delete('moments/{moment}/like', [MomentInteractionController::class, 'unlike']);
-    Route::post('moments/{moment}/view', [MomentInteractionController::class, 'view']);
+    Route::post('moments/{moment}/like', [MomentInteractionController::class, 'like'])
+        ->middleware('throttle:moment-taps');
+    Route::delete('moments/{moment}/like', [MomentInteractionController::class, 'unlike'])
+        ->middleware('throttle:moment-taps');
+    Route::post('moments/{moment}/view', [MomentInteractionController::class, 'view'])
+        ->middleware('throttle:moment-taps');
     Route::get('moments/{moment}/viewers', [MomentInteractionController::class, 'viewers']);
     Route::get('moments/{moment}/comments', [MomentInteractionController::class, 'comments']);
     Route::post('moments/{moment}/comments', [MomentInteractionController::class, 'comment'])
         ->middleware('throttle:moments');
-    Route::delete('moments/{moment}/comments/{comment}', [MomentInteractionController::class, 'deleteComment']);
-    Route::post('moments/{moment}/pin', [MomentController::class, 'pin']);
-    Route::delete('moments/{moment}/pin', [MomentController::class, 'unpin']);
+    Route::delete('moments/{moment}/comments/{comment}', [MomentInteractionController::class, 'deleteComment'])
+        ->middleware('throttle:moments');
+    Route::post('moments/{moment}/pin', [MomentController::class, 'pin'])
+        ->middleware('throttle:moment-taps');
+    Route::delete('moments/{moment}/pin', [MomentController::class, 'unpin'])
+        ->middleware('throttle:moment-taps');
     Route::get('users/{user}/moments', [MomentController::class, 'userMoments']);
 
     // Publishing video costs storage and a moderation queue, so the upload door is

@@ -2362,6 +2362,10 @@ return [
         'wallet_pin' => 6,
         'orders' => 10,
         'moments' => 30,
+        // Tapping a heart, a pin or a view beacon is cheap on the server but a
+        // feed scroll emits dozens per minute, so it gets its own bucket rather
+        // than spending the 30/min a member needs for publishing and commenting.
+        'moment_taps' => 120,
         'reviews' => 15,
         'reports' => 10,
         'job_applications' => 10,
