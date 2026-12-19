@@ -127,7 +127,23 @@ return [
         'turn_secret' => env('ATUTU_CALL_TURN_SECRET'),
         'turn_ttl' => (int) env('ATUTU_CALL_TURN_TTL', 3600),
         'force_relay' => (bool) env('ATUTU_CALL_FORCE_RELAY', false),
-        'recording_enabled' => false,
+        /*
+         * Recording is somebody's voice, so it ships off and an operator has to say yes. The
+         * numbers are bounds a capturing device must respect rather than limits this server can
+         * enforce: the call is peer-to-peer, so no stream ever passes through here. `retention_days`
+         * is the promise that outlives the switch — `calls:prune-recordings` deletes the audio when
+         * it lapses and keeps the row, because erasing it would erase that anyone was recorded.
+         * Admin > Calls writes this same key, and the client bootstrap reports it as
+         * `recording_enabled`, so a panel cannot read as enabled while the API refuses it.
+         */
+        'recording' => [
+            'enabled' => (bool) env('ATUTU_CALL_RECORDING', false),
+            'retention_days' => (int) env('ATUTU_CALL_RECORDING_RETENTION_DAYS', 30),
+            // The upload races a hang-up and a phone network, so the window is wider than the call.
+            'upload_grace_minutes' => (int) env('ATUTU_CALL_RECORDING_UPLOAD_GRACE', 60),
+            'max_mb' => (int) env('ATUTU_CALL_RECORDING_MAX_MB', 200),
+            'disk' => env('ATUTU_CALL_RECORDING_DISK', 'local'),
+        ],
     ],
 
     'realtime' => [

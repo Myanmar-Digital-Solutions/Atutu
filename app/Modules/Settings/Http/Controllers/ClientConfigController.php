@@ -25,7 +25,7 @@ class ClientConfigController extends Controller
             'calls' => [
                 'enabled' => (bool) config('atutu.calls.enabled', true),
                 'video_enabled' => (bool) config('atutu.calls.video_enabled', true),
-                'recording_enabled' => (bool) config('atutu.calls.recording_enabled', false),
+                'recording_enabled' => (bool) config('atutu.calls.recording.enabled', false),
                 'ringing_timeout' => max(10, (int) config('atutu.calls.ringing_timeout', 90)),
                 'max_duration_minutes' => max(0, (int) config('atutu.calls.max_duration_minutes', 0)),
                 'ice_transport_policy' => $relays->transportPolicy(),

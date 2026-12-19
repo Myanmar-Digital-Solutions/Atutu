@@ -75,6 +75,11 @@ live.
 | `ATUTU_CALL_STUN_URLS` | Google STUN | Comma/newline-separated, sent to clients as ICE servers |
 | `ATUTU_CALL_TURN_URL` | – | Required for calls across NAT/mobile data |
 | `ATUTU_CALL_FORCE_RELAY` | `false` | Force `iceTransportPolicy: relay` for every call |
+| `ATUTU_CALL_RECORDING` | `false` | Offer the record control and accept the uploads; Admin > Calls writes the same key |
+| `ATUTU_CALL_RECORDING_RETENTION_DAYS` | `30` | Days a finished capture keeps its audio; the row survives as `expired` |
+| `ATUTU_CALL_RECORDING_UPLOAD_GRACE` | `60` | Minutes after a stop that an upload is still accepted |
+| `ATUTU_CALL_RECORDING_MAX_MB` | `200` | Largest capture the server stores |
+| `ATUTU_CALL_RECORDING_DISK` | `local` | Private disk holding the audio, streamed by `GET /call-recordings/{recording}/file` |
 | `SMS_DRIVER` | `log` | SMS gateway driver |
 | `ATUTU_DEFAULT_COUNTRY_CODE` | `95` | Expands local `09…` numbers |
 | `ATUTU_OTP_TTL` | `300` | Code lifetime in seconds |
@@ -641,6 +646,57 @@ The ring side of a call is served by `SendPushOnCallStarted`, which now asks FCM
 `calls` notification channel, a `call-<id>` collapse key so a retry does not stack three
 banners, and a `ttl` equal to the ringing timeout so an unanswered call cannot wake a phone
 minutes after it ended.
+
+Call recording is built and **switched off**. Atutu calls are peer-to-peer WebRTC with no
+SFU, so the server never sees the media: a participant's device captures, and the platform
+only ever receives a finished file. That shapes the whole surface —
+`POST /api/calls/{call}/recordings` starts a capture, `POST /api/call-recordings/{recording}/stop`
+ends it, `POST`/`GET /api/call-recordings/{recording}/file` uploads and reads back the audio,
+`DELETE /api/call-recordings/{recording}` removes it, `GET /api/call-recordings/meta` answers
+whether the platform has recording at all together with the size and time bounds a capture has
+to respect, and `GET /api/call-recordings/owed` lists the captures a device still owes bytes
+for — and all eight paths answer under `/api/v1` too.
+`app/Modules/Calls/Services/CallRecordingService.php` owns the rules;
+`CallRecordingServiceProvider` mounts `routes/call-recordings.php` so the feature needed no
+edit to `routes/api.php`.
+
+The consent rule is notice plus a veto, not permission. Anyone joined to the call may start a
+recording without asking, everyone on it is told the moment it starts (`call.recording.started`,
+named with who pressed the button), and **any** participant may stop it — `stop_reason` keeps
+`participant` when someone who did not start it ended it, which is the record of an objection.
+Requiring mutual consent instead would hand one person a veto over a colleague's own record of
+a conversation they were in. Upload is restricted to the recorder, so nobody can plant a
+recording that never happened, and both participants can always read what they were part of.
+Retention is `php artisan calls:prune-recordings`, scheduled hourly: it closes captures whose
+device never came back and deletes the bytes of anything past its window, but keeps the row as
+`expired` — deleting it would erase that a person was recorded. A capture also closes when the
+call itself ends, whether a member hung up or `calls:expire-stale` force-ended it: `CallEnded`,
+which both paths already dispatch, reaches `CloseLiveRecordingsOnCallEnd`, so neither caller had
+to learn recording exists. That close sends the row to `pending`, not `unavailable`, because the
+audio is still sitting on the recorder's device and its upload window outlives the call.
+
+Both clients capture, and both obey the same three rules: everyone in the call sees the notice,
+anyone may end it, and the bytes are delivered after the call. The web shell
+(`public/web/app.js`) mixes the local track and every remote track through one `AudioContext`
+into a `MediaRecorder` (`opus` in `.webm`), shows a red pill in the call header, and holds an
+undelivered capture in IndexedDB (`atutu-call-captures`) until it can be uploaded. The Flutter
+app records on **Android only**: `record` with `AudioSource.voiceCommunication` is the one path
+that hands a third-party recorder both sides of a call, iOS cannot, so the control is not offered
+there instead of offering a file that is missing half the conversation. A finished capture goes
+into the app's documents under `call-recordings/` beside a `queue.json` manifest, so a phone that
+dies mid-upload finds its own work again through `/call-recordings/owed`.
+
+Nothing is *enabled* yet. The `recording` block ships in `config/atutu.php` with `enabled` false,
+and while it is false every one of the gated endpoints answers `404`, so clients see the surface as
+absent rather than forbidden, and `/call-recordings/meta` answers `enabled: false`, which is what
+hides the control before a finger finds the `404`. Reading and deleting a file that was already
+uploaded are the exception: opting out stops new captures, it does not lock a person out of audio
+that already holds their voice. To switch it on, set `ATUTU_CALL_RECORDING=true` — or flip
+Admin > Calls, which writes the same key — and run the pending `call_recordings` migration. The
+window (`retention_days` 30), the upload grace (`upload_grace_minutes` 60), the size ceiling
+(`max_mb` 200) and the private `disk` sit beside it, each with an `ATUTU_CALL_RECORDING_*` default.
+Check the law of each territory you operate in before enabling it — a
+one-sided notice is what Atutu implements, and some jurisdictions require both sides' consent.
 
 ## Devices and install tracking
 
@@ -3194,7 +3250,8 @@ files under `app/Modules/<Module>/{Models,Http/Controllers,Console/Commands}`, `
 counts `php artisan route:list` entries whose controller lives in that module (with the
 `/api/v1` subset), `Tests` counts references to the `App\Modules\<Module>` namespace
 inside `tests/`, `Mini-app` means a `Support/Manifests/*.php` exists, and `config` means a
-top-level `config/atutu.php` key exists.
+top-level `config/atutu.php` key exists. The `Calls` row is the exception: it was derived
+on 2026-12-19 from this tree, so it counts the recording vertical the totals below do not.
 
 Repo totals: **73 modules · 469 models · 319 module controllers · 76 console commands ·
 4,397 routes (1,713 `/api/v1`, 870 `admin/*`, 3,485 module-owned) · 283 migrations ·
@@ -3213,7 +3270,7 @@ Repo totals: **73 modules · 469 models · 319 module controllers · 76 console 
 | Bills | 4 | 1 | 0 | 18 (9 api) | 7 | yes | yes |
 | Bookings | 9 | 6 | 1 | 64 (32 api) | 34 | yes | yes |
 | BusinessAccounts | 5 | 4 | 4 | 56 (28 api) | 17 | yes | - |
-| Calls | 1 | 1 | 1 | 16 (8 api) | 16 | yes | yes |
+| Calls | 2 | 2 | 2 | 34 (17 api) | 23 | yes | yes |
 | Chat | 5 | 6 | 1 | 74 (37 api) | 67 | yes | - |
 | Cinema | 8 | 5 | 1 | 58 (29 api) | 21 | yes | yes |
 | Contacts | 1 | 1 | 0 | 8 (4 api) | 6 | - | - |

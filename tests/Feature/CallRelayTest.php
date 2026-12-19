@@ -23,7 +23,7 @@ class CallRelayTest extends TestCase
         $this->app['config']->set('atutu.calls', array_merge([
             'enabled' => true,
             'video_enabled' => true,
-            'recording_enabled' => false,
+            'recording' => ['enabled' => false],
             'ringing_timeout' => 90,
             'max_duration_minutes' => 0,
             'stun_urls' => 'stun:stun.example:19302',
