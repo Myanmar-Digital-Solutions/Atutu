@@ -3356,6 +3356,7 @@
         setAdminToolsVisible(false);
         setPartnerToolsVisible(false);
         mini.stack = [];
+        mini.slug = null;
         mini.cart = null;
         mini.stage = 'apps';
         wallet.summary = null;
@@ -8148,6 +8149,9 @@
         fulfillmentType: 'delivery',
         pendingCoupon: null,
         stage: 'apps',
+        // Which launcher tile the open screens belong to, so their navigation can
+        // wear that tile's colour. Views carry it themselves once pushed.
+        slug: null,
         wishlist: { loaded: false, items: [], keys: new Set() },
         home: { intent: 'all', q: '' },
         status: {},
@@ -8569,7 +8573,16 @@
         Object.entries(view.params || {}).forEach(([key, value]) => {
             if (value === null || ['string', 'number', 'boolean'].includes(typeof value)) params[key] = value;
         });
-        return { name: view.name, title: view.title || '', subtitle: view.subtitle || '', stage: view.stage || '', params };
+        // `slug` travels with the entry so a reload of a deep screen still knows the
+        // tile it is wearing; `params.slug` is a record id and means something else.
+        return {
+            name: view.name,
+            slug: ('slug' in view ? view.slug : null) || null,
+            title: view.title || '',
+            subtitle: view.subtitle || '',
+            stage: view.stage || '',
+            params,
+        };
     }
 
     function navSnapshot() {
@@ -8636,17 +8649,21 @@
             if (snap.pane === 'mini') {
                 mini.stage = snap.stage || 'apps';
                 mini.stack = (snap.stack || []).map((view) => ({ ...view, params: { ...view.params } }));
+                mini.slug = null;
                 const top = mini.stack[mini.stack.length - 1];
-                if (top && !top.title) {
-                    // A bare ?mini=jobs link carries no header text; the registry has it.
+                if (top && (!top.title || !top.slug)) {
+                    // A bare ?mini=jobs link carries neither the header text nor the tile
+                    // the screen belongs to; the registry answers both from the name.
                     try {
                         const app = (await ensureSearchApps()).find((entry) => entry.slug === top.name);
                         if (app) {
-                            top.title = app.name;
-                            top.subtitle = app.description || '';
+                            top.title = top.title || app.name;
+                            top.subtitle = top.subtitle || app.description || '';
+                            top.slug = app.slug;
                         }
                     } catch {}
                 }
+                mini.slug = (top && top.slug) || null;
                 if (!mini.stack.length) mini.stack.push(miniHome());
                 showMiniPane();
                 renderMini();
@@ -8754,7 +8771,56 @@
     shellNav.incoming = history.state?.atutu || navSnapshotFromUrl();
 
     function miniHome() {
-        return { name: 'home', title: 'Mini apps', subtitle: 'Services and places inside Atutu' };
+        // The launcher is no one app's screen, so it asks for no tint of its own.
+        return { name: 'home', slug: null, title: 'Mini apps', subtitle: 'Services and places inside Atutu' };
+    }
+
+    // Screens whose name is neither a launcher slug nor a palette key. Everything else
+    // answers for itself, because its screen is named after the module.
+    const MINI_NAV_TILES = {
+        'shop-home': 'shop',
+        'books-home': 'books',
+        'author-studio': 'books',
+        'seller-hub': 'shop',
+        'red-packets': 'red-packet',
+    };
+
+    /**
+     * The tile a screen belongs to when its own name says so.
+     *
+     * A root screen is the same place however it was reached — from the launcher, from
+     * a notification, from another app's page — so it wears its own tile colour rather
+     * than the colour of wherever the member was standing. Screens that are not a tile
+     * entry (a cart, a reader, a form) inherit the app they were opened from. The palette
+     * is the list of roots, not the loaded registry: a shared link has to be dressed
+     * before the catalogue has answered.
+     */
+    function miniRootTile(name) {
+        if (!name) return null;
+        if (MINI_NAV_TILES[name]) return MINI_NAV_TILES[name];
+        return MINI_NAV_NAMES.has(name) ? name : null;
+    }
+
+    /**
+     * The tile whose colour the open navigation should wear.
+     *
+     * A view states its own module when it knows it — which every screen pushed
+     * through `miniGo` does, because the push stamps it. Screens that arrive by
+     * replacing the whole stack say so on their own view object; the stage they
+     * were launched from is only the fallback.
+     */
+    function miniNavSlug(view) {
+        const top = view || mini.stack[mini.stack.length - 1];
+        if (!top) return null;
+        if ('slug' in top) return top.slug || null;
+        const tile = miniRootTile(top.name);
+        if (tile) return tile;
+        // Nothing of its own to say: the app it sits under does, which is the deepest
+        // ancestor that states one. A launcher home under it answers "no tile".
+        for (let i = mini.stack.length - 1; i >= 0; i -= 1) {
+            if ('slug' in mini.stack[i]) return mini.stack[i].slug || mini.slug || null;
+        }
+        return mini.slug || null;
     }
 
     function miniIconName(name) {
@@ -8789,6 +8855,7 @@
         mini.renderToken += 1;
         disposeMomentComposer();
         mini.stack = [];
+        mini.slug = null;
         els.miniappsPane.hidden = true;
         els.chatPane.hidden = false;
         musicStop();
@@ -8822,7 +8889,7 @@
     }
 
     function walletHomeView() {
-        return { name: 'wallet', title: 'Wallet', subtitle: 'Balance, top-ups and transfers' };
+        return { name: 'wallet', slug: 'wallet', title: 'Wallet', subtitle: 'Balance, top-ups and transfers' };
     }
 
     function walletSubView(name, title, subtitle) {
@@ -8849,6 +8916,7 @@
     function atutuCameraView({ mode = '', region = '' } = {}) {
         const view = {
             name: 'atutu-camera',
+            slug: 'atutu-camera',
             title: 'Atutu Camera',
             subtitle: 'One camera for prices, product codes, payments and tickets',
             stage: 'camera',
@@ -8902,7 +8970,7 @@
     }
 
     function partnerHomeView() {
-        return { name: 'partner', title: 'Partner console', subtitle: 'Redeem and track Mingalarpar visits' };
+        return { name: 'partner', slug: 'partner', title: 'Partner console', subtitle: 'Redeem and track Mingalarpar visits' };
     }
 
     function openPartnerConsole() {
@@ -8917,7 +8985,7 @@
     }
 
     function musicStudioHomeView() {
-        return { name: 'music-studio', title: 'Music Studio', subtitle: 'Publish tracks and track your earnings' };
+        return { name: 'music-studio', slug: 'music', title: 'Music Studio', subtitle: 'Publish tracks and track your earnings' };
     }
 
     function openMusicStudio() {
@@ -8943,8 +9011,13 @@
     }
 
     function miniGo(view, { replace = false } = {}) {
+        // A screen opened from inside an app belongs to that app unless it says
+        // otherwise, so the push inherits the tint and a jump across apps stamps
+        // its own slug on the view.
+        if (!('slug' in view)) view.slug = miniRootTile(view.name) || miniNavSlug();
         if (els.miniappsPane.hidden) {
             mini.stack = [miniHome(), view];
+            mini.slug = view.slug || null;
             openMiniApps();
             return;
         }
@@ -8953,6 +9026,7 @@
         } else {
             mini.stack.push(view);
         }
+        mini.slug = view.slug || null;
         renderMini();
     }
 
@@ -9009,7 +9083,7 @@
     }
 
     function shopHomeView() {
-        return { name: 'shop-home', title: 'Shop', subtitle: 'Everyday products delivered to your door' };
+        return { name: 'shop-home', slug: 'shop', title: 'Shop', subtitle: 'Everyday products delivered to your door' };
     }
 
     function shopBrowseView(params = {}) {
@@ -9128,6 +9202,7 @@
         }
         updateMiniCartBadge();
         updatePaneEntries();
+        applyMiniNavAccent(miniNavSlug(view));
         syncSuiteRail(view);
         syncShellHistory();
         const restoreScroll = mini.keepScroll;
@@ -12108,7 +12183,7 @@
     }
 
     function suiteHomeView() {
-        return { name: 'suite', title: 'Business Suite', subtitle: 'The whole business on one workspace: books, selling, people, support and the counter' };
+        return { name: 'suite', slug: 'suite', title: 'Business Suite', subtitle: 'The whole business on one workspace: books, selling, people, support and the counter' };
     }
 
     async function buildSuiteHome() {
@@ -23664,6 +23739,7 @@
 
     function openMiniApp(app) {
         rememberMiniApp(app);
+        mini.slug = app.slug || null;
         switch (app.slug) {
             case 'atutu-camera':
                 // Reached from search or "Jump back in": the destination itself, with
@@ -23871,6 +23947,11 @@
                     params: { app },
                 });
         }
+        // The switch above pushes a screen that may already exist on the stack under
+        // another app's tint, and the stage openers rebuild the stack outright, so the
+        // tile being launched is named on the screen it lands on rather than inherited.
+        const launched = mini.stack[mini.stack.length - 1];
+        if (launched) launched.slug = app.slug || null;
     }
 
     function miniAppTile(app) {
@@ -24285,7 +24366,7 @@
     };
 
     function momentHomeView() {
-        return { name: 'moments', title: 'Moments', subtitle: 'Photos and updates from friends' };
+        return { name: 'moments', slug: 'moments', title: 'Moments', subtitle: 'Photos and updates from friends' };
     }
 
     function openMoments(view = null) {
@@ -45801,6 +45882,12 @@
         'doc-scanner': 'docScanner',
     };
 
+    // Every module root name the palette knows, spelled as the launcher spells it.
+    const MINI_NAV_NAMES = new Set([
+        ...Object.keys(MODULE_SLUG_KEYS),
+        ...Object.keys(MODULE_PALETTE),
+    ]);
+
     function moduleColorKey(slug) {
         const key = String(slug || '');
         return MODULE_SLUG_KEYS[key] || key;
@@ -45825,6 +45912,42 @@
 
     function moduleColorsForSlug(slug) {
         return MODULE_COLORS[moduleColorKey(slug)] || null;
+    }
+
+    /** darkenHex read the other way: every channel walks toward white. */
+    function lightenHex(hex, amount = 0.34) {
+        const match = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+        if (!match) return hex;
+        const value = parseInt(match[1], 16);
+        const channels = [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+        const mixed = channels.map((channel) => Math.round(channel + (255 - channel) * amount));
+        return `#${mixed.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+    }
+
+    const NAV_TINT_VARS = ['--nav-tint', '--nav-tint-dark', '--nav-tint-soft', '--nav-tint-soft-dark'];
+
+    /**
+     * Dress the mini-app pane in the accent of the tile that opened it.
+     *
+     * The shared navigation rules read --nav-accent, which styles.css now resolves
+     * against --nav-tint before the shell accent, so one write here recolours every
+     * screen rather than one rule per app. Both themes are handed over because the
+     * choice is a media-independent cascade question: the tile hue is picked for a
+     * white card, so the same hue is lifted toward white for a dark panel.
+     */
+    function applyMiniNavAccent(slug) {
+        const pane = els.miniappsPane;
+        if (!pane) return;
+        const base = moduleColorsForSlug(slug)?.[0];
+        if (!base) {
+            NAV_TINT_VARS.forEach((name) => pane.style.removeProperty(name));
+            return;
+        }
+        const lifted = lightenHex(base);
+        pane.style.setProperty('--nav-tint', base);
+        pane.style.setProperty('--nav-tint-dark', lifted);
+        pane.style.setProperty('--nav-tint-soft', withAlpha(base, 0.14));
+        pane.style.setProperty('--nav-tint-soft-dark', withAlpha(lifted, 0.22));
     }
 
     const POSITIVE_STATUSES = new Set([
@@ -46313,7 +46436,7 @@
     }
 
     function billsHomeView() {
-        return { name: 'bills', title: 'Mobile & Bills', subtitle: 'Top up, buy data and pay utility bills' };
+        return { name: 'bills', slug: 'bills', title: 'Mobile & Bills', subtitle: 'Top up, buy data and pay utility bills' };
     }
 
     function openBillsHome() {

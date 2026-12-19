@@ -2233,6 +2233,21 @@ img { display: block; max-width: 100%; }
     --promo-bg: #38241a;
     --promo-accent: #ff8455;
 }
+/*
+ * The pane wears the tile colour of the app in view: app.js writes --nav-tint here from
+ * MiniAppPalette, so a screen needs no class of its own for its chips to match its
+ * launcher icon instead of the shell blue. A screen that declares --nav-accent on its
+ * own root class still wins inside itself, and an app with no palette entry — the
+ * camera, the partner console — keeps the shell accent.
+ */
+.miniapps {
+    --nav-accent: var(--nav-tint, var(--accent));
+    --nav-accent-soft: var(--nav-tint-soft, var(--accent-soft));
+}
+[data-theme='dark'] .miniapps {
+    --nav-accent: var(--nav-tint-dark, var(--nav-tint, var(--accent)));
+    --nav-accent-soft: var(--nav-tint-soft-dark, var(--nav-tint-soft, var(--accent-soft)));
+}
 
 .miniapps-head {
     display: flex;
@@ -2939,7 +2954,7 @@ a.mini-info-row:hover { color: var(--accent); }
     cursor: pointer;
 }
 .biz-tab:hover { background: var(--hover); color: var(--text); }
-.biz-tab.active { background: var(--accent); color: #fff; }
+.biz-tab.active { background: var(--nav-accent, var(--accent)); color: #fff; }
 .biz-tab-count {
     padding: 1px 7px;
     border-radius: 99px;
@@ -3879,7 +3894,7 @@ button.vendor-tile:hover { background: var(--hover); }
 .bus-recent-label svg { width: 13px; height: 13px; }
 .bus-popular-chip { align-items: center; }
 .bus-popular-name { font-weight: 700; color: var(--text); }
-.bus-popular-chip:hover .bus-popular-name { color: var(--accent); }
+.bus-popular-chip:hover .bus-popular-name { color: var(--nav-accent, var(--accent)); }
 .bus-popular-meta {
     padding: 1px 6px;
     border-radius: 999px;
@@ -3941,7 +3956,7 @@ button.vendor-tile:hover { background: var(--hover); }
     background: var(--mini-card);
     box-shadow: var(--shadow-sm);
 }
-.bus-itinerary.active { border-color: var(--accent); }
+.bus-itinerary.active { border-color: var(--nav-accent, var(--accent)); }
 .bus-itinerary-head {
     display: flex;
     align-items: center;
@@ -6082,7 +6097,7 @@ button.m-main { cursor: pointer; }
     color: var(--muted);
     background: var(--hover);
 }
-.job-apply-step.active { color: #fff; background: var(--accent); }
+.job-apply-step.active { color: #fff; background: var(--nav-accent, var(--accent)); }
 .job-apply-step.done { color: #0b7a54; background: rgba(49, 196, 141, 0.16); }
 [data-theme='dark'] .job-apply-step.done { color: #6ee7b7; }
 
@@ -9440,8 +9455,8 @@ button.hazard-chip.is-active { border-color: #f59e0b; }
     text-align: left;
     cursor: pointer;
 }
-.menu-item-name:hover { color: var(--accent); }
-.menu-item-price { flex: 0 0 auto; font-size: 13px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.menu-item-name:hover { color: var(--nav-accent, var(--accent)); }
+.menu-item-price { flex: 0 0 auto; font-size: 13px; font-weight: 800; color: var(--nav-accent, var(--accent)); white-space: nowrap; }
 .menu-item-desc { margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .menu-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .menu-tag { padding: 1px 7px; border-radius: 99px; background: var(--input-bg); color: var(--muted); font-size: 10.5px; font-weight: 600; }
@@ -14647,7 +14662,7 @@ button.merchant-card { width: 100%; font: inherit; color: inherit; text-align: l
     cursor: pointer;
 }
 .short-tip-chip:hover { background: var(--hover); }
-.short-tip-chip.is-on { border-color: var(--accent); background: var(--accent); color: #fff; }
+.short-tip-chip.is-on { border-color: var(--nav-accent, var(--accent)); background: var(--nav-accent, var(--accent)); color: #fff; }
 .short-tip-totals {
     display: grid;
     gap: 6px;
@@ -14964,7 +14979,7 @@ button.merchant-card { width: 100%; font: inherit; color: inherit; text-align: l
 .bus-more-lines { align-self: center; font-size: 10.5px; font-weight: 700; color: var(--muted); }
 
 .bus-line-chip { border: 0; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; transition: background 0.12s, color 0.12s; }
-.bus-line-chip:hover { background: var(--accent); color: #fff; }
+.bus-line-chip:hover { background: var(--nav-accent, var(--accent)); color: #fff; }
 
 .bus-town-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .bus-town-card {
@@ -15055,7 +15070,7 @@ button.merchant-card { width: 100%; font: inherit; color: inherit; text-align: l
     font-size: 10.5px;
     font-weight: 800;
 }
-.bus-direction-tab.active .bus-direction-count { background: var(--accent-soft); color: var(--accent); }
+.bus-direction-tab.active .bus-direction-count { background: var(--nav-accent-soft, var(--accent-soft)); color: var(--nav-accent, var(--accent)); }
 .bus-route-stop-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
 .bus-route-stop-tools .muted { font-size: 11px; }
 .bus-route-stop-count { font-size: 11.5px; font-weight: 800; color: var(--accent); }
@@ -15545,7 +15560,7 @@ button.merchant-card { width: 100%; font: inherit; color: inherit; text-align: l
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
-.desk-nav-item.active .desk-nav-count { background: var(--panel); color: var(--accent); }
+.desk-nav-item.active .desk-nav-count { background: var(--panel); color: var(--nav-accent, var(--accent)); }
 
 /* Zoho's rail is two tiers: a group opens to the screens inside it, and those
  * screens read as children of the line that named them. The caret is drawn from
@@ -15734,9 +15749,9 @@ button.merchant-card { width: 100%; font: inherit; color: inherit; text-align: l
 }
 .suite-desk-tabs .chip-btn.is-tab:hover { color: var(--text); background: transparent; }
 .suite-desk-tabs .chip-btn.is-tab.active {
-    color: var(--accent);
+    color: var(--nav-accent, var(--accent));
     background: transparent;
-    box-shadow: inset 0 -2px 0 var(--accent);
+    box-shadow: inset 0 -2px 0 var(--nav-accent, var(--accent));
 }
 
 /* ---------- the working area ---------- */
@@ -15832,7 +15847,7 @@ button.merchant-card { width: 100%; font: inherit; color: inherit; text-align: l
     transition: background 0.14s, color 0.14s;
 }
 .desk-seg button:hover { color: var(--text); }
-.desk-seg button.active { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
+.desk-seg button.active { background: var(--nav-accent, var(--accent)); color: #fff; box-shadow: var(--shadow-sm); }
 
 .desk-filter-rows {
     display: flex;
@@ -17707,8 +17722,8 @@ table.desk-table {
     font-weight: 700;
     cursor: pointer;
 }
-.reader-mark:hover { border-color: var(--accent); color: var(--accent); }
-.reader-mark.is-current { background: var(--accent); border-color: var(--accent); color: #fff; }
+.reader-mark:hover { border-color: var(--nav-accent, var(--accent)); color: var(--nav-accent, var(--accent)); }
+.reader-mark.is-current { background: var(--nav-accent, var(--accent)); border-color: var(--nav-accent, var(--accent)); color: #fff; }
 .icon-btn.is-on { color: var(--accent); background: var(--accent-soft); }
 
 @media (prefers-reduced-motion: reduce) {

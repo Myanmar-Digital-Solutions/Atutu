@@ -3053,12 +3053,29 @@ desks — and is the only source of truth.
 - **Web client.** `MODULE_PALETTE` and `MODULE_SLUG_KEYS` in `public/web/app.js`
   mirror the server map, and `MiniAppAccentTest` fails if either side drifts. Shared
   navigation chrome — `.chip-btn:hover/.active`, `.chip-btn.is-tab.active`,
-  `.mini-tab.is-active` and `.desk-nav-item.active` — reads `var(--nav-accent, var(--accent))`
-  and `var(--nav-accent-soft, var(--accent-soft))`, so a screen paints its own tile colour once
-  its root declares it. `public/web/styles.css` declares it for `.books-page` (`#92400E`),
-  `.restaurant-list-page` / `.restaurant-page` / `.kitchen-board` (`#EA580C`), `.nearby-page`
-  (`#0D9488`) and `.coupons-page` (`#DB2777`), each with a lighter dark-theme value so the
-  colour stays readable on a panel. A screen that declares nothing keeps the shell accent.
+  `.mini-tab.is-active`, `.desk-nav-item.active`, the suite desk's tabs and segments, the
+  business and bus tabs, the bus itinerary, the job stepper, the reader marks, the short
+  tips and the menu lines — reads `var(--nav-accent, var(--accent))` and
+  `var(--nav-accent-soft, var(--accent-soft))`. `public/web/styles.css` resolves
+  `--nav-accent` on `.miniapps` from `--nav-tint`, and `applyMiniNavAccent()` writes
+  `--nav-tint`, its dark twin and both soft forms on the pane from `moduleColorsForSlug()`,
+  so the open screen wears its launcher tile whether or not it has a class of its own —
+  347 of the shell's screen roots are a bare `mini-wrap`. The tile is read from the view in
+  view: `openMiniApp()` stamps it on the screen a launch lands on, `miniGo()` inherits it for
+  the screens below that, `navSerializeView()` carries it in the history entry so a reload
+  keeps it, and `miniRootTile()` answers the roots that name themselves — a palette key or
+  slug for most, `MINI_NAV_TILES` for the five screens spelled differently (`shop-home`,
+  `books-home`, `author-studio`, `seller-hub`, `red-packets`), so a jump to another app's
+  home from a cart, a profile or an ad house wears the app it opened, not the one it left.
+  Stages rebuilt outside the launcher state it on their own view factory (`walletHomeView`,
+  `momentHomeView`, `musicStudioHomeView`, `suiteHomeView`, `billsHomeView`, `shopHomeView`,
+  `partnerHomeView`, `atutuCameraView`). Dark gets the same hue lifted 34% toward white
+  (`lightenHex`), because a colour chosen for a white card is too heavy on a panel. A screen
+  whose root class declares `--nav-accent` still wins inside itself — `.books-page`
+  (`#92400E`), `.restaurant-list-page` / `.restaurant-page` / `.kitchen-board` (`#EA580C`),
+  `.nearby-page` (`#0D9488`) and `.coupons-page` (`#DB2777`), each with its lighter
+  dark-theme value — and a stage with no tile of its own (the launcher, the camera, the
+  partner console) keeps the shell accent.
   The coupon card chrome is the same hue rather than the four foreign ones it used to mix
   (`#DB2777` rail, `#9e1c56` ink on `rgba(219, 39, 119, 0.1)`, `#ff74b4` after dark); an
   automatic discount is told apart by a neutral value chip and a softened rail instead of a
