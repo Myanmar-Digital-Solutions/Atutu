@@ -113,6 +113,7 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Modules/Devices/Console/Commands',
         __DIR__.'/../app/Modules/Dictionary/Console/Commands',
         __DIR__.'/../app/Modules/Desk/Console/Commands',
+        __DIR__.'/../app/Modules/DocScan/Console/Commands',
         __DIR__.'/../app/Modules/Donations/Console/Commands',
         __DIR__.'/../app/Modules/GrabIT/Console/Commands',
         __DIR__.'/../app/Modules/Harvest/Console/Commands',

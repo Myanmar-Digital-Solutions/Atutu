@@ -86,6 +86,15 @@ use App\Modules\Dictionary\Http\Controllers\DictionaryController;
 use App\Modules\Dining\Http\Controllers\DiningCatalogController;
 use App\Modules\Dining\Http\Controllers\DiningReservationController;
 use App\Modules\Dining\Http\Middleware\EnsureDiningEnabled;
+use App\Modules\DocScan\Http\Controllers\DocScanCollaborateController;
+use App\Modules\DocScan\Http\Controllers\DocScanDocumentController;
+use App\Modules\DocScan\Http\Controllers\DocScanExportController;
+use App\Modules\DocScan\Http\Controllers\DocScanFolderController;
+use App\Modules\DocScan\Http\Controllers\DocScanLinkController;
+use App\Modules\DocScan\Http\Controllers\DocScanPageController;
+use App\Modules\DocScan\Http\Controllers\DocScanSignatureController;
+use App\Modules\DocScan\Http\Controllers\DocScanTextController;
+use App\Modules\DocScan\Http\Middleware\EnsureDocScanEnabled;
 use App\Modules\Donations\Http\Controllers\DonationAdminController;
 use App\Modules\Donations\Http\Controllers\DonationCampaignController;
 use App\Modules\Donations\Http\Controllers\DonationController;
@@ -3915,4 +3924,142 @@ Route::prefix('calendar')->middleware([
         Route::delete('{holiday}', [CalendarController::class, 'destroyHoliday'])
             ->whereNumber('holiday');
     });
+});
+
+/*
+ * The document scanner: a phone camera turned into a file worth sending.
+ *
+ * Two doors, deliberately apart. Everything under a signed-in member is the library — folders,
+ * pages, signatures, extraction, exports, colleagues. `docscan/links/{token}` is the anonymous
+ * one: the token is the whole credential there, so it carries its own throttle and reaches a
+ * member's rows only through the share that issued it.
+ */
+Route::prefix('docscan/links')->middleware([EnsureDocScanEnabled::class, 'throttle:60,1'])->group(function () {
+    Route::get('{token}', [DocScanLinkController::class, 'show'])
+        ->where('token', '[0-9A-F]{16,40}');
+    Route::get('{token}/pages/{page}/image', [DocScanLinkController::class, 'image'])
+        ->where('token', '[0-9A-F]{16,40}')
+        ->whereNumber('page')
+        ->middleware('throttle:media');
+    // A file leaves the building here, so the download door is counted as its own spend rather
+    // than as part of the read.
+    Route::get('{token}/download', [DocScanLinkController::class, 'download'])
+        ->where('token', '[0-9A-F]{16,40}')
+        ->middleware('throttle:10,1');
+    // Reachable only with a member token attached. The route stays public so an anonymous reader
+    // gets the sign-in message rather than a 401 on a link somebody handed them.
+    Route::post('{token}/comments', [DocScanLinkController::class, 'comment'])
+        ->where('token', '[0-9A-F]{16,40}')
+        ->middleware([ResolveOptionalViewer::class, 'throttle:messages']);
+});
+
+Route::prefix('docscan')->middleware([
+    EnsureDocScanEnabled::class,
+    'auth:sanctum',
+    'token.ability:mobile',
+    RejectBannedUsers::class,
+    TouchLastSeen::class,
+    'throttle:user-api',
+])->group(function () {
+    // The ceilings, and the shelves a scan can sit on.
+    Route::get('plan', [DocScanDocumentController::class, 'plan']);
+    Route::get('folders', [DocScanFolderController::class, 'index']);
+    Route::post('folders', [DocScanFolderController::class, 'store'])
+        ->middleware('throttle:messages');
+    Route::patch('folders/{folder}', [DocScanFolderController::class, 'update'])->whereNumber('folder');
+    Route::delete('folders/{folder}', [DocScanFolderController::class, 'destroy'])->whereNumber('folder');
+
+    // The signature pad: drawn once, kept on the server, stamped on many documents.
+    Route::get('signatures', [DocScanSignatureController::class, 'index']);
+    Route::post('signatures', [DocScanSignatureController::class, 'store'])
+        ->middleware('throttle:media');
+    Route::patch('signatures/{signature}', [DocScanSignatureController::class, 'update'])->whereNumber('signature');
+    Route::delete('signatures/{signature}', [DocScanSignatureController::class, 'destroy'])->whereNumber('signature');
+    Route::get('signatures/{signature}/image', [DocScanSignatureController::class, 'image'])->whereNumber('signature');
+
+    // Exports. `bundle` is declared before the `{export}` doors so the word is never read as an id.
+    Route::post('exports/bundle', [DocScanExportController::class, 'bundle'])
+        ->middleware('throttle:10,1');
+    Route::get('exports/{export}/download', [DocScanExportController::class, 'download'])->whereNumber('export');
+    Route::delete('exports/{export}', [DocScanExportController::class, 'destroy'])->whereNumber('export');
+
+    // The library itself.
+    Route::get('documents', [DocScanDocumentController::class, 'index']);
+    Route::post('documents', [DocScanDocumentController::class, 'store'])
+        ->middleware('throttle:messages');
+    Route::get('documents/{document}', [DocScanDocumentController::class, 'show'])->whereNumber('document');
+    Route::patch('documents/{document}', [DocScanDocumentController::class, 'update'])->whereNumber('document');
+    Route::delete('documents/{document}', [DocScanDocumentController::class, 'destroy'])->whereNumber('document');
+    Route::get('documents/{document}/cover', [DocScanDocumentController::class, 'cover'])->whereNumber('document');
+
+    // The lock. Typing the code opens a window for one member rather than changing the document.
+    Route::post('documents/{document}/passcode', [DocScanDocumentController::class, 'setPasscode'])
+        ->whereNumber('document')
+        ->middleware('throttle:pay-code');
+    Route::delete('documents/{document}/passcode', [DocScanDocumentController::class, 'clearPasscode'])->whereNumber('document');
+    Route::post('documents/{document}/unlock', [DocScanDocumentController::class, 'unlock'])
+        ->whereNumber('document')
+        ->middleware('throttle:wallet-pin');
+    Route::post('documents/{document}/lock', [DocScanDocumentController::class, 'lock'])->whereNumber('document');
+
+    // Pages. `pages/order` comes before `{page}` for the same reason as `exports/bundle`.
+    Route::post('documents/{document}/pages', [DocScanPageController::class, 'store'])
+        ->whereNumber('document')
+        ->middleware('throttle:media');
+    Route::post('documents/{document}/pages/order', [DocScanPageController::class, 'reorder'])
+        ->whereNumber('document')
+        ->middleware('throttle:messages');
+    Route::get('documents/{document}/pages/{page}', [DocScanPageController::class, 'show'])
+        ->whereNumber('document')
+        ->whereNumber('page');
+    Route::patch('documents/{document}/pages/{page}', [DocScanPageController::class, 'update'])
+        ->whereNumber('document')
+        ->whereNumber('page')
+        ->middleware('throttle:media');
+    Route::delete('documents/{document}/pages/{page}', [DocScanPageController::class, 'destroy'])
+        ->whereNumber('document')
+        ->whereNumber('page');
+    Route::get('documents/{document}/pages/{page}/image', [DocScanPageController::class, 'image'])
+        ->whereNumber('document')
+        ->whereNumber('page');
+
+    // Words on the page. Every run spends part of the member's daily allowance, so the doors that
+    // make the model look at an image are budgeted tighter than the doors that read a row.
+    Route::post('documents/{document}/ocr', [DocScanTextController::class, 'runAll'])
+        ->whereNumber('document')
+        ->middleware('throttle:10,1');
+    Route::post('documents/{document}/pages/{page}/ocr', [DocScanTextController::class, 'runPage'])
+        ->whereNumber('document')
+        ->whereNumber('page')
+        ->middleware('throttle:10,1');
+    Route::get('documents/{document}/text', [DocScanTextController::class, 'show'])->whereNumber('document');
+    Route::patch('documents/{document}/pages/{page}/text', [DocScanTextController::class, 'update'])
+        ->whereNumber('document')
+        ->whereNumber('page');
+
+    // Handing a scan to somebody else: a link, a colleague, a note.
+    Route::get('documents/{document}/shares', [DocScanCollaborateController::class, 'links'])->whereNumber('document');
+    Route::post('documents/{document}/shares', [DocScanCollaborateController::class, 'createLink'])
+        ->whereNumber('document')
+        ->middleware('throttle:20,1');
+    Route::delete('shares/{share}', [DocScanCollaborateController::class, 'revokeLink'])->whereNumber('share');
+
+    Route::get('documents/{document}/reviewers', [DocScanCollaborateController::class, 'reviewers'])->whereNumber('document');
+    Route::post('documents/{document}/reviewers', [DocScanCollaborateController::class, 'invite'])
+        ->whereNumber('document')
+        ->middleware('throttle:messages');
+    Route::get('reviews/mine', [DocScanCollaborateController::class, 'mine']);
+    Route::patch('reviews/{review}', [DocScanCollaborateController::class, 'respond'])->whereNumber('review');
+    Route::delete('reviews/{review}', [DocScanCollaborateController::class, 'removeReviewer'])->whereNumber('review');
+
+    Route::get('documents/{document}/comments', [DocScanCollaborateController::class, 'comments'])->whereNumber('document');
+    Route::post('documents/{document}/comments', [DocScanCollaborateController::class, 'addComment'])
+        ->whereNumber('document')
+        ->middleware('throttle:messages');
+    Route::delete('comments/{comment}', [DocScanCollaborateController::class, 'removeComment'])->whereNumber('comment');
+
+    Route::post('documents/{document}/exports', [DocScanExportController::class, 'store'])
+        ->whereNumber('document')
+        ->middleware('throttle:orders');
+    Route::get('documents/{document}/exports', [DocScanExportController::class, 'index'])->whereNumber('document');
 });

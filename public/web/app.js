@@ -467,6 +467,7 @@
         shorts: 'shorts',
         games: 'games',
         download: 'download',
+        scanner: 'scan',
     };
 
     const BUSINESS_CATEGORIES = {
@@ -8080,7 +8081,7 @@
             my: 'စီးပွားရေး လုပ်ငန်း ကြော်ငြာ ကုန်သွယ် အလုပ်ခန့်',
             icon: 'business',
             color: '#4A69BD',
-            slugs: ['advertise', 'trade', 'jobs', 'hireme', 'go', 'resell', 'businesses', 'membership', 'shop', 'restaurants', 'marketplace', 'taxi', 'delivery', 'suite', 'expo'],
+            slugs: ['advertise', 'trade', 'jobs', 'hireme', 'go', 'resell', 'businesses', 'membership', 'shop', 'restaurants', 'marketplace', 'taxi', 'delivery', 'suite', 'expo', 'doc-scanner'],
         },
     ];
 
@@ -8143,6 +8144,7 @@
         live: 'တိုက်ရိုက် ထုတ်လွှင့် ပွဲစဉ် အားကစား ဘောလုံး လက်ဝှေ့ ကြည့်ရှု ရလဒ်',
         shorts: 'ဗီဒီယိုတို မိနစ်ပိုင်း ဗီဒီယို ဖန်တီးသူ တင် မျှဝေ ကြည့်ရှု',
         expo: 'ပြပွဲ ကုန်စည်ပြပွဲ စတန်း ခန်းမ ပြပွဲဧည့်သည် အသိပေးချက် လမ်းညွှန် တံခါး QR နေရာ',
+        'doc-scanner': 'စကင်န် စာရွက်စာတမ်း ဓာတ်ပုံရိုက် မိတ္တူ PDF လက်မှတ် စာသားထုတ် သိမ်းဆည်း ဖိုင် ချိတ်ဆက် မျှဝေ',
     };
 
     function miniSearchText(value) {
@@ -34383,6 +34385,7 @@
         shorts: '#DB2777',          // hot pink — shorts
         goldPos: '#8B6914',         // antique gold — the gold counter (suite app, distinct from public services)
         expo: '#C8102E',            // expo red — the fair floor
+        docScanner: '#0EA5E9',      // sky — the scanner, a colour no other tile wears
     };
 
     const MODULE_SLUG_KEYS = {

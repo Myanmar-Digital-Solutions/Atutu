@@ -1767,6 +1767,112 @@ to a real Yangon place from the business directory, and any link left by an olde
 run is cleared on the next seed. Feature coverage lives in
 `tests/Feature/MingalarparMarketTest.php`.
 
+## Document scanner
+
+`app/Modules/DocScan` plus `Mobile/lib/features/docscan` are CamScanner's job description on Atutu's
+own rails: photograph paper, get a clean page, sign it, annotate it, read the words out of it, lock
+it, hand it to a colleague. The tile is **native** (`doc-scanner`, launcher position 51, sky
+`#0EA5E9`) because the work is camera-bound — edge detection, perspective warp and ink drawn with a
+finger happen on the device, and a downloadable bundle cannot hold a shutter.
+
+- **Eight models, nine controllers, one command; 35 paths and 50 operations, mounted twice.**
+  `php artisan route:list --path=docscan` prints 100 entries (50 under `/api/v1`) because
+  `bootstrap/app.php:75-81` loads the routes on both mounts; `docs/openapi.yaml` documents the 50
+  once. `docs/doc-scanner/` is the long form: schema, catalogue, state machines, the mobile screen
+  map. `docscan:prune-exports` is the sweeper for export rows that nobody downloaded.
+- **The page the member agreed to is the page stored.** A capture posts the untouched photo *and*
+  the phone's own render, plus the quad, rotation, filter and enhance values (`POST …/pages`,
+  multipart, `Idempotency-Key` on the create so a replayed upload cannot cost a second page).
+  The server re-crops from the original with those numbers, so a warp the handset already drew is
+  not applied twice. Nine filters (`none, magic, color, doc_mode, black_white, grayscale, lighten,
+  darken, blueprint`) run through GD at `max_edge` 1600; with no quad and `auto_crop`,
+  `ScanEnhancer`'s edge detector decides, and a quad that fails sanity falls back to the full frame
+  rather than losing the page.
+- **Watermark and ink are the member's, not a rendering of them.** `watermark` carries
+  `{text, opacity, angle, spacing}` — opacity is honoured (0.05–1.0), angle too (±90°) — and any
+  script the member types travels as a PNG **tile** the phone drew, because GD cannot shape Burmese.
+  Annotations are point lists (ink, highlight, text, stamp) capped at
+  `ATUTU_DOCSCAN_MAX_ANNOTATIONS` (60/page) since they live in a row the library list reads. A
+  signature is either a pad drawing or a photographed plate, stored as its own row and stamped onto
+  a page by `signature_id`.
+- **OCR is the AI gateway, and "no model here" is an answer.** `OcrService` offers `my`, `en` and
+  `my+en`, shows the provider a `ocr_max_edge` 1400 version of the page, and returns
+  `{available, reason}` — false when `ATUTU_DOCSCAN_OCR=false` *or* the bound client cannot read
+  images. `GET /docscan/plan` and `POST …/ocr` carry that map **inside `data`**, because
+  `ApiEnvelope` turns a sibling of `data` into `meta` and `ApiClient._normalize` drops `meta` for a
+  map-shaped payload (`docs/doc-scanner/02-api-state-machine.md` §1.1). Nothing here invents a
+  reading: an unavailable provider, an out-of-allowance member or an empty page leaves the stored
+  text alone and says why, rather than saving a blank transcription the member would later trust in
+  a search that cannot find their paper.
+- **Two locks, and they do different jobs.** A document passcode is owner-only — an invited editor
+  can neither raise one over the owner's head nor remove it — hashed like a login, five wrong codes
+  then a ten-minute cooldown, and one typing keeps the pages readable for `ATUTU_DOCSCAN_UNLOCK_MINUTES`
+  (10) so a twelve-page contract is not unlocked twelve times. While a viewer may not see the pages,
+  `locked` is true and `cover_path`, `image_path` and `quad` come back null: a library that rendered
+  a withheld thumbnail would defeat the passcode through the list. A share link is the other lock —
+  18-byte token, expiry (`default_days` 14, `max_days` 180), optional password, use cap — and a wrong
+  password burns one of the link's uses, so brute force dies on the cap. The password travels in
+  `X-Share-Password`, never a query string, and a link's page rows name the link's own paths so an
+  anonymous reader never learns the document id.
+- **Rank is the paywall, ceilings are the answer.** `DocScanQuotas::premium()` asks
+  `EntitlementService::reaches()` against `ATUTU_DOCSCAN_PREMIUM_RANK` (0 disables the gate, which is
+  what a deployment without plans should see). Free: 50 documents, 200 MB, 20 pages/document,
+  3 collaborators, 2 links, 3 OCR pages/day, no passcode, no batch export. Premium: unlimited
+  documents, 5 GB, 60 pages, 40 collaborators, 10 links, 200 pages/day, passcode, watermark-free
+  exports and the batch ZIP. `GET /plan` returns the ceilings *and* what has been used against them,
+  because a quota bar with no numerator is decoration; no prices appear there — plans are sold
+  elsewhere on Atutu.
+- **Files out.** Four export kinds (`pdf`, `jpeg`, `text`, `archive`); the PDF is assembled by
+  `ImagePdf` from the processed pages, `.txt` is the extracted text with a `—— page n ——` header, the
+  ZIP is the batch download (`batch_max` 25 scans per request so one call cannot assemble a whole
+  library). Rows live `ATUTU_DOCSCAN_EXPORT_TTL` minutes as readable and `…_KEEP_DAYS` days on disk.
+  Deleting a document removes every byte it owns — `forgetDocument` — because a soft-deleted identity
+  document still sitting on the disk is the failure mode a member cannot see and a breach review can.
+- **Sharing without a private side door.** The tile declares `consumes: ['chat.share']` and
+  `provides: ['doc-scanner.find', 'doc-scanner.text']`, so a scan reaches a conversation through
+  Chat's own door and another mini app asks the broker rather than calling `/docscan`. Reviewers are
+  invited by phone into `view`/`comment`/`edit`, and until they accept the row is a pending invitation
+  — `?scope=review` is a separate query, not a merged list, precisely so a member can tell their own
+  paper from a borrowed one.
+- **The switch, and what is not behind it.** `ATUTU_DOCSCAN_ENABLED=false` answers every door with
+  503 *"The document scanner is switched off on this server right now."* — a scanner that half-works
+   photographs paper it then loses. **There is no `/admin` settings group for it yet**, so the
+   ceilings above are `config/atutu.php` keys read from the environment: changing them is a deploy
+   rather than a form. There is also no `public/web` half — no `buildDocScan`, no Blade screen; the
+   tile does appear on the web launcher (`MODULE_PALETTE.docScanner`, and `doc-scanner` in the
+   search synonym list), but the view dispatcher in `public/web/app.js` matches `view.name`, has no
+   case for it and falls through to `buildMiniHome()`, so on a browser the tile returns the member
+   to the mini-app home instead of pretending to scan. `MiniAppResource` does ship
+   `delivery: native`, which is the field a future gate can read. Nothing here is worth doing
+   without a camera.
+- **What was wrong when it was found, and is now proven.** The filmstrip asked for full-size pixels
+  because `thumb=1` was never sent; a photographed signature was stored with a `.png` extension it had
+  not earned; the watermark ignored `opacity` and `angle` and faded a tile that was already faded; and
+  the whole `/api/v1` mobile half was reading `_map(body)['data']` on bodies the envelope had already
+  unwrapped — every single-row read decoded to an empty object, which looks like an empty shelf rather
+   than a bug. `docScanRow()` is that module's single copy of the tolerance, so a payload the
+   envelope already unwrapped still decodes instead of reading as an empty shelf.
+- **How much of it is actually tested.** `vendor/bin/phpunit --filter DocScan` is **42 methods / 506
+  assertions** (`DocScanModuleTest` 20 for services and bytes, `DocScanHttpTest` 16 for the 50 doors
+  including the envelope shape, `DocScanManifestTest` 6), and `Mobile/test/docscan/docscan_contract_test.dart`
+  is **22 tests** over the real `Dio → ApiClient → DocScanRepository` stack — fixtures are
+  envelope-shaped on purpose, so a door that stops matching the unwrapping fails a test instead of
+  shipping an empty library. The mobile feature is 16 Dart files / 10,272 lines with 334 l10n keys in
+  each of EN and MY.
+
+**What this build does not claim**, against the Play listing it is modelled on: **no fax** to 30+
+countries and no internet-fax sending — that needs a paid carrier (Telnyx/eFax) whose credentials this
+deployment does not have, so there is no fax endpoint to test and none is advertised; **no
+ Box/Google Drive/Dropbox/OneDrive/Evernote sync**, for the same reason — cloud sync here would
+ mean Atutu’s own private disk, and a tile that said "connected to Drive" without an OAuth
+app installed would be a lie in the UI; **no AirPrint or printer discovery** beyond the OS share sheet
+the platform sheet already offers; no OCR accuracy percentage, because accuracy is the provider's and
+the module's own rule is that a missing reading is reported as missing; no on-device capture-quality
+numbers, since the GD pipeline is proven in PHP tests and the wire contract in Dart tests, but the
+camera preview and the warp's look on real paper have not been judged on hardware in this session.
+
+---
+
 ## Mini app accents
 
 Every mini app owns exactly one accent colour, and that colour is pinned to the
@@ -3330,6 +3436,7 @@ Repo totals: **73 modules · 469 models · 319 module controllers · 76 console 
 | Devices | 3 | 1 | 1 | 16 (8 api) | 13 | - | yes |
 | Dictionary | 3 | 1 | 1 | 18 (9 api) | 12 | yes | yes |
 | Dining | 3 | 2 | 0 | 24 (12 api) | 6 | yes | yes |
+| DocScan | 8 | 9 | 1 | 100 (50 api) | 42 | yes | yes |
 | Donations | 4 | 4 | 1 | 48 (24 api) | 22 | yes | yes |
 | Economy | 1 | 3 | 0 | 14 (7 api) | 10 | yes | yes |
 | Expo | 8 | 3 | 0 | 21 (10 api) | 7 | yes | yes |
@@ -3412,8 +3519,11 @@ shell renders, `bundle` for a downloadable offline package signed by `BundleSign
 | Colour | `Support/MiniAppPalette.php` | accent keys are a global namespace — a tile cannot take a colour another module owns |
 | Recents | server-side, `feat(mini-apps)` | the member's recent apps survive an install, kept per account |
 
-Before adding or renaming a tile, `MiniAppManifestTest`, `MiniAppWiringTest`,
-`MiniAppPaletteTest` and `MiniAppAccentTest` are the guards that fail first.
+Before adding or renaming a tile, `MiniAppManifestTest`, `MiniAppPlatformTest`,
+`MiniAppWiringTest`, `MiniAppPaletteTest` and `MiniAppAccentTest` are the guards that
+fail first. Two of them pin the same number twice — `assertCount()` over
+`ManifestRegistry::all()` and `assertJsonCount()` on `GET /api/v1/mini-apps/manifest` —
+so a new tile must move both or the endpoint gate reads as a routing bug.
 
 ## Flows that are wrong today
 

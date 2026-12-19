@@ -33,7 +33,7 @@ class MiniAppPlatformTest extends TestCase
 
         $response = $this->getJson('/api/v1/mini-apps/manifest')->assertOk();
 
-        $response->assertJsonCount(57, 'data');
+        $response->assertJsonCount(58, 'data');
         $this->assertSame([], $response->json('meta.problems'));
 
         $shop = collect($response->json('data'))->firstWhere('slug', 'shop');

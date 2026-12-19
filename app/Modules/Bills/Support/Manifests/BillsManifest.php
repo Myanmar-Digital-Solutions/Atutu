@@ -30,9 +30,16 @@ final class BillsManifest extends AbstractMiniAppModule
 
     protected bool $financial = true;
 
+    /**
+     * A bill is paper before it is a payment, so the member's own scans are the quickest way
+     * to fill one in: find the meter card, read the number off it. Both edges are declared
+     * rather than assumed, which is what lets an operator pause the scanner without a deploy.
+     *
+     * @return list<string>
+     */
     public function consumes(): array
     {
-        return ['wallet.charge', 'notifications.send'];
+        return ['wallet.charge', 'notifications.send', 'doc-scanner.find', 'doc-scanner.text'];
     }
 
     /**

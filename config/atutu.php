@@ -564,6 +564,88 @@ return [
         'max_open_matters' => (int) env('ATUTU_LEGAL_MAX_OPEN_MATTERS', 40),
     ],
 
+    /*
+     * Document scanner. Scans are identity documents and contracts, so the disk is
+     * private and every link is signed and short-lived; the numbers below are the
+     * ceilings a free member lives inside, and premium_rank is the standing that lifts
+     * them. Nothing here prices anything — a deployment that wants to charge for OCR
+     * should do it through a membership plan, not a per-call amount invented here.
+     */
+    'docscan' => [
+        'enabled' => (bool) env('ATUTU_DOCSCAN_ENABLED', true),
+        'disk' => env('ATUTU_DOCSCAN_DISK', 'local'),
+        'max_pages' => (int) env('ATUTU_DOCSCAN_MAX_PAGES', 20),
+        'max_upload_bytes' => (int) env('ATUTU_DOCSCAN_MAX_UPLOAD', 12 * 1024 * 1024),
+        'max_edge' => (int) env('ATUTU_DOCSCAN_MAX_EDGE', 1600),
+        'binarise_max_edge' => (int) env('ATUTU_DOCSCAN_BINARISE_EDGE', 1200),
+        // Marks kept per page. Ink paths are point lists, so a cap is the only thing between
+        // a scribble and a megabyte of JSON in a row the library list reads.
+        'max_annotations_per_page' => (int) env('ATUTU_DOCSCAN_MAX_ANNOTATIONS', 60),
+        'jpeg_quality' => (int) env('ATUTU_DOCSCAN_JPEG_QUALITY', 82),
+
+        'ocr_enabled' => (bool) env('ATUTU_DOCSCAN_OCR', true),
+        'ocr_lang' => env('ATUTU_DOCSCAN_OCR_LANG', 'my+en'),
+        // Long-edge the AI is shown. Vision providers bill and degrade by area, and a
+        // 12-megapixel page buys no accuracy over this for printed text.
+        'ocr_max_edge' => (int) env('ATUTU_DOCSCAN_OCR_MAX_EDGE', 1400),
+        'ocr_minutes' => (int) env('ATUTU_DOCSCAN_OCR_MINUTES', 10),
+
+        // Membership rank that unlocks the premium half of the feature set. 0 disables
+        // the gate entirely, which is what a deployment without plans should see.
+        'premium_rank' => (int) env('ATUTU_DOCSCAN_PREMIUM_RANK', 1),
+        'free' => [
+            'documents' => (int) env('ATUTU_DOCSCAN_FREE_DOCUMENTS', 50),
+            'storage_mb' => (int) env('ATUTU_DOCSCAN_FREE_STORAGE_MB', 200),
+            'pages_per_document' => (int) env('ATUTU_DOCSCAN_FREE_PAGES', 20),
+            'collaborators_per_document' => (int) env('ATUTU_DOCSCAN_FREE_COLLABORATORS', 3),
+            'share_links_per_document' => (int) env('ATUTU_DOCSCAN_FREE_SHARES', 2),
+            'ocr_pages_per_day' => (int) env('ATUTU_DOCSCAN_FREE_OCR_PAGES', 3),
+            'passcode' => false,
+            'watermark_free' => false,
+            'batch_export' => false,
+        ],
+        'premium' => [
+            'documents' => 0,
+            'storage_mb' => (int) env('ATUTU_DOCSCAN_PREMIUM_STORAGE_MB', 5120),
+            'pages_per_document' => 60,
+            'collaborators_per_document' => 40,
+            'share_links_per_document' => 10,
+            'ocr_pages_per_day' => 200,
+            'passcode' => true,
+            'watermark_free' => true,
+            'batch_export' => true,
+        ],
+
+        'share' => [
+            'default_days' => (int) env('ATUTU_DOCSCAN_SHARE_DAYS', 14),
+            'max_days' => (int) env('ATUTU_DOCSCAN_SHARE_MAX_DAYS', 180),
+            'token_bytes' => 18,
+            'max_password_attempts' => 5,
+            'lockout_minutes' => 15,
+            // An operator's own viewer page, e.g. https://atutu.example/scan. Left empty the
+            // link is the API door itself, which a browser renders and the app opens.
+            'link_base' => env('ATUTU_DOCSCAN_LINK_BASE', ''),
+        ],
+
+        'export' => [
+            'ttl_minutes' => (int) env('ATUTU_DOCSCAN_EXPORT_TTL', 24 * 60),
+            'keep_days' => (int) env('ATUTU_DOCSCAN_EXPORT_KEEP_DAYS', 7),
+            'page_timeout_seconds' => (int) env('ATUTU_DOCSCAN_EXPORT_TIMEOUT', 20),
+            // How many scans one bulk download may gather, so one request cannot ask the
+            // server to assemble a member's whole library.
+            'batch_max' => (int) env('ATUTU_DOCSCAN_BATCH_MAX', 25),
+        ],
+
+        'passcode' => [
+            'length' => 6,
+            'max_attempts' => 5,
+            'lockout_minutes' => 10,
+            // How long one typing of the code keeps the pages readable for that member on
+            // that session, so reading a ten-page contract does not ask ten times.
+            'unlock_minutes' => (int) env('ATUTU_DOCSCAN_UNLOCK_MINUTES', 10),
+        ],
+    ],
+
     'donations' => [
         'min_amount' => (int) env('ATUTU_DONATION_MIN', 500),
         'max_amount' => (int) env('ATUTU_DONATION_MAX', 5000000),

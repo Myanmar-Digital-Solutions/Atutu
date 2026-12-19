@@ -75,6 +75,9 @@ final class MiniAppPalette
         'legal' => '#475569',
         'grabit' => '#4F46E5',
         'expo' => '#C8102E',
+        // Sky, worn by no other tile: the locker took the deep cyan and the directories the
+        // blues, so the scanner keeps a colour of its own rather than another door's chrome.
+        'doc-scanner' => '#0EA5E9',
     ];
 
     public static function color(string $slug): ?string

@@ -104,6 +104,7 @@ tags:
   - name: Economy
   - name: Discovery
   - name: Realtime
+  - name: Document scanner
   - name: Expo
 paths:
   /:
@@ -33820,6 +33821,929 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: 'The caller is not staff on this fair.' }
         '404': { description: 'No booth by that code, or the fair is unknown.' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/plan:
+    get:
+      operationId: docscanGetPlan
+      tags: [Document scanner]
+      summary: The member's ceilings, what has been spent against them and whether text reading is configured
+      description: Every scanner screen reads this once. A deployment with no text model answers `ocr.available` false with the server's own `ocr.reason`, so the app explains the gap instead of showing an empty box.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /docscan/folders:
+    get:
+      operationId: docscanListFolders
+      tags: [Document scanner]
+      summary: The filing tree plus how many scans sit unfiled
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: docscanCreateFolder
+      tags: [Document scanner]
+      summary: Create a shelf
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 80 }
+                parent_id: { type: integer, minimum: 1, description: Omitted or null puts the shelf at top level. }
+                color: { type: string, description: '`#rrggbb`.' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /docscan/folders/{folder}:
+    parameters:
+      - name: folder
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    patch:
+      operationId: docscanUpdateFolder
+      tags: [Document scanner]
+      summary: Rename a shelf, repaint it or move it under another
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 80 }
+                color: { type: string }
+                parent_id: { type: integer, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    delete:
+      operationId: docscanDeleteFolder
+      tags: [Document scanner]
+      summary: Delete a shelf; the scans inside return to unfiled rather than being destroyed
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /docscan/signatures:
+    get:
+      operationId: docscanListSignatures
+      tags: [Document scanner]
+      summary: The member's saved signature plates
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: docscanCreateSignature
+      tags: [Document scanner]
+      summary: Keep a signature drawn on the pad or photographed on paper
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: { type: string, format: binary, description: PNG or JPEG up to 4 MB. }
+                name: { type: string, maxLength: 80 }
+                ink_color: { type: string, maxLength: 16 }
+                created_from: { type: string, enum: [pad, image, typed], description: An unknown value is stored as `pad`. }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/signatures/{signature}:
+    parameters:
+      - name: signature
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    patch:
+      operationId: docscanUpdateSignature
+      tags: [Document scanner]
+      summary: Rename a plate, change its ink or make it the default
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 80 }
+                ink_color: { type: string, maxLength: 16 }
+                is_default: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: docscanDeleteSignature
+      tags: [Document scanner]
+      summary: Delete a plate; pages already stamped keep their pixels
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /docscan/signatures/{signature}/image:
+    parameters:
+      - name: signature
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: docscanGetSignatureImage
+      tags: [Document scanner]
+      summary: The plate's own pixels
+      responses:
+        '200':
+          description: The stored PNG.
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /docscan/documents:
+    get:
+      operationId: docscanListDocuments
+      tags: [Document scanner]
+      summary: The library, one scope at a time
+      description: '`?scope=review` lists scans shared with the member rather than merging them into their own; a folder of scans a colleague shared is a different promise from a shelf the member filed.'
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: 'Title, number or a word already read off the page.' }
+        - { name: type, in: query, schema: { type: string }, description: One of the fifteen document kinds. }
+        - { name: status, in: query, schema: { type: string, enum: [draft, ready, archived] } }
+        - { name: folder, in: query, schema: { type: string }, description: 'A folder id, or `none` for the shelf of unfiled scans.' }
+        - { name: scope, in: query, schema: { type: string, enum: [mine, review], default: mine } }
+        - { name: favorite, in: query, schema: { type: boolean } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: per_page, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 40 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: docscanCreateDocument
+      tags: [Document scanner]
+      summary: Start a scan
+      description: A document with no page is a draft; the first page moves it to `ready` and spends the plan's document allowance.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string, maxLength: 180 }
+                doc_type: { type: string, description: 'One of: bill, invoice, contract, receipt, id_card, certificate, tax_roll, business_card, note, letter, whiteboard, book, script, painting, other.' }
+                source: { type: string, enum: [camera, gallery, upload] }
+                folder_id: { type: integer, nullable: true }
+                tags: { type: array, maxItems: 12, items: { type: string, maxLength: 40 } }
+                ocr_lang: { type: string, enum: [my, en, 'my+en'] }
+                keep_days: { type: integer, minimum: 1, maximum: 3650 }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { description: The member is standing under a plan ceiling that this scan would cross. }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/documents/{document}:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: docscanGetDocument
+      tags: [Document scanner]
+      summary: One scan with its pages, its abilities and whether its pages are visible
+      description: A passcode-locked scan answers without pages until the code is typed. A colleague whose invitation has not been answered is answered 404 rather than 403 — an unanswered seat is not a door yet.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: docscanUpdateDocument
+      tags: [Document scanner]
+      summary: Rename, rekind, file, star or archive a scan
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string, maxLength: 180 }
+                doc_type: { type: string }
+                status: { type: string, enum: [draft, ready, archived] }
+                folder_id: { type: integer, nullable: true }
+                tags: { type: array, maxItems: 12, items: { type: string, maxLength: 40 } }
+                is_favorite: { type: boolean }
+                ocr_lang: { type: string, enum: [my, en, 'my+en'] }
+                keep_days: { type: integer, minimum: 1, maximum: 3650 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+    delete:
+      operationId: docscanDeleteDocument
+      tags: [Document scanner]
+      summary: Delete a scan, its pages, its built files, its links and its seats
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /docscan/documents/{document}/cover:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: docscanGetDocumentCover
+      tags: [Document scanner]
+      summary: The stored thumbnail for a scan
+      description: A copy rather than a pointer, so a list of fifty scans costs one fetch each. A locked scan or a member without page rights answers empty.
+      responses:
+        '200':
+          description: The cover JPEG, or an empty body when the cover is withheld.
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /docscan/documents/{document}/passcode:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: docscanSetDocumentPasscode
+      tags: [Document scanner]
+      summary: Put a passcode on a scan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, minLength: 4, maxLength: 12 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    delete:
+      operationId: docscanClearDocumentPasscode
+      tags: [Document scanner]
+      summary: Take the passcode off; the code has to be typed to do it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, minLength: 4, maxLength: 12 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /docscan/documents/{document}/unlock:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: docscanUnlockDocument
+      tags: [Document scanner]
+      summary: Type the code and open a window for this member rather than unlocking the scan for everyone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, minLength: 4, maxLength: 12 }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/documents/{document}/lock:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: docscanLockDocument
+      tags: [Document scanner]
+      summary: Close the unlock window again
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /docscan/documents/{document}/pages:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: docscanAddPage
+      tags: [Document scanner]
+      summary: Send one photographed page
+      description: The phone may send its own corners and rotation; with `auto_crop` the server finds the paper edges itself. A page whose quad the member dragged is stored in the photo's 0..1 space because the enhancer warps before it rotates.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: { type: string, format: binary, description: 'The untouched photo, capped by the plan upload ceiling.' }
+                render: { type: string, format: binary, description: Pixels the phone already cropped and enhanced; stored instead of a server render when sent. }
+                quad: { type: array, minItems: 4, maxItems: 4, items: { type: object, properties: { x: { type: number }, y: { type: number } } } }
+                rotation: { type: integer, description: 'Degrees: 0, 90, 180 or 270.' }
+                filter: { type: string, description: 'One of: none, magic, color, doc_mode, black_white, grayscale, lighten, darken, blueprint. A gated filter falls back to the free one rather than failing.' }
+                enhance: { type: object, description: 'Brightness, contrast and sharpening the phone chose.' }
+                auto_crop: { type: boolean }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { description: The page allowance for this scan or day is spent. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413': { description: The photo is larger than the plan allows. }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/documents/{document}/pages/order:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: docscanReorderPages
+      tags: [Document scanner]
+      summary: Move pages, which rewrites every neighbour's position
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids: { type: array, minItems: 1, maxItems: 200, items: { type: integer, minimum: 1 } }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /docscan/documents/{document}/pages/{page}:
+    parameters:
+      - { name: document, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: page, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: docscanGetPage
+      tags: [Document scanner]
+      summary: One page's stored decisions
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: docscanUpdatePage
+      tags: [Document scanner]
+      summary: Re-crop, re-enhance, re-look, watermark, stamp or annotate one page
+      description: Marks are kept as fractions of the page so a later crop does not slide a highlight off its clause. Because the server has no Burmese text engine, a request carrying `annotations` must also carry `render` — pixels drawn on the phone — or it is refused with 422 rather than silently redrawn without them. When `render` arrives, those pixels become the page; the server's own signature and watermark pass applies on the next render from the original. The same rule is why a watermark arrives as a `watermark_tile` image rather than as a string the server would letter.
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                render: { type: string, format: binary, description: 'The page as the member approved it, marks and all.' }
+                quad: { type: array, minItems: 4, maxItems: 4, items: { type: object, properties: { x: { type: number }, y: { type: number } } }, description: 'Fractions of the untouched photo, authored unrotated.' }
+                rotation: { type: integer }
+                filter: { type: string }
+                enhance: { type: object }
+                watermark: { type: object, properties: { text: { type: string, maxLength: 60 }, opacity: { type: number, minimum: 0.05, maximum: 1, default: 0.18 }, spacing: { type: integer, minimum: 120, maximum: 900, default: 320 }, angle: { type: integer, minimum: -90, maximum: 90, default: -30 } }, description: 'The words and how they are tiled. `opacity` fades the tile and `angle` tilts both the glyphs and the lattice they sit on; `spacing` is the lattice step with a floor of 120 px so a dense field cannot grey out the page. A map with no words clears the watermark, stored tile included. A `tile` key inside this object is ignored: only the uploaded image sets one, so a request cannot point the renderer at a path belonging to somebody else.' }
+                watermark_tile: { type: string, format: binary, description: 'A transparent PNG of the watermark words, drawn where the text engine lives. Accepted up to 2 MB and up to 1600x1600; anything unreadable is dropped and the page keeps no tile. A paid member keeps their own tile, while a free member always carries the Atutu mark instead.' }
+                annotations: { type: array, items: { type: object, properties: { kind: { type: string, enum: [ink, highlight, box, text, stamp, signature] }, points: { type: array, maxItems: 64, items: { type: object, properties: { x: { type: number }, y: { type: number } } } }, at: { type: object, properties: { x: { type: number }, y: { type: number } } }, rect: { type: object, properties: { x: { type: number }, y: { type: number }, w: { type: number } }, description: 'Where the signature plate is stamped, as fractions of the page. The last `signature` mark wins; with none the plate lands at x 0.55, y 0.72, w 0.4.' }, text: { type: string, maxLength: 200 }, color: { type: string }, width: { type: integer, minimum: 1, maximum: 60 }, signature_id: { type: integer } } } }
+                signature_id: { type: integer, description: A plate owned by the document's owner; anything else is stored as no signature. }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+    delete:
+      operationId: docscanDeletePage
+      tags: [Document scanner]
+      summary: Remove a page and its marks; the rest of the scan stays
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /docscan/documents/{document}/pages/{page}/image:
+    parameters:
+      - { name: document, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: page, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: docscanGetPageImage
+      tags: [Document scanner]
+      summary: A page's pixels, or its thumbnail with `?thumb=1`
+      responses:
+        '200':
+          description: The processed image.
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/documents/{document}/ocr:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      operationId: docscanRunDocumentOcr
+      tags: [Document scanner]
+      summary: Read every page of a scan
+      description: Each page spends part of the member's daily reading allowance, so the door is budgeted tighter than the doors that only look at a row. Without a configured text model the run reports itself as unavailable instead of inventing a transcription.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lang: { type: string, enum: [my, en, 'my+en'] }
+                force: { type: boolean, description: Re-read pages the member has already corrected. }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { description: Today's reading allowance is spent. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /docscan/documents/{document}/pages/{page}/ocr:
+    parameters:
+      - { name: document, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: page, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: docscanRunPageOcr
+      tags: [Document scanner]
+      summary: Read the words off one page
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lang: { type: string, enum: [my, en, 'my+en'] }
+                force: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { description: Today's reading allowance is spent. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/Throttled' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /docscan/documents/{document}/text:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: docscanGetDocumentText
+      tags: [Document scanner]
+      summary: Every page's read text with its confidence and read time
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /docscan/documents/{document}/pages/{page}/text:
+    parameters:
+      - { name: document, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: page, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    patch:
+      operationId: docscanSavePageText
+      tags: [Document scanner]
+      summary: Correct what the reader heard on one page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, maxLength: 20000 }
+                lang: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /docscan/documents/{document}/exports:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: docscanListExports
+      tags: [Document scanner]
+      summary: The files built for this scan, queued or ready
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      operationId: docscanCreateExport
+      tags: [Document scanner]
+      summary: Build a PDF, a set of images, a text file or a zip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind]
+              properties:
+                kind: { type: string, enum: [pdf, jpeg, txt, zip] }
+                rotate: { type: integer }
+      responses:
+        '202': { $ref: '#/components/responses/Accepted' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { description: The build allowance for this plan is spent. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/exports/bundle:
+    post:
+      operationId: docscanCreateExportBundle
+      tags: [Document scanner]
+      summary: Pack several scans into one download
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids: { type: array, minItems: 1, items: { type: integer, minimum: 1 }, description: Capped by the plan's batch size. }
+                label: { type: string, maxLength: 60 }
+      responses:
+        '202': { $ref: '#/components/responses/Accepted' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/exports/{export}/download:
+    parameters:
+      - name: export
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: docscanDownloadExport
+      tags: [Document scanner]
+      summary: Take the built file
+      responses:
+        '200':
+          description: The built file.
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /docscan/exports/{export}:
+    parameters:
+      - name: export
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    delete:
+      operationId: docscanDeleteExport
+      tags: [Document scanner]
+      summary: Delete a built file; the scan itself stays
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /docscan/documents/{document}/shares:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: docscanListShares
+      tags: [Document scanner]
+      summary: The links on this scan with their use counts
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      operationId: docscanCreateShare
+      tags: [Document scanner]
+      summary: Open a link door — view or download, optional password, expiry and use cap
+      description: Only the owner of a scan hands out links. The token in the answer is the whole credential; nothing else about the reader is remembered.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mode: { type: string, enum: [view, download], default: view }
+                password: { type: string, maxLength: 72, description: Empty leaves the link open. }
+                days: { type: integer, minimum: 1, maximum: 365, description: Omitted means the link never expires. }
+                max_uses: { type: integer, minimum: 0, maximum: 100000 }
+                allow_download: { type: boolean }
+                allow_comment: { type: boolean }
+                note: { type: string, maxLength: 200 }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { description: This scan has as many links as its plan allows. }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/shares/{share}:
+    parameters:
+      - name: share
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    delete:
+      operationId: docscanRevokeShare
+      tags: [Document scanner]
+      summary: Close a link; everyone holding the address loses access at once
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /docscan/documents/{document}/reviewers:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: docscanListReviewers
+      tags: [Document scanner]
+      summary: Who has a seat on this scan and what they may do
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      operationId: docscanInviteReviewer
+      tags: [Document scanner]
+      summary: Invite a member by phone number or id at a view, comment or edit seat
+      description: The phone number is matched after the same normalization the account itself carries, so `09 4455 56677` and `+959445556677` reach one person. An invitation is a seat that the invitee still has to answer.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone: { type: string, maxLength: 24 }
+                user_id: { type: integer, minimum: 1 }
+                role: { type: string, enum: [view, comment, edit], default: view }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: No Atutu account answers to that number. }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/reviews/mine:
+    get:
+      operationId: docscanListMyReviews
+      tags: [Document scanner]
+      summary: The invitations waiting on this member's answer, with the scan they point at
+      description: An unanswered seat is invisible on the scan's own doors, so this is the only way to reach it. Each row pairs the review with its document, honouring the passcode rule of the document itself.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /docscan/reviews/{review}:
+    parameters:
+      - name: review
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    patch:
+      operationId: docscanRespondReview
+      tags: [Document scanner]
+      summary: Accept or decline an invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accept]
+              properties:
+                accept: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: docscanRemoveReviewer
+      tags: [Document scanner]
+      summary: End a colleague's seat
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /docscan/documents/{document}/comments:
+    parameters:
+      - name: document
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: docscanListComments
+      tags: [Document scanner]
+      summary: Notes left on the paper
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      operationId: docscanAddComment
+      tags: [Document scanner]
+      summary: Leave a note, optionally pinned to a page or a spot on it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, maxLength: 2000 }
+                page_id: { type: integer, minimum: 1, description: Must be a page of this scan. }
+                anchor: { type: object, description: A 0..1 point on the page the note hangs from. }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/comments/{comment}:
+    parameters:
+      - name: comment
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    delete:
+      operationId: docscanRemoveComment
+      tags: [Document scanner]
+      summary: Remove a note — the author, or the owner of the scan
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /docscan/links/{token}:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[0-9A-F]{16,40}$' }
+    get:
+      operationId: docscanShowLink
+      tags: [Document scanner]
+      summary: Read a shared scan without an account
+      description: The token is the whole credential. When the link carries a password the answer reports `share.locked` and withholds the pages; a wrong password is refused with 422 rather than flagged in the body.
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '404': { description: 'Closed, expired or used up — one answer for all three.' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/links/{token}/pages/{page}/image:
+    parameters:
+      - { name: token, in: path, required: true, schema: { type: string, pattern: '^[0-9A-F]{16,40}$' } }
+      - { name: page, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: docscanGetLinkPageImage
+      tags: [Document scanner]
+      summary: One page's pixels through a link
+      description: Each image is paid for by the link's own use count rather than by how many times a browser asked for a thumbnail.
+      responses:
+        '200':
+          description: The processed image.
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/links/{token}/download:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[0-9A-F]{16,40}$' }
+    get:
+      operationId: docscanDownloadLink
+      tags: [Document scanner]
+      summary: The built PDF for a shared scan
+      description: A file leaves the building here, so this door is counted as its own spend rather than as part of the read.
+      responses:
+        '200':
+          description: The PDF.
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '403': { description: The link was created view-only. }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/Throttled' }
+
+  /docscan/links/{token}/comments:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[0-9A-F]{16,40}$' }
+    post:
+      operationId: docscanAddLinkComment
+      tags: [Document scanner]
+      summary: Leave a note on a shared scan
+      description: The route stays public so an anonymous reader gets the sign-in message rather than a 401 on a link somebody handed them; writing needs a member token and a link that allows comments.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, maxLength: 2000 }
+                page_id: { type: integer, minimum: 1 }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Unprocessable' }
         '429': { $ref: '#/components/responses/Throttled' }
 

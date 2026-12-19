@@ -116,6 +116,11 @@ Schedule::command('media:scan-pending')->everyFiveMinutes()->withoutOverlapping(
 
 Schedule::command('devices:prune-locations')->daily()->withoutOverlapping();
 
+// A scan export is a passport or a land deed wearing a download link. Its row stops being
+// readable at `expires_at`, so the sweep runs hourly rather than nightly — the sooner the
+// bytes go, the shorter the window where a lost disk means a lost identity.
+Schedule::command('docscan:prune-exports')->hourlyAt(41)->withoutOverlapping();
+
 Schedule::command('weather:monitor')->everyFifteenMinutes()->withoutOverlapping();
 
 Schedule::command('trip-alerts:expire')->everyTenMinutes()->withoutOverlapping();
