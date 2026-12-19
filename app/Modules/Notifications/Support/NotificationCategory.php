@@ -47,6 +47,7 @@ final class NotificationCategory
         ['moment.', 'social'],
         ['follow.', 'social'],
         ['contact.', 'social'],
+        ['meetup.', 'social'],
         ['stay.', 'travel'],
         ['booking.', 'travel'],
         ['trip.', 'travel'],

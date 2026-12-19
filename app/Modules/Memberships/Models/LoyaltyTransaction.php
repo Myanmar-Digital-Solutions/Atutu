@@ -19,6 +19,8 @@ class LoyaltyTransaction extends Model
 
     public const REASON_ADJUSTMENT = 'adjustment';
 
+    public const REASON_EXPIRED = 'expired';
+
     public const REASON_POINTBID_STAKE = 'pointbid_stake';
 
     public const REASON_POINTBID_PAYOUT = 'pointbid_payout';
@@ -68,6 +70,14 @@ class LoyaltyTransaction extends Model
     public const SOURCE_GAMES_SCORE = 'games_score';
 
     public const SOURCE_AWARD_RECOGNITION = 'award_recognition';
+
+    public const SOURCE_REWARD_EARN = 'reward_earn';
+
+    public const SOURCE_REWARD_OFFSET = 'reward_offset';
+
+    public const SOURCE_REWARD_GIFT = 'reward_gift';
+
+    public const SOURCE_REWARD_TOPUP = 'reward_topup';
 
     public $timestamps = false;
 

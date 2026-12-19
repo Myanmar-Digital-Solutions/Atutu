@@ -32,7 +32,7 @@ class DiscoveryReferenceTest extends TestCase
 
         $this->assertNotNull($reference, 'The reference group is missing from the discovery catalog.');
         $this->assertSame(
-            ['price', 'bus_route', 'word'],
+            ['price', 'gold_rate', 'bus_route', 'word'],
             array_column($reference['types'], 'type'),
         );
         $this->assertCount(count(DiscoveryService::GROUPS), $catalog);

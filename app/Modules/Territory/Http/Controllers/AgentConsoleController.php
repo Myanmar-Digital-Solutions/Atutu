@@ -274,6 +274,8 @@ class AgentConsoleController extends Controller
             'map' => [
                 'tile' => (string) config('atutu.taxi.map.tile_url'),
                 'attribution' => (string) config('atutu.taxi.map.tile_attribution'),
+                'fallback' => (string) config('atutu.taxi.map.tile_fallback_url', ''),
+                'fallbackAttribution' => (string) config('atutu.taxi.map.tile_fallback_attribution', ''),
                 'maxZoom' => (int) config('atutu.taxi.map.max_zoom', 19),
                 'lat' => (float) ($seat->territory?->latitude ?: config('atutu.taxi.map.default_lat', 16.8409)),
                 'lng' => (float) ($seat->territory?->longitude ?: config('atutu.taxi.map.default_lng', 96.1735)),

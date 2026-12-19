@@ -42,7 +42,7 @@ class DocScanManifestTest extends TestCase
 
         $this->assertSame('doc-scanner', $manifest->slug());
         $this->assertSame('Scanner', $manifest->name());
-        $this->assertSame(51, $manifest->position());
+        $this->assertSame(56, $manifest->position());
         $this->assertSame(BundleTier::NATIVE, $manifest->delivery(), 'a bundle cannot hold a shutter');
         $this->assertTrue($manifest->isLauncherTile());
         $this->assertFalse($manifest->isFinancial());

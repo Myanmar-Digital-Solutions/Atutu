@@ -97,6 +97,8 @@ final class CalendarService
                     'is_full_moon' => $almanac['lunar']['is_full_moon'],
                     'is_new_moon' => $almanac['lunar']['is_new_moon'],
                     'uposatha' => $almanac['lunar']['uposatha'],
+                    'yatyaza' => $almanac['astro']['yatyaza'],
+                    'pyathada' => $almanac['astro']['pyathada'],
                 ],
                 'month' => [
                     'key' => $almanac['month']['key'],

@@ -91,6 +91,27 @@ class UploadRules
     }
 
     /**
+     * A member's own locker: every family together, because saving a clip and saving a
+     * spreadsheet are the same act to the person doing it. The allowlist is still an
+     * allowlist — a locker holds files, not executables.
+     *
+     * @return list<string>
+     */
+    public static function storage(int $maxKb = 262144): array
+    {
+        return [
+            'file',
+            'max:'.max(1, $maxKb),
+            'mimetypes:'.implode(',', array_merge(
+                self::IMAGE_MIMES,
+                self::VIDEO_MIMES,
+                self::AUDIO_MIMES,
+                self::DOCUMENT_MIMES,
+            )),
+        ];
+    }
+
+    /**
      * Award paperwork: a photo of a licence or a scanned PDF of a contract, so
      * images and documents share one allowlist.
      *

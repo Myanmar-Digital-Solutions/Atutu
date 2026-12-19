@@ -118,6 +118,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Cache Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | When set to false, no PHP objects may be unserialized from cache payloads,
+    | which blocks deserialization gadget chains if the APP_KEY ever leaks. All
+    | Atutu cache writers store arrays or scalars only (models are hydrated on
+    | read), so this can stay fully hardened.
+    |
+    */
+
+    'serializable_classes' => false,
+
+    /*
+    |--------------------------------------------------------------------------
     | Cache Key Prefix
     |--------------------------------------------------------------------------
     |

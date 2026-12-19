@@ -2,18 +2,28 @@
 
 namespace App\Modules\Economy\Services;
 
+use App\Modules\Bookings\Models\BookingEvent;
+use App\Modules\Bookings\Models\BookingProperty;
+use App\Modules\Cinema\Models\CinemaVenue;
+use App\Modules\Delivery\Models\CourierPartner;
+use App\Modules\Dining\Models\DiningVenue;
 use App\Modules\Economy\Models\IncomeProfile;
 use App\Modules\HireMe\Models\HireProfile;
 use App\Modules\Jobs\Models\GigApplication;
 use App\Modules\Jobs\Models\JobTeam;
 use App\Modules\Jobs\Models\JobTeamMember;
 use App\Modules\Learning\Models\Course;
+use App\Modules\Savings\Models\SavingsAccount;
+use App\Modules\Shop\Models\Product;
+use App\Modules\Shop\Models\Publisher;
 use App\Modules\Shop\Models\ResellerEarning;
 use App\Modules\Shop\Models\ResellerLink;
 use App\Modules\Shop\Models\Vendor;
+use App\Modules\Tours\Models\Tour;
 use App\Modules\Users\Models\User;
 use App\Modules\Wallet\Models\WalletTransaction;
 use App\Modules\Wallet\Services\WalletService;
+use App\Modules\Wellness\Models\WellnessVenue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -74,10 +84,14 @@ class IncomeService
                 WalletTransaction::REASON_MUSIC_ROYALTY,
                 WalletTransaction::REASON_MUSIC_TIP_IN,
                 WalletTransaction::REASON_COURSE_EARNING,
+                WalletTransaction::REASON_EBOOK_RENTAL_EARNING,
                 WalletTransaction::REASON_SHORT_TIP_IN,
                 WalletTransaction::REASON_SHORT_PLAY_BONUS,
             ],
-            'reversals' => [WalletTransaction::REASON_ROYALTY_REVERSAL],
+            'reversals' => [
+                WalletTransaction::REASON_ROYALTY_REVERSAL,
+                WalletTransaction::REASON_EBOOK_RENTAL_REVERSAL,
+            ],
         ],
         'services' => [
             'label' => 'Services & gigs',
@@ -111,6 +125,20 @@ class IncomeService
             'reasons' => [WalletTransaction::REASON_SAVINGS_INTEREST],
             'reversals' => [],
         ],
+        'awards' => [
+            'label' => 'Awards & prizes',
+            'description' => 'Organizer payouts from award editions and boosted votes.',
+            'icon' => 'trophy',
+            'reasons' => [WalletTransaction::REASON_AWARD_EARNING],
+            'reversals' => [],
+        ],
+        'legal' => [
+            'label' => 'Legal practice',
+            'description' => 'Legal fees released to lawyers when a client matter closes.',
+            'icon' => 'gavel',
+            'reasons' => [WalletTransaction::REASON_LEGAL_FEE_PAID],
+            'reversals' => [],
+        ],
     ];
 
     /**
@@ -131,6 +159,8 @@ class IncomeService
         WalletTransaction::REASON_POINTBID_SALE => 'Private sale',
         WalletTransaction::REASON_ROYALTY_EARNING => 'Royalty',
         WalletTransaction::REASON_ROYALTY_REVERSAL => 'Royalty reversed',
+        WalletTransaction::REASON_EBOOK_RENTAL_EARNING => 'eBook rental earning',
+        WalletTransaction::REASON_EBOOK_RENTAL_REVERSAL => 'eBook rental earning reversed',
         WalletTransaction::REASON_MUSIC_ROYALTY => 'Music royalty',
         WalletTransaction::REASON_MUSIC_TIP_IN => 'Music tip',
         WalletTransaction::REASON_SHORT_TIP_IN => 'Short tip',
@@ -148,6 +178,8 @@ class IncomeService
         WalletTransaction::REASON_FOUND_LOST_REWARD_PAID => 'Returned item reward',
         WalletTransaction::REASON_JOB_REFERRAL_REWARD => 'Referral reward',
         WalletTransaction::REASON_SAVINGS_INTEREST => 'Savings interest',
+        WalletTransaction::REASON_AWARD_EARNING => 'Award earning',
+        WalletTransaction::REASON_LEGAL_FEE_PAID => 'Legal fee earned',
     ];
 
     public function __construct(private readonly WalletService $wallets) {}
@@ -430,6 +462,46 @@ class IncomeService
             ->where('worker_user_id', $user->id)
             ->whereIn('status', GigApplication::WAITING_STATUSES)
             ->count();
+        $serviceVenue = BookingProperty::query()
+            ->where('provider_user_id', $user->id)
+            ->where('status', BookingProperty::STATUS_PUBLISHED)
+            ->exists()
+            || DiningVenue::query()
+                ->where('provider_user_id', $user->id)
+                ->where('status', DiningVenue::STATUS_PUBLISHED)
+                ->exists()
+            || CinemaVenue::query()
+                ->where('provider_user_id', $user->id)
+                ->where('status', CinemaVenue::STATUS_PUBLISHED)
+                ->exists()
+            || WellnessVenue::query()
+                ->where('provider_user_id', $user->id)
+                ->where('status', WellnessVenue::STATUS_PUBLISHED)
+                ->exists()
+            || Tour::query()
+                ->where('provider_user_id', $user->id)
+                ->where('status', Tour::STATUS_PUBLISHED)
+                ->exists();
+        $savings = SavingsAccount::query()
+            ->where('user_id', $user->id)
+            ->where('status', SavingsAccount::STATUS_ACTIVE)
+            ->exists();
+        $organizer = BookingEvent::query()
+            ->where('organizer_user_id', $user->id)
+            ->exists();
+        $legalProfile = HireProfile::query()
+            ->where('user_id', $user->id)
+            ->where('profession', HireProfile::PROFESSION_LAWYER)
+            ->first();
+        $books = Product::query()
+            ->where('product_type', Product::TYPE_EBOOK)
+            ->where(function (Builder $query) use ($user): void {
+                $query->where('contributor_id', $user->id)
+                    ->orWhereIn('vendor_id', Vendor::query()->where('user_id', $user->id)->select('id'));
+            })
+            ->count();
+        $publisher = Publisher::query()->where('user_id', $user->id)->exists();
+        $courier = CourierPartner::query()->where('user_id', $user->id)->first();
 
         $earned = fn (string $category, string $field = 'amount'): int => (int) ($recent[$category][$field] ?? 0);
 
@@ -507,6 +579,64 @@ class IncomeService
                 'action' => 'jobs',
                 'earned_30d' => $earned('rewards'),
                 'payouts_30d' => $earned('rewards', 'count'),
+            ],
+            [
+                'key' => 'services',
+                'label' => 'Host and offer services',
+                'description' => 'Open a stay, restaurant, cinema, tour or wellness venue and earn when guests book.',
+                'status' => $serviceVenue ? 'active' : 'setup',
+                'action' => 'stays',
+                'earned_30d' => $earned('services'),
+                'payouts_30d' => $earned('services', 'count'),
+            ],
+            [
+                'key' => 'savings',
+                'label' => 'Grow savings and earn interest',
+                'description' => 'Keep money in a savings plan and collect interest without lifting a finger.',
+                'status' => $savings ? 'active' : 'open',
+                'action' => 'savings',
+                'earned_30d' => $earned('investment'),
+                'payouts_30d' => $earned('investment', 'count'),
+            ],
+            [
+                'key' => 'awards',
+                'label' => 'Organize an award edition',
+                'description' => 'Run an award ceremony and keep the organizer share of boosted votes.',
+                'status' => $organizer ? 'active' : 'setup',
+                'action' => 'awards',
+                'earned_30d' => $earned('awards'),
+                'payouts_30d' => $earned('awards', 'count'),
+            ],
+            [
+                'key' => 'legal',
+                'label' => 'Practise law',
+                'description' => 'Approved lawyers take client matters and are paid when the retainer is released.',
+                'status' => $legalProfile === null
+                    ? 'setup'
+                    : ($legalProfile->isApproved() ? 'active' : ($legalProfile->status === HireProfile::STATUS_PENDING ? 'pending' : 'setup')),
+                'action' => 'legal',
+                'earned_30d' => $earned('legal'),
+                'payouts_30d' => $earned('legal', 'count'),
+            ],
+            [
+                'key' => 'publishing',
+                'label' => 'Publish eBooks',
+                'description' => 'Submit books and reading series and earn royalties when they sell or are borrowed.',
+                'status' => $books > 0 || $publisher ? 'active' : 'setup',
+                'action' => 'author-studio',
+                'earned_30d' => $earned('creator'),
+                'payouts_30d' => $earned('creator', 'count'),
+            ],
+            [
+                'key' => 'delivery',
+                'label' => 'Deliver parcels',
+                'description' => 'Join as a courier partner and earn on every parcel you move.',
+                'status' => $courier === null
+                    ? 'open'
+                    : ($courier->status === CourierPartner::STATUS_ACTIVE ? 'active' : ($courier->status === CourierPartner::STATUS_PENDING ? 'pending' : 'open')),
+                'action' => 'delivery-partner',
+                'earned_30d' => 0,
+                'payouts_30d' => 0,
             ],
         ];
     }
@@ -840,6 +970,7 @@ class IncomeService
         [$creditReasons, $debitReasons] = $this->reasonsFor($category);
 
         $credits = WalletTransaction::query()
+            ->whereNotNull('user_id')
             ->where('type', WalletTransaction::TYPE_CREDIT)
             ->whereIn('reason', $creditReasons)
             ->when($from !== null, fn (Builder $query) => $query->where('created_at', '>=', $from))
@@ -848,6 +979,7 @@ class IncomeService
             ->groupBy('user_id');
 
         $debits = WalletTransaction::query()
+            ->whereNotNull('user_id')
             ->where('type', WalletTransaction::TYPE_DEBIT)
             ->whereIn('reason', $debitReasons)
             ->when($from !== null, fn (Builder $query) => $query->where('created_at', '>=', $from))
@@ -886,6 +1018,7 @@ class IncomeService
         [$creditReasons, $debitReasons] = $this->reasonsFor(null);
 
         return WalletTransaction::query()
+            ->whereNotNull('user_id')
             ->where(function (Builder $query) use ($creditReasons, $debitReasons): void {
                 $query->where(fn (Builder $query) => $query
                     ->where('type', WalletTransaction::TYPE_CREDIT)

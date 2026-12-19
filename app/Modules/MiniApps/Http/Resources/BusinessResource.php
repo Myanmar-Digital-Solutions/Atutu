@@ -132,6 +132,8 @@ class BusinessResource extends JsonResource
             'is_open_now' => $openingStatus['is_open'],
             'is_open_24h' => $openingStatus['label'] === 'Open 24 hours',
             'is_featured' => (bool) $this->is_featured,
+            'is_claimed' => $this->owner_user_id !== null,
+            'claimed_at' => $this->claimed_at?->toIso8601String(),
             'is_verified' => $active->contains(fn (Vendor $vendor) => (bool) $vendor->is_verified),
             'distance_km' => $this->distance_km ?? null,
             'promotions' => $this->whenLoaded('promotions', fn () => $this->promotions

@@ -50,8 +50,16 @@ class MiniAppStatusService
 
         try {
             return $manifest->statusFor($user);
-        } catch (\Throwable) {
-            // A module whose tables are unavailable must not blank the launcher.
+        } catch (\Throwable $e) {
+            // A module whose tables are unavailable must not blank the launcher. But a
+            // dropped line looks exactly like a member with nothing to act on, so the
+            // failure has to leave a trace somewhere or it is undiagnosable from the
+            // tile — a pending migration reads as a quiet app.
+            logger()->warning('Mini app status provider failed', [
+                'slug' => $slug,
+                'error' => $e->getMessage(),
+            ]);
+
             return null;
         }
     }

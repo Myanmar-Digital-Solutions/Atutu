@@ -369,6 +369,35 @@ class ExpoDeskTest extends TestCase
             ->assertJsonPath('data.halls.0.booths.0.code', 'CG-05');
     }
 
+    public function test_a_draft_fair_and_a_bad_beacon_stay_off_the_public_floor(): void
+    {
+        $this->event->forceFill(['status' => ExpoEvent::STATUS_DRAFT, 'published_at' => null])->save();
+
+        $this->getJson('/api/v1/expo/desk-fair')->assertNotFound();
+        $this->getJson('/api/v1/expo')->assertOk()->assertJsonCount(0, 'data');
+        $this->postJson('/api/v1/expo/desk-fair/visit', ['visitor_token' => 'abcdefgh1234'])->assertNotFound();
+        $this->assertSame(0, ExpoVisit::query()->count());
+
+        $this->event->forceFill(['status' => ExpoEvent::STATUS_PUBLISHED, 'published_at' => '2026-12-01 09:00:00'])->save();
+
+        $this->postJson('/api/v1/expo/desk-fair/visit', [
+            'target_kind' => 'teleport',
+            'visitor_token' => 'BAD TOKEN!',
+        ])->assertUnprocessable();
+        $this->getJson('/api/v1/expo/desk-fair/search?q=')->assertUnprocessable();
+        $this->assertSame(0, ExpoVisit::query()->count());
+
+        $this->postJson('/api/v1/expo/desk-fair/visit', [
+            'target_kind' => ExpoVisit::TARGET_BOOTH,
+            'booth_id' => $this->booth->id,
+            'visitor_token' => 'abcdefgh1234',
+        ])->assertAccepted()->assertJsonPath('data.counted', true);
+
+        $visit = ExpoVisit::query()->sole();
+        $this->assertSame($this->booth->id, $visit->expo_booth_id);
+        $this->assertSame($this->hall->id, $visit->expo_hall_id);
+    }
+
     private function staff(User $user, string $role): ExpoStaff
     {
         return ExpoStaff::create([

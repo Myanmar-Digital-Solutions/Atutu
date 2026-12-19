@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Middleware\Concerns\RejectsUnqualifiedUsers;
 use App\Modules\Mingalarpar\Services\MarketMerchantService;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -11,6 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserIsMingalarparMerchant
 {
+    use RejectsUnqualifiedUsers;
+
     public function __construct(private readonly MarketMerchantService $merchants) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -18,16 +21,11 @@ class EnsureUserIsMingalarparMerchant
         $user = Auth::user();
 
         if ($user === null) {
-            return redirect()->guest(route('merchant.login'));
+            return $this->guestRedirect('merchant.login');
         }
 
         if ($user->isBanned()) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return redirect()->route('merchant.login')
-                ->withErrors(['email' => 'This account has been suspended.']);
+            return $this->rejectToLogin($request, 'merchant.login', 'email', 'This account has been suspended.');
         }
 
         try {

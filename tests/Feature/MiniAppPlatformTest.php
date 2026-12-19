@@ -33,7 +33,10 @@ class MiniAppPlatformTest extends TestCase
 
         $response = $this->getJson('/api/v1/mini-apps/manifest')->assertOk();
 
-        $response->assertJsonCount(58, 'data');
+        // The same registry the launcher draws from, so this number is the count
+        // `MiniAppManifestTest::test_registry_discovers_every_mini_app_without_problems()`
+        // pins at 70: adding a tile moves both, and only this one had stayed behind.
+        $response->assertJsonCount(70, 'data');
         $this->assertSame([], $response->json('meta.problems'));
 
         $shop = collect($response->json('data'))->firstWhere('slug', 'shop');

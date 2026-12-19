@@ -21,6 +21,40 @@ use Illuminate\Validation\ValidationException;
 
 class MarketMerchantController extends Controller
 {
+    public function applicationStatus(Request $request, MarketMerchantService $merchants): JsonResponse
+    {
+        $status = $merchants->applicationStatus($request->user());
+        $merchant = $status['merchant'];
+
+        return response()->json([
+            'data' => [
+                ...$status,
+                'merchant' => $merchant === null
+                    ? null
+                    : (new MarketMerchantResource($merchant))->resolve($request),
+            ],
+        ]);
+    }
+
+    public function apply(Request $request, MarketMerchantService $merchants): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:160'],
+            'description' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'logo_url' => ['sometimes', 'nullable', 'url', 'max:500'],
+            'cover_url' => ['sometimes', 'nullable', 'url', 'max:500'],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:30'],
+            'email' => ['sometimes', 'nullable', 'email', 'max:190'],
+            'website' => ['sometimes', 'nullable', 'url', 'max:255'],
+        ]);
+
+        $merchant = $merchants->apply($request->user(), $validated);
+
+        return response()->json([
+            'data' => (new MarketMerchantResource($merchant))->resolve($request),
+        ], $merchant->wasRecentlyCreated ? 201 : 200);
+    }
+
     public function profile(Request $request, MarketMerchantService $merchants): JsonResponse
     {
         $merchant = $merchants->merchantFor($request->user());

@@ -14,7 +14,9 @@ use App\Modules\Notifications\Support\NotificationTarget;
 use App\Modules\Users\Models\User;
 use Database\Seeders\MiniAppsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use ReflectionClass;
 use ReflectionMethod;
+use ReflectionProperty;
 use Tests\TestCase;
 
 /**
@@ -33,7 +35,7 @@ class MiniAppManifestTest extends TestCase
 
         $this->assertSame([], $registry->problems());
         $this->assertSame([], array_keys($registry->duplicates()));
-        $this->assertCount(58, $registry->all());
+        $this->assertCount(70, $registry->all());
     }
 
     public function test_tiles_are_the_launcher_in_the_seeder_order(): void
@@ -137,6 +139,84 @@ class MiniAppManifestTest extends TestCase
         $this->assertNull(app(MiniAppStatusService::class)->forSlug('no-such-app', $user));
     }
 
+    public function test_every_manifest_pins_its_own_position(): void
+    {
+        $registry = app(ManifestRegistry::class);
+        $positions = [];
+
+        foreach ($registry->all() as $slug => $manifest) {
+            $property = new ReflectionProperty($manifest, 'position');
+
+            $this->assertSame(
+                get_class($manifest),
+                $property->getDeclaringClass()->getName(),
+                "Mini app [{$slug}] relies on the inherited position instead of pinning its own.",
+            );
+
+            $taken = $positions[$manifest->position()] ?? null;
+
+            $this->assertNull(
+                $taken,
+                "Mini apps [{$taken}] and [{$slug}] share position {$manifest->position()}.",
+            );
+
+            $positions[$manifest->position()] = $slug;
+        }
+
+        $this->assertCount(count($registry->all()), $positions);
+    }
+
+    public function test_every_manifest_names_related_apps_that_exist(): void
+    {
+        $registry = app(ManifestRegistry::class);
+
+        foreach ($registry->all() as $slug => $manifest) {
+            $related = $manifest->relatedApps();
+
+            $this->assertNotEmpty($related, "Mini app [{$slug}] declares no related apps.");
+            $this->assertSame(
+                array_values(array_unique($related)),
+                array_values($related),
+                "Mini app [{$slug}] repeats a related app.",
+            );
+
+            foreach ($related as $target) {
+                $this->assertIsString($target);
+                $this->assertNotSame($slug, $target, "Mini app [{$slug}] lists itself as a related app.");
+                $this->assertNotNull(
+                    $registry->find($target),
+                    "Mini app [{$slug}] lists unknown related app [{$target}].",
+                );
+            }
+        }
+    }
+
+    public function test_member_apps_without_a_launcher_tile_document_their_nested_entry(): void
+    {
+        $registry = app(ManifestRegistry::class);
+        $tileSlugs = array_keys($registry->tiles());
+        $nested = ['calendar', 'attendance', 'guest-requests', 'contacts', 'markets', 'savings'];
+
+        foreach ($nested as $slug) {
+            $manifest = $registry->find($slug);
+
+            $this->assertNotNull($manifest, "Member app [{$slug}] has no manifest.");
+            $this->assertFalse($manifest->isLauncherTile(), "Member app [{$slug}] is nested by design and should not be a tile.");
+            $this->assertNotContains($slug, $tileSlugs, "Member app [{$slug}] leaked into the launcher tiles.");
+            $this->assertNotNull($manifest->link('home'), "Nested app [{$slug}] needs a home link.");
+            $this->assertNotSame('', $manifest->homeLink()->screen);
+            $this->assertNotSame('', trim($manifest->description()));
+            $this->assertNotEmpty($manifest->relatedApps());
+
+            $doc = (string) (new ReflectionClass($manifest))->getDocComment();
+            $this->assertStringContainsString(
+                'nested by design',
+                strtolower($doc),
+                "Nested app [{$slug}] must record its deliberate nested entry point in its manifest docs.",
+            );
+        }
+    }
+
     private function declaresStatus(MiniAppModule $manifest): bool
     {
         return (new ReflectionMethod($manifest, 'statusFor'))
@@ -205,6 +285,13 @@ class MiniAppManifestTest extends TestCase
             'grabit.done' => ['screen' => 'grabit-grab', 'params' => ['grabit_id' => 3]],
             'grabit.failed' => ['screen' => 'grabit-queue', 'params' => ['grabit_id' => 3]],
             'grabit.queued' => ['screen' => 'grabit-queue', 'params' => ['grabit_id' => 3]],
+            'meetup.event_created' => ['screen' => 'meetup-event', 'params' => ['event_id' => 71, 'group_id' => 41]],
+            'meetup.event_updated' => ['screen' => 'meetup-event', 'params' => ['event_id' => 71, 'group_id' => 41]],
+            'meetup.event_cancelled' => ['screen' => 'meetup-event', 'params' => ['event_id' => 71, 'group_id' => 41]],
+            'meetup.join_decided' => ['screen' => 'meetup-group', 'params' => ['group_id' => 41]],
+            'meetup.join_requested' => ['screen' => 'meetup-group', 'params' => ['group_id' => 41]],
+            'meetup.invite_sent' => ['screen' => 'meetup-group', 'params' => ['group_id' => 41]],
+            'meetup.post_reply' => ['screen' => 'meetup-discussion', 'params' => ['group_id' => 41, 'event_id' => 71, 'post_id' => 88]],
             'unknown.event' => ['screen' => 'notifications', 'params' => []],
         ];
     }
@@ -316,6 +403,13 @@ class MiniAppManifestTest extends TestCase
             'grabit.done' => ['grabit_id' => 3, 'filename' => 'ignored'],
             'grabit.failed' => ['grabit_id' => 3, 'reason' => 'ignored'],
             'grabit.queued' => ['grabit_id' => 3, 'host' => 'ignored'],
+            'meetup.event_created' => ['event_id' => 71, 'group_id' => 41],
+            'meetup.event_updated' => ['event_id' => 71, 'group_id' => 41, 'summary' => 'moved'],
+            'meetup.event_cancelled' => ['event_id' => 71, 'group_id' => 41, 'reason' => 'ignored'],
+            'meetup.join_decided' => ['group_id' => 41],
+            'meetup.join_requested' => ['group_id' => 41, 'user_id' => 9],
+            'meetup.invite_sent' => ['group_id' => 41, 'user_id' => 9],
+            'meetup.post_reply' => ['group_id' => 41, 'event_id' => 71, 'post_id' => 88],
             'unknown.event' => ['anything' => 'at all'],
         ];
     }
@@ -342,7 +436,7 @@ class MiniAppManifestTest extends TestCase
             ['coupons', 'Coupons', 'Redeem promo codes at checkout.', 'local_offer'],
             ['membership', 'Membership', 'Save more with a paid membership.', 'workspace_premium'],
             ['mingalarpar', 'Mingalarpar', 'Discount cards for dining, shopping and travel.', 'card_membership'],
-            ['rewards', 'Rewards', 'Earn points on every purchase and climb reward tiers.', 'stars'],
+            ['rewards', 'City Rewards', 'Earn points at City Mart, Ocean, City Care, Seasons and more, then spend them as cash equivalent, vouchers, City Cash or airtime.', 'stars'],
             ['red-packet', 'Red Pocket', 'Send and open lucky money with friends.', 'redeem'],
             ['donation', 'Donations', 'Support causes and communities.', 'volunteer_activism'],
             ['jobs', 'Jobs', 'Find work and hire talent nearby.', 'work'],
@@ -365,7 +459,7 @@ class MiniAppManifestTest extends TestCase
             ['delivery', 'Delivery & Logistics', 'Parcel Tracking၊ Delivery Booking၊ Courier Services နှင့် Order Tracking။', 'local_shipping'],
             ['dictionary', 'Myanmar Dictionary', 'Myanmar-English Dictionary၊ Translation၊ Voice Search နှင့် Learning။', 'translate'],
             ['public-services', 'Public Services', 'Government services, required documents and office contacts.', 'account_balance'],
-            ['market-prices', 'Market Prices', 'ငှက်ပျောသီး၊ ဆေးလိပ်၊ မုန့်၊ လောင်စာဆီ၊ ရွှေ အစရှိသည့် နေ့စဉ်ဈေးနှုန်းများ။', 'price_check'],
+            ['market-prices', 'Market Prices', 'မြန်မာရွှေ၊ ထိုင်းရွှေ၊ ကမ္ဘာ့ရွှေ၊ ငွေလဲနှုန်း၊ လောင်စာဆီနှင့် နေ့စဉ်ပစ္စည်းဈေးများ — ဈေးတစ်ခုစီတွင် အတက်အကျ၊ ဈေးမှတ်တမ်းနှင့် သတိပေးချက်။', 'price_check'],
             ['moments', 'Moments', 'Share photos and updates with your friends.', 'image'],
             ['trip-alerts', 'Trip Alerts', 'Get a reminder as you approach or reach your destination by taxi, bus or any other ride.', 'notifications_active'],
             ['lost-found', 'Lost & Found', 'Report a lost item or return something you found, with a reward held until handover.', 'search'],
@@ -380,7 +474,13 @@ class MiniAppManifestTest extends TestCase
             ['legal', 'Legal', 'Run a client matter through to judgement, with the retainer held until it closes.', 'gavel'],
             ['grabit', 'GrabIT', 'Paste a link, choose a size, and keep the video or the sound on your device.', 'download'],
             ['expo', 'Trade Expo Desk', 'ကုန်စည်ပြပွဲ စီစဉ်သူနှင့် ခန်းမဝန်ထမ်းများအတွက် — လူသွားလုပ်, Booth အခြေအနေ, အသိပေးချက်နှင့် တံခါးစစ်ခြင်း။', 'handshake'],
+            ['music-player', 'Music Player', 'Play the music on your phone with a five-band equalizer, and keep the playlists you build.', 'tune'],
+            ['voice', 'Voice Recorder', 'Record lectures, meetings and ideas at the quality you choose, mark the moments, tag them and keep the library in sync.', 'mic'],
+            ['meetup', 'Meetup', 'Join interest groups, find local and online events, and keep the conversation going.', 'users'],
+            ['mate', 'Mate', 'တစ်ချက်တည်းနဲ့ သူအသစ်တွေကို တွေ့ဆုံရန် — Soul Game, Voice Game, Party Chat, Feed နှင့် Avatar။', 'heart'],
+            ['cloud-storage', 'Cloud storage', 'Keep 1 GB free and buy the rest by the gigabyte, month by month.', 'cloud'],
             ['doc-scanner', 'Scanner', 'Scan, crop, sign and search paper — PDF export, passcode locks and share links.', 'scanner'],
+            ['vpn', 'VPN', 'Keep your own Shadowsocks servers, tuned per server, on every device you sign in from.', 'shield'],
         ];
 
         return array_map(

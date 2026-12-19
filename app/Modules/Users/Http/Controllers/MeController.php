@@ -35,6 +35,7 @@ class MeController extends Controller
             'message_privacy',
             'call_privacy',
             'ringtone_style',
+            'caller_identity',
             'last_seen_visibility',
             'profile_photo_visibility',
             'location_privacy',

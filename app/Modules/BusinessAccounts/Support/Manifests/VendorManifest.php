@@ -5,6 +5,9 @@ namespace App\Modules\BusinessAccounts\Support\Manifests;
 use App\Modules\MiniApps\Support\Manifest\AbstractMiniAppModule;
 use App\Modules\MiniApps\Support\Manifest\MiniAppLink;
 use App\Modules\MiniApps\Support\Manifest\NotificationRoute;
+use App\Modules\MiniApps\Support\StatusTone;
+use App\Modules\Shop\Models\Vendor;
+use App\Modules\Users\Models\User;
 
 /**
  * The seller side of a business account.
@@ -23,6 +26,8 @@ final class VendorManifest extends AbstractMiniAppModule
     protected string $icon = 'storefront';
 
     protected string $color = '#0284C7';
+
+    protected int $position = 63;
 
     protected string $module = 'BusinessAccounts';
 
@@ -77,5 +82,28 @@ final class VendorManifest extends AbstractMiniAppModule
     public function relatedApps(): array
     {
         return ['shop', 'businesses', 'income'];
+    }
+
+    /**
+     * @return array{label: string, tone: string, badge: int|null}|null
+     */
+    public function statusFor(User $user): ?array
+    {
+        $vendor = Vendor::query()
+            ->where('user_id', $user->id)
+            ->latest('id')
+            ->first();
+
+        if ($vendor === null) {
+            return null;
+        }
+
+        return match ($vendor->status) {
+            Vendor::STATUS_ACTIVE => $this->entry('Shop active', StatusTone::POSITIVE),
+            Vendor::STATUS_PENDING => $this->entry('Application under review', StatusTone::INFO),
+            Vendor::STATUS_SUSPENDED => $this->entry('Shop suspended', StatusTone::WARNING),
+            Vendor::STATUS_REJECTED => $this->entry('Application declined', StatusTone::WARNING),
+            default => null,
+        };
     }
 }

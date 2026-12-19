@@ -13,6 +13,7 @@ use App\Modules\Users\Models\User;
 use App\Modules\Wallet\Models\WalletTransaction;
 use App\Modules\Wallet\Services\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -315,5 +316,129 @@ class RewardsTest extends TestCase
         $this->getJson('/api/rewards/history?reason=redeemed')
             ->assertOk()
             ->assertJsonCount(0, 'data');
+    }
+
+    public function test_reversing_a_spend_takes_back_points_and_lifetime_spend_once(): void
+    {
+        $user = User::factory()->create();
+        $loyalty = app(LoyaltyService::class);
+
+        $loyalty->awardSpend($user, 4000, LoyaltyTransaction::SOURCE_DONATION, 77, 'Donation');
+        $this->assertSame(4, $loyalty->balance($user));
+        $this->assertSame(4000, (int) $this->account($user)->lifetime_spend);
+
+        $loyalty->reverseSpend($user, LoyaltyTransaction::SOURCE_DONATION, 77, 'Donation refunded');
+
+        $this->assertSame(0, $loyalty->balance($user));
+        $this->assertSame(0, (int) $this->account($user)->lifetime_spend);
+        $this->assertDatabaseHas('loyalty_transactions', [
+            'user_id' => $user->id,
+            'source' => 'donation_refund',
+            'source_id' => 77,
+            'reason' => LoyaltyTransaction::REASON_REVERSED,
+            'points' => -4,
+            'balance_after' => 0,
+        ]);
+
+        $loyalty->reverseSpend($user, LoyaltyTransaction::SOURCE_DONATION, 77, 'Donation refunded again');
+
+        $this->assertSame(0, $loyalty->balance($user));
+        $this->assertSame(1, LoyaltyTransaction::query()
+            ->where('user_id', $user->id)
+            ->where('reason', LoyaltyTransaction::REASON_REVERSED)
+            ->count());
+
+        Sanctum::actingAs($user);
+        $this->getJson('/api/rewards/history?reason=reversed')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.points', -4);
+    }
+
+    public function test_debiting_more_points_than_held_is_refused_and_adjustments_may_correct_a_balance(): void
+    {
+        $user = User::factory()->create();
+        $loyalty = app(LoyaltyService::class);
+
+        $loyalty->credit($user, 10, LoyaltyTransaction::REASON_ADJUSTMENT, null, 'Grant');
+
+        try {
+            $loyalty->debit($user, 11, LoyaltyTransaction::REASON_REDEEMED, null, 'Too many');
+            $this->fail('Debiting past the balance should have failed.');
+        } catch (ValidationException $error) {
+            $this->assertArrayHasKey('points_redeemed', $error->errors());
+        }
+
+        $this->assertSame(10, $loyalty->balance($user));
+
+        $loyalty->adjust($user, -15, 'Correction');
+        $this->assertSame(-5, $loyalty->balance($user));
+
+        $loyalty->adjust($user, 5, 'Correction back');
+        $this->assertSame(0, $loyalty->balance($user));
+    }
+
+    public function test_source_scoped_debits_and_credits_replay_without_moving_the_balance(): void
+    {
+        $user = User::factory()->create();
+        $loyalty = app(LoyaltyService::class);
+
+        $credit = $loyalty->creditWithSource(
+            $user,
+            20,
+            LoyaltyTransaction::REASON_POINTBID_PAYOUT,
+            LoyaltyTransaction::SOURCE_POINTBID_PAYOUT,
+            9,
+            'Stake won',
+        );
+        $this->assertSame(20, $loyalty->balance($user));
+
+        $replayedCredit = $loyalty->creditWithSource(
+            $user,
+            20,
+            LoyaltyTransaction::REASON_POINTBID_PAYOUT,
+            LoyaltyTransaction::SOURCE_POINTBID_PAYOUT,
+            9,
+            'Stake won again',
+        );
+        $this->assertSame($credit->id, $replayedCredit->id);
+        $this->assertSame(20, $loyalty->balance($user));
+
+        $debit = $loyalty->debitWithSource(
+            $user,
+            15,
+            LoyaltyTransaction::REASON_POINTBID_STAKE,
+            LoyaltyTransaction::SOURCE_POINTBID_STAKE,
+            4,
+            'Stake placed',
+        );
+        $this->assertSame(5, $loyalty->balance($user));
+
+        $replayedDebit = $loyalty->debitWithSource(
+            $user,
+            15,
+            LoyaltyTransaction::REASON_POINTBID_STAKE,
+            LoyaltyTransaction::SOURCE_POINTBID_STAKE,
+            4,
+            'Stake placed again',
+        );
+        $this->assertSame($debit->id, $replayedDebit->id);
+        $this->assertSame(5, $loyalty->balance($user));
+
+        try {
+            $loyalty->debitWithSource(
+                $user,
+                6,
+                LoyaltyTransaction::REASON_POINTBID_STAKE,
+                LoyaltyTransaction::SOURCE_POINTBID_STAKE,
+                5,
+                'One stake too many',
+            );
+            $this->fail('A stake past the balance should have failed.');
+        } catch (ValidationException $error) {
+            $this->assertArrayHasKey('points', $error->errors());
+        }
+
+        $this->assertSame(5, $loyalty->balance($user));
     }
 }

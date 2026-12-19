@@ -7,7 +7,6 @@ use App\Modules\MiniApps\Support\Manifest\MiniAppLink;
 use App\Modules\MiniApps\Support\Manifest\NotificationRoute;
 use App\Modules\MiniApps\Support\StatusTone;
 use App\Modules\Suite\Models\SuiteMember;
-use App\Modules\Suite\Support\SuiteApps;
 use App\Modules\Users\Models\User;
 
 /**
@@ -62,11 +61,16 @@ final class SuiteManifest extends AbstractMiniAppModule
     }
 
     /**
+     * The six Suite applications (Books, Gold POS, CRM, Desk, Help Centre, People) are
+     * deliberately absent: they are not mini-apps, they are screens inside this tile,
+     * reachable through the `suite-app` link above. Listing their slugs here only ever
+     * produced silently-skipped cards, because no manifest answers those names.
+     *
      * @return list<string>
      */
     public function relatedApps(): array
     {
-        return [SuiteApps::BOOKS, SuiteApps::GOLD_POS, SuiteApps::CRM, SuiteApps::DESK, SuiteApps::HELP_CENTER, SuiteApps::PEOPLE, 'vendor', 'wallet'];
+        return ['vendor', 'wallet', 'calendar', 'attendance', 'guest-requests'];
     }
 
     /**

@@ -120,6 +120,7 @@ class UpdateProfileRequest extends FormRequest
             'message_privacy' => ['sometimes', Rule::in($privacy)],
             'call_privacy' => ['sometimes', Rule::in($privacy)],
             'ringtone_style' => ['sometimes', Rule::in(User::RINGTONES)],
+            'caller_identity' => ['sometimes', Rule::in(User::CALLER_IDENTITIES)],
             'last_seen_visibility' => ['sometimes', Rule::in($privacy)],
             'profile_photo_visibility' => ['sometimes', Rule::in($privacy)],
             'location_privacy' => ['sometimes', Rule::in($privacy)],

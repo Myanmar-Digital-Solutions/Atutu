@@ -522,7 +522,34 @@ return [
                 'label' => 'Verified game scores',
                 'points_per_amount' => 0,
             ],
+            'reward_earn' => ['label' => 'City Rewards stores'],
+            'reward_offset' => ['label' => 'Points offset as City Cash', 'points_per_amount' => 0],
+            'reward_gift' => ['label' => 'City Gift', 'points_per_amount' => 0],
+            'reward_topup' => ['label' => 'Mobile top-up', 'points_per_amount' => 0],
         ],
+    ],
+
+    /*
+     * City Rewards: the shopping loyalty programme. City Points are the primary
+     * balance and expire at the end of the equivalent month one year after they
+     * were earned. City Cash is the MMK balance points become when they are
+     * redeemed as a cash equivalent, and it is what buys City Gift, mobile
+     * top-ups and one-time vouchers at the listed merchants.
+     */
+    'rewards' => [
+        'currency' => env('ATUTU_REWARDS_CURRENCY', 'MMK'),
+        /*
+         * Kyat of City Cash one point is worth when points are redeemed as a cash
+         * equivalent. Deliberately separate from `loyalty.point_value`, which is
+         * denominated in ATT and belongs to the wallet.
+         */
+        'city_cash_per_point' => (int) env('ATUTU_REWARDS_CITY_CASH_PER_POINT', 1),
+        'min_convert_points' => (int) env('ATUTU_REWARDS_MIN_CONVERT_POINTS', 100),
+        'telco_max_amount' => (int) env('ATUTU_REWARDS_TELCO_MAX_AMOUNT', 100000),
+        'expiry_warn_days' => (int) env('ATUTU_REWARDS_EXPIRY_WARN_DAYS', 30),
+        'card_digits' => (int) env('ATUTU_REWARDS_CARD_DIGITS', 12),
+        'outlet_page_size' => (int) env('ATUTU_REWARDS_OUTLET_PAGE_SIZE', 50),
+        'voucher_ttl_days' => (int) env('ATUTU_REWARDS_VOUCHER_TTL_DAYS', 90),
     ],
 
     /*
@@ -643,6 +670,96 @@ return [
             // How long one typing of the code keeps the pages readable for that member on
             // that session, so reading a ten-page contract does not ask ten times.
             'unlock_minutes' => (int) env('ATUTU_DOCSCAN_UNLOCK_MINUTES', 10),
+        ],
+    ],
+
+    /*
+     * The paid cloud locker. A member keeps 1 GB free and buys the rest by the
+     * gigabyte, per month, from the wallet — the same rails every other paid
+     * platform product uses.
+     *
+     * Nothing here decides where the bytes physically live: `disk` is a
+     * filesystems.php name, so the local private disk and an object bucket are one
+     * environment change apart. What the numbers below do decide is what a member
+     * is charged, how much they may hold, and what happens when they hold more
+     * than they are paying for.
+     *
+     * `yearly_discount_pct` defaults to zero on purpose. A discount is a commercial
+     * decision, not a constant to guess at; twelve monthly rates is the honest
+     * yearly price until an operator says otherwise.
+     */
+    'cloud' => [
+        'enabled' => (bool) env('ATUTU_CLOUD_ENABLED', true),
+        'disk' => env('ATUTU_CLOUD_DISK', config('atutu.uploads.disk', 'local')),
+        'prefix' => env('ATUTU_CLOUD_PREFIX', 'cloud'),
+        'currency' => env('ATUTU_CLOUD_CURRENCY', env('ATUTU_CURRENCY', 'ATT')),
+        'url_minutes' => (int) env('ATUTU_CLOUD_URL_MINUTES', 20),
+
+        'free_gb' => (int) env('ATUTU_CLOUD_FREE_GB', 1),
+        'price_per_gb_monthly' => (int) env('ATUTU_CLOUD_GB_MONTHLY', 6000),
+        'yearly_discount_pct' => max(0, min(90, (int) env('ATUTU_CLOUD_YEARLY_DISCOUNT_PCT', 0))),
+        'min_gb' => max(1, (int) env('ATUTU_CLOUD_MIN_GB', 1)),
+        'max_gb' => max(1, (int) env('ATUTU_CLOUD_MAX_GB', 100)),
+
+        // One upload, one file. The allowance is the real ceiling; these bound a
+        // single request so a large save cannot outlive the web server's own limits.
+        'max_file_bytes' => (int) env('ATUTU_CLOUD_MAX_FILE_BYTES', 256 * 1024 * 1024),
+        'max_files' => (int) env('ATUTU_CLOUD_MAX_FILES', 20000),
+        'page_limit' => max(1, min(100, (int) env('ATUTU_CLOUD_PAGE_LIMIT', 30))),
+
+        'billing' => [
+            'auto_renew_default' => (bool) env('ATUTU_CLOUD_AUTO_RENEW', true),
+            'period_days' => (int) env('ATUTU_CLOUD_PERIOD_DAYS', 30),
+            'yearly_period_days' => (int) env('ATUTU_CLOUD_YEARLY_PERIOD_DAYS', 365),
+            'renewal_ahead_days' => (int) env('ATUTU_CLOUD_RENEWAL_AHEAD_DAYS', 3),
+            'grace_days' => (int) env('ATUTU_CLOUD_RENEWAL_GRACE_DAYS', 3),
+            'max_renewal_failures' => (int) env('ATUTU_CLOUD_MAX_RENEWAL_FAILURES', 3),
+            'expiry_reminder_days' => [7, 3, 1],
+        ],
+
+        /*
+         * What happens when a member is holding more than their allowance, which
+         * arrives either by an expired window or by an admin lowering the free tier:
+         *
+         *   lock  — writes are blocked, every byte stays readable. Nothing is lost,
+         *           and the disk bill keeps growing.
+         *   grace — lock now, and after grace_days apply the trim policy. The member
+         *           gets told before anything is taken.
+         *   trim  — bytes above the allowance are purged on the next pass.
+         *
+         * Favourites are never trim candidates while protect_favorites is on, which
+         * is the difference between a policy and a data-loss incident.
+         */
+        'over_quota' => [
+            'policy' => env('ATUTU_CLOUD_OVER_QUOTA', 'grace'),
+            'grace_days' => (int) env('ATUTU_CLOUD_OVER_QUOTA_GRACE_DAYS', 30),
+            'trim_order' => env('ATUTU_CLOUD_TRIM_ORDER', 'oldest'),
+            'protect_favorites' => (bool) env('ATUTU_CLOUD_PROTECT_FAVORITES', true),
+            'batch' => (int) env('ATUTU_CLOUD_ENFORCE_BATCH', 200),
+        ],
+
+        // A trashed file still occupies rent until this window closes, the same way
+        // a phone's recently-deleted folder does.
+        'trash_days' => (int) env('ATUTU_CLOUD_TRASH_DAYS', 30),
+
+        /*
+         * Which of the app's own byte stores are counted against the allowance.
+         * The locker is always counted. Every other source is a switch, and they
+         * start off: members who have been chatting since launch would otherwise be
+         * told on their first visit that they are already out of space, and their
+         * message history is not something they chose to buy a locker for.
+         *
+         * Switching one on is a disclosure, not a silent re-reading — the storage
+         * screen labels every source it counts and every source it excludes, so a
+         * member can see what a figure is made of before they pay against it.
+         */
+        'meter' => [
+            'docscan' => (bool) env('ATUTU_CLOUD_METER_DOCSCAN', false),
+            'grabit' => (bool) env('ATUTU_CLOUD_METER_GRABIT', false),
+            'chat' => (bool) env('ATUTU_CLOUD_METER_CHAT', false),
+            'moments' => (bool) env('ATUTU_CLOUD_METER_MOMENTS', false),
+            'voice' => (bool) env('ATUTU_CLOUD_METER_VOICE', false),
+            'cache_ttl' => (int) env('ATUTU_CLOUD_METER_TTL', 300),
         ],
     ],
 
@@ -1330,6 +1447,9 @@ return [
          * client's fallback, because the volunteer server asks apps to stay
          * under one request per second and blocks those that do not. Keep
          * ATUTU_TAXI_GEOCODE_USER_AGENT set so the traffic is identifiable.
+         *
+         * Admin > Maps overwrites these three at runtime, so an operator can
+         * move the whole product onto a licensed tile host without a deploy.
          */
         'map' => [
             'tile_url' => env(
@@ -1339,6 +1459,14 @@ return [
             'tile_attribution' => env(
                 'ATUTU_TAXI_MAP_ATTRIBUTION',
                 '© OpenStreetMap contributors',
+            ),
+            'tile_fallback_url' => env(
+                'ATUTU_TAXI_MAP_FALLBACK_URL',
+                'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+            ),
+            'tile_fallback_attribution' => env(
+                'ATUTU_TAXI_MAP_FALLBACK_ATTRIBUTION',
+                '© OpenStreetMap contributors © CARTO',
             ),
             'max_zoom' => (int) env('ATUTU_TAXI_MAP_MAX_ZOOM', 19),
             'default_lat' => (float) env('ATUTU_TAXI_MAP_DEFAULT_LAT', 16.8409),
@@ -1803,6 +1931,88 @@ return [
     ],
 
     /*
+     * Meetup. Groups and their gatherings are member-run; these are the guardrails an
+     * operator owns — whether the vertical exists at all, how big a wall photo may be, and
+     * whether an ordinary member may put an event on the calendar or only organisers can.
+     */
+    'meetup' => [
+        'enabled' => (bool) env('ATUTU_MEETUP_ENABLED', true),
+        'photo_disk' => env('ATUTU_MEETUP_PHOTO_DISK', 'public'),
+        'max_photo_kb' => (int) env('ATUTU_MEETUP_MAX_PHOTO_KB', 8192),
+        'max_post_length' => (int) env('ATUTU_MEETUP_MAX_POST_LENGTH', 4000),
+
+        // A running club wants every member able to propose a Thursday run; a ticketed
+        // conference does not want the public calendar edited by whoever joined last week.
+        'members_may_schedule' => (bool) env('ATUTU_MEETUP_MEMBERS_MAY_SCHEDULE', true),
+
+        // A gathering may be backdated this far so a group can record what already happened
+        // instead of losing it; beyond that the past is not editable.
+        'schedule_backfill_hours' => (int) env('ATUTU_MEETUP_BACKFILL_HOURS', 24),
+
+        'discover_radius_km' => (float) env('ATUTU_MEETUP_DISCOVER_RADIUS_KM', 30),
+        'feed_limit' => (int) env('ATUTU_MEETUP_FEED_LIMIT', 12),
+    ],
+
+    /*
+     * Mate. A stranger-facing vertical needs its numbers owned by the operator rather than
+     * buried in a service: how hard someone may swipe through a day, how long a first call
+     * lasts, how many rooms one member may open, and what a gift costs. Turning `enabled` off
+     * answers 404 on every Mate door and hides the tile.
+     *
+     * Diamonds are a closed loop — ATT in, never out — so nothing here is a withdrawal
+     * setting, and the receiver's share is a code constant (MateGifts::RECEIVER_SHARE) rather
+     * than a knob, because a change mid-ledger would make old rows lie.
+     */
+    'mate' => [
+        'enabled' => (bool) env('ATUTU_MATE_ENABLED', true),
+        'disk' => env('ATUTU_MATE_DISK', 'local'),
+
+        // Intros, voice notes and room covers are private-by-default, so every link the API
+        // hands out is signed and short-lived. Long enough to stream a clip, short enough that
+        // a forwarded URL is dead before it travels.
+        'url_ttl' => (int) env('ATUTU_MATE_URL_TTL', 900),
+
+        'daily_swipes' => (int) env('ATUTU_MATE_DAILY_SWIPES', 100),
+        'voice_calls_per_hour' => (int) env('ATUTU_MATE_VOICE_PER_HOUR', 12),
+        'rooms_per_day' => (int) env('ATUTU_MATE_ROOMS_PER_DAY', 5),
+        'posts_per_hour' => (int) env('ATUTU_MATE_POSTS_PER_HOUR', 10),
+        'room_messages_per_minute' => (int) env('ATUTU_MATE_ROOM_MESSAGES_PER_MINUTE', 12),
+
+        // The whole date: two people hear each other's recorded intro, then get this budget to talk.
+        // Long enough to say something real, short enough that a bad match costs two minutes.
+        'voice_seconds' => (int) env('ATUTU_MATE_VOICE_SECONDS', 120),
+        'voice_intro_seconds_max' => (int) env('ATUTU_MATE_VOICE_INTRO_SECONDS', 15),
+        'voice_note_seconds_max' => (int) env('ATUTU_MATE_VOICE_NOTE_SECONDS', 60),
+
+        // A seat nobody claimed is a phantom until this passes; the sweep command closes it so
+        // the next person in line stops matching against an app that was killed minutes ago.
+        'queue_ttl_minutes' => (int) env('ATUTU_MATE_QUEUE_TTL_MINUTES', 5),
+        'room_capacity_max' => (int) env('ATUTU_MATE_ROOM_CAPACITY_MAX', 12),
+
+        'daily_diamonds' => (int) env('ATUTU_MATE_DAILY_DIAMONDS', 5),
+        'vip_diamonds_per_day' => (int) env('ATUTU_MATE_VIP_DIAMONDS_PER_DAY', 30),
+
+        /*
+         * Bundles, keyed by the code a client sends. `bonus` is what makes the middle tier the
+         * one people pick, so it is stated as its own number rather than folded into the price.
+         */
+        'diamond_packs' => [
+            'starter' => ['att' => 100, 'diamonds' => 100, 'bonus' => 0],
+            'small' => ['att' => 550, 'diamonds' => 600, 'bonus' => 0],
+            'popular' => ['att' => 1100, 'diamonds' => 1100, 'bonus' => 200],
+            'large' => ['att' => 2800, 'diamonds' => 2800, 'bonus' => 700],
+            'max' => ['att' => 5600, 'diamonds' => 5600, 'bonus' => 1900],
+        ],
+
+        // Phrases that end a write rather than passing through it. Empty disables the filter;
+        // a stranger room is where this earns its keep, not a friends-only one.
+        'blocked_words' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('ATUTU_MATE_BLOCKED_WORDS', '')),
+        ), static fn (string $word): bool => $word !== '')),
+    ],
+
+    /*
      * Second-screen live viewing. Atutu never re-hosts the video: the broadcaster
      * keeps their own feed and this only governs the countdown, the wall and who the
      * door opens for. Turn it off in an environment with no stream wired up.
@@ -2054,6 +2264,67 @@ return [
         ],
     ],
 
+    /*
+     * The reading half of the book business. Prices here are the published ones, and
+     * rental.daily_rate is the only place the half-kyat survives: a wallet moves whole
+     * kyats, so the fraction is carried as a rate and disappears when a cycle is billed
+     * (37.50 x 14 days = 525 exactly). Everything else rounds toward the reader.
+     */
+    'ebooks' => [
+        'enabled' => (bool) env('ATUTU_EBOOKS_ENABLED', true),
+        'currency' => env('ATUTU_EBOOKS_CURRENCY', env('ATUTU_PRICE_CURRENCY', 'MMK')),
+
+        // Files live on Shop's private digital disk; this is how long a signed reading
+        // link stays valid, which is a session, not a library.
+        'file_ttl' => (int) env('ATUTU_EBOOKS_FILE_TTL', 3600),
+
+        'rental' => [
+            'daily_rate' => (float) env('ATUTU_EBOOKS_RENTAL_RATE', 37.5),
+            'period_days' => (int) env('ATUTU_EBOOKS_RENTAL_PERIOD_DAYS', 14),
+            'club_titles' => (int) env('ATUTU_EBOOKS_RENTAL_CLUB_TITLES', 4),
+            // The shortest span a rental is billed for, so borrowing and returning inside
+            // an hour computes to zero and silently becomes a free copy.
+            'min_days' => (int) env('ATUTU_EBOOKS_RENTAL_MIN_DAYS', 1),
+            'max_active' => (int) env('ATUTU_EBOOKS_RENTAL_MAX_ACTIVE', 12),
+            // Reminded this far before a cycle is charged, so auto-renew is never a surprise.
+            'remind_hours' => (int) env('ATUTU_EBOOKS_RENTAL_REMIND_HOURS', 48),
+            // An unpaid cycle lapses after this much grace rather than blocking the reader.
+            'grace_days' => (int) env('ATUTU_EBOOKS_RENTAL_GRACE_DAYS', 3),
+            'refund_partial' => (bool) env('ATUTU_EBOOKS_RENTAL_REFUND_PARTIAL', true),
+            // Share of every collected rental credited to the title's creators
+            // (royalty recipients, then the seller or contributor for the rest).
+            // The remainder is recognized as platform revenue. 7000 = 70% to the book.
+            'author_share_bps' => max(0, min(10000, (int) env('ATUTU_EBOOKS_RENTAL_AUTHOR_SHARE_BPS', 7000))),
+        ],
+
+        /*
+         * Offline saving. Audio is capped because narration files are the ones a phone
+         * cannot hold many of, and the published collection limit is ten.
+         */
+        'offline' => [
+            'audio_quota' => (int) env('ATUTU_EBOOKS_AUDIO_QUOTA', 10),
+            'text_quota' => (int) env('ATUTU_EBOOKS_TEXT_QUOTA', 50),
+        ],
+
+        // Free Books every Friday: the weekday is 0=Sunday, so 5 is Friday.
+        'free_day' => [
+            'enabled' => (bool) env('ATUTU_EBOOKS_FREE_DAY_ENABLED', true),
+            'weekday' => (int) env('ATUTU_EBOOKS_FREE_DAY_WEEKDAY', 5),
+        ],
+
+        'series' => [
+            'episodes_per_page' => (int) env('ATUTU_EBOOKS_EPISODES_PER_PAGE', 30),
+        ],
+
+        // A paper copy ordered from the reading page is delivered free by default.
+        'print' => [
+            'enabled' => (bool) env('ATUTU_EBOOKS_PRINT_ENABLED', true),
+            'free_delivery' => (bool) env('ATUTU_EBOOKS_PRINT_FREE_DELIVERY', true),
+        ],
+
+        'search_limit' => (int) env('ATUTU_EBOOKS_SEARCH_LIMIT', 20),
+    ],
+
     'analytics' => [
         'default_days' => 7,
 
@@ -2078,6 +2349,12 @@ return [
         'otp_request_window' => (int) env('ATUTU_OTP_REQUEST_WINDOW_MINUTES', 15),
         'otp_verify' => (int) env('ATUTU_OTP_VERIFY_PER_WINDOW', 10),
         'otp_verify_window' => (int) env('ATUTU_OTP_VERIFY_WINDOW_MINUTES', 10),
+        // Offline sign-in has no carrier to lean on, so the throttles that
+        // would otherwise be spread across OTP delivery are set here instead.
+        'pin_login' => (int) env('ATUTU_PIN_LOGIN_PER_WINDOW', 5),
+        'pin_login_window' => (int) env('ATUTU_PIN_LOGIN_WINDOW_MINUTES', 15),
+        'pin_login_ip' => (int) env('ATUTU_PIN_LOGIN_PER_IP', 5),
+        'pin_login_ip_window' => (int) env('ATUTU_PIN_LOGIN_IP_WINDOW_MINUTES', 1),
         'auth_refresh' => (int) env('ATUTU_AUTH_REFRESH_PER_MINUTE', 10),
         'device_events' => 120,
         'payments' => 10,
@@ -2198,6 +2475,41 @@ return [
         'require_approval' => (bool) env('ATUTU_MINDFULNESS_REQUIRE_APPROVAL', true),
         'daily_contribution_limit' => (int) env('ATUTU_MINDFULNESS_DAILY_CONTRIBUTIONS', 5),
         'contribution_reward_points' => (int) env('ATUTU_MINDFULNESS_CONTRIBUTION_POINTS', 25),
+    ],
+
+    /*
+     * Voice Recorder: a member's private library of captures, marks and tags.
+     *
+     * The disk stays private. A recording is streamed through a short-lived signed
+     * route rather than a storage symlink, because an <audio> element cannot carry an
+     * API token and a public path would outlive the member's intention to share it.
+     *
+     * Two ceilings, not one: `max_kb` bounds a single upload (a browser sends the
+     * whole take in one request), `library_mb` bounds what one member keeps. The
+     * library cap is what stops an unbounded recording habit from quietly becoming
+     * the host's problem, and it is the number the app reports as remaining space.
+     */
+    'voice' => [
+        'enabled' => (bool) env('ATUTU_VOICE_ENABLED', true),
+        'disk' => env('ATUTU_VOICE_DISK', 'local'),
+        'prefix' => env('ATUTU_VOICE_PREFIX', 'voice'),
+        'max_kb' => (int) env('ATUTU_VOICE_MAX_KB', 204800),
+        'library_mb' => (int) env('ATUTU_VOICE_LIBRARY_MB', 2048),
+        'url_ttl' => (int) env('ATUTU_VOICE_URL_TTL', 900),
+        'peaks' => (int) env('ATUTU_VOICE_PEAKS', 160),
+        'page_size' => (int) env('ATUTU_VOICE_PAGE_SIZE', 50),
+        'mark_limit' => (int) env('ATUTU_VOICE_MARK_LIMIT', 64),
+        'tag_limit' => (int) env('ATUTU_VOICE_TAG_LIMIT', 40),
+    ],
+
+    // Bring-your-own Shadowsocks. Atutu stores the links its members export and never runs
+    // a hop of its own, so these are library limits rather than capacity settings — and the
+    // reason `reveal` is throttled separately in routes/api.php.
+    'vpn' => [
+        'enabled' => (bool) env('ATUTU_VPN_ENABLED', true),
+        'max_servers' => (int) env('ATUTU_VPN_MAX_SERVERS', 24),
+        'max_bypass_apps' => (int) env('ATUTU_VPN_MAX_BYPASS_APPS', 128),
+        'max_bypass_subnets' => (int) env('ATUTU_VPN_MAX_BYPASS_SUBNETS', 64),
     ],
 
     // Idempotency-Key replay window for money-moving endpoints.

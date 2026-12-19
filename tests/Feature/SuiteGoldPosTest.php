@@ -6,6 +6,7 @@ use App\Modules\Accounting\Models\Journal;
 use App\Modules\GoldPos\Models\GoldTicket;
 use App\Modules\GoldPos\Models\Lot;
 use App\Modules\GoldPos\Models\Pawn;
+use App\Modules\GoldPos\Models\PawnPayment;
 use App\Modules\GoldPos\Models\StockMovement;
 use App\Modules\GoldPos\Support\GoldUnits;
 use App\Modules\Suite\Models\SuiteMember;
@@ -514,6 +515,75 @@ class SuiteGoldPosTest extends TestCase
             ['GT-0002', 'GT-0001'],
             array_column($this->getJson($this->gold('tickets'))->assertOk()->json('data'), 'number'),
         );
+    }
+
+    public function test_a_pledge_can_be_renewed_but_not_overpaid_or_settled_after_it_closes(): void
+    {
+        [$workspace, $owner] = $this->shop();
+        Sanctum::actingAs($owner);
+        $this->publishRates();
+        $party = $this->party('Daw Hla');
+
+        $pawn = $this->postJson($this->gold('pawns'), [
+            'party_id' => $party,
+            'description' => 'Gold chain',
+            'fineness' => 1000,
+            'quantity' => '1.0000',
+            'term_days' => 30,
+        ])->assertCreated()->json('data.pawn');
+
+        $this->assertFieldError($this->postJson($this->gold('pawns/'.$pawn['id'].'/payments'), [
+            'kind' => 'bribe',
+            'amount' => 1000,
+        ]), 'kind');
+
+        $this->assertFieldError($this->postJson($this->gold('pawns/'.$pawn['id'].'/payments'), [
+            'kind' => 'principal',
+            'amount' => 800_000,
+        ]), 'amount');
+
+        $this->assertFieldError($this->postJson($this->gold('pawns/'.$pawn['id'].'/payments'), [
+            'kind' => 'interest',
+            'amount' => 0,
+        ]), 'amount');
+
+        // Half the principal back shortens what is owed without closing the loan.
+        $this->postJson($this->gold('pawns/'.$pawn['id'].'/payments'), [
+            'kind' => 'principal',
+            'amount' => 250_000,
+        ])->assertCreated();
+
+        $renewed = $this->postJson($this->gold('pawns/'.$pawn['id'].'/extend'), [
+            'term_days' => 15,
+            'renewal_fee' => 10_000,
+            'occurred_on' => now()->toDateString(),
+        ])->assertOk()->json('data.pawn');
+
+        $this->assertSame(Pawn::STATUS_EXTENDED, $renewed['status']);
+        $this->assertSame(1, $renewed['extensions']);
+        $this->assertSame(now()->addDays(15)->toDateString(), $renewed['due_on']);
+        $this->assertSame(500_000, $renewed['principal_outstanding']);
+
+        $paymentKinds = collect($renewed['payments'])->pluck('kind')->all();
+        $this->assertContains(PawnPayment::KIND_PRINCIPAL, $paymentKinds);
+        $this->assertContains(PawnPayment::KIND_RENEWAL_FEE, $paymentKinds);
+
+        $redeemed = $this->postJson($this->gold('pawns/'.$pawn['id'].'/redeem'), [
+            'occurred_on' => now()->addDays(15)->toDateString(),
+        ])->assertOk()->json('data.pawn');
+
+        $this->assertSame(Pawn::STATUS_REDEEMED, $redeemed['status']);
+        $this->assertSame(0, $redeemed['principal_outstanding']);
+        $this->assertSame(7_500, $redeemed['interest_repaid'], '15 days on 500000 at 300 bps is 7500');
+
+        $this->assertFieldError($this->postJson($this->gold('pawns/'.$pawn['id'].'/payments'), [
+            'kind' => 'principal',
+            'amount' => 1,
+        ]), 'pawn');
+        $this->assertFieldError($this->postJson($this->gold('pawns/'.$pawn['id'].'/extend'), [
+            'term_days' => 10,
+        ]), 'pawn');
+        $this->assertSame([], $this->getJson($this->gold('stock/reconcile'))->assertOk()->json('data'));
     }
 
     private function publishRates(\DateTimeInterface|string|null $on = null): void

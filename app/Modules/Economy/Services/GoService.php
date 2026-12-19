@@ -2,6 +2,10 @@
 
 namespace App\Modules\Economy\Services;
 
+use App\Modules\Bookings\Models\BookingEvent;
+use App\Modules\Bookings\Models\BookingProperty;
+use App\Modules\Bookings\Models\BookingStay;
+use App\Modules\Bookings\Models\BookingTicket;
 use App\Modules\Delivery\Models\CourierPartner;
 use App\Modules\Delivery\Models\Delivery;
 use App\Modules\HireMe\Models\HireProfile;
@@ -10,11 +14,16 @@ use App\Modules\Jobs\Models\Gig;
 use App\Modules\Jobs\Models\JobApplication;
 use App\Modules\Jobs\Models\JobPosting;
 use App\Modules\Jobs\Services\GigBoardService;
+use App\Modules\Legal\Models\LegalMatter;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use App\Modules\Marketplace\Models\MarketplaceOffer;
 use App\Modules\Shop\Models\OrderItem;
+use App\Modules\Shop\Models\Product;
+use App\Modules\Shop\Models\Publisher;
 use App\Modules\Shop\Models\Vendor;
 use App\Modules\Shop\Models\VendorOrder;
+use App\Modules\Taxi\Models\TaxiDriver;
+use App\Modules\Taxi\Models\TaxiRide;
 use App\Modules\Users\Models\User;
 use App\Modules\Wallet\Models\WalletWithdrawal;
 use App\Modules\Wallet\Services\WalletService;
@@ -70,7 +79,7 @@ class GoService
      * Which money-making hats the member actually wears, so the hub offers the counter
      * for a hat instead of an empty module.
      *
-     * @return array{seller: bool, professional: bool, employer: bool, trader: bool, courier: bool, gig_poster: bool}
+     * @return array{seller: bool, professional: bool, employer: bool, trader: bool, courier: bool, gig_poster: bool, driver: bool, host: bool, author: bool, lawyer: bool, organizer: bool}
      */
     public function roles(User $user): array
     {
@@ -85,6 +94,21 @@ class GoService
             'courier' => CourierPartner::query()
                 ->where('user_id', $user->id)
                 ->where('status', CourierPartner::STATUS_ACTIVE)
+                ->exists(),
+            'driver' => TaxiDriver::query()
+                ->where('user_id', $user->id)
+                ->where('status', TaxiDriver::STATUS_APPROVED)
+                ->exists(),
+            'host' => BookingProperty::query()
+                ->where('provider_user_id', $user->id)
+                ->exists(),
+            'author' => $this->authoredBooks($user)->exists()
+                || Publisher::query()->where('user_id', $user->id)->exists(),
+            'lawyer' => $hire !== null
+                && $hire->isApproved()
+                && $hire->profession === HireProfile::PROFESSION_LAWYER,
+            'organizer' => BookingEvent::query()
+                ->where('organizer_user_id', $user->id)
                 ->exists(),
         ];
     }
@@ -202,6 +226,94 @@ class GoService
             );
         }
 
+        if ($roles['driver']) {
+            $driver = TaxiDriver::query()
+                ->where('user_id', $user->id)
+                ->where('status', TaxiDriver::STATUS_APPROVED)
+                ->first();
+
+            if ($driver !== null) {
+                $actions[] = $this->action(
+                    'taxi_rides',
+                    'Rides to drive',
+                    'Passengers you accepted who have not been dropped off yet.',
+                    'local_taxi',
+                    TaxiRide::query()
+                        ->where('driver_id', $driver->id)
+                        ->whereIn('status', [
+                            TaxiRide::STATUS_ASSIGNED,
+                            TaxiRide::STATUS_ARRIVED,
+                            TaxiRide::STATUS_IN_PROGRESS,
+                        ])
+                        ->count(),
+                    'taxi-driver',
+                    92,
+                );
+            }
+        }
+
+        if ($roles['host']) {
+            $actions[] = $this->action(
+                'stay_bookings',
+                'Guests arriving',
+                'Confirmed stays that have not checked out yet.',
+                'bed',
+                BookingStay::query()
+                    ->where('provider_user_id', $user->id)
+                    ->where('status', BookingStay::STATUS_CONFIRMED)
+                    ->whereDate('check_out', '>=', today()->toDateString())
+                    ->count(),
+                'stays',
+                82,
+            );
+        }
+
+        if ($roles['lawyer']) {
+            $actions[] = $this->action(
+                'legal_matters',
+                'Client matters in hand',
+                'Matters you hold whose retainer waits on a hearing or a close.',
+                'gavel',
+                LegalMatter::query()
+                    ->where('lawyer_id', $user->id)
+                    ->whereIn('status', [LegalMatter::STATUS_OPEN, LegalMatter::STATUS_HEARING])
+                    ->count(),
+                'legal',
+                86,
+            );
+        }
+
+        if ($roles['organizer']) {
+            $actions[] = $this->action(
+                'event_tickets',
+                'Tickets to check in',
+                'Valid tickets for the events you organize that are not scanned yet.',
+                'ticket',
+                BookingTicket::query()
+                    ->whereIn('booking_event_id', BookingEvent::query()
+                        ->where('organizer_user_id', $user->id)
+                        ->select('id'))
+                    ->where('status', BookingTicket::STATUS_VALID)
+                    ->count(),
+                'events',
+                78,
+            );
+        }
+
+        if ($roles['author']) {
+            $actions[] = $this->action(
+                'author_books',
+                'Books to resubmit',
+                'Submissions that came back for changes before they can earn.',
+                'menu_book',
+                $this->authoredBooks($user)
+                    ->where('submission_status', Product::SUBMISSION_REJECTED)
+                    ->count(),
+                'author-studio',
+                68,
+            );
+        }
+
         if ($roles['employer']) {
             $actions[] = $this->action(
                 'job_applicants',
@@ -290,6 +402,41 @@ class GoService
                 'icon' => 'bolt',
                 'screen' => 'wallet-withdraw',
             ],
+            [
+                'key' => 'drive',
+                'label' => $roles['driver'] ? 'Open driver hub' : 'Drive and earn',
+                'body' => 'Take ride offers as an approved taxi driver.',
+                'icon' => 'local_taxi',
+                'screen' => 'taxi-driver',
+            ],
+            [
+                'key' => 'host',
+                'label' => $roles['host'] ? 'Run my stays' : 'Host a stay',
+                'body' => 'List a room, homestay or hotel and take paid bookings.',
+                'icon' => 'bed',
+                'screen' => 'stays',
+            ],
+            [
+                'key' => 'publish',
+                'label' => $roles['author'] ? 'Open author studio' : 'Publish a book',
+                'body' => 'Submit an eBook and earn royalties when it sells or is borrowed.',
+                'icon' => 'menu_book',
+                'screen' => 'author-studio',
+            ],
+            [
+                'key' => 'legal',
+                'label' => $roles['lawyer'] ? 'Open my matters' : 'Take legal matters',
+                'body' => 'Approved lawyers hold client retainers and release them on close.',
+                'icon' => 'gavel',
+                'screen' => 'legal',
+            ],
+            [
+                'key' => 'organize',
+                'label' => $roles['organizer'] ? 'Run my events' : 'Organize an event',
+                'body' => 'Sell tickets or run an award edition and keep the organizer share.',
+                'icon' => 'calendar',
+                'screen' => 'events',
+            ],
         ];
     }
 
@@ -356,6 +503,16 @@ class GoService
         return MarketplaceListing::query()
             ->where('user_id', $user->id)
             ->whereIn('status', [MarketplaceListing::STATUS_ACTIVE, MarketplaceListing::STATUS_RESERVED]);
+    }
+
+    private function authoredBooks(User $user): Builder
+    {
+        return Product::query()
+            ->where('product_type', Product::TYPE_EBOOK)
+            ->where(function (Builder $query) use ($user): void {
+                $query->where('contributor_id', $user->id)
+                    ->orWhereIn('vendor_id', Vendor::query()->where('user_id', $user->id)->select('id'));
+            });
     }
 
     /**

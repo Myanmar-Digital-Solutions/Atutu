@@ -29,6 +29,16 @@ class SuiteController extends Controller
         ));
     }
 
+    /**
+     * The suite catalogue without needing a workspace seat: the same seven
+     * shelves and tiles `GET /suite` carries, and the authoritative list of
+     * which apps are built before any workspace exists.
+     */
+    public function apps(): JsonResponse
+    {
+        return response()->json(WorkspaceService::cataloguePayload());
+    }
+
     public function workspaces(Request $request, WorkspaceService $workspaces): JsonResponse
     {
         return response()->json([

@@ -33,6 +33,7 @@ class MoneyBridge
         'vendor_sale' => [ChartOfAccounts::WALLET, ChartOfAccounts::REVENUE],
         'reseller_earning' => [ChartOfAccounts::WALLET, ChartOfAccounts::REVENUE],
         'royalty_earning' => [ChartOfAccounts::WALLET, ChartOfAccounts::REVENUE],
+        'ebook_rental_earning' => [ChartOfAccounts::WALLET, ChartOfAccounts::REVENUE],
         'course_earning' => [ChartOfAccounts::WALLET, ChartOfAccounts::REVENUE],
         'taxi_earning' => [ChartOfAccounts::WALLET, ChartOfAccounts::REVENUE],
         'hire_earning' => [ChartOfAccounts::WALLET, ChartOfAccounts::REVENUE],
@@ -51,6 +52,7 @@ class MoneyBridge
         'vendor_reversal' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
         'reseller_reversal' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
         'royalty_reversal' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
+        'ebook_rental_reversal' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
         'team_earning_reversal' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
         'pointbid_sale_reversal' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
         'taxi_refund' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
@@ -62,6 +64,7 @@ class MoneyBridge
         'tour_refund' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
         'wellness_refund' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
         'pointbid_refund' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
+        'cloud_storage_refund' => [ChartOfAccounts::RETURNS, ChartOfAccounts::WALLET],
         // What the platform charged for the above.
         'platform_fee' => [ChartOfAccounts::PLATFORM_FEES, ChartOfAccounts::WALLET],
         'taxi_commission' => [ChartOfAccounts::PLATFORM_FEES, ChartOfAccounts::WALLET],
@@ -92,6 +95,8 @@ class MoneyBridge
         'business_addon' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
         'business_proration' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
         'suite_plan' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
+        'cloud_storage' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
+        'cloud_storage_renewal' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
         'seller_registration' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
         'donation' => [ChartOfAccounts::OTHER_EXPENSE, ChartOfAccounts::WALLET],
         // The same money changing pockets, which never touches profit.

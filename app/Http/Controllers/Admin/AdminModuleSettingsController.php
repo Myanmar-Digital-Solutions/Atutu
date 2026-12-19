@@ -37,6 +37,7 @@ class AdminModuleSettingsController extends Controller
         'taxi' => 'Taxi',
         'trades' => 'Trade',
         'users' => 'Users',
+        'vpn' => 'VPN',
         'wallets' => 'Wallets',
         'weather' => 'Natural disasters & alerts',
         'webhooks' => 'Webhooks',

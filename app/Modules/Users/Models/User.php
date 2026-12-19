@@ -83,6 +83,18 @@ class User extends Authenticatable
         self::RINGTONE_MODERN,
     ];
 
+    public const CALLER_IDENTITY_FULL = 'full';
+
+    public const CALLER_IDENTITY_NAME = 'name';
+
+    public const CALLER_IDENTITY_HIDDEN = 'hidden';
+
+    public const CALLER_IDENTITIES = [
+        self::CALLER_IDENTITY_FULL,
+        self::CALLER_IDENTITY_NAME,
+        self::CALLER_IDENTITY_HIDDEN,
+    ];
+
     /** Number of days of Moments friends may browse; 0 means unlimited. */
     public const MOMENTS_VISIBLE_WINDOWS = [0, 3, 30, 180];
 
@@ -187,6 +199,7 @@ class User extends Authenticatable
         'message_privacy',
         'call_privacy',
         'ringtone_style',
+        'caller_identity',
         'last_seen_visibility',
         'profile_photo_visibility',
         'location_privacy',
@@ -206,6 +219,7 @@ class User extends Authenticatable
         'message_privacy' => self::PRIVACY_EVERYONE,
         'call_privacy' => self::PRIVACY_EVERYONE,
         'ringtone_style' => self::RINGTONE_CLASSIC,
+        'caller_identity' => self::CALLER_IDENTITY_FULL,
         'last_seen_visibility' => self::PRIVACY_EVERYONE,
         'profile_photo_visibility' => self::PRIVACY_EVERYONE,
         'location_privacy' => self::PRIVACY_EVERYONE,
@@ -241,6 +255,7 @@ class User extends Authenticatable
             'wallet_pin_set_at' => 'datetime',
             'deactivated_at' => 'datetime',
             'banned_at' => 'datetime',
+            'pin_locked_until' => 'datetime',
             'name' => EncryptedString::class,
             'phone' => EncryptedPhone::class,
             'email' => EncryptedEmail::class,

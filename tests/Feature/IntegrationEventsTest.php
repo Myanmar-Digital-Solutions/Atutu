@@ -54,7 +54,7 @@ class IntegrationEventsTest extends TestCase
             /** @var list<array{tokens: list<string>, title: string, body: string, data: array<string, string|int>}> */
             public array $sent = [];
 
-            public function send(array $tokens, string $title, string $body, array $data = []): void
+            public function send(array $tokens, string $title, string $body, array $data = [], array $options = []): void
             {
                 $this->sent[] = compact('tokens', 'title', 'body', 'data');
             }

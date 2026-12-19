@@ -55,7 +55,7 @@ final class IncomeManifest extends AbstractMiniAppModule
 
     public function relatedApps(): array
     {
-        return ['wallet', 'shop', 'hireme'];
+        return ['wallet', 'shop', 'hireme', 'savings'];
     }
 
     /**

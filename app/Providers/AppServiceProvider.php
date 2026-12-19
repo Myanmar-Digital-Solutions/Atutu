@@ -263,6 +263,20 @@ class AppServiceProvider extends ServiceProvider
             max(1, (int) config('atutu.limits.otp_verify', 10)),
         )->by('otp-verify:'.$request->ip().'|'.self::otpIdentity($request)));
 
+        // PIN login is the offline sign-in path: the PIN is the whole account,
+        // so attempts are metered per address and per account identity, and the
+        // account itself locks after repeated failures (see AuthController).
+        RateLimiter::for('pin-login', fn (Request $request) => [
+            Limit::perMinutes(
+                max(1, (int) config('atutu.limits.pin_login_ip_window', 1)),
+                max(1, (int) config('atutu.limits.pin_login_ip', 5)),
+            )->by('pin-ip:'.$request->ip()),
+            Limit::perMinutes(
+                max(1, (int) config('atutu.limits.pin_login_window', 15)),
+                max(1, (int) config('atutu.limits.pin_login', 5)),
+            )->by('pin-login:'.self::otpIdentity($request)),
+        ]);
+
         RateLimiter::for('auth-refresh', fn (Request $request) => Limit::perMinute(
             max(1, (int) config('atutu.limits.auth_refresh', 10)),
         )->by('auth-refresh:'.($request->user()?->id ?? $request->ip())));

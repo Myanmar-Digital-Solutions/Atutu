@@ -48,6 +48,10 @@ class WalletTransaction extends Model
 
     public const REASON_ROYALTY_REVERSAL = 'royalty_reversal';
 
+    public const REASON_EBOOK_RENTAL_EARNING = 'ebook_rental_earning';
+
+    public const REASON_EBOOK_RENTAL_REVERSAL = 'ebook_rental_reversal';
+
     public const REASON_VENDOR_REVERSAL = 'vendor_reversal';
 
     public const REASON_RESELLER_EARNING = 'reseller_earning';
@@ -243,6 +247,19 @@ class WalletTransaction extends Model
     public const REASON_SHORT_TIP_IN = 'short_tip_in';
 
     public const REASON_SHORT_PLAY_BONUS = 'short_play_bonus';
+
+    public const REASON_CLOUD_STORAGE = 'cloud_storage';
+
+    public const REASON_CLOUD_STORAGE_RENEWAL = 'cloud_storage_renewal';
+
+    public const REASON_CLOUD_STORAGE_REFUND = 'cloud_storage_refund';
+
+    /*
+     * Diamonds are the one Mate movement that touches ATT, and there is deliberately no
+     * mate_diamonds_out beside it: a social currency that could be withdrawn would turn
+     * every party room into a money market.
+     */
+    public const REASON_MATE_DIAMONDS = 'mate_diamonds';
 
     /**
      * @var list<string>

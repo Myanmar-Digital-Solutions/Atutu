@@ -88,7 +88,7 @@ final class WalletManifest extends AbstractMiniAppModule
 
     public function relatedApps(): array
     {
-        return ['bills', 'red-packet', 'rewards'];
+        return ['bills', 'red-packet', 'rewards', 'savings'];
     }
 
     /**

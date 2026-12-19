@@ -55,7 +55,7 @@ class IncomeController extends Controller
     {
         $validated = $request->validate([
             'headline' => ['sometimes', 'nullable', 'string', 'max:120'],
-            'categories' => ['sometimes', 'nullable', 'array', 'max:7'],
+            'categories' => ['sometimes', 'nullable', 'array', 'max:'.count($income->categoryKeys())],
             'categories.*' => ['string', Rule::in($income->categoryKeys())],
             'is_public' => ['sometimes', 'boolean'],
             'show_amounts' => ['sometimes', 'boolean'],

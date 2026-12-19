@@ -24,6 +24,7 @@ use App\Modules\Accounting\Http\Controllers\TradeReportController;
 use App\Modules\Ads\Http\Controllers\AdCampaignController;
 use App\Modules\Ads\Http\Controllers\AdDeliveryController;
 use App\Modules\Assistant\Http\Controllers\AssistantApiController;
+use App\Modules\Attendance\Http\Controllers\AttendanceController;
 use App\Modules\Auth\Http\Controllers\AuthController;
 use App\Modules\Awards\Http\Controllers\AwardApplicationController;
 use App\Modules\Awards\Http\Controllers\AwardCatalogController;
@@ -95,6 +96,12 @@ use App\Modules\DocScan\Http\Controllers\DocScanPageController;
 use App\Modules\DocScan\Http\Controllers\DocScanSignatureController;
 use App\Modules\DocScan\Http\Controllers\DocScanTextController;
 use App\Modules\DocScan\Http\Middleware\EnsureDocScanEnabled;
+use App\Modules\EBooks\Http\Controllers\EBookPrintController;
+use App\Modules\EBooks\Http\Controllers\EBookReaderController;
+use App\Modules\EBooks\Http\Controllers\EBookRentalController;
+use App\Modules\EBooks\Http\Controllers\EBookSeriesController;
+use App\Modules\EBooks\Http\Controllers\EBookStoreController;
+use App\Modules\EBooks\Http\Middleware\EnsureEBooksEnabled;
 use App\Modules\Donations\Http\Controllers\DonationAdminController;
 use App\Modules\Donations\Http\Controllers\DonationCampaignController;
 use App\Modules\Donations\Http\Controllers\DonationController;
@@ -124,6 +131,7 @@ use App\Modules\GrabIT\Http\Controllers\PrefController;
 use App\Modules\GrabIT\Http\Controllers\SearchController;
 use App\Modules\GrabIT\Http\Controllers\ThumbController;
 use App\Modules\GrabIT\Http\Middleware\EnsureGrabitEnabled;
+use App\Modules\GuestRequests\Http\Controllers\GuestRequestController;
 use App\Modules\HelpCenter\Http\Controllers\ArticleController;
 use App\Modules\HelpCenter\Http\Controllers\CategoryController;
 use App\Modules\HelpCenter\Http\Controllers\DashboardController as HelpCenterDashboardController;
@@ -172,6 +180,21 @@ use App\Modules\MarketPrices\Http\Controllers\MarketPriceWatchController;
 use App\Modules\MarketPrices\Http\Controllers\PriceScanController;
 use App\Modules\MarketPrices\Http\Middleware\EnsureMarketPricesEnabled;
 use App\Modules\Markets\Http\Controllers\MarketController;
+use App\Modules\Meetup\Http\Controllers\MeetupAdminController;
+use App\Modules\Meetup\Http\Controllers\MeetupDiscoverController;
+use App\Modules\Meetup\Http\Controllers\MeetupEventController;
+use App\Modules\Meetup\Http\Controllers\MeetupGroupController;
+use App\Modules\Meetup\Http\Controllers\MeetupPostController;
+use App\Modules\Meetup\Http\Middleware\EnsureMeetupEnabled;
+use App\Modules\Mate\Http\Controllers\MateAvatarController;
+use App\Modules\Mate\Http\Controllers\MateDeskController;
+use App\Modules\Mate\Http\Controllers\MateFeedController;
+use App\Modules\Mate\Http\Controllers\MateGiftController;
+use App\Modules\Mate\Http\Controllers\MateRoomController;
+use App\Modules\Mate\Http\Controllers\MateSoulController;
+use App\Modules\Mate\Http\Controllers\MateVoiceController;
+use App\Modules\Mate\Http\Controllers\MateWalletController;
+use App\Modules\Mate\Http\Middleware\EnsureMateEnabled;
 use App\Modules\Memberships\Http\Controllers\MembershipController;
 use App\Modules\Mindfulness\Http\Controllers\ArticleEngagementController;
 use App\Modules\Mindfulness\Http\Controllers\DhammaAiController;
@@ -205,6 +228,8 @@ use App\Modules\MiniApps\Http\Controllers\NearbyController;
 use App\Modules\MiniApps\Http\Controllers\PromotionController;
 use App\Modules\Moments\Http\Controllers\MomentController;
 use App\Modules\Moments\Http\Controllers\MomentInteractionController;
+use App\Modules\MusicPlayer\Http\Controllers\MusicLibraryController;
+use App\Modules\MusicPlayer\Http\Controllers\MusicPlaylistController;
 use App\Modules\Notifications\Http\Controllers\NotificationController;
 use App\Modules\Payments\Http\Controllers\AdminSettlementController;
 use App\Modules\Payments\Http\Controllers\PaymentMethodController;
@@ -224,7 +249,6 @@ use App\Modules\PointBid\Http\Controllers\PointBidSellerController;
 use App\Modules\PointBid\Http\Controllers\PointBidTransactionController;
 use App\Modules\PublicServices\Http\Controllers\PublicServiceController;
 use App\Modules\Reports\Http\Controllers\ReportController;
-use App\Modules\Rewards\Http\Controllers\RewardsController;
 use App\Modules\Savings\Http\Controllers\SavingsController;
 use App\Modules\Settings\Http\Controllers\ClientConfigController;
 use App\Modules\Shared\Http\Middleware\ResolveOptionalViewer;
@@ -330,6 +354,10 @@ use App\Modules\Users\Http\Controllers\SessionController;
 use App\Modules\Users\Http\Controllers\UserProfileController;
 use App\Modules\Users\Http\Controllers\UserSearchController;
 use App\Modules\Users\Http\Middleware\TouchLastSeen;
+use App\Modules\Voice\Http\Controllers\VoicePreferencesController;
+use App\Modules\Voice\Http\Controllers\VoiceRecordingController;
+use App\Modules\Vpn\Http\Controllers\VpnServerController;
+use App\Modules\Vpn\Http\Middleware\EnsureVpnEnabled;
 use App\Modules\Wallet\Http\Controllers\CurrencyController;
 use App\Modules\Wallet\Http\Controllers\RedPacketController;
 use App\Modules\Wallet\Http\Controllers\WalletController;
@@ -360,6 +388,13 @@ Route::prefix('auth')->group(function () {
     Route::post('email-otp/request', [AuthController::class, 'requestEmailOtp'])->middleware('throttle:otp-request');
     Route::post('email-otp/verify', [AuthController::class, 'verifyEmailOtp'])->middleware('throttle:otp-verify');
     Route::post('firebase/verify', [AuthController::class, 'verifyFirebase'])->middleware('throttle:otp-verify');
+
+    // Pre-provisioned accounts sign in with a PIN — no SMS round-trip, so this
+    // works on a LAN with no internet at all. The PIN is set while online (or
+    // seeded by the account's admin).
+    Route::post('pin/login', [AuthController::class, 'loginWithPin'])->middleware('throttle:pin-login');
+    Route::post('pin', [AuthController::class, 'setPin'])->middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::class, 'throttle:user-api']);
+    Route::delete('pin', [AuthController::class, 'removePin'])->middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::class, 'throttle:user-api']);
 });
 
 // Refresh tokens are a distinct ability: an access token cannot mint new
@@ -649,6 +684,30 @@ Route::prefix('mingalarpar/market')->middleware(['throttle:catalog-read', 'cache
     Route::get('search/suggestions', [MarketCatalogController::class, 'suggestions']);
 });
 
+// The e-book shelf is browsable without a token — a cover and a price are how a bookshop
+// advertises — but nothing here is response-cached: the same URL answers differently for a
+// member, because every card carries whether they own it, owe it back, or got to page 88.
+// Writing anything (borrowing, marks, downloads) is mounted in the authenticated group.
+Route::prefix('ebooks')->middleware(['throttle:catalog-read', ResolveOptionalViewer::class, EnsureEBooksEnabled::class])->group(function () {
+    Route::get('home', [EBookStoreController::class, 'home']);
+    Route::get('search', [EBookStoreController::class, 'browse']);
+    Route::get('free-day', [EBookStoreController::class, 'freeDay']);
+    Route::get('authors', [EBookStoreController::class, 'authors']);
+    Route::get('authors/{author}', [EBookStoreController::class, 'author'])->where('author', '[^/]+');
+    Route::get('rental-plans', [EBookRentalController::class, 'plans']);
+    Route::get('print', [EBookPrintController::class, 'rail']);
+    Route::get('series', [EBookSeriesController::class, 'index']);
+    Route::get('series/{series}', [EBookSeriesController::class, 'show'])->whereNumber('series');
+    Route::get('series/{series}/episodes', [EBookSeriesController::class, 'show'])->whereNumber('series');
+    Route::get('episodes/{episode}', [EBookSeriesController::class, 'episode'])->whereNumber('episode');
+    // Kept last of the single-segment paths so a word like `shelf` still reaches its own route.
+    Route::get('{product}', [EBookStoreController::class, 'show'])->whereNumber('product');
+    Route::get('{product}/open', [EBookStoreController::class, 'open'])->whereNumber('product');
+    Route::get('{product}/print', [EBookPrintController::class, 'show'])->whereNumber('product');
+    Route::get('{product}/series', [EBookSeriesController::class, 'forProduct'])->whereNumber('product');
+    Route::get('{product}/rental-quote', [EBookRentalController::class, 'quote'])->whereNumber('product');
+});
+
 Route::prefix('trade')->middleware(['throttle:api'])->group(function () {
     Route::post('esign/callback', [TradeESignatureController::class, 'callback']);
 });
@@ -700,6 +759,87 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
     Route::get('blocks', [BlockController::class, 'index']);
     Route::post('blocks', [BlockController::class, 'store']);
     Route::delete('blocks/{user}', [BlockController::class, 'destroy']);
+
+    // Staff attendance for the LAN deployment: punch in/out per work day,
+    // read your own history; managers get the day sheet.
+    Route::prefix('attendance')->group(function () {
+        Route::get('today', [AttendanceController::class, 'today']);
+        Route::post('check-in', [AttendanceController::class, 'checkIn']);
+        Route::post('check-out', [AttendanceController::class, 'checkOut']);
+        Route::get('history', [AttendanceController::class, 'history']);
+        Route::get('team', [AttendanceController::class, 'team'])->middleware('admin.api');
+    });
+
+    // Guest / service request board for hotels and offices: any account raises
+    // a request, staff accounts work the shared board.
+    Route::prefix('guest-requests')->group(function () {
+        Route::get('', [GuestRequestController::class, 'mine']);
+        Route::post('', [GuestRequestController::class, 'store']);
+        Route::get('board', [GuestRequestController::class, 'board'])->middleware('admin.api');
+        Route::patch('{guestRequest}', [GuestRequestController::class, 'update'])->whereNumber('guestRequest');
+    });
+
+    /*
+     * Meetup: interest groups, the events their organisers schedule, the seat list for each
+     * one and the wall in between. Discovery reads are open to any signed-in member because
+     * a public group is a shopfront; private groups answer 403 through MeetupAccess, and the
+     * whole vertical 404s when the operator has not switched it on.
+     */
+    Route::prefix('meetup')->middleware(EnsureMeetupEnabled::class)->group(function () {
+        Route::get('feed', [MeetupDiscoverController::class, 'feed']);
+        Route::get('categories', [MeetupDiscoverController::class, 'categories']);
+        Route::get('events', [MeetupDiscoverController::class, 'events']);
+        Route::get('groups', [MeetupDiscoverController::class, 'groups']);
+        Route::get('places', [MeetupDiscoverController::class, 'places']);
+
+        Route::post('photos', [MeetupGroupController::class, 'upload'])
+            ->middleware('throttle:media')->middleware('idempotent');
+
+        Route::post('groups', [MeetupGroupController::class, 'store'])->middleware('idempotent');
+        Route::get('groups/{group}', [MeetupGroupController::class, 'show']);
+        Route::patch('groups/{group}', [MeetupGroupController::class, 'update']);
+        Route::post('groups/{group}/archive', [MeetupGroupController::class, 'archive']);
+        Route::post('groups/{group}/join', [MeetupGroupController::class, 'join'])->middleware('idempotent');
+        Route::post('groups/{group}/leave', [MeetupGroupController::class, 'leave'])->middleware('idempotent');
+        Route::get('groups/{group}/members', [MeetupGroupController::class, 'members']);
+        Route::post('groups/{group}/invite', [MeetupGroupController::class, 'invite']);
+        Route::post('groups/{group}/members/{member}/decide', [MeetupGroupController::class, 'decide'])
+            ->whereNumber('member');
+        Route::patch('groups/{group}/members/{member}/role', [MeetupGroupController::class, 'setRole'])
+            ->whereNumber('member');
+        Route::delete('groups/{group}/members/{member}', [MeetupGroupController::class, 'remove'])
+            ->whereNumber('member');
+        Route::post('members/{user}/message', [MeetupGroupController::class, 'message'])
+            ->whereNumber('user')->middleware('idempotent');
+
+        Route::post('events', [MeetupEventController::class, 'store'])->middleware('idempotent');
+        Route::get('events/{event}', [MeetupEventController::class, 'show'])->whereNumber('event');
+        Route::patch('events/{event}', [MeetupEventController::class, 'update'])->whereNumber('event');
+        Route::delete('events/{event}', [MeetupEventController::class, 'destroy'])->whereNumber('event');
+        Route::post('events/{event}/cancel', [MeetupEventController::class, 'cancel'])->whereNumber('event');
+        Route::put('events/{event}/respond', [MeetupEventController::class, 'respond'])
+            ->whereNumber('event')->middleware('idempotent');
+        Route::post('events/{event}/respond', [MeetupEventController::class, 'respond'])
+            ->whereNumber('event')->middleware('idempotent');
+        Route::put('events/{event}/save', [MeetupEventController::class, 'save'])->whereNumber('event');
+        Route::delete('events/{event}/save', [MeetupEventController::class, 'save'])->whereNumber('event');
+        Route::get('events/{event}/attendees', [MeetupEventController::class, 'attendees'])->whereNumber('event');
+
+        Route::get('posts', [MeetupPostController::class, 'index']);
+        Route::post('posts', [MeetupPostController::class, 'store'])->middleware('idempotent');
+        Route::post('posts/{post}/react', [MeetupPostController::class, 'react'])->whereNumber('post');
+        Route::post('posts/{post}/pin', [MeetupPostController::class, 'pin'])->whereNumber('post');
+        Route::delete('posts/{post}', [MeetupPostController::class, 'destroy'])->whereNumber('post');
+
+        Route::prefix('admin')->middleware('admin.api')->group(function () {
+            Route::get('overview', [MeetupAdminController::class, 'overview']);
+            Route::get('groups', [MeetupAdminController::class, 'groups']);
+            Route::get('events', [MeetupAdminController::class, 'events']);
+            Route::post('groups/{group}/feature', [MeetupAdminController::class, 'feature']);
+            Route::post('groups/{group}/retire', [MeetupAdminController::class, 'retire']);
+            Route::post('posts/{post}/remove', [MeetupAdminController::class, 'removePost'])->whereNumber('post');
+        });
+    });
 
     Route::get('addresses', [AddressController::class, 'index']);
     Route::post('addresses', [AddressController::class, 'store']);
@@ -2434,6 +2574,27 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
         Route::post('connections/{connection}/pause', [MiniAppPlatformController::class, 'pause'])->whereNumber('connection');
         Route::post('connections/{connection}/resume', [MiniAppPlatformController::class, 'resume'])->whereNumber('connection');
     });
+    // Music Player keeps the only parts a phone cannot keep for itself: the
+    // playlists and listening ledger that survive changing device, the equalizer
+    // settings that follow the member to a tablet, and the shelf of tracks bought
+    // on Music. The audio itself never reaches this server.
+    Route::prefix('music-player')->group(function () {
+        Route::get('playlists', [MusicPlaylistController::class, 'index']);
+        Route::post('playlists', [MusicPlaylistController::class, 'store']);
+        Route::get('playlists/{playlist}', [MusicPlaylistController::class, 'show'])->whereNumber('playlist');
+        Route::patch('playlists/{playlist}', [MusicPlaylistController::class, 'update'])->whereNumber('playlist');
+        Route::delete('playlists/{playlist}', [MusicPlaylistController::class, 'destroy'])->whereNumber('playlist');
+        Route::post('playlists/{playlist}/tracks', [MusicPlaylistController::class, 'addTracks'])->whereNumber('playlist');
+        Route::delete('playlists/{playlist}/tracks', [MusicPlaylistController::class, 'removeTrack'])->whereNumber('playlist');
+        Route::patch('playlists/{playlist}/order', [MusicPlaylistController::class, 'reorder'])->whereNumber('playlist');
+
+        Route::get('history', [MusicLibraryController::class, 'history']);
+        Route::post('plays', [MusicLibraryController::class, 'record']);
+        Route::get('prefs', [MusicLibraryController::class, 'prefs']);
+        Route::put('prefs', [MusicLibraryController::class, 'savePrefs']);
+        Route::get('purchases', [MusicLibraryController::class, 'purchases']);
+    });
+
     Route::get('bus-routes', [BusRouteController::class, 'index']);
     Route::get('bus-routes/plan', [BusJourneyController::class, 'plan']);
     Route::get('bus-network', [BusJourneyController::class, 'network']);
@@ -2446,6 +2607,8 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
     Route::get('businesses', [BusinessController::class, 'index']);
     Route::get('businesses/taxonomy', [BusinessController::class, 'taxonomy']);
     Route::get('businesses/{business}', [BusinessController::class, 'show'])->whereNumber('business');
+    Route::patch('businesses/{business}', [BusinessController::class, 'update'])->whereNumber('business');
+    Route::post('businesses/{business}/claim', [BusinessController::class, 'claim'])->whereNumber('business');
     Route::get('businesses/{business}/reviews', [BusinessReviewController::class, 'index'])
         ->whereNumber('business');
     Route::post('businesses/{business}/reviews', [BusinessReviewController::class, 'store'])
@@ -2461,6 +2624,56 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
     Route::get('promotions', [PromotionController::class, 'index']);
     Route::get('areas', [AreaController::class, 'index']);
     Route::get('nearby', [NearbyController::class, 'index']);
+
+    /*
+     * Voice Recorder. Every statement here is about the caller's own library: the
+     * controller scopes by the authenticated user, so a recording that is not theirs
+     * reads as "not found". The audio bytes are not served from this group at all —
+     * an <audio> element cannot send a bearer token, so `voice.audio` in routes/web.php
+     * answers on a short-lived URL signature instead.
+     */
+    Route::get('voice/recordings', [VoiceRecordingController::class, 'index']);
+    Route::post('voice/recordings', [VoiceRecordingController::class, 'store'])
+        ->middleware('throttle:media');
+    Route::get('voice/recordings/{recording}', [VoiceRecordingController::class, 'show'])
+        ->whereNumber('recording');
+    Route::patch('voice/recordings/{recording}', [VoiceRecordingController::class, 'update'])
+        ->whereNumber('recording');
+    Route::put('voice/recordings/{recording}/trim', [VoiceRecordingController::class, 'trim'])
+        ->whereNumber('recording')
+        ->middleware('throttle:media');
+    Route::delete('voice/recordings/{recording}', [VoiceRecordingController::class, 'destroy'])
+        ->whereNumber('recording');
+    Route::get('voice/preferences', [VoicePreferencesController::class, 'show']);
+    Route::put('voice/preferences', [VoicePreferencesController::class, 'update']);
+
+    /*
+     * VPN. A member's own servers, held encrypted, and the tunnel shape they want on each.
+     * The library routes are ordinary member CRUD; `servers/{server}/link` is the single
+     * response that contains a password, so it is the one path with a tight limiter of its
+     * own. There is no probe route on purpose — Atutu is not an exit node and will not be
+     * made to open a socket to an address a caller typed.
+     */
+    Route::prefix('vpn')->middleware(EnsureVpnEnabled::class)->group(function () {
+        Route::get('servers', [VpnServerController::class, 'index']);
+        Route::post('servers', [VpnServerController::class, 'store'])->middleware('idempotent');
+        Route::post('preview', [VpnServerController::class, 'preview'])
+            ->middleware('throttle:30,1');
+        Route::post('order', [VpnServerController::class, 'reorder']);
+        Route::get('servers/{server}', [VpnServerController::class, 'show'])
+            ->whereNumber('server');
+        Route::patch('servers/{server}', [VpnServerController::class, 'update'])
+            ->whereNumber('server');
+        Route::delete('servers/{server}', [VpnServerController::class, 'destroy'])
+            ->whereNumber('server');
+        Route::get('servers/{server}/link', [VpnServerController::class, 'link'])
+            ->whereNumber('server')
+            ->middleware('throttle:20,1');
+        Route::post('servers/{server}/default', [VpnServerController::class, 'setDefault'])
+            ->whereNumber('server');
+        Route::post('servers/{server}/connected', [VpnServerController::class, 'connected'])
+            ->whereNumber('server');
+    });
 
     Route::get('shop/categories', [CatalogController::class, 'categories']);
     Route::get('shop/products', [CatalogController::class, 'products']);
@@ -2562,9 +2775,6 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
     Route::post('membership/cancel', [MembershipController::class, 'cancel']);
     Route::post('membership/auto-renew', [MembershipController::class, 'autoRenew'])
         ->middleware('idempotent');
-    Route::get('loyalty', [RewardsController::class, 'show']);
-    Route::get('rewards', [RewardsController::class, 'show']);
-    Route::get('rewards/history', [RewardsController::class, 'history']);
 
     Route::prefix('mingalarpar')->group(function () {
         Route::get('overview', [MingalarparController::class, 'overview']);
@@ -2600,6 +2810,8 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
             Route::get('savings', [MarketSavingsController::class, 'index']);
 
             Route::prefix('merchant')->group(function () {
+                Route::get('status', [MarketMerchantController::class, 'applicationStatus']);
+                Route::post('apply', [MarketMerchantController::class, 'apply']);
                 Route::get('profile', [MarketMerchantController::class, 'profile']);
                 Route::put('profile', [MarketMerchantController::class, 'updateProfile']);
 
@@ -2747,6 +2959,64 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
     Route::put('books/{product}/progress', [EbookLibraryController::class, 'updateProgress'])
         ->whereNumber('product')
         ->middleware('throttle:120,1');
+
+    // Everything the e-book shelf writes: borrowing (a wallet movement, so idempotent — a
+    // double tap on "read this" must not charge a fortnight twice), the marks and positions a
+    // reader leaves, the offline ledger, and following a serial. Page position is written on a
+    // timer by some clients, so the reader's own calls get their own throttle rather than
+    // sharing the general user-api budget.
+    Route::prefix('ebooks')->middleware(EnsureEBooksEnabled::class)->group(function () {
+        Route::get('shelf', [EBookStoreController::class, 'shelf']);
+        Route::get('updates', [EBookSeriesController::class, 'updates']);
+        Route::get('rentals', [EBookRentalController::class, 'index']);
+        Route::get('offline', [EBookReaderController::class, 'offline']);
+        Route::delete('offline/{download}', [EBookReaderController::class, 'forgetOffline'])
+            ->whereNumber('download');
+
+        Route::get('reader/settings', [EBookReaderController::class, 'settings']);
+        Route::put('reader/settings', [EBookReaderController::class, 'saveSettings'])
+            ->middleware('throttle:120,1');
+
+        Route::patch('marks/{annotation}', [EBookReaderController::class, 'updateMark'])->whereNumber('annotation');
+        Route::delete('marks/{annotation}', [EBookReaderController::class, 'deleteMark'])->whereNumber('annotation');
+
+        Route::post('rentals/{rental}/renew', [EBookRentalController::class, 'renew'])
+            ->whereNumber('rental')
+            ->middleware('idempotent');
+        Route::delete('rentals/{rental}', [EBookRentalController::class, 'destroy'])
+            ->whereNumber('rental')
+            ->middleware('idempotent');
+
+        Route::get('{product}/marks', [EBookReaderController::class, 'marks'])->whereNumber('product');
+        Route::post('{product}/marks', [EBookReaderController::class, 'addMark'])
+            ->whereNumber('product')
+            ->middleware('throttle:120,1');
+        Route::get('{product}/progress', [EBookReaderController::class, 'progress'])->whereNumber('product');
+        Route::put('{product}/progress', [EBookReaderController::class, 'saveProgress'])
+            ->whereNumber('product')
+            ->middleware('throttle:120,1');
+        Route::get('{product}/listening', [EBookReaderController::class, 'listening'])->whereNumber('product');
+        Route::put('{product}/listening', [EBookReaderController::class, 'saveListening'])
+            ->whereNumber('product')
+            ->middleware('throttle:120,1');
+        Route::post('{product}/offline', [EBookReaderController::class, 'recordOffline'])
+            ->whereNumber('product')
+            ->middleware('throttle:120,1');
+        Route::post('{product}/rentals', [EBookRentalController::class, 'store'])
+            ->whereNumber('product')
+            ->middleware('idempotent');
+        Route::post('{product}/print/order', [EBookPrintController::class, 'order'])
+            ->whereNumber('product')
+            ->middleware('idempotent');
+        Route::get('cart/print', [EBookPrintController::class, 'cart']);
+
+        Route::post('series/{series}/follow', [EBookSeriesController::class, 'follow'])->whereNumber('series');
+        Route::delete('series/{series}/follow', [EBookSeriesController::class, 'unfollow'])->whereNumber('series');
+        Route::post('series/{series}/mute', [EBookSeriesController::class, 'mute'])->whereNumber('series');
+        Route::post('episodes/{episode}/read', [EBookSeriesController::class, 'read'])
+            ->whereNumber('episode')
+            ->middleware('throttle:240,1');
+    });
 
     Route::get('vendor/products', [VendorProductController::class, 'index']);
     Route::post('vendor/products', [VendorProductController::class, 'store']);
@@ -2910,6 +3180,8 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
     Route::delete('moments/{moment}/media/{media}', [MomentController::class, 'destroyMedia']);
     Route::post('moments/{moment}/like', [MomentInteractionController::class, 'like']);
     Route::delete('moments/{moment}/like', [MomentInteractionController::class, 'unlike']);
+    Route::post('moments/{moment}/view', [MomentInteractionController::class, 'view']);
+    Route::get('moments/{moment}/viewers', [MomentInteractionController::class, 'viewers']);
     Route::get('moments/{moment}/comments', [MomentInteractionController::class, 'comments']);
     Route::post('moments/{moment}/comments', [MomentInteractionController::class, 'comment'])
         ->middleware('throttle:moments');
@@ -3218,6 +3490,7 @@ Route::middleware(['auth:sanctum', 'token.ability:mobile', RejectBannedUsers::cl
      */
     Route::prefix('suite')->group(function () {
         Route::get('/', [SuiteController::class, 'index']);
+        Route::get('apps', [SuiteController::class, 'apps']);
         Route::get('workspaces', [SuiteController::class, 'workspaces']);
         Route::post('workspaces', [SuiteController::class, 'storeWorkspace']);
 
@@ -3924,6 +4197,128 @@ Route::prefix('calendar')->middleware([
         Route::delete('{holiday}', [CalendarController::class, 'destroyHoliday'])
             ->whereNumber('holiday');
     });
+});
+
+/*
+ * Mate: meeting people you have never met. Five surfaces behind one tile — the soul deck, a
+ * timed voice date, party rooms, a feed and the avatar wardrobe — so the doors are grouped by
+ * what the member is doing, not by the tables behind them.
+ *
+ * Everything here needs an account and a mobile token: a deck of strangers is only ever built
+ * for one caller, and a diamond is only ever spent by someone who can be held to it. The
+ * `MateAccess` gate behind these routes also answers 404 when the operator has switched the
+ * tile off, which is the same answer a member sees on the launcher.
+ *
+ * Rate limits reuse the platform's own buckets rather than inventing new ones: chat traffic is
+ * `messages`, spending is `payments`, a gift is an `order`, and uploads are `media`. Mate's own
+ * per-member allowances (swipes a day, rooms a day) are enforced in `MateAccess::reserve()`, so
+ * this layer stays the HTTP budget and not the rule book.
+ */
+Route::prefix('mate')->middleware([
+    EnsureMateEnabled::class,
+    'auth:sanctum',
+    'token.ability:mobile',
+    RejectBannedUsers::class,
+    'throttle:user-api',
+])->group(function () {
+    // The tile's landing screen: what happened while the member was away, and nothing that
+    // spends their daily budget. Dealing a deck is its own call for that reason.
+    Route::get('/', [MateDeskController::class, 'index']);
+    Route::patch('profile', [MateDeskController::class, 'update'])
+        ->middleware('throttle:messages');
+    Route::post('voice-intro', [MateDeskController::class, 'voiceIntro'])
+        ->middleware('throttle:media');
+    Route::delete('me', [MateDeskController::class, 'forget']);
+
+    // Soul game: a face, a handle, a like or a pass.
+    Route::get('deck', [MateSoulController::class, 'deck']);
+    Route::post('deck', [MateSoulController::class, 'decide'])
+        ->middleware('throttle:messages');
+    Route::get('admirers', [MateSoulController::class, 'admirers']);
+    Route::get('matches', [MateSoulController::class, 'matches']);
+    Route::post('matches/{match}/archive', [MateSoulController::class, 'archive'])
+        ->whereNumber('match');
+
+    // Voice game. Queueing is idempotent so a client that retries on a dropped connection
+    // cannot end up standing in line twice, and the read beside it lets a screen show the
+    // seat a member left open without spending one of the hour's dates on a look.
+    Route::get('voice', [MateVoiceController::class, 'status']);
+    Route::post('voice', [MateVoiceController::class, 'queue'])
+        ->middleware('throttle:messages');
+    Route::post('voice/{session}/begin', [MateVoiceController::class, 'begin'])
+        ->whereNumber('session');
+    Route::post('voice/{session}/end', [MateVoiceController::class, 'end'])
+        ->whereNumber('session');
+    Route::post('voice/{session}/keep', [MateVoiceController::class, 'keep'])
+        ->whereNumber('session');
+    Route::delete('voice/{session}', [MateVoiceController::class, 'cancel'])
+        ->whereNumber('session');
+
+    // Party chat. `ping` is the socket-free refresh: the lines since a cursor, and who is
+    // holding a microphone now.
+    Route::get('rooms', [MateRoomController::class, 'index']);
+    Route::post('rooms', [MateRoomController::class, 'store'])
+        ->middleware('throttle:messages');
+    Route::post('rooms/{room}/join', [MateRoomController::class, 'join'])
+        ->whereNumber('room');
+    Route::delete('rooms/{room}/join', [MateRoomController::class, 'leave'])
+        ->whereNumber('room');
+    Route::patch('rooms/{room}/mic', [MateRoomController::class, 'mic'])
+        ->whereNumber('room');
+    Route::patch('rooms/{room}/members/{member}', [MateRoomController::class, 'role'])
+        ->where(['room' => '[0-9]+', 'member' => '[0-9]+']);
+    Route::post('rooms/{room}/messages', [MateRoomController::class, 'say'])
+        ->whereNumber('room')
+        ->middleware('throttle:messages');
+    Route::get('rooms/{room}/ping', [MateRoomController::class, 'ping'])
+        ->whereNumber('room');
+    Route::get('rooms/{room}', [MateRoomController::class, 'show'])
+        ->whereNumber('room');
+    Route::delete('rooms/{room}', [MateRoomController::class, 'close'])
+        ->whereNumber('room');
+
+    // Feed: words, up to four pictures, or a voice note. Publishing is multipart.
+    Route::get('feed', [MateFeedController::class, 'index']);
+    Route::post('feed', [MateFeedController::class, 'store'])
+        ->middleware('throttle:media');
+    Route::get('posts/{post}', [MateFeedController::class, 'show'])
+        ->whereNumber('post');
+    Route::post('posts/{post}/like', [MateFeedController::class, 'like'])
+        ->whereNumber('post');
+    Route::get('posts/{post}/comments', [MateFeedController::class, 'comments'])
+        ->whereNumber('post');
+    Route::post('posts/{post}/comments', [MateFeedController::class, 'comment'])
+        ->whereNumber('post')
+        ->middleware('throttle:messages');
+    Route::delete('posts/{post}', [MateFeedController::class, 'destroy'])
+        ->whereNumber('post');
+    Route::get('members/{member}/posts', [MateFeedController::class, 'byMember'])
+        ->whereNumber('member');
+
+    // Avatar. `restyle` is registered before the numeric `{item}` door so the word is never
+    // read as an id.
+    Route::get('avatar', [MateAvatarController::class, 'index']);
+    Route::post('avatar/restyle', [MateAvatarController::class, 'restyle'])
+        ->middleware('throttle:messages');
+    Route::patch('avatar', [MateAvatarController::class, 'equip'])
+        ->middleware('throttle:messages');
+    Route::post('avatar/{item}', [MateAvatarController::class, 'buy'])
+        ->whereNumber('item');
+
+    // Diamonds: bought with ATT, spent inside Mate, never withdrawn.
+    Route::get('wallet', [MateWalletController::class, 'show']);
+    Route::get('wallet/statement', [MateWalletController::class, 'statement']);
+    Route::post('wallet/buy', [MateWalletController::class, 'buy'])
+        ->middleware(['throttle:payments', 'idempotent']);
+    Route::post('wallet/daily', [MateWalletController::class, 'daily']);
+    Route::post('wallet/vip', [MateWalletController::class, 'vip'])
+        ->middleware(['throttle:payments', 'idempotent']);
+
+    // Gifts: the economy a party room runs on.
+    Route::get('gifts', [MateGiftController::class, 'index']);
+    Route::get('gifts/received', [MateGiftController::class, 'received']);
+    Route::post('gifts', [MateGiftController::class, 'send'])
+        ->middleware(['throttle:orders', 'idempotent']);
 });
 
 /*

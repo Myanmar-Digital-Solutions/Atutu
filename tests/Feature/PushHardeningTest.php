@@ -31,7 +31,7 @@ class PushHardeningTest extends TestCase
             /** @var list<array<string, mixed>> */
             public array $sends = [];
 
-            public function send(array $tokens, string $title, string $body, array $data = []): void
+            public function send(array $tokens, string $title, string $body, array $data = [], array $options = []): void
             {
                 $this->sends[] = [
                     'tokens' => $tokens,

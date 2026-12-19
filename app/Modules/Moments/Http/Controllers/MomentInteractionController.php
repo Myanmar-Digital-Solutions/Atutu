@@ -7,10 +7,12 @@ use App\Modules\Moments\Http\Resources\MomentCommentResource;
 use App\Modules\Moments\Models\Moment;
 use App\Modules\Moments\Models\MomentComment;
 use App\Modules\Moments\Models\MomentReaction;
+use App\Modules\Moments\Models\MomentView;
 use App\Modules\Moments\Services\MomentVisibility;
 use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Shared\Http\Concerns\BroadcastsSafely;
 use App\Modules\Shared\Http\Controllers\Controller;
+use App\Modules\Users\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -234,6 +236,81 @@ class MomentInteractionController extends Controller
         $this->broadcastMomentUpdate($moment, 'comment');
 
         return response()->noContent();
+    }
+
+    /**
+     * Records that the caller opened this moment. Reopening refreshes the existing
+     * row, so the counter counts people rather than reads, and the author opening
+     * their own post is not an audience signal — it leaves the figure alone.
+     */
+    public function view(
+        Request $request,
+        Moment $moment,
+        MomentVisibility $visibility,
+    ): JsonResponse {
+        $this->assertVisible($moment, $request, $visibility);
+
+        $viewer = $request->user();
+
+        if ($moment->user_id === $viewer->id) {
+            return response()->json([
+                'views_count' => (int) $moment->views_count,
+                'viewed_by_me' => true,
+            ]);
+        }
+
+        $row = MomentView::query()->firstOrNew([
+            'moment_id' => $moment->id,
+            'user_id' => $viewer->id,
+        ]);
+        $isNew = ! $row->exists;
+        $row->viewed_at = now();
+        $row->save();
+
+        if ($isNew) {
+            $moment->increment('views_count');
+        }
+
+        return response()->json([
+            'views_count' => (int) $moment->views_count,
+            'viewed_by_me' => true,
+        ]);
+    }
+
+    /**
+     * Who has seen a moment, newest first. The list belongs to the author alone —
+     * the app only offers the sheet on the member's own posts, and a stranger
+     * reading it would be the leak the feature is supposed to avoid.
+     */
+    public function viewers(Request $request, Moment $moment): JsonResponse
+    {
+        $validated = $request->validate([
+            'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        if ($request->user()?->id !== $moment->user_id) {
+            abort(403);
+        }
+
+        $rows = MomentView::query()
+            ->where('moment_id', $moment->id)
+            ->with('user')
+            ->latest('viewed_at')
+            ->limit((int) ($validated['limit'] ?? 50))
+            ->get();
+
+        return response()->json([
+            'data' => $rows
+                ->map(fn (MomentView $view): array => [
+                    'viewed_at' => optional($view->viewed_at)->toIso8601String(),
+                    'user' => $view->user === null
+                        ? null
+                        : (new UserResource($view->user))->resolve($request),
+                ])
+                ->values()
+                ->all(),
+            'total' => (int) $moment->views_count,
+        ]);
     }
 
     /**

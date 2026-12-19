@@ -33,7 +33,7 @@ final class HolidayService
         $override = $this->overrideFor($ymd);
 
         if ($override === null) {
-            return $parts;
+            return MyanmarAstro::decorate($ymd, $parts);
         }
 
         if ($override['month_key'] !== null) {
@@ -70,7 +70,9 @@ final class HolidayService
         $parts['formatted'] = array_merge($parts['formatted'], $this->format($parts));
         $parts['proclamation'] = ['note' => $override['note'], 'source' => $override['source']];
 
-        return $parts;
+        // The day-quality flags read the day's own numbers, so a proclamation that
+        // renumbers the day must carry its flags with it.
+        return MyanmarAstro::decorate($ymd, $parts);
     }
 
     /**

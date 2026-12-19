@@ -6,6 +6,7 @@ use App\Modules\Ads\Models\AdCampaign;
 use App\Modules\Bills\Models\BillPayment;
 use App\Modules\BusinessAccounts\Models\BusinessAddonPurchase;
 use App\Modules\BusinessAccounts\Models\BusinessSubscription;
+use App\Modules\Cloud\Models\CloudSubscription;
 use App\Modules\Donations\Models\Donation;
 use App\Modules\HireMe\Models\HireInvoice;
 use App\Modules\Jobs\Models\JobPosting;
@@ -50,6 +51,8 @@ final class SettlementModules
         'ad_campaign' => ['module' => 'ads', 'event' => 'ad.settled', 'label' => 'Advert campaign'],
         'delivery_parcel' => ['module' => 'delivery', 'event' => 'delivery.settled', 'label' => 'Delivery'],
         'mingalarpar_membership' => ['module' => 'mingalarpar', 'event' => 'mingalarpar.settled', 'label' => 'Mingalarpar purchase'],
+        'cloud_storage' => ['module' => 'cloud', 'event' => 'cloud.quota_settled', 'label' => 'Cloud storage'],
+        'cloud_storage_renewal' => ['module' => 'cloud', 'event' => 'cloud.quota_renewed', 'label' => 'Cloud storage renewal'],
     ];
 
     /**
@@ -71,6 +74,7 @@ final class SettlementModules
         SuiteSubscription::class => ['module' => 'suite', 'event' => 'suite.plan_settled', 'label' => 'Business Suite plan'],
         JobPosting::class => ['module' => 'jobs', 'event' => 'job.payment_settled', 'label' => 'Job posting'],
         AdCampaign::class => ['module' => 'ads', 'event' => 'ad.settled', 'label' => 'Advert campaign'],
+        CloudSubscription::class => ['module' => 'cloud', 'event' => 'cloud.quota_settled', 'label' => 'Cloud storage'],
     ];
 
     /**

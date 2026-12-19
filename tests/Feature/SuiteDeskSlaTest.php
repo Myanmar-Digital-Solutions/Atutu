@@ -597,13 +597,15 @@ class SuiteDeskSlaTest extends TestCase
         return ($value instanceof Carbon ? $value : Carbon::parse($value))->getTimestamp();
     }
 
+    // Rounded, not truncated: the deadline is stored to the second, so measuring
+    // it a moment later reads one second short and would floor to the unit below.
     private function minutesFromNow(?string $value): int
     {
-        return intdiv((int) $this->instant($value) - now()->getTimestamp(), 60);
+        return (int) round(((int) $this->instant($value) - now()->getTimestamp()) / 60);
     }
 
     private function hoursFromNow(?string $value): int
     {
-        return intdiv((int) $this->instant($value) - now()->getTimestamp(), 3600);
+        return (int) round(((int) $this->instant($value) - now()->getTimestamp()) / 3600);
     }
 }

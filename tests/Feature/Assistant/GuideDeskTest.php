@@ -8,10 +8,12 @@ use App\Modules\Assistant\Support\GuideLink;
 use App\Modules\Assistant\Support\HelpCatalog;
 use App\Modules\Authorization\Services\PermissionService;
 use App\Modules\Authorization\Support\PermissionCatalog;
+use App\Modules\People\Services\AttendanceService;
 use App\Modules\People\Services\LeaveService;
 use App\Modules\Suite\Models\SuiteMember;
 use App\Modules\Suite\Models\SuiteWorkspace;
 use App\Modules\Suite\Support\SuiteApps;
+use App\Modules\Suite\Support\SuiteContext;
 use App\Modules\Users\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -108,8 +110,14 @@ class GuideDeskTest extends TestCase
         $this->assertSame('screen', $answer['read_from']);
 
         // The same words and the same count the People desk quotes, from the one
-        // service that counts them.
-        $approved = app(LeaveService::class)->approvedOn(now()->toDateString());
+        // service that counts them, cut on the one clock that desk uses. The
+        // workspace runs its own timezone (AttendanceService::today), so asking
+        // bare now() here compares the answer against the UTC day and disagrees
+        // with the screen for hours on either side of local midnight.
+        $context = app(SuiteContext::class);
+        $context->set($this->workspace, SuiteMember::query()->where('user_id', $this->owner->id)->sole());
+
+        $approved = app(LeaveService::class)->approvedOn(app(AttendanceService::class)->today($context));
 
         $this->assertSame($approved['predicate'], $answer['predicate']);
         $this->assertSame((string) $approved['count'], $answer['metrics'][0]['value']);

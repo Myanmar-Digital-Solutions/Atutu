@@ -4,7 +4,10 @@ namespace App\Modules\Economy\Services;
 
 use App\Modules\Bookings\Models\BookingEvent;
 use App\Modules\Bookings\Models\BookingProperty;
+use App\Modules\Cinema\Models\CinemaVenue;
+use App\Modules\Dining\Models\DiningVenue;
 use App\Modules\Dictionary\Models\DictionaryEntry;
+use App\Modules\EBooks\Models\EBookSeries;
 use App\Modules\HireMe\Models\HireProfile;
 use App\Modules\Jobs\Models\JobPosting;
 use App\Modules\Jobs\Models\JobTeam;
@@ -12,6 +15,7 @@ use App\Modules\Learning\Models\Course;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use App\Modules\MarketPrices\Models\MarketPriceItem;
 use App\Modules\MarketPrices\Services\MarketPriceService;
+use App\Modules\Meetup\Models\MeetupEvent;
 use App\Modules\MiniApps\Models\Business;
 use App\Modules\MiniApps\Models\BusRoute;
 use App\Modules\Shared\Support\SearchText;
@@ -19,13 +23,15 @@ use App\Modules\Shop\Models\Product;
 use App\Modules\Shop\Models\Vendor;
 use App\Modules\Shop\Services\ShopCatalogService;
 use App\Modules\Tours\Models\Tour;
+use App\Modules\Trade\Models\TradeListing;
 use App\Modules\Wellness\Models\WellnessVenue;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Universal search across the whole Atutu economy. One query reaches jobs,
- * crews, professionals, businesses, products, listings, prices, courses,
- * words, events, stays, tours, bus lines, wellness venues and music artists.
+ * crews, professionals, businesses, products, listings, trades, prices, gold
+ * rates, courses, words, events, meetups, stays, dining, cinema, tours, bus
+ * lines, wellness venues, music, eBooks and series.
  */
 class DiscoveryService
 {
@@ -48,15 +54,23 @@ class DiscoveryService
         'wellness' => ['label' => 'Wellness', 'group' => 'places'],
         'bus_route' => ['label' => 'Bus lines', 'group' => 'reference'],
         'artist' => ['label' => 'Artists', 'group' => 'creator'],
+        'dining' => ['label' => 'Dining', 'group' => 'places'],
+        'cinema' => ['label' => 'Cinema', 'group' => 'places'],
+        'meetup' => ['label' => 'Meetups', 'group' => 'places'],
+        'ebook' => ['label' => 'eBooks', 'group' => 'creator'],
+        'series' => ['label' => 'Book series', 'group' => 'creator'],
+        'music' => ['label' => 'Music', 'group' => 'creator'],
+        'gold_rate' => ['label' => 'Gold rates', 'group' => 'reference'],
+        'trade_offer' => ['label' => 'Trade offers', 'group' => 'business'],
     ];
 
     public const GROUPS = [
         'work' => ['label' => 'Work & people', 'types' => ['job', 'crew', 'professional']],
-        'business' => ['label' => 'Business & shopping', 'types' => ['business', 'product', 'listing']],
+        'business' => ['label' => 'Business & shopping', 'types' => ['business', 'product', 'listing', 'trade_offer']],
         'learn' => ['label' => 'Learning', 'types' => ['course']],
-        'places' => ['label' => 'Places & experiences', 'types' => ['event', 'stay', 'tour', 'wellness']],
-        'reference' => ['label' => 'Prices, routes & words', 'types' => ['price', 'bus_route', 'word']],
-        'creator' => ['label' => 'Creators', 'types' => ['artist']],
+        'places' => ['label' => 'Places & experiences', 'types' => ['event', 'stay', 'tour', 'wellness', 'dining', 'cinema', 'meetup']],
+        'reference' => ['label' => 'Prices, routes & words', 'types' => ['price', 'gold_rate', 'bus_route', 'word']],
+        'creator' => ['label' => 'Creators', 'types' => ['artist', 'music', 'ebook', 'series']],
     ];
 
     public function __construct(
@@ -182,6 +196,14 @@ class DiscoveryService
             'wellness' => $this->wellness($like, $limit),
             'bus_route' => $this->busRoutes($term, $limit),
             'artist' => $this->artists($like, $limit),
+            'dining' => $this->dining($like, $limit),
+            'cinema' => $this->cinema($like, $limit),
+            'meetup' => $this->meetups($like, $limit),
+            'ebook' => $this->ebooks($like, $limit),
+            'series' => $this->series($like, $limit),
+            'music' => $this->music($like, $limit),
+            'gold_rate' => $this->goldRates($term, $limit),
+            'trade_offer' => $this->tradeOffers($like, $limit),
             default => [],
         };
     }
@@ -736,6 +758,318 @@ class DiscoveryService
                 $artist->logo_url,
                 $artist->artist_verified_at !== null ? 'Verified' : null,
                 slug: $artist->slug,
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function dining(string $like, int $limit): array
+    {
+        return DiningVenue::query()
+            ->published()
+            ->where(function (Builder $query) use ($like): void {
+                $query->where('name', 'like', $like)
+                    ->orWhere('cuisine', 'like', $like)
+                    ->orWhere('city', 'like', $like)
+                    ->orWhere('address', 'like', $like);
+            })
+            ->orderByDesc('is_featured')
+            ->orderByDesc('rating_avg')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (DiningVenue $venue): array => $this->item(
+                'dining',
+                $venue->id,
+                $venue->name,
+                trim(implode(' · ', array_filter([$venue->cuisine ? $this->label($venue->cuisine) : null, $venue->city]))),
+                array_values(array_filter([
+                    $venue->address,
+                    $venue->rating_avg > 0 ? number_format((float) $venue->rating_avg, 1).' ★' : null,
+                ])),
+                $venue->deposit_amount > 0 ? (int) $venue->deposit_amount : null,
+                $venue->currency,
+                $venue->cover_image_url,
+                $venue->is_featured ? 'Featured' : null,
+                slug: $venue->slug,
+                rating: (float) $venue->rating_avg,
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function cinema(string $like, int $limit): array
+    {
+        return CinemaVenue::query()
+            ->published()
+            ->where(function (Builder $query) use ($like): void {
+                $query->where('name', 'like', $like)
+                    ->orWhere('description', 'like', $like)
+                    ->orWhere('city', 'like', $like)
+                    ->orWhere('address', 'like', $like);
+            })
+            ->orderByDesc('is_featured')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (CinemaVenue $venue): array => $this->item(
+                'cinema',
+                $venue->id,
+                $venue->name,
+                trim(implode(' · ', array_filter([$venue->city, $venue->address]))),
+                array_values(array_filter([
+                    $venue->screen_count > 0 ? $venue->screen_count.' screens' : null,
+                    $venue->amenities ? count((array) $venue->amenities).' amenities' : null,
+                ])),
+                null,
+                $venue->currency,
+                $venue->cover_image_url,
+                $venue->is_featured ? 'Featured' : null,
+                slug: $venue->slug,
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function meetups(string $like, int $limit): array
+    {
+        return MeetupEvent::query()
+            ->published()
+            ->upcoming()
+            ->where(function (Builder $query) use ($like): void {
+                $query->where('title', 'like', $like)
+                    ->orWhere('title_myanmar', 'like', $like)
+                    ->orWhere('venue_name', 'like', $like)
+                    ->orWhere('city', 'like', $like)
+                    ->orWhere('category', 'like', $like);
+            })
+            ->orderByDesc('is_featured')
+            ->orderBy('starts_at')
+            ->limit($limit)
+            ->get()
+            ->map(fn (MeetupEvent $event): array => $this->item(
+                'meetup',
+                $event->id,
+                $event->title,
+                trim(implode(' · ', array_filter([$event->venue_name, $event->city]))),
+                array_values(array_filter([
+                    optional($event->starts_at)->format('M j, Y'),
+                    $event->category ? $this->label($event->category) : null,
+                    $event->mode === MeetupEvent::MODE_ONLINE ? 'Online' : null,
+                ])),
+                null,
+                null,
+                $event->cover_image,
+                $event->is_featured ? 'Featured' : null,
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function ebooks(string $like, int $limit): array
+    {
+        return $this->shop->visibleProducts()
+            ->where('product_type', Product::TYPE_EBOOK)
+            ->where(function (Builder $query) use ($like): void {
+                $query->where('name', 'like', $like)
+                    ->orWhere('description', 'like', $like)
+                    ->orWhere('brand', 'like', $like)
+                    ->orWhere('author_name', 'like', $like);
+            })
+            ->orderByDesc('is_featured')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (Product $product): array => $this->item(
+                'ebook',
+                $product->id,
+                $product->name,
+                $product->author_name ?? $product->vendor?->name ?? 'eBook',
+                array_values(array_filter([
+                    $product->author_name,
+                    $product->isOnSale() ? 'On sale' : null,
+                    $product->effectivePrice() <= 0 ? 'Free' : null,
+                ])),
+                $product->effectivePrice(),
+                $product->currency,
+                $product->image_url,
+                $product->isOnSale() ? 'Sale' : null,
+                slug: $product->slug,
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function series(string $like, int $limit): array
+    {
+        return EBookSeries::query()
+            ->active()
+            ->with('product')
+            ->whereHas('product', fn (Builder $product) => $product
+                ->active()
+                ->approvedSubmission())
+            ->where(function (Builder $query) use ($like): void {
+                $query->where('slug', 'like', $like)
+                    ->orWhere('summary', 'like', $like)
+                    ->orWhere('summary_my', 'like', $like)
+                    ->orWhereHas('product', fn (Builder $product) => $product->where('name', 'like', $like));
+            })
+            ->limit($limit)
+            ->get()
+            ->map(function (EBookSeries $series): array {
+                $product = $series->product;
+
+                return $this->item(
+                    'series',
+                    $series->id,
+                    $product?->name ?? $this->label($series->kind),
+                    $series->summary ?? $series->summary_my ?? $product?->author_name,
+                    array_values(array_filter([
+                        $series->kind ? $this->label($series->kind) : null,
+                        $series->cadence ? $this->label($series->cadence) : null,
+                        $series->free_episodes > 0 ? $series->free_episodes.' free episodes' : null,
+                    ])),
+                    $product === null ? null : $product->effectivePrice(),
+                    $product?->currency,
+                    $product?->image_url,
+                    $series->free_episodes > 0 ? 'Free start' : null,
+                    slug: $series->slug,
+                );
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function music(string $like, int $limit): array
+    {
+        return $this->shop->visibleProducts()
+            ->where('product_type', Product::TYPE_MUSIC)
+            ->where(function (Builder $query) use ($like): void {
+                $query->where('name', 'like', $like)
+                    ->orWhere('description', 'like', $like)
+                    ->orWhere('brand', 'like', $like);
+            })
+            ->orderByDesc('is_featured')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (Product $product): array => $this->item(
+                'music',
+                $product->id,
+                $product->name,
+                $product->vendor?->name ?? 'Music track',
+                array_values(array_filter([
+                    'Music track',
+                    $product->isOnSale() ? 'On sale' : null,
+                    $product->effectivePrice() <= 0 ? 'Free' : null,
+                ])),
+                $product->effectivePrice(),
+                $product->currency,
+                $product->image_url,
+                $product->effectivePrice() <= 0 ? 'Free' : null,
+                slug: $product->slug,
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function goldRates(string $term, int $limit): array
+    {
+        $items = MarketPriceItem::query()
+            ->active()
+            ->whereHas('category', fn (Builder $query) => $query->where('slug', 'gold'))
+            ->with('category')
+            ->search($term)
+            ->orderByDesc('is_featured')
+            ->orderBy('position')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
+
+        if ($items->isEmpty()) {
+            return [];
+        }
+
+        return collect($this->market->cardsFor($items))
+            ->map(function (array $card): array {
+                $change = (float) ($card['change_percent'] ?? 0);
+
+                return $this->item(
+                    'gold_rate',
+                    (int) $card['id'],
+                    (string) $card['name'],
+                    $card['category']['label'] ?? 'Gold',
+                    array_values(array_filter([
+                        $card['unit'] ?? null,
+                        $card['price'] === null
+                            ? 'No rate reported yet'
+                            : ($change > 0 ? '+'.number_format($change, 1).'% this week' : ($change < 0 ? number_format($change, 1).'% this week' : 'Steady this week')),
+                        $card['shop_count'] > 0 ? $card['shop_count'].' shops' : null,
+                    ])),
+                    $card['price'] === null ? null : (int) $card['price'],
+                    $card['currency'],
+                    $card['image_url'],
+                    $card['is_featured'] ? 'Featured' : null,
+                    slug: (string) $card['slug'],
+                );
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function tradeOffers(string $like, int $limit): array
+    {
+        return TradeListing::query()
+            ->visible()
+            ->where(function (Builder $query) use ($like): void {
+                $query->where('title', 'like', $like)
+                    ->orWhere('description', 'like', $like)
+                    ->orWhere('location', 'like', $like)
+                    ->orWhere('category', 'like', $like);
+            })
+            ->orderByDesc('is_featured')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (TradeListing $listing): array => $this->item(
+                'trade_offer',
+                $listing->id,
+                $listing->title,
+                trim(implode(' · ', array_filter([$this->label($listing->category), $listing->location]))),
+                array_values(array_filter([
+                    $listing->intent === TradeListing::INTENT_WANT ? 'Wanted' : 'Offer',
+                    $listing->quantity !== null ? $listing->quantity.($listing->unit ? ' '.$listing->unit : '') : null,
+                    $listing->min_order !== null ? 'MOQ '.$listing->min_order : null,
+                ])),
+                $listing->price === null ? null : (int) $listing->price,
+                $listing->currency,
+                $listing->image_url,
+                $listing->is_featured ? 'Featured' : null,
+                slug: $listing->slug,
             ))
             ->values()
             ->all();

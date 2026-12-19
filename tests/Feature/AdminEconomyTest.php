@@ -112,4 +112,27 @@ class AdminEconomyTest extends TestCase
         $this->assertStringContainsString('work,"Work & HireMe",120000,1', $streamCsv);
         $this->assertDatabaseHas('audit_logs', ['action' => 'admin.income_categories_exported']);
     }
+
+    public function test_admin_economy_reports_award_and_legal_streams_without_system_revenue(): void
+    {
+        app(WalletService::class)->credit($this->member, 70000, WalletTransaction::REASON_AWARD_EARNING);
+        app(WalletService::class)->credit($this->member, 30000, WalletTransaction::REASON_LEGAL_FEE_PAID);
+        app(WalletService::class)->recordAwardRevenue(90000, null, 'System award revenue');
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.economy.index'))
+            ->assertOk()
+            ->assertSee('Awards &amp; prizes', false)
+            ->assertSee('Legal practice');
+
+        $streams = $this->actingAs($this->admin)
+            ->get(route('admin.economy.earnings.export', ['period' => '12m']))
+            ->assertOk();
+        $csv = $streams->streamedContent();
+
+        $this->assertStringContainsString('awards,"Awards & prizes",70000,1', $csv);
+        $this->assertStringContainsString('legal,"Legal practice",30000,1', $csv);
+        $this->assertStringNotContainsString('160000', $csv);
+        $this->assertStringNotContainsString('90000', $csv);
+    }
 }

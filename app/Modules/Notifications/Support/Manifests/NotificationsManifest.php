@@ -4,6 +4,9 @@ namespace App\Modules\Notifications\Support\Manifests;
 
 use App\Modules\MiniApps\Support\Manifest\AbstractMiniAppModule;
 use App\Modules\MiniApps\Support\Manifest\MiniAppLink;
+use App\Modules\MiniApps\Support\StatusTone;
+use App\Modules\Notifications\Models\UserNotification;
+use App\Modules\Users\Models\User;
 
 /**
  * The inbox every mini app writes to.
@@ -23,6 +26,8 @@ final class NotificationsManifest extends AbstractMiniAppModule
     protected string $icon = 'notifications_active';
 
     protected string $color = '#3390EC';
+
+    protected int $position = 60;
 
     protected string $module = 'Notifications';
 
@@ -47,5 +52,30 @@ final class NotificationsManifest extends AbstractMiniAppModule
     public function entities(): array
     {
         return ['notification.inbox'];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function relatedApps(): array
+    {
+        return ['chat', 'calls', 'wallet'];
+    }
+
+    /**
+     * @return array{label: string, tone: string, badge: int|null}|null
+     */
+    public function statusFor(User $user): ?array
+    {
+        $unread = UserNotification::query()
+            ->where('user_id', $user->id)
+            ->whereNull('read_at')
+            ->count();
+
+        if ($unread === 0) {
+            return null;
+        }
+
+        return $this->entry($this->number($unread).' unread', StatusTone::ACTIVE, $unread);
     }
 }

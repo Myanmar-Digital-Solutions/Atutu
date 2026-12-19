@@ -203,6 +203,30 @@ class PrivacyTest extends TestCase
             ->assertJsonValidationErrors('ringtone_style');
     }
 
+    public function test_caller_identity_is_stored_and_validated(): void
+    {
+        $me = User::factory()->create();
+
+        Sanctum::actingAs($me);
+
+        $this->getJson('/api/me')
+            ->assertOk()
+            ->assertJsonPath('caller_identity', User::CALLER_IDENTITY_FULL);
+
+        $this->patchJson('/api/me', ['caller_identity' => User::CALLER_IDENTITY_HIDDEN])
+            ->assertOk()
+            ->assertJsonPath('caller_identity', User::CALLER_IDENTITY_HIDDEN);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $me->id,
+            'caller_identity' => User::CALLER_IDENTITY_HIDDEN,
+        ]);
+
+        $this->patchJson('/api/me', ['caller_identity' => 'ghost'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('caller_identity');
+    }
+
     public function test_public_profile_exposes_details_but_keeps_phone_and_settings_private(): void
     {
         $me = User::factory()->create();

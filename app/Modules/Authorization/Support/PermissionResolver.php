@@ -100,12 +100,15 @@ final class PermissionResolver
     {
         $key = mb_strtolower(trim($key));
 
-        return Cache::remember('suite_permissions:'.$app.'.'.$key, now()->addMinutes(10), function () use ($app, $key): ?Permission {
+        $row = Cache::remember('suite_permissions:'.$app.'.'.$key, now()->addMinutes(10), function () use ($app, $key): ?array {
             return Permission::query()
                 ->where('app', $app)
                 ->whereRaw('lower(`key`) = ?', [$key])
-                ->first();
+                ->first()
+                ?->getAttributes();
         });
+
+        return $row === null ? null : (new Permission())->newFromBuilder($row);
     }
 
     /**

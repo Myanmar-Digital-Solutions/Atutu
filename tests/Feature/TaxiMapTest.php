@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Settings\Services\SettingsConfigurator;
 use App\Modules\Users\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\TaxiSeeder;
@@ -127,6 +128,197 @@ class TaxiMapTest extends TestCase
 
         $this->assertStringNotContainsString('google.com/maps', $blade);
         $this->assertStringContainsString('openstreetmap.org/?mlat=', $blade);
+    }
+
+    public function test_the_basemap_helper_notices_a_host_that_answers_200_with_a_block_tile(): void
+    {
+        // tile.openstreetmap.org does not return an error when it throttles an
+        // IP: it answers 200 + image/png with its "Access blocked" artwork, so
+        // Leaflet's tileerror never fires and a failover that counts errors
+        // paints that picture across every map in the product.
+        $helper = (string) file_get_contents(public_path('web/map-basemap.js'));
+
+        $this->assertStringContainsString('x-blocked', $helper);
+        $this->assertStringContainsString('sameBytes', $helper, 'Only equal bytes can prove a placeholder.');
+        $this->assertMatchesRegularExpression('/PROBE_CELLS = \[\s*\[\d+, \d+, \d+\],\s*\[\d+, \d+, \d+\],/s', $helper);
+        $this->assertStringContainsString('atutu-map-notice', $helper, 'A dead tile host must say so instead of looking blank.');
+
+        // The x-blocked header is not CORS-exposed, so a page cannot read it and
+        // a host that slips one real tile between placeholders survives a byte
+        // check alone. Placeholder artwork is a flat graphic; a map tile is not.
+        $this->assertStringContainsString('createImageBitmap', $helper);
+        preg_match('/LIVE_TILE_COLORS = (\d+)/', $helper, $colours);
+        $this->assertNotEmpty($colours, 'The helper has no colour threshold to separate a graphic from a tile.');
+        $this->assertLessThan(100, (int) $colours[1], 'The threshold has to sit between a flat graphic and a real tile.');
+
+        // A throttled host refuses `fetch` with a CORS-less error while the same
+        // tile still paints as an <img> — measured: opentopomap probed false twice
+        // in the seconds after all 15 of its tiles had loaded. A fetch-only probe
+        // therefore calls a working source dead, and the chain falls through to
+        // the blocked built-ins. A refusal has to be re-checked by painting.
+        $this->assertMatchesRegularExpression(
+            '/catch\s*\{\s*return null;/s',
+            $helper,
+            'A refused fetch must be reported as unknown, not as a dead host.',
+        );
+        $this->assertMatchesRegularExpression(
+            '/return verdict === null \? probeViaImage\(source\) : verdict;/',
+            $helper,
+            'Only an unknown fetch verdict may fall through to the image probe.',
+        );
+        $this->assertStringContainsString(
+            "image.crossOrigin = 'anonymous'",
+            $helper,
+            'The image fallback must keep the pixels readable so the placeholder test still applies.',
+        );
+
+        preg_match('/async function probeViaImage.*?^    \}/ms', $helper, $imageProbe);
+        $this->assertStringContainsString('sameBytes', $imageProbe[0] ?? '', 'The image fallback must keep the two-cell placeholder test.');
+        $this->assertStringContainsString('LIVE_TILE_COLORS', $imageProbe[0] ?? '', 'The image fallback must keep the colour threshold.');
+        // An unreadable painted tile cannot be checked for placeholder artwork, so
+        // the byte path gets one more chance before that verdict is trusted.
+        $this->assertStringContainsString('probeViaFetch(source)', $imageProbe[0] ?? '', 'The image fallback must re-ask the byte path before trusting a tile it cannot read.');
+        preg_match('/IMAGE_BUDGET = (\d+)/', $helper, $budget);
+        $this->assertNotEmpty($budget, 'The image fallback has no stall limit.');
+        $this->assertLessThanOrEqual(12000, (int) $budget[1], 'One shared budget, or a dead host holds every map open for two timeouts.');
+        $this->assertGreaterThanOrEqual(2, substr_count($imageProbe[0] ?? '', 'spare()'), 'Both image attempts have to run inside one shared deadline, not one timeout each.');
+
+        // A blocked placeholder loads as an ordinary image, so a tileload handler
+        // that trusts it would cache a dead host as healthy for the next map.
+        $this->assertSame(0, substr_count($helper, 'verdicts[key(source)] = true'));
+
+        // The shell and the worker must ship the same helper, or a device keeps
+        // running the precached copy that cannot detect the block.
+        $shell = (string) file_get_contents(public_path('web/index.html'));
+        $worker = (string) file_get_contents(public_path('web/sw.js'));
+
+        preg_match('/map-basemap\.js\?v=([\w-]+)/', $shell, $shellVersion);
+        preg_match('/map-basemap\.js\?v=([\w-]+)/', $worker, $workerVersion);
+
+        $this->assertNotEmpty($shellVersion[1] ?? '');
+        $this->assertSame($shellVersion[1], $workerVersion[1] ?? null, 'The service worker precaches a different helper build than the page loads.');
+
+        // The radar surface pins its own layer, so it has to route through the
+        // shared helper too or it keeps painting the blocked source.
+        $js = (string) file_get_contents(public_path('web/app.js'));
+
+        $this->assertStringNotContainsString('tiles = window.L.tileLayer(layer.url', $js);
+        $this->assertStringContainsString('tiles = addMapBasemap(map, host, {', $js);
+
+        foreach (['public/web/styles.css', 'public/admin.css'] as $sheet) {
+            $this->assertStringContainsString(
+                '.atutu-map-notice',
+                (string) file_get_contents(base_path($sheet)),
+                "{$sheet} leaves the blocked-map notice unstyled.",
+            );
+        }
+    }
+
+    public function test_an_admin_can_move_every_map_onto_another_tile_host(): void
+    {
+        // A tile host is a licensing decision, not a code decision: whoever holds
+        // the contract has to be able to switch the whole product onto it without
+        // a deploy, and every surface must follow in the same request cycle.
+        $admin = $this->mapAdmin();
+        $this->actingAs($admin);
+
+        $this->put(route('admin.settings.update', 'maps'), [
+            'settings' => [
+                'tile_url' => 'https://tiles.example.test/{z}/{x}/{y}.png',
+                'tile_attribution' => '© Example Tiles',
+                'tile_fallback_url' => 'https://mirror.example.test/{z}/{x}/{y}.png',
+                'tile_fallback_attribution' => '© Example Mirror',
+                'max_zoom' => '18',
+            ],
+        ])->assertSessionHasNoErrors();
+
+        // The next request boots with the saved rows applied; a test stays in one
+        // booted application, so the same hydration is asked for explicitly.
+        app(SettingsConfigurator::class)->apply();
+
+        $this->assertSame(
+            'https://tiles.example.test/{z}/{x}/{y}.png',
+            config('atutu.taxi.map.tile_url'),
+            'The saved row never reached configuration, so the pages below would still ship the old host.',
+        );
+
+        $this->rider();
+
+        $taxi = $this->getJson('/api/taxi/meta')->assertOk()->json('map');
+        $this->assertSame('https://tiles.example.test/{z}/{x}/{y}.png', $taxi['tile_url']);
+        $this->assertSame('© Example Tiles', $taxi['tile_attribution']);
+        $this->assertSame('https://mirror.example.test/{z}/{x}/{y}.png', $taxi['tile_fallback_url']);
+        $this->assertSame('© Example Mirror', $taxi['tile_fallback_attribution']);
+        $this->assertSame(18, $taxi['max_zoom']);
+
+        // The mobile app reads its basemap from here, so an override that only
+        // reaches the web would leave phones drawing tiles nobody licensed.
+        $client = $this->getJson('/api/app/config')->assertOk()->json('map');
+        $this->assertSame('https://tiles.example.test/{z}/{x}/{y}.png', $client['tile_url']);
+        $this->assertSame('https://mirror.example.test/{z}/{x}/{y}.png', $client['tile_fallback_url']);
+
+        $radar = $this->getJson('/api/flight-radar/meta')->assertOk()->json('map.layers.0');
+        $this->assertSame('https://tiles.example.test/{z}/{x}/{y}.png', $radar['url']);
+        $this->assertSame('© Example Tiles', $radar['attribution']);
+
+        // A template that cannot address a tile is refused at the form, because
+        // one typo would silently grey out six maps after the next probe fails.
+        $this->actingAs($admin);
+
+        foreach (['http://tiles.example.test/{z}/{x}/{y}.png', 'https://tiles.example.test/{z}/{x}.png', 'not a url'] as $rejected) {
+            $this->put(route('admin.settings.update', 'maps'), [
+                'settings' => ['tile_url' => $rejected, 'max_zoom' => '18'],
+            ])->assertSessionHasErrors('settings.tile_url');
+        }
+    }
+
+    public function test_no_shipped_fallback_list_carries_a_commercial_tile_host(): void
+    {
+        // Esri's hosted basemap answers from this network where OSM is throttled,
+        // but its free tier is licensed for non-commercial use only, so it may be
+        // configured by an operator and must never be what the product ships.
+        $helper = (string) file_get_contents(public_path('web/map-basemap.js'));
+        $flutter = (string) file_get_contents(base_path('Mobile/lib/shared/utils/map_tiles.dart'));
+
+        foreach (['map-basemap.js' => $helper, 'map_tiles.dart' => $flutter] as $label => $source) {
+            $this->assertStringNotContainsStringIgnoringCase('arcgis', $source, "{$label} ships a commercial host as a fallback.");
+            $this->assertStringNotContainsStringIgnoringCase('esri', $source, "{$label} ships a commercial host as a fallback.");
+        }
+
+        $this->assertStringContainsString("'https://tile.openstreetmap.org/{z}/{x}/{y}.png'", $helper);
+        $this->assertStringContainsString("url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'", $flutter);
+
+        // The operator's pair has to reach the helper, or Admin > Maps is a field
+        // that saves a value nothing reads.
+        $this->assertStringContainsString('addBasemap, configure, probe', $helper);
+        $this->assertStringContainsString('AtutuMapBasemap.configure(', (string) file_get_contents(public_path('web/app.js')));
+        $this->assertStringContainsString('atutuApplyServerBasemap(', (string) file_get_contents(base_path('Mobile/lib/core/config/runtime_config_provider.dart')));
+
+        foreach ([
+            'resources/views/admin/locations/map.blade.php',
+            'resources/views/admin/miniapps/business.blade.php',
+            'resources/views/admin/taxi/live.blade.php',
+            'resources/views/admin/territory/boundaries.blade.php',
+            'resources/views/territory/fence.blade.php',
+        ] as $view) {
+            $this->assertStringContainsString(
+                'fallback',
+                (string) file_get_contents(base_path($view)),
+                "{$view} mounts a basemap with no fallback, so a blocked host leaves it with nothing to try.",
+            );
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function mapAdmin(): User
+    {
+        return User::factory()->admin()->create([
+            'name' => 'Maps Admin',
+            'email' => 'maps-admin@atutu.test',
+            'password' => 'correct-horse',
+        ]);
     }
 
     public function test_map_surfaces_load_leaflet_from_the_vendored_copy(): void

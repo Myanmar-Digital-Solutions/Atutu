@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AdminBookingController;
 use App\Http\Controllers\Admin\AdminBusinessAccountController;
 use App\Http\Controllers\Admin\AdminCallController;
 use App\Http\Controllers\Admin\AdminCinemaController;
+use App\Http\Controllers\Admin\AdminCloudController;
 use App\Http\Controllers\Admin\AdminContributorBookController;
 use App\Http\Controllers\Admin\AdminConversationController;
 use App\Http\Controllers\Admin\AdminCouponController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Admin\AdminDictionaryController;
 use App\Http\Controllers\Admin\AdminDiningController;
 use App\Http\Controllers\Admin\AdminDiscountController;
 use App\Http\Controllers\Admin\AdminDonationController;
+use App\Http\Controllers\Admin\AdminEBooksController;
 use App\Http\Controllers\Admin\AdminEconomyController;
 use App\Http\Controllers\Admin\AdminGamesController;
 use App\Http\Controllers\Admin\AdminHarvestController;
@@ -91,11 +93,13 @@ use App\Modules\Assistant\Http\Controllers\AssistantWebController;
 use App\Modules\Auth\Http\Controllers\PortalPasswordResetController;
 use App\Modules\Delivery\Http\Controllers\DeliveryProofController;
 use App\Modules\Expo\Http\Controllers\ExpoWebController;
+use App\Modules\Mate\Http\Controllers\MateMediaController;
 use App\Modules\Notifications\Http\Controllers\BackOfficeNotificationController;
 use App\Modules\Suite\Http\Controllers\SuiteWebController;
 use App\Modules\Suite\Http\Controllers\SuiteWebEntryController;
 use App\Modules\Taxi\Http\Controllers\TaxiInvoiceController as TaxiInvoiceShareController;
 use App\Modules\Territory\Http\Controllers\AgentConsoleController;
+use App\Modules\Voice\Http\Controllers\VoiceAudioController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect(rtrim((string) config('app.url'), '/').'/web/'));
@@ -128,6 +132,32 @@ Route::get('delivery/proofs/{proof}', [DeliveryProofController::class, 'show'])
     ->whereNumber('proof')
     ->middleware('signed')
     ->name('delivery.proofs.show');
+
+/*
+ * A member's own recordings, on the same private-disk arrangement as proof photos:
+ * the signature is the credential and it expires within the configured TTL. This is a
+ * separate door from the API rather than an API route because an <audio> element cannot
+ * attach an Authorization header, and seeking a lecture needs plain ranged GETs.
+ */
+Route::get('voice/recordings/{recording}/audio', [VoiceAudioController::class, 'show'])
+    ->whereNumber('recording')
+    ->middleware('signed')
+    ->name('voice.audio');
+
+/*
+ * Mate's own private material — a voice intro, a voice note on a post, a room cover — behind the
+ * same arrangement: the signature is the credential, it expires inside `atutu.mate.url_ttl`, and
+ * it is bound to one path. A member can therefore share a clip without the file becoming
+ * public, and a deleted post stops being fetchable without a sweep of the disk.
+ *
+ * The path lives in the URL rather than a column lookup because nothing identifies the row: the
+ * controller re-checks the `mate/` prefix so a signature minted for another module's file cannot
+ * be walked into this vertical.
+ */
+Route::get('mate/file/{path}', [MateMediaController::class, 'show'])
+    ->where('path', '.*')
+    ->middleware(['signed', 'throttle:media'])
+    ->name('mate.media');
 
 // A customer's own window onto their account. The page itself holds no data and
 // no key: it reads the key back off the address bar in the browser and asks the
@@ -462,6 +492,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             'taxi' => 'taxi',
             'trades' => 'trades',
             'users' => 'security',
+            'vpn' => 'vpn',
             'wallets' => 'wallet',
             'weather' => 'weather',
             'webhooks' => 'integrations',
@@ -999,6 +1030,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('shop/discounts/{discount}', [AdminDiscountController::class, 'destroy'])->name('discounts.destroy');
         Route::post('shop/discounts/{discount}/toggle', [AdminDiscountController::class, 'toggle'])->name('discounts.toggle');
 
+        Route::get('cloud', [AdminCloudController::class, 'index'])->name('cloud.index');
+        Route::get('cloud/plans', [AdminCloudController::class, 'plans'])->name('cloud.plans');
+        Route::get('cloud/plans/create', [AdminCloudController::class, 'createPlan'])->name('cloud.plans.create');
+        Route::post('cloud/plans', [AdminCloudController::class, 'storePlan'])->middleware('dedupe')->name('cloud.plans.store');
+        Route::get('cloud/plans/{plan}/edit', [AdminCloudController::class, 'editPlan'])->whereNumber('plan')->name('cloud.plans.edit');
+        Route::put('cloud/plans/{plan}', [AdminCloudController::class, 'updatePlan'])->whereNumber('plan')->name('cloud.plans.update');
+        Route::post('cloud/plans/{plan}/toggle', [AdminCloudController::class, 'togglePlan'])->whereNumber('plan')->name('cloud.plans.toggle');
+        Route::delete('cloud/plans/{plan}', [AdminCloudController::class, 'destroyPlan'])->whereNumber('plan')->name('cloud.plans.destroy');
+        Route::get('cloud/members', [AdminCloudController::class, 'members'])->name('cloud.members');
+        Route::get('cloud/members/export', [AdminCloudController::class, 'exportMembers'])->name('cloud.members.export');
+        Route::get('cloud/windows', [AdminCloudController::class, 'windows'])->name('cloud.windows');
+        Route::get('cloud/revenue', [AdminCloudController::class, 'revenue'])->name('cloud.revenue');
+        Route::get('cloud/settings', [AdminCloudController::class, 'settings'])->name('cloud.settings');
+        Route::post('cloud/grant', [AdminCloudController::class, 'grant'])->middleware('dedupe')->name('cloud.grant');
+        Route::post('cloud/enforce', [AdminCloudController::class, 'enforce'])->middleware('dedupe')->name('cloud.enforce');
+        Route::post('cloud/windows/{subscription}/extend', [AdminCloudController::class, 'extend'])->whereNumber('subscription')->middleware('dedupe')->name('cloud.windows.extend');
+        Route::post('cloud/windows/{subscription}/cancel', [AdminCloudController::class, 'cancel'])->whereNumber('subscription')->name('cloud.windows.cancel');
+        Route::post('cloud/windows/{subscription}/auto-renew', [AdminCloudController::class, 'toggleAutoRenew'])->whereNumber('subscription')->name('cloud.windows.auto-renew');
+        Route::post('cloud/windows/{subscription}/force-expire', [AdminCloudController::class, 'forceExpire'])->whereNumber('subscription')->name('cloud.windows.force-expire');
+        Route::post('cloud/windows/{subscription}/refund', [AdminCloudController::class, 'refund'])->whereNumber('subscription')->middleware('dedupe')->name('cloud.windows.refund');
+
         Route::get('memberships', [AdminMembershipController::class, 'index'])->name('memberships.index');
         Route::get('memberships/export', [AdminMembershipController::class, 'exportPlans'])->name('memberships.export');
         Route::get('memberships/create', [AdminMembershipController::class, 'create'])->name('memberships.create');
@@ -1315,6 +1367,70 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->whereNumber('item')->middleware('dedupe')->name('mindfulness.contributions.reject');
         Route::post('mindfulness/contributions/{item}/restore', [AdminMindfulnessController::class, 'restoreContribution'])
             ->whereNumber('item')->middleware('dedupe')->name('mindfulness.contributions.restore');
+
+        // The Books tile's reading desk. Shop owns the catalogue rows; these screens own the
+        // borrowing rates, the Friday shelf, the serial runs, the files and the paper copies.
+        Route::get('ebooks', [AdminEBooksController::class, 'index'])->name('ebooks.index');
+
+        Route::get('ebooks/plans', [AdminEBooksController::class, 'plans'])->name('ebooks.plans');
+        Route::post('ebooks/plans', [AdminEBooksController::class, 'storePlan'])
+            ->middleware('dedupe')->name('ebooks.plans.store');
+        Route::put('ebooks/plans/{plan}', [AdminEBooksController::class, 'updatePlan'])
+            ->whereNumber('plan')->middleware('dedupe')->name('ebooks.plans.update');
+        Route::post('ebooks/plans/{plan}/toggle', [AdminEBooksController::class, 'togglePlan'])
+            ->whereNumber('plan')->middleware('dedupe')->name('ebooks.plans.toggle');
+        Route::delete('ebooks/plans/{plan}', [AdminEBooksController::class, 'destroyPlan'])
+            ->whereNumber('plan')->middleware('dedupe')->name('ebooks.plans.destroy');
+
+        Route::get('ebooks/rentals', [AdminEBooksController::class, 'rentals'])->name('ebooks.rentals');
+        Route::post('ebooks/rentals/settle', [AdminEBooksController::class, 'settle'])
+            ->middleware('dedupe')->name('ebooks.rentals.settle');
+        Route::post('ebooks/rentals/{rental}/close', [AdminEBooksController::class, 'closeRental'])
+            ->whereNumber('rental')->middleware('dedupe')->name('ebooks.rentals.close');
+
+        Route::get('ebooks/promotions', [AdminEBooksController::class, 'promotions'])->name('ebooks.promotions');
+        Route::post('ebooks/promotions', [AdminEBooksController::class, 'storePromotion'])
+            ->middleware('dedupe')->name('ebooks.promotions.store');
+        Route::put('ebooks/promotions/{promotion}', [AdminEBooksController::class, 'updatePromotion'])
+            ->whereNumber('promotion')->middleware('dedupe')->name('ebooks.promotions.update');
+        Route::post('ebooks/promotions/{promotion}/toggle', [AdminEBooksController::class, 'togglePromotion'])
+            ->whereNumber('promotion')->middleware('dedupe')->name('ebooks.promotions.toggle');
+        Route::delete('ebooks/promotions/{promotion}', [AdminEBooksController::class, 'destroyPromotion'])
+            ->whereNumber('promotion')->middleware('dedupe')->name('ebooks.promotions.destroy');
+
+        Route::get('ebooks/series', [AdminEBooksController::class, 'series'])->name('ebooks.series');
+        Route::post('ebooks/series', [AdminEBooksController::class, 'storeSeries'])
+            ->middleware('dedupe')->name('ebooks.series.store');
+        Route::post('ebooks/series/{series}/toggle', [AdminEBooksController::class, 'toggleSeries'])
+            ->whereNumber('series')->middleware('dedupe')->name('ebooks.series.toggle');
+        Route::get('ebooks/series/{series}', [AdminEBooksController::class, 'run'])
+            ->whereNumber('series')->name('ebooks.series.show');
+        Route::post('ebooks/series/{series}/episodes', [AdminEBooksController::class, 'storeEpisode'])
+            ->whereNumber('series')->middleware('dedupe')->name('ebooks.episodes.store');
+        Route::put('ebooks/episodes/{episode}', [AdminEBooksController::class, 'updateEpisode'])
+            ->whereNumber('episode')->middleware('dedupe')->name('ebooks.episodes.update');
+        Route::post('ebooks/episodes/{episode}/publish', [AdminEBooksController::class, 'publishEpisode'])
+            ->whereNumber('episode')->middleware('dedupe')->name('ebooks.episodes.publish');
+        Route::delete('ebooks/episodes/{episode}', [AdminEBooksController::class, 'destroyEpisode'])
+            ->whereNumber('episode')->middleware('dedupe')->name('ebooks.episodes.destroy');
+
+        Route::get('ebooks/files', [AdminEBooksController::class, 'files'])->name('ebooks.files');
+        Route::post('ebooks/files', [AdminEBooksController::class, 'storeFile'])
+            ->middleware('dedupe')->name('ebooks.files.store');
+        Route::post('ebooks/files/{file}/primary', [AdminEBooksController::class, 'makeFilePrimary'])
+            ->whereNumber('file')->middleware('dedupe')->name('ebooks.files.primary');
+        Route::delete('ebooks/files/{file}', [AdminEBooksController::class, 'destroyFile'])
+            ->whereNumber('file')->middleware('dedupe')->name('ebooks.files.destroy');
+
+        Route::get('ebooks/print', [AdminEBooksController::class, 'print'])->name('ebooks.print');
+        Route::post('ebooks/print', [AdminEBooksController::class, 'storePrint'])
+            ->middleware('dedupe')->name('ebooks.print.store');
+        Route::put('ebooks/print/{edition}', [AdminEBooksController::class, 'updatePrint'])
+            ->whereNumber('edition')->middleware('dedupe')->name('ebooks.print.update');
+        Route::post('ebooks/print/{edition}/toggle', [AdminEBooksController::class, 'togglePrint'])
+            ->whereNumber('edition')->middleware('dedupe')->name('ebooks.print.toggle');
+        Route::delete('ebooks/print/{edition}', [AdminEBooksController::class, 'destroyPrint'])
+            ->whereNumber('edition')->middleware('dedupe')->name('ebooks.print.destroy');
 
         Route::get('lost-found', [AdminLostFoundController::class, 'index'])->name('lost-found.index');
         Route::get('lost-found/posts/{post}', [AdminLostFoundController::class, 'showPost'])

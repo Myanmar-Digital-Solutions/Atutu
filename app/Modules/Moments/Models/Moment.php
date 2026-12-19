@@ -44,6 +44,7 @@ class Moment extends Model
         'pinned_at',
         'reactions_count',
         'comments_count',
+        'views_count',
     ];
 
     /**
@@ -57,6 +58,7 @@ class Moment extends Model
             'pinned_at' => 'datetime',
             'reactions_count' => 'integer',
             'comments_count' => 'integer',
+            'views_count' => 'integer',
         ];
     }
 
@@ -93,6 +95,11 @@ class Moment extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(MomentComment::class);
+    }
+
+    public function views(): HasMany
+    {
+        return $this->hasMany(MomentView::class);
     }
 
     /**

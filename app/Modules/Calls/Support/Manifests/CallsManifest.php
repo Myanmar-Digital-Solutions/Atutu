@@ -2,9 +2,12 @@
 
 namespace App\Modules\Calls\Support\Manifests;
 
+use App\Modules\Calls\Models\Call;
 use App\Modules\MiniApps\Support\Manifest\AbstractMiniAppModule;
 use App\Modules\MiniApps\Support\Manifest\MiniAppLink;
 use App\Modules\MiniApps\Support\Manifest\NotificationRoute;
+use App\Modules\MiniApps\Support\StatusTone;
+use App\Modules\Users\Models\User;
 
 /**
  * Voice and video calls inside a conversation.
@@ -20,6 +23,8 @@ final class CallsManifest extends AbstractMiniAppModule
     protected string $icon = 'smartphone';
 
     protected string $color = '#3390EC';
+
+    protected int $position = 59;
 
     protected string $module = 'Calls';
 
@@ -59,5 +64,24 @@ final class CallsManifest extends AbstractMiniAppModule
     public function relatedApps(): array
     {
         return ['chat', 'notifications'];
+    }
+
+    /**
+     * @return array{label: string, tone: string, badge: int|null}|null
+     */
+    public function statusFor(User $user): ?array
+    {
+        $live = Call::query()
+            ->whereIn('status', [Call::STATUS_RINGING, Call::STATUS_ACTIVE])
+            ->where(function ($query) use ($user): void {
+                $query->where('caller_id', $user->id)->orWhere('callee_id', $user->id);
+            })
+            ->count();
+
+        if ($live === 0) {
+            return null;
+        }
+
+        return $this->entry($this->count($live, 'active call'), StatusTone::ACTIVE, $live);
     }
 }

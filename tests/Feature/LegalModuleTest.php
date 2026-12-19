@@ -572,4 +572,61 @@ class LegalModuleTest extends TestCase
 
         $this->assertSame(2, LegalMatter::query()->where('client_id', $client->id)->count());
     }
+
+    public function test_fee_bounds_are_enforced_and_a_final_matter_refuses_a_second_money_move(): void
+    {
+        config(['atutu.legal.fee_min' => 1000, 'atutu.legal.fee_max' => 9000]);
+
+        $lawyer = $this->lawyer();
+        $client = User::factory()->create();
+        $this->fund($client, 20000);
+
+        Sanctum::actingAs($client);
+        $this->postJson('/api/v1/legal/matters', [
+            'lawyer_id' => $lawyer->id,
+            'kind' => 'land',
+            'title' => 'A retainer above the ceiling',
+            'fee' => 9001,
+        ])->assertStatus(422);
+
+        $this->postJson('/api/v1/legal/matters', [
+            'lawyer_id' => $lawyer->id,
+            'kind' => 'land',
+            'title' => 'A negative retainer',
+            'fee' => -1,
+        ])->assertStatus(422);
+
+        $this->assertSame(0, LegalMatter::query()->count());
+        $this->assertSame(20000, $this->balance($client));
+
+        $matter = $this->openMatter($client, $lawyer, ['fee' => 9000]);
+
+        $this->assertSame(9000, (int) $matter->fee);
+        $this->assertSame(11000, $this->balance($client));
+
+        Sanctum::actingAs($lawyer);
+        $this->postJson('/api/v1/legal/matters/'.$matter->id.'/close', [
+            'status' => LegalMatter::STATUS_CLOSED,
+            'outcome' => 'The retainer was earned and the file is closed.',
+        ])->assertOk();
+
+        $this->assertSame(11000, $this->balance($client));
+        $this->assertSame(9000, $this->balance($lawyer));
+
+        Sanctum::actingAs($client);
+        $this->postJson('/api/v1/legal/matters/'.$matter->id.'/withdraw', [
+            'reason' => 'Trying to pull back a closed matter.',
+        ])->assertStatus(422);
+
+        $this->assertSame(11000, $this->balance($client));
+        $this->assertSame(9000, $this->balance($lawyer));
+        $this->assertSame(1, WalletTransaction::query()
+            ->where('user_id', $lawyer->id)
+            ->where('reason', WalletTransaction::REASON_LEGAL_FEE_PAID)
+            ->count());
+        $this->assertSame(0, WalletTransaction::query()
+            ->where('user_id', $client->id)
+            ->where('reason', WalletTransaction::REASON_LEGAL_FEE_REFUND)
+            ->count());
+    }
 }

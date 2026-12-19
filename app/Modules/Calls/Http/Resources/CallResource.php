@@ -5,11 +5,35 @@ namespace App\Modules\Calls\Http\Resources;
 use App\Modules\Calls\Models\Call;
 use App\Modules\Calls\Support\CallPath;
 use App\Modules\Users\Http\Resources\UserResource;
+use App\Modules\Users\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CallResource extends JsonResource
 {
+    /**
+     * Peer-visible identity, reduced per the subject's caller_identity
+     * setting. Redaction is subject-based (not viewer-based) because the
+     * same payload is broadcast to every participant channel.
+     *
+     * @return array<string, mixed>
+     */
+    private function identity(User $user, Request $request): array
+    {
+        $mode = $user->caller_identity ?: User::CALLER_IDENTITY_FULL;
+
+        if ($mode === User::CALLER_IDENTITY_FULL) {
+            return (new UserResource($user))->resolve($request);
+        }
+
+        return [
+            'id' => $user->id,
+            'name' => $mode === User::CALLER_IDENTITY_HIDDEN ? null : $user->name,
+            'username' => null,
+            'avatar_url' => null,
+            'is_anonymous' => $mode === User::CALLER_IDENTITY_HIDDEN,
+        ];
+    }
     /**
      * @return array<string, mixed>
      */
@@ -41,7 +65,7 @@ class CallResource extends JsonResource
             ),
             'participants' => $this->whenLoaded('participants', fn () => $this->participants
                 ->map(fn ($user) => array_merge(
-                    (new UserResource($user))->resolve($request),
+                    $this->identity($user, $request),
                     [
                         'call_status' => $user->pivot?->status ?? Call::PARTICIPANT_INVITED,
                         'is_caller' => $user->id === $this->caller_id,
@@ -51,8 +75,8 @@ class CallResource extends JsonResource
                 ))
                 ->values()
                 ->all()),
-            'caller' => $this->whenLoaded('caller', fn () => new UserResource($this->caller)),
-            'callee' => $this->whenLoaded('callee', fn () => $this->callee ? new UserResource($this->callee) : null),
+            'caller' => $this->whenLoaded('caller', fn () => $this->caller ? $this->identity($this->caller, $request) : null),
+            'callee' => $this->whenLoaded('callee', fn () => $this->callee ? $this->identity($this->callee, $request) : null),
         ];
     }
 }

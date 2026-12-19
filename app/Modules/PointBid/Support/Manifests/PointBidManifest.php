@@ -5,6 +5,9 @@ namespace App\Modules\PointBid\Support\Manifests;
 use App\Modules\MiniApps\Support\Manifest\AbstractMiniAppModule;
 use App\Modules\MiniApps\Support\Manifest\MiniAppLink;
 use App\Modules\MiniApps\Support\Manifest\NotificationRoute;
+use App\Modules\MiniApps\Support\StatusTone;
+use App\Modules\PointBid\Models\PointBidAuctionBid;
+use App\Modules\Users\Models\User;
 
 /**
  * Point-funded auctions and private deals riding on marketplace listings.
@@ -20,6 +23,8 @@ final class PointBidManifest extends AbstractMiniAppModule
     protected string $icon = 'trophy';
 
     protected string $color = '#1E293B';
+
+    protected int $position = 61;
 
     protected string $module = 'PointBid';
 
@@ -81,5 +86,22 @@ final class PointBidManifest extends AbstractMiniAppModule
     public function relatedApps(): array
     {
         return ['marketplace', 'rewards', 'wallet'];
+    }
+
+    /**
+     * @return array{label: string, tone: string, badge: int|null}|null
+     */
+    public function statusFor(User $user): ?array
+    {
+        $active = PointBidAuctionBid::query()
+            ->where('user_id', $user->id)
+            ->where('status', PointBidAuctionBid::STATUS_ACTIVE)
+            ->count();
+
+        if ($active === 0) {
+            return null;
+        }
+
+        return $this->entry($this->count($active, 'active bid'), StatusTone::ACTIVE, $active);
     }
 }

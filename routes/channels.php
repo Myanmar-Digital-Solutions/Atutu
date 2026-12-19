@@ -7,6 +7,7 @@ use App\Modules\HireMe\Models\HireProfile;
 use App\Modules\HireMe\Models\HireServiceRequest;
 use App\Modules\Live\Models\LiveMatch;
 use App\Modules\Live\Services\LiveMatchService;
+use App\Modules\Mate\Models\MateRoom;
 use App\Modules\Taxi\Models\TaxiRide;
 use App\Modules\Users\Models\User;
 use Illuminate\Support\Facades\Broadcast;
@@ -121,4 +122,23 @@ Broadcast::channel('live.{matchId}.air', function (User $user, string|int $match
     }
 
     return app(LiveMatchService::class)->canSubscribe($user, $match);
+});
+
+/*
+ * A party room's live scroll: chat lines, seat changes, gifts. Anyone holding a seat may hear
+ * it — a listener hears the room they are in — and a closed room stops broadcasting, so a member
+ * who left cannot keep receiving a scroll they are no longer part of.
+ */
+Broadcast::channel('mate.room.{roomId}', function (User $user, string|int $roomId) {
+    if ($user->isBanned()) {
+        return false;
+    }
+
+    $room = MateRoom::query()->find((int) $roomId);
+
+    if ($room === null) {
+        return false;
+    }
+
+    return $room->members()->where('user_id', $user->id)->whereNull('left_at')->exists();
 });

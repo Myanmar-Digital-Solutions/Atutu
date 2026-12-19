@@ -48,6 +48,24 @@ final class BooksManifest extends AbstractMiniAppModule
             'author' => MiniAppLink::make('author', 'books-author', ['author'], label: 'Author'),
             'library' => MiniAppLink::make('library', 'library', ['order_id'], label: 'My books'),
             'publish' => MiniAppLink::make('publish', 'author-studio', label: 'Publish a book'),
+            // The reading half of the tile: borrowing, serials, the saved-offline ledger and
+            // the paper copy. Each screen is reachable by name from a notification, so the
+            // keys here are the contract the deep links are written against.
+            'read' => MiniAppLink::make('read', 'ebook-reader', ['id', 'page'], label: 'Read'),
+            'shelf_mine' => MiniAppLink::make('shelf_mine', 'ebook-shelf', label: 'My shelf'),
+            'rentals' => MiniAppLink::make('rentals', 'ebook-rentals', label: 'Borrowed books'),
+            'rental_plans' => MiniAppLink::make('rental_plans', 'ebook-rental-plans', label: 'Borrowing rates'),
+            'borrow' => MiniAppLink::make('borrow', 'ebook-rental-quote', ['id'], label: 'Borrow this book'),
+            'serials' => MiniAppLink::make('serials', 'ebook-series', ['kind'], label: 'Chapter serials'),
+            'run' => MiniAppLink::make('run', 'ebook-series-detail', ['id'], label: 'Serial'),
+            'episode' => MiniAppLink::make('episode', 'ebook-episode', ['id'], label: 'Chapter'),
+            'updates' => MiniAppLink::make('updates', 'ebook-updates', label: 'New chapters'),
+            'magazines' => MiniAppLink::make('magazines', 'ebook-series', label: 'Magazines', defaults: ['kind' => 'magazine']),
+            'cartoons' => MiniAppLink::make('cartoons', 'ebook-series', label: 'Cartoons', defaults: ['kind' => 'comic']),
+            'audio' => MiniAppLink::make('audio', 'ebook-audio', ['id'], label: 'Listen'),
+            'offline' => MiniAppLink::make('offline', 'ebook-offline', label: 'Saved for offline'),
+            'reading_setup' => MiniAppLink::make('reading_setup', 'ebook-reader-settings', label: 'Reading setup'),
+            'print_edition' => MiniAppLink::make('print_edition', 'ebook-print', ['id'], label: 'Paper copy'),
         ];
     }
 

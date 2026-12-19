@@ -37,7 +37,7 @@ final class DocScannerManifest extends AbstractMiniAppModule
 
     protected string $color = '#0EA5E9';
 
-    protected int $position = 51;
+    protected int $position = 56;
 
     protected string $module = 'DocScan';
 

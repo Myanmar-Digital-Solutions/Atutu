@@ -46,7 +46,7 @@ class CatalogController extends Controller
         $type = $validated['type'] ?? null;
         $cacheKey = self::CATEGORIES_CACHE_KEY.($type === null ? '' : '.'.$type);
 
-        $categories = Cache::remember(
+        $categories = ShopCategory::hydrate(Cache::remember(
             $cacheKey,
             (int) config('atutu.cache.catalog_categories_ttl', 300),
             fn () => ShopCategory::query()
@@ -66,8 +66,11 @@ class CatalogController extends Controller
                 }])
                 ->orderBy('position')
                 ->orderBy('name')
-                ->get(),
-        );
+                ->get()
+                ->map(fn (ShopCategory $category) => $category->getAttributes())
+                ->values()
+                ->all(),
+        ));
 
         return response()->json([
             'data' => $categories

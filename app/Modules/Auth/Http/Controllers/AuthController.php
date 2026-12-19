@@ -17,6 +17,7 @@ use App\Modules\Users\Http\Resources\UserResource;
 use App\Modules\Users\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -118,6 +119,97 @@ class AuthController extends Controller
         [$user, $created] = $otp->verifyFirebase($validated['id_token'], $validated['account_type'] ?? null);
 
         return $this->issueSession($request, $user, $created, $audit, $devices, $tokens);
+    }
+
+    /**
+     * Offline sign-in for pre-provisioned accounts: the member already has a
+     * PIN set (while online or by their admin), so no SMS is needed.
+     */
+    public function loginWithPin(
+        Request $request,
+        AuditLogger $audit,
+        DeviceTracker $devices,
+        MobileTokenService $tokens,
+    ): JsonResponse {
+        $validated = $request->validate([
+            'phone' => ['required', 'string', 'max:32'],
+            'pin' => ['required', 'string', 'regex:/^\d{4,8}$/'],
+        ]);
+
+        $phone = Phone::normalize($validated['phone']);
+        $user = User::query()->byPhone($phone)->first();
+
+        if ($user === null || $user->pin_hash === null) {
+            $audit->log('auth.pin_failed', null, null, ['phone' => $phone]);
+
+            return response()->json(['message' => 'Invalid phone or PIN.'], 401);
+        }
+
+        if ($user->pin_locked_until !== null && $user->pin_locked_until->isFuture()) {
+            return response()->json(['message' => 'Too many failed attempts. Try again later.'], 429);
+        }
+
+        if ($user->isBanned() || $user->isDeactivated()) {
+            return response()->json(['message' => 'This account is not available.'], 403);
+        }
+
+        if (! Hash::check($validated['pin'], $user->pin_hash)) {
+            $attempts = (int) $user->pin_failed_attempts + 1;
+            // The same knobs that meter the limiter own the lockout, otherwise an
+            // operator who raises the attempt limit still gets a 5-try freeze.
+            $lockAfter = max(1, (int) config('atutu.limits.pin_login', 5));
+            $lockMinutes = max(1, (int) config('atutu.limits.pin_login_window', 15));
+
+            $user->forceFill([
+                'pin_failed_attempts' => $attempts,
+                'pin_locked_until' => $attempts >= $lockAfter ? now()->addMinutes($lockMinutes) : null,
+            ])->save();
+
+            $audit->log('auth.pin_failed', $user, $user, ['phone' => $phone]);
+
+            return response()->json(['message' => 'Invalid phone or PIN.'], 401);
+        }
+
+        $user->forceFill([
+            'pin_failed_attempts' => 0,
+            'pin_locked_until' => null,
+        ])->save();
+
+        return $this->issueSession($request, $user, false, $audit, $devices, $tokens);
+    }
+
+    public function setPin(Request $request, AuditLogger $audit): JsonResponse
+    {
+        $validated = $request->validate([
+            'pin' => ['required', 'string', 'regex:/^\d{4,8}$/'],
+        ]);
+
+        $user = $request->user();
+
+        $user->forceFill([
+            'pin_hash' => Hash::make($validated['pin']),
+            'pin_failed_attempts' => 0,
+            'pin_locked_until' => null,
+        ])->save();
+
+        $audit->log('auth.pin_set', $user, $user);
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function removePin(Request $request, AuditLogger $audit): JsonResponse
+    {
+        $user = $request->user();
+
+        $user->forceFill([
+            'pin_hash' => null,
+            'pin_failed_attempts' => 0,
+            'pin_locked_until' => null,
+        ])->save();
+
+        $audit->log('auth.pin_removed', $user, $user);
+
+        return response()->json(['ok' => true]);
     }
 
     private function issueSession(

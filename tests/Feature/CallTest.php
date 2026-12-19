@@ -658,4 +658,63 @@ class CallTest extends TestCase
         Event::assertNotDispatched(CallAnswered::class);
         Event::assertDispatchedTimes(CallEnded::class, 1);
     }
+
+    public function test_hidden_caller_identity_is_redacted_in_call_payloads(): void
+    {
+        $caller = User::factory()->create([
+            'name' => 'Hidden Hla',
+            'username' => 'hiddenhla',
+            'caller_identity' => User::CALLER_IDENTITY_HIDDEN,
+        ]);
+        $callee = User::factory()->create();
+        $conversationId = $this->conversationBetween($caller, $callee);
+
+        Sanctum::actingAs($caller);
+        $callId = $this->postJson("/api/conversations/{$conversationId}/calls")
+            ->assertCreated()
+            ->assertJsonPath('caller.is_anonymous', true)
+            ->assertJsonPath('caller.name', null)
+            ->assertJsonPath('caller.username', null)
+            ->assertJsonPath('caller.id', $caller->id)
+            ->json('id');
+
+        Sanctum::actingAs($callee);
+        $this->getJson("/api/calls/{$callId}")
+            ->assertOk()
+            ->assertJsonPath('caller.is_anonymous', true)
+            ->assertJsonPath('caller.name', null)
+            ->assertJsonPath('caller.username', null)
+            ->assertJsonPath('caller.avatar_url', null)
+            ->assertJsonPath('caller.id', $caller->id);
+
+        // The full profile stays intact outside the call surface.
+        $this->getJson("/api/users/{$caller->id}")
+            ->assertOk()
+            ->assertJsonPath('name', 'Hidden Hla');
+    }
+
+    public function test_name_only_caller_identity_keeps_name_but_strips_username_and_avatar(): void
+    {
+        $caller = User::factory()->create([
+            'name' => 'Name Only Nyi',
+            'username' => 'nameonlynyi',
+            'caller_identity' => User::CALLER_IDENTITY_NAME,
+        ]);
+        $callee = User::factory()->create();
+        $conversationId = $this->conversationBetween($caller, $callee);
+
+        Sanctum::actingAs($caller);
+        $callId = $this->postJson("/api/conversations/{$conversationId}/calls")
+            ->assertCreated()
+            ->json('id');
+
+        Sanctum::actingAs($callee);
+        $this->getJson("/api/calls/{$callId}")
+            ->assertOk()
+            ->assertJsonPath('caller.id', $caller->id)
+            ->assertJsonPath('caller.name', 'Name Only Nyi')
+            ->assertJsonPath('caller.username', null)
+            ->assertJsonPath('caller.avatar_url', null)
+            ->assertJsonPath('caller.is_anonymous', false);
+    }
 }

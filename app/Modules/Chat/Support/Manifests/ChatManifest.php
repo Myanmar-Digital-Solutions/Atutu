@@ -5,6 +5,9 @@ namespace App\Modules\Chat\Support\Manifests;
 use App\Modules\MiniApps\Support\Manifest\AbstractMiniAppModule;
 use App\Modules\MiniApps\Support\Manifest\MiniAppLink;
 use App\Modules\MiniApps\Support\Manifest\NotificationRoute;
+use App\Modules\MiniApps\Support\StatusTone;
+use App\Modules\Users\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Conversations between members, businesses and drivers.
@@ -24,6 +27,8 @@ final class ChatManifest extends AbstractMiniAppModule
     protected string $icon = 'users';
 
     protected string $color = '#3390EC';
+
+    protected int $position = 58;
 
     protected string $module = 'Chat';
 
@@ -67,6 +72,27 @@ final class ChatManifest extends AbstractMiniAppModule
 
     public function relatedApps(): array
     {
-        return ['calls', 'notifications', 'marketplace'];
+        return ['calls', 'notifications', 'marketplace', 'contacts'];
+    }
+
+    /**
+     * @return array{label: string, tone: string, badge: int|null}|null
+     */
+    public function statusFor(User $user): ?array
+    {
+        $unread = DB::table('messages')
+            ->join('conversation_user', 'conversation_user.conversation_id', '=', 'messages.conversation_id')
+            ->where('conversation_user.user_id', $user->id)
+            ->where('messages.user_id', '!=', $user->id)
+            ->where('messages.type', '!=', 'system')
+            ->whereNull('messages.deleted_at')
+            ->whereRaw('messages.id > COALESCE(conversation_user.last_read_message_id, 0)')
+            ->count();
+
+        if ($unread === 0) {
+            return null;
+        }
+
+        return $this->entry($this->number($unread).' unread', StatusTone::ACTIVE, $unread);
     }
 }

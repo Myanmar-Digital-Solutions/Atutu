@@ -20,6 +20,10 @@ Schedule::command('calls:expire-stale')->everyMinute()->withoutOverlapping();
 // sitting past their window.
 Schedule::command('calls:prune-recordings')->hourly()->withoutOverlapping();
 
+// A seat nobody claimed is a phantom until this passes: the next person in line keeps pairing
+// against an app that was closed minutes ago. Faster than the TTL so a queue self-heals.
+Schedule::command('mate:expire-queue')->everyTwoMinutes()->withoutOverlapping();
+
 Schedule::command('jobs:maintain')->dailyAt('07:30')->withoutOverlapping();
 
 Schedule::command('hire:expire')->everyMinute()->withoutOverlapping();
@@ -45,6 +49,10 @@ Schedule::command('donations:process-recurring')->everyFifteenMinutes()->without
 
 Schedule::command('bookings:settle')->everyTenMinutes()->withoutOverlapping();
 
+// Ticks the live window so a streamed event's banner flips the moment it goes
+// on air or ends; the two-minute look-back window must see each minute's tick.
+Schedule::command('bookings:live-transitions')->everyMinute()->withoutOverlapping();
+
 Schedule::command('wallet:expire')->everyMinute()->withoutOverlapping();
 
 Schedule::command('locations:expire')->everyMinute()->withoutOverlapping();
@@ -56,6 +64,13 @@ Schedule::command('savings:process')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('memberships:expire')->hourly()->withoutOverlapping();
 Schedule::command('memberships:renew')->hourlyAt(10)->withoutOverlapping();
 Schedule::command('memberships:remind')->dailyAt('08:15')->withoutOverlapping();
+
+/*
+ * City Rewards points expire at the end of the equivalent month one year after they
+ * were earned, so the close only has to run once a day; the batch carries its own
+ * `expires_at` and the command never guesses at it.
+ */
+Schedule::command('rewards:expire-points')->dailyAt('01:20')->withoutOverlapping();
 
 Schedule::command('mingalarpar:expire')->hourly()->withoutOverlapping();
 Schedule::command('mingalarpar:market:maintain')->everyMinute()->withoutOverlapping();
@@ -166,3 +181,26 @@ Schedule::command('workflow:dispatch-scheduled-tasks')->everyMinute()->withoutOv
 Schedule::command('sanctum:prune-expired --hours=48')->daily();
 
 Schedule::command('queue:prune-failed --hours=168')->daily();
+
+// Paid storage: a window renews before it ends, a lapsed window closes and the policy
+// then decides what the bytes already there mean, and the gauge is re-derived nightly
+// from the rows that own the bytes rather than trusted from cache.
+Schedule::command('cloud:renew')->hourlyAt(20)->withoutOverlapping();
+Schedule::command('cloud:expire')->hourlyAt(40)->withoutOverlapping();
+Schedule::command('cloud:remind')->dailyAt('08:20')->withoutOverlapping();
+Schedule::command('cloud:enforce --limit=300')->hourlyAt(55)->withoutOverlapping();
+Schedule::command('cloud:reconcile --limit=2000')->dailyAt('03:10')->withoutOverlapping();
+// A deleted account has no one left to empty its locker, so this pass reports what is still
+// held and leaves the deletion to an operator who has read the report.
+Schedule::command('cloud:reclaim')->weeklyOn(1, '04:10')->withoutOverlapping();
+
+// Borrowing is a promise on a calendar: members are reminded two days before their fortnight
+// is collected, and a chapter written the night before should appear at dawn without an editor
+// at a keyboard. Ten minutes is finer than either promise needs, and the same pass closes the
+// loans nobody renewed.
+Schedule::command('ebooks:settle-rentals --limit=120')->everyTenMinutes()->withoutOverlapping();
+
+// A conversation deleted for its last member takes its messages and calls with it, but the
+// inbox rows written for them are never touched, so they stay behind promising a screen that
+// is now empty. Sweep once a night; the pass only deletes what it can prove has no target.
+Schedule::command('notifications:prune-dangling')->dailyAt('04:30')->withoutOverlapping();

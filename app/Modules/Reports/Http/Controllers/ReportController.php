@@ -4,6 +4,10 @@ namespace App\Modules\Reports\Http\Controllers;
 
 use App\Modules\Chat\Models\Conversation;
 use App\Modules\Chat\Models\Message;
+use App\Modules\Meetup\Models\MeetupEvent;
+use App\Modules\Meetup\Models\MeetupGroup;
+use App\Modules\Meetup\Models\MeetupPost;
+use App\Modules\Meetup\Support\MeetupAccess;
 use App\Modules\Moments\Models\Moment;
 use App\Modules\Moments\Services\MomentVisibility;
 use App\Modules\Notifications\Services\NotificationService;
@@ -24,6 +28,9 @@ class ReportController extends Controller
         'message' => Message::class,
         'moment' => Moment::class,
         'conversation' => Conversation::class,
+        'meetup_group' => MeetupGroup::class,
+        'meetup_event' => MeetupEvent::class,
+        'meetup_post' => MeetupPost::class,
     ];
 
     public function index(Request $request): JsonResponse
@@ -149,6 +156,22 @@ class ReportController extends Controller
                 ->exists();
 
             if (! $isMember) {
+                abort(404);
+            }
+
+            return;
+        }
+
+        // Meetup content is reportable only by someone who could legitimately see it, so a
+        // report on a private group from an outsider 404s instead of confirming it exists.
+        if (str_starts_with($targetType, 'meetup_')) {
+            $group = match ($targetType) {
+                'meetup_group' => $target,
+                'meetup_event' => $target->group,
+                default => $target->group ?? $target->event?->group,
+            };
+
+            if ($group === null || ! MeetupAccess::canRead($group, $user)) {
                 abort(404);
             }
         }

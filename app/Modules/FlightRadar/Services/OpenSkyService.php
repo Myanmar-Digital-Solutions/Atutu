@@ -2,6 +2,7 @@
 
 namespace App\Modules\FlightRadar\Services;
 
+use App\Modules\Shared\Support\Basemap;
 use App\Modules\Shared\Support\GeoService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
@@ -157,12 +158,24 @@ final class OpenSkyService
     {
         $map = $this->config('map', []);
 
+        /*
+         * The radar's one basemap follows Admin > Maps so the aircraft view and
+         * the taxi view are drawn from the same tiles; the overlay layers keep
+         * their own endpoints because they carry different data, not a street
+         * basemap.
+         */
+        $basemap = Basemap::primary();
+
         $layers = array_values(array_map(
             static fn (array $layer): array => [
                 'key' => $layer['key'],
                 'name' => $layer['name'] ?? $layer['key'],
-                'url' => $layer['url'],
-                'attribution' => $layer['attribution'] ?? '',
+                'url' => ($layer['overlay'] ?? null) === null && $basemap !== null
+                    ? $basemap['url']
+                    : $layer['url'],
+                'attribution' => ($layer['overlay'] ?? null) === null && $basemap !== null
+                    ? $basemap['attribution']
+                    : ($layer['attribution'] ?? ''),
                 'max_zoom' => $layer['max_zoom'] ?? 17,
                 'overlay' => $layer['overlay'] ?? null,
             ],

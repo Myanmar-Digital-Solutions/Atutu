@@ -21,11 +21,14 @@ class MembershipController extends Controller
 
     public function plans(Request $request): JsonResponse
     {
-        $plans = Cache::remember(
+        $plans = MembershipPlan::hydrate(Cache::remember(
             self::PLANS_CACHE_KEY,
             (int) config('atutu.cache.membership_plans_ttl', 300),
-            fn () => MembershipPlan::query()->active()->ordered()->get(),
-        );
+            fn () => MembershipPlan::query()->active()->ordered()->get()
+                ->map(fn (MembershipPlan $plan) => $plan->getAttributes())
+                ->values()
+                ->all(),
+        ));
 
         return response()->json([
             'data' => $plans

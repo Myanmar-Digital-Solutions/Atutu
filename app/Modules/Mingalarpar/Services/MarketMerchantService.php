@@ -43,6 +43,90 @@ class MarketMerchantService
         return $merchant;
     }
 
+    public function ownedMerchantFor(User $user): ?MarketMerchant
+    {
+        return MarketMerchant::query()
+            ->where('owner_user_id', $user->id)
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /**
+     * The applicant-side answer to "where is my merchant application?" — it never
+     * throws for a member who has not applied yet.
+     *
+     * @return array{applied: bool, status: ?string, approved: bool, can_apply: bool, review_note: ?string, merchant: ?MarketMerchant}
+     */
+    public function applicationStatus(User $user): array
+    {
+        $merchant = $this->ownedMerchantFor($user);
+
+        return [
+            'applied' => $merchant !== null,
+            'status' => $merchant?->status,
+            'approved' => $merchant?->isApproved() ?? false,
+            'can_apply' => $merchant === null || $merchant->status === MarketMerchant::STATUS_REJECTED,
+            'review_note' => $merchant?->review_note,
+            'merchant' => $merchant,
+        ];
+    }
+
+    /**
+     * A member applies to run a market merchant account (or resubmits a rejected
+     * one). The row lands in `pending`, which is exactly what the existing admin
+     * approve/reject desk already lists and reviews.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function apply(User $user, array $data): MarketMerchant
+    {
+        $existing = $this->ownedMerchantFor($user);
+
+        if ($existing !== null && $existing->status !== MarketMerchant::STATUS_REJECTED) {
+            $message = $existing->status === MarketMerchant::STATUS_PENDING
+                ? 'Your merchant application is already under review.'
+                : 'You already manage a Mingalarpar merchant account.';
+
+            throw ValidationException::withMessages(['merchant' => [$message]]);
+        }
+
+        $attributes = [
+            'name' => (string) $data['name'],
+            'description' => $data['description'] ?? null,
+            'logo_url' => $data['logo_url'] ?? null,
+            'cover_url' => $data['cover_url'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'email' => $data['email'] ?? null,
+            'website' => $data['website'] ?? null,
+        ];
+
+        if ($existing !== null) {
+            $existing->fill($attributes);
+            $existing->status = MarketMerchant::STATUS_PENDING;
+            $existing->verification_status = MarketMerchant::VERIFICATION_UNVERIFIED;
+            $existing->review_note = null;
+            $existing->suspended_at = null;
+            $existing->save();
+
+            $this->audit->log('mingalarpar.merchant_applied', $user, $existing, ['resubmitted' => true]);
+
+            return $existing->refresh();
+        }
+
+        $merchant = MarketMerchant::query()->create([
+            ...$attributes,
+            'owner_user_id' => $user->id,
+            'slug' => $this->catalog->merchantSlugFor((string) $data['name']),
+            'status' => MarketMerchant::STATUS_PENDING,
+            'verification_status' => MarketMerchant::VERIFICATION_UNVERIFIED,
+            'is_featured' => false,
+        ]);
+
+        $this->audit->log('mingalarpar.merchant_applied', $user, $merchant);
+
+        return $merchant->refresh();
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */

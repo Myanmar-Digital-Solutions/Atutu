@@ -113,6 +113,8 @@ class WalletService
         WalletTransaction::REASON_RESELLER_REVERSAL => self::ACCOUNT_SHOP_CLEARING,
         WalletTransaction::REASON_ROYALTY_EARNING => self::ACCOUNT_SHOP_CLEARING,
         WalletTransaction::REASON_ROYALTY_REVERSAL => self::ACCOUNT_SHOP_CLEARING,
+        WalletTransaction::REASON_EBOOK_RENTAL_EARNING => self::ACCOUNT_SHOP_CLEARING,
+        WalletTransaction::REASON_EBOOK_RENTAL_REVERSAL => self::ACCOUNT_SHOP_CLEARING,
         WalletTransaction::REASON_MEMBERSHIP => self::ACCOUNT_PLATFORM_REVENUE,
         WalletTransaction::REASON_MEMBERSHIP_PRORATION => self::ACCOUNT_PLATFORM_REVENUE,
         WalletTransaction::REASON_MEMBERSHIP_REFUND => self::ACCOUNT_PLATFORM_REVENUE,
@@ -217,6 +219,14 @@ class WalletService
         WalletTransaction::REASON_LEGAL_FEE_ESCROW => self::ACCOUNT_LEGAL_CLEARING,
         WalletTransaction::REASON_LEGAL_FEE_PAID => self::ACCOUNT_LEGAL_CLEARING,
         WalletTransaction::REASON_LEGAL_FEE_REFUND => self::ACCOUNT_LEGAL_CLEARING,
+        // Storage rent is platform revenue in the same shape as a membership: the
+        // platform pays the disk, the member pays the platform, nobody else is owed a leg.
+        WalletTransaction::REASON_CLOUD_STORAGE => self::ACCOUNT_PLATFORM_REVENUE,
+        WalletTransaction::REASON_CLOUD_STORAGE_RENEWAL => self::ACCOUNT_PLATFORM_REVENUE,
+        WalletTransaction::REASON_CLOUD_STORAGE_REFUND => self::ACCOUNT_PLATFORM_REVENUE,
+        // Diamonds are bought and never sold back, so the ATT arrives as platform revenue in the
+        // same shape as a membership: the member pays the platform and nobody else is owed a leg.
+        WalletTransaction::REASON_MATE_DIAMONDS => self::ACCOUNT_PLATFORM_REVENUE,
     ];
 
     public function __construct(

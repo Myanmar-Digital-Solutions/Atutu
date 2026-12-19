@@ -85,6 +85,7 @@ class MomentResource extends JsonResource
             'comments' => $this->whenLoaded('comments', fn () => MomentCommentResource::collection($this->comments)->resolve($request)),
             'comments_count' => $commentsCount,
             'comments_has_more' => $commentsCount > (int) $commentsShown,
+            'views_count' => (int) $this->views_count,
             'is_owner' => $isOwner,
             'is_pinned' => $this->pinned_at !== null,
             'pinned_at' => optional($this->pinned_at)->toIso8601String(),

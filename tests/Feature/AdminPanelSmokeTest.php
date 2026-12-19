@@ -22,6 +22,9 @@ use App\Modules\Jobs\Models\JobApplication;
 use App\Modules\Jobs\Models\JobPosting;
 use App\Modules\Jobs\Models\JobTeam;
 use App\Modules\Jobs\Models\JobTeamMember;
+use App\Modules\Memberships\Models\LoyaltyAccount;
+use App\Modules\Memberships\Models\LoyaltyTransaction;
+use App\Modules\Reports\Models\Report;
 use App\Modules\Savings\Models\SavingsAccount;
 use App\Modules\Savings\Models\SavingsPlan;
 use App\Modules\Shop\Models\Vendor;
@@ -341,6 +344,43 @@ class AdminPanelSmokeTest extends TestCase
             'description' => 'Opening deposit',
         ]);
 
+        $loyaltyUser = User::factory()->create(['name' => 'Smoke Loyalty Member']);
+        LoyaltyAccount::query()->create([
+            'user_id' => $loyaltyUser->id,
+            'points_balance' => 3,
+            'lifetime_points' => 5,
+            'lifetime_spend' => 5000,
+        ]);
+        LoyaltyTransaction::query()->create([
+            'user_id' => $loyaltyUser->id,
+            'points' => 5,
+            'spend_amount' => 5000,
+            'reason' => LoyaltyTransaction::REASON_EARNED,
+            'source' => LoyaltyTransaction::SOURCE_ORDER,
+            'source_id' => 1,
+            'note' => 'Smoke order points',
+            'balance_after' => 5,
+            'created_at' => $now,
+        ]);
+        LoyaltyTransaction::query()->create([
+            'user_id' => $loyaltyUser->id,
+            'points' => -2,
+            'reason' => LoyaltyTransaction::REASON_REDEEMED,
+            'note' => 'Smoke redemption',
+            'balance_after' => 3,
+            'created_at' => $now,
+        ]);
+
+        $reportedUser = User::factory()->create(['name' => 'Smoke Reported Member']);
+        $report = Report::query()->create([
+            'reporter_id' => User::factory()->create(['name' => 'Smoke Reporter'])->id,
+            'reportable_type' => User::class,
+            'reportable_id' => $reportedUser->id,
+            'category' => 'spam',
+            'description' => 'Smoke report for the moderation queue.',
+            'status' => Report::STATUS_OPEN,
+        ]);
+
         SavingsAccount::query()->create([
             'number' => 'SVSMOKE0002',
             'user_id' => $savingsUser->id,
@@ -559,6 +599,7 @@ class AdminPanelSmokeTest extends TestCase
             'admin.loyalty.accounts' => [[], ['q' => 'x', 'sort' => 'spend', 'min_balance' => 5]],
             'admin.loyalty.transactions' => [[], ['q' => 'x', 'reason' => 'earned', 'source' => 'order', 'sort' => 'oldest', 'from' => $now->copy()->subDays(7)->toDateString(), 'to' => $now->toDateString()]],
             'admin.loyalty.redemptions' => [[], ['q' => 'x', 'from' => $now->copy()->subDays(7)->toDateString(), 'to' => $now->toDateString()]],
+            'admin.loyalty.show' => [[$loyaltyUser->id], [$loyaltyUser->id, 'reason' => 'redeemed', 'q' => 'Smoke']],
             'admin.loyalty.tiers' => [[]],
             'admin.loyalty.reports' => [[], ['from' => $now->copy()->subDays(7)->toDateString(), 'to' => $now->toDateString()]],
             'admin.loyalty.settings' => [[]],
@@ -599,6 +640,7 @@ class AdminPanelSmokeTest extends TestCase
             'admin.wallets.index' => [[], ['q' => 'x', 'sort' => 'oldest', 'from' => $now->copy()->subDays(7)->toDateString()]],
             'admin.notifications.index' => [[], ['q' => 'x', 'state' => 'sent', 'sort' => 'oldest', 'from' => $now->copy()->subDays(7)->toDateString()]],
             'admin.reports.index' => [[], ['q' => 'x', 'status' => 'all', 'category' => 'spam', 'sort' => 'oldest', 'from' => $now->copy()->subDays(7)->toDateString()]],
+            'admin.reports.show' => [[$report->id]],
             'admin.savings.index' => [[]],
             'admin.savings.plans.index' => [[]],
             'admin.savings.accounts.index' => [[], ['q' => 'smoke', 'status' => 'active', 'plan' => $savingsPlan->id]],

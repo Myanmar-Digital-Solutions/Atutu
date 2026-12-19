@@ -174,7 +174,7 @@ final class BurmeseCalendar
             $weekdayInfo = self::RAHU + ['my' => 'ရာဟု', 'en' => 'Wednesday p.m.'];
         }
 
-        return [
+        $parts = [
             'gregorian' => [
                 'date' => $ymd,
                 'year' => $y,
@@ -193,9 +193,9 @@ final class BurmeseCalendar
                 'day_my' => self::digits($phase['day']),
                 'is_full_moon' => $phase['is_full_moon'],
                 'is_new_moon' => $phase['is_new_moon'],
-                'uposatha' => in_array($phase['day'], [8, 15], true),
                 'lunation' => $lunation,
                 'new_moon' => $cycle['start_date'],
+                'new_moon_next' => $cycle['end_date'],
                 'full_moon' => $cycle['full_date'],
                 'source' => 'computed',
             ],
@@ -226,6 +226,8 @@ final class BurmeseCalendar
                 ),
             ],
         ];
+
+        return MyanmarAstro::decorate($ymd, $parts);
     }
 
     /**

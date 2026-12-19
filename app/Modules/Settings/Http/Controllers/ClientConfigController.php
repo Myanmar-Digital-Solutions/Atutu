@@ -6,6 +6,7 @@ use App\Modules\Calls\Support\TurnCredentials;
 use App\Modules\Integrations\Push\VapidKeys;
 use App\Modules\MiniApps\Support\MiniAppPalette;
 use App\Modules\Shared\Http\Controllers\Controller;
+use App\Modules\Shared\Support\Basemap;
 use App\Modules\Users\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,6 +40,7 @@ class ClientConfigController extends Controller
                 'media_max_kb' => (int) config('atutu.conversations.media_max_kb', 25600),
             ],
             'push' => $this->webPush(),
+            'map' => Basemap::payload(),
             'analytics' => $this->analytics(),
         ]);
     }

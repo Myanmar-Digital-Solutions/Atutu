@@ -25,11 +25,14 @@ class BookShelfService
      */
     public function shelves(): Collection
     {
-        return Cache::remember(
+        return BookShelf::hydrate(Cache::remember(
             self::CACHE_KEY,
             (int) config('atutu.cache.catalog_categories_ttl', 300),
-            fn () => BookShelf::query()->active()->get(),
-        );
+            fn () => BookShelf::query()->active()->get()
+                ->map(fn (BookShelf $shelf) => $shelf->getAttributes())
+                ->values()
+                ->all(),
+        ));
     }
 
     /**

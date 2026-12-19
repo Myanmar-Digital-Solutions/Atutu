@@ -93,9 +93,7 @@ class AdCampaignController extends Controller
         WalletService $wallets,
         AdCampaign $ad,
     ): JsonResponse {
-        if ($ad->user_id !== $request->user()->id) {
-            abort(404);
-        }
+        abort_unless($ad->user_id === $request->user()->id, 404);
 
         $ads->settleExpired($request->user());
 
@@ -111,9 +109,7 @@ class AdCampaignController extends Controller
         WalletService $wallets,
         AdCampaign $ad,
     ): JsonResponse {
-        if ($ad->user_id !== $request->user()->id) {
-            abort(404);
-        }
+        abort_unless($ad->user_id === $request->user()->id, 404);
 
         $cancelled = $ads->cancel($ad);
 
@@ -125,9 +121,7 @@ class AdCampaignController extends Controller
 
     public function pause(Request $request, AdService $ads, AdCampaign $ad): JsonResponse
     {
-        if ($ad->user_id !== $request->user()->id) {
-            abort(404);
-        }
+        abort_unless($ad->user_id === $request->user()->id, 404);
 
         $paused = $ads->pause($ad);
 
@@ -138,9 +132,7 @@ class AdCampaignController extends Controller
 
     public function resume(Request $request, AdService $ads, AdCampaign $ad): JsonResponse
     {
-        if ($ad->user_id !== $request->user()->id) {
-            abort(404);
-        }
+        abort_unless($ad->user_id === $request->user()->id, 404);
 
         $resumed = $ads->resume($ad);
 
@@ -151,9 +143,7 @@ class AdCampaignController extends Controller
 
     public function stats(Request $request, AdCampaign $ad): JsonResponse
     {
-        if ($ad->user_id !== $request->user()->id) {
-            abort(404);
-        }
+        abort_unless($ad->user_id === $request->user()->id, 404);
 
         $days = max(1, min(60, (int) $request->integer('days', 14)));
         $from = now()->subDays($days - 1)->startOfDay();

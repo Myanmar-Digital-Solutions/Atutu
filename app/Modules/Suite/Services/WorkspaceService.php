@@ -777,7 +777,7 @@ class WorkspaceService
      *
      * @return array{categories: list<array<string, mixed>>, catalog: list<array<string, mixed>>}
      */
-    private static function cataloguePayload(): array
+    public static function cataloguePayload(): array
     {
         return [
             'categories' => array_values(array_map(fn (array $group): array => [

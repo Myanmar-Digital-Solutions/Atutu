@@ -86,7 +86,7 @@ final class GrabItManifest extends AbstractMiniAppModule
      */
     public function relatedApps(): array
     {
-        return ['music', 'shorts', 'movies', 'live'];
+        return ['music', 'shorts', 'cinema', 'live'];
     }
 
     /**
@@ -110,7 +110,7 @@ final class GrabItManifest extends AbstractMiniAppModule
             ->count();
 
         if ($kept > 0) {
-            return $this->entry($kept.' ready', StatusTone::SUCCESS);
+            return $this->entry($kept.' ready', StatusTone::POSITIVE);
         }
 
         $pasted = GrabitLink::query()->where('user_id', $user->id)->count();

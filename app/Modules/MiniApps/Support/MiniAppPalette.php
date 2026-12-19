@@ -75,9 +75,26 @@ final class MiniAppPalette
         'legal' => '#475569',
         'grabit' => '#4F46E5',
         'expo' => '#C8102E',
+        // A deeper violet than the Music storefront tile: same family, different door.
+        'music-player' => '#6D28D9',
+        // Amber, but not the stylesheet's warning amber: #F59E0B already paints
+        // weather alerts, delivery status and dictionary chrome across every module.
+        'voice' => '#E8A317',
+        // Coral, and the same value a group carries as its default theme colour, so the
+        // tile and the gatherings inside it are unmistakably the same thing.
+        'meetup' => '#E5484D',
+        // Hot pink, one step from Moments' `#EC4899`: the same social family, a different
+        // audience — Mate is strangers, Moments is the people you already know.
+        'mate' => '#FF3E8F',
+        // A deep cyan no other launcher tile wears: the locker reads as sky and storage,
+        // and it must not be mistaken for another door's chrome.
+        'cloud-storage' => '#155E75',
         // Sky, worn by no other tile: the locker took the deep cyan and the directories the
         // blues, so the scanner keeps a colour of its own rather than another door's chrome.
         'doc-scanner' => '#0EA5E9',
+        // Emerald, one step under Income's `#059669`: the same "this is safe to send" green,
+        // a different door — Income moves money, VPN moves the member's own traffic.
+        'vpn' => '#0B6BCB',
     ];
 
     public static function color(string $slug): ?string

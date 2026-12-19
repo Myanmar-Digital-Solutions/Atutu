@@ -16,7 +16,7 @@ class AreaController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $areas = Cache::remember(
+        $areas = Area::hydrate(Cache::remember(
             self::CACHE_KEY,
             (int) config('atutu.cache.areas_ttl', 300),
             fn () => Area::query()
@@ -29,8 +29,11 @@ class AreaController extends Controller
                 ])
                 ->orderBy('position')
                 ->orderBy('name')
-                ->get(),
-        );
+                ->get()
+                ->map(fn (Area $area) => $area->getAttributes())
+                ->values()
+                ->all(),
+        ));
 
         return response()->json([
             'data' => $areas

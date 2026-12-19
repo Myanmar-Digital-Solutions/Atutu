@@ -3,6 +3,7 @@
 namespace App\Modules\Taxi\Http\Controllers;
 
 use App\Modules\Shared\Http\Controllers\Controller;
+use App\Modules\Shared\Support\Basemap;
 use App\Modules\Taxi\Http\Resources\TaxiDriverResource;
 use App\Modules\Taxi\Http\Resources\TaxiFixedRouteResource;
 use App\Modules\Taxi\Http\Resources\TaxiQuoteResource;
@@ -61,10 +62,7 @@ class TaxiController extends Controller
             'driver' => $driver === null
                 ? null
                 : (new TaxiDriverResource($driver))->resolve($request),
-            'map' => [
-                'tile_url' => (string) config('atutu.taxi.map.tile_url'),
-                'tile_attribution' => (string) config('atutu.taxi.map.tile_attribution'),
-                'max_zoom' => (int) config('atutu.taxi.map.max_zoom', 19),
+            'map' => Basemap::payload() + [
                 'default' => [
                     'latitude' => (float) config('atutu.taxi.map.default_lat', 16.8409),
                     'longitude' => (float) config('atutu.taxi.map.default_lng', 96.1735),
@@ -124,10 +122,7 @@ class TaxiController extends Controller
                     'radius_km' => max(1, (float) config('atutu.taxi.insights.radius_km', 8)),
                     'window_hours' => max(1, (int) config('atutu.taxi.insights.window_hours', 6)),
                 ],
-                'map' => [
-                    'tile_url' => (string) config('atutu.taxi.map.tile_url'),
-                    'tile_attribution' => (string) config('atutu.taxi.map.tile_attribution'),
-                    'max_zoom' => max(1, (int) config('atutu.taxi.map.max_zoom', 19)),
+                'map' => Basemap::payload() + [
                     'default' => [
                         'latitude' => (float) config('atutu.taxi.map.default_lat', 16.8409),
                         'longitude' => (float) config('atutu.taxi.map.default_lng', 96.1735),

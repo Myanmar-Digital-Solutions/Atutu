@@ -4,6 +4,7 @@ namespace App\Modules\MiniApps\Models;
 
 use App\Modules\Dining\Models\DiningVenue;
 use App\Modules\Shop\Models\Vendor;
+use App\Modules\Users\Models\User;
 use App\Modules\Wallet\Support\Money;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -455,6 +456,8 @@ class Business extends Model
         'parking_note',
         'area_id',
         'dining_venue_id',
+        'owner_user_id',
+        'claimed_at',
         'latitude',
         'longitude',
         'logo_url',
@@ -515,6 +518,7 @@ class Business extends Model
             'seating_capacity' => 'integer',
             'rooms_count' => 'integer',
             'last_verified_at' => 'datetime',
+            'claimed_at' => 'datetime',
             'opening_hours' => 'array',
             'special_hours' => 'array',
             'photos' => 'array',
@@ -583,6 +587,11 @@ class Business extends Model
     public function diningVenue(): BelongsTo
     {
         return $this->belongsTo(DiningVenue::class);
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_user_id');
     }
 
     /**

@@ -252,4 +252,137 @@ class SavingsTest extends TestCase
         $this->assertSame(10000, $this->walletBalance($user));
         $this->assertDatabaseCount('savings_accounts', 0);
     }
+
+    public function test_flexible_top_ups_respect_the_plan_floor_and_a_closed_account_refuses_more_money(): void
+    {
+        $user = User::factory()->create();
+        $this->fund($user, 200000);
+        $account = $this->openAccount($user, 'flexi', 100000);
+
+        $this->postJson('/api/savings/accounts/'.$account['id'].'/deposits', [
+            'amount' => 500,
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('amount');
+
+        $this->postJson('/api/savings/accounts/'.$account['id'].'/deposits', [
+            'amount' => 5000,
+        ])
+            ->assertCreated()
+            ->assertJsonPath('account.principal', 105000)
+            ->assertJsonPath('account.balance', 105000);
+
+        $this->assertSame(95000, $this->walletBalance($user));
+        $this->assertSame(2, SavingsTransaction::query()
+            ->where('savings_account_id', $account['id'])
+            ->where('type', SavingsTransaction::TYPE_DEPOSIT)
+            ->count());
+
+        $this->postJson('/api/savings/accounts/'.$account['id'].'/withdrawals')
+            ->assertOk()
+            ->assertJsonPath('account.status', 'closed');
+
+        $this->postJson('/api/savings/accounts/'.$account['id'].'/deposits', [
+            'amount' => 1000,
+        ])->assertStatus(422);
+
+        $this->postJson('/api/savings/accounts/'.$account['id'].'/withdrawals', [
+            'amount' => 1000,
+        ])->assertStatus(422);
+
+        $this->assertSame(200000, $this->walletBalance($user));
+    }
+
+    public function test_matured_locked_savings_must_be_taken_in_full_and_cannot_close_twice(): void
+    {
+        $user = User::factory()->create();
+        $this->fund($user, 600000);
+        $account = $this->openAccount($user, 'lock_1w', 500000);
+
+        Carbon::setTestNow(now()->addDays(7));
+
+        $this->getJson('/api/savings/accounts/'.$account['id'])
+            ->assertOk()
+            ->assertJsonPath('account.status', 'matured')
+            ->assertJsonPath('account.balance', 500400);
+
+        $this->postJson('/api/savings/accounts/'.$account['id'].'/withdrawals', [
+            'amount' => 100000,
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('amount');
+
+        $this->assertSame(100000, $this->walletBalance($user));
+
+        $this->postJson('/api/savings/accounts/'.$account['id'].'/withdrawals')
+            ->assertOk()
+            ->assertJsonPath('account.status', 'closed');
+
+        $this->assertSame(600400, $this->walletBalance($user));
+
+        $this->postJson('/api/savings/accounts/'.$account['id'].'/withdrawals', [
+            'amount' => 1,
+        ])->assertStatus(422);
+
+        $this->assertSame(600400, $this->walletBalance($user));
+    }
+
+    public function test_the_scheduled_command_accrues_flexible_interest_and_matures_locked_accounts_once(): void
+    {
+        $user = User::factory()->create();
+        $this->fund($user, 2000000);
+        $flexi = $this->openAccount($user, 'flexi', 1000000);
+        $locked = $this->openAccount($user, 'lock_1w', 500000);
+
+        Carbon::setTestNow(now()->addDays(8));
+
+        $this->artisan('savings:process')->assertSuccessful();
+
+        $flexiRow = SavingsAccount::query()->findOrFail($flexi['id']);
+        $lockedRow = SavingsAccount::query()->findOrFail($locked['id']);
+
+        $this->assertSame(328, (int) $flexiRow->interest_accrued);
+        $this->assertSame(SavingsAccount::STATUS_ACTIVE, $flexiRow->status);
+        $this->assertSame(400, (int) $lockedRow->interest_accrued);
+        $this->assertSame(SavingsAccount::STATUS_MATURED, $lockedRow->status);
+
+        $this->artisan('savings:process')->assertSuccessful();
+
+        $this->assertSame(328, (int) $flexiRow->fresh()->interest_accrued);
+        $this->assertSame(400, (int) $lockedRow->fresh()->interest_accrued);
+
+        $this->getJson('/api/savings')
+            ->assertOk()
+            ->assertJsonPath('total_principal', 1500000)
+            ->assertJsonPath('total_interest', 728)
+            ->assertJsonPath('total_balance', 1500728)
+            ->assertJsonPath('active_count', 2)
+            ->assertJsonCount(2, 'accounts');
+    }
+
+    public function test_an_inactive_plan_cannot_be_opened_and_an_empty_book_summarises_to_zero(): void
+    {
+        $user = User::factory()->create();
+        $this->fund($user, 100000);
+
+        Sanctum::actingAs($user);
+        $this->getJson('/api/savings')
+            ->assertOk()
+            ->assertJsonPath('total_principal', 0)
+            ->assertJsonPath('total_interest', 0)
+            ->assertJsonPath('total_balance', 0)
+            ->assertJsonPath('active_count', 0)
+            ->assertJsonCount(0, 'accounts');
+
+        $plan = $this->plan('flexi');
+        $plan->forceFill(['is_active' => false])->save();
+
+        $this->postJson('/api/savings/accounts', [
+            'plan_id' => $plan->id,
+            'amount' => 50000,
+        ])->assertNotFound();
+
+        $this->assertSame(100000, $this->walletBalance($user));
+        $this->assertDatabaseCount('savings_accounts', 0);
+    }
 }
